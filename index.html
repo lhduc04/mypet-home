@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyPet – Vì thú cưng hạnh phúc hơn</title>
+  <meta name="description" content="MyPet: định danh PetID, hồ sơ sức khỏe và mạng lưới cơ sở thú y cho thú cưng.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ BỘ ICON (dùng lại bằng <use href="#tên-icon">) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="9" r="2.1"/><circle cx="10" cy="5.5" r="2.1"/><circle cx="14" cy="5.5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><path d="M12 10.5c-3 0-6 3.6-6 6.3 0 1.9 1.5 2.7 3 2.7 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.5 0 3-.8 3-2.7 0-2.7-3-6.3-6-6.3z"/></g></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></g></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></g></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v10H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></g></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></g></symbol>
+  <symbol id="i-steth" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></g></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></g></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></g></symbol>
+</svg>
+
+<a class="skip-link" href="#main">Bỏ qua menu, đến nội dung chính</a>
+
+<!-- =============================== HEADER =============================== -->
+<header class="site-header" id="site-header">
+  <!-- Tầng 1: logo, tìm kiếm, tài khoản -->
+  <div class="container header-top">
+    <a class="logo" href="index.html" aria-label="MyPet – Trang chủ">
+      <svg class="logo__icon" aria-hidden="true"><use href="#i-paw"/></svg>
+      <span class="logo__text">
+        <span class="logo__name">MyPet</span>
+        <span class="logo__tagline">Vì thú cưng hạnh phúc hơn</span>
+      </span>
+    </a>
+
+    <form class="search" id="search-form" role="search" aria-label="Tìm trên MyPet">
+      <label for="search-input" class="visually-hidden">Tìm kiếm</label>
+      <input id="search-input" type="search" placeholder="Tìm cơ sở thú y, sản phẩm, bài viết, thú cưng thất lạc…" autocomplete="off">
+      <button type="button" class="search__location" id="btn-location">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>
+        <span id="location-label">Hà Nội</span>
+      </button>
+      <button type="submit" class="search__submit" aria-label="Tìm">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+    </form>
+
+    <div class="header-actions">
+      <div class="dropdown">
+        <button type="button" class="header-link" id="btn-help" aria-expanded="false" aria-controls="help-menu">
+          <svg class="icon icon--brand" aria-hidden="true"><use href="#i-chat"/></svg>
+          <span>Hỗ trợ 24/7</span>
+          <svg class="icon icon--xs" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+        <div class="dropdown__menu" id="help-menu" hidden>
+          <p class="dropdown__note">Đội ngũ MyPet hỗ trợ mọi lúc</p>
+          <a href="#">Chat qua Zalo</a>
+          <a href="#">Hotline: [SỐ HOTLINE]</a>
+          <hr>
+          <a href="#">Trung tâm trợ giúp</a>
+          <a href="#">Tra cứu lịch hẹn</a>
+          <a href="#">Tải app MyPet</a>
+        </div>
+      </div>
+      <a class="btn btn--primary btn--sm" href="#">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>
+        Đăng ký PetID
+      </a>
+      <a class="header-link header-link--account" href="#">
+        <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
+        <span class="account-text">
+          <span class="account-text__hello">Xin chào</span>
+          <span class="account-text__action">Đăng nhập</span>
+        </span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Tầng 2: menu chính (JS tạo các nút từ NAV_ITEMS trong data.js) -->
+  <nav class="main-nav" aria-label="Danh mục chính">
+    <div class="container main-nav__inner">
+      <div class="main-nav__list" id="nav-list"></div>
+      <div class="main-nav__quick">
+        <a class="pill pill--green" href="#">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>
+          Hồ sơ thú cưng
+        </a>
+        <a class="pill pill--orange" href="#">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg>
+          Báo mất thú cưng
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mega menu (JS đổ nội dung theo mục đang mở) -->
+  <div class="mega" id="mega" hidden></div>
+</header>
+
+<div class="backdrop" id="backdrop" hidden></div>
+
+<main id="main">
+
+  <!-- ============================ BANNER ============================ -->
+  <section class="hero" aria-roledescription="carousel" aria-label="Nội dung nổi bật">
+    <div class="container">
+      <div class="hero__frame" id="hero">
+        <div class="hero__slide is-active" data-slide="0" aria-roledescription="slide" aria-label="1 / 3">
+          <img src="images/banner-petid.jpg" alt="Mèo ngủ ôm thẻ MyPetID có mã QR">
+          <div class="hero__content">
+            <span class="eyebrow eyebrow--light">PETID · ĐỊNH DANH THÚ CƯNG</span>
+            <h1>Tạo thẻ định danh PetID cho thú cưng</h1>
+            <p>Thú cưng cũng cần một mã định danh và hồ sơ điện tử để theo dõi sức khỏe.</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="#">Đăng ký PetID ngay</a>
+              <a class="btn btn--ghost-light" href="#">Tra cứu mã PetID</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero__slide" data-slide="1" aria-roledescription="slide" aria-label="2 / 3">
+          <img src="images/banner-thuy.jpg" alt="Hai bác sĩ thú y bế mèo, bên cạnh chó Golden Retriever" style="object-position: right top">
+          <div class="hero__content">
+            <span class="eyebrow eyebrow--light">THÚ Y</span>
+            <h2 class="hero__title">Bác sĩ thú y cho bé, chỉ một chạm</h2>
+            <p>Đặt lịch khám, tìm cơ sở cấp cứu 24/7 gần bạn và theo dõi lịch tiêm phòng của bé.</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="#">Đặt lịch khám</a>
+              <a class="btn btn--danger" href="#">Cấp cứu 24/7 gần bạn</a>
+            </div>
+          </div>
+        </div>
+        <div class="hero__slide" data-slide="2" aria-roledescription="slide" aria-label="3 / 3">
+          <img src="images/banner-chiendich.jpg" alt="Hai đại sứ MyPet cầm bảng Nói không với buôn bán, tiêu thụ thịt chó mèo">
+          <div class="hero__content">
+            <span class="eyebrow eyebrow--light">CHIẾN DỊCH CỘNG ĐỒNG</span>
+            <h2 class="hero__title hero__title--long">Chiến dịch chống lại nạn buôn bán thịt chó mèo ở Việt Nam</h2>
+            <p>Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch tại Việt Nam.</p>
+            <div class="btn-row">
+              <a class="btn btn--primary" href="#">Ký tên ủng hộ chiến dịch</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 thanh tiến trình: JS cập nhật độ dài phần trắng -->
+        <div class="hero__dots" role="group" aria-label="Chọn nội dung">
+          <button type="button" class="hero__dot" data-go="0" aria-label="PetID (1/3)"><span class="hero__bar"><span class="hero__fill"></span></span></button>
+          <button type="button" class="hero__dot" data-go="1" aria-label="Thú y (2/3)"><span class="hero__bar"><span class="hero__fill"></span></span></button>
+          <button type="button" class="hero__dot" data-go="2" aria-label="Chiến dịch (3/3)"><span class="hero__bar"><span class="hero__fill"></span></span></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================ LỐI TẮT ============================ -->
+  <section class="container" aria-label="Lối tắt">
+    <div class="quick">
+      <a class="quick__item" href="#"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
+      <a class="quick__item" href="#vets"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>Cơ sở thú y</a>
+      <a class="quick__item" href="#lost"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span>Tìm thú cưng thất lạc</a>
+      <a class="quick__item" href="#"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span>Mua sắm phụ kiện</a>
+      <a class="quick__item" href="#blog"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>Kiến thức nuôi thú cưng</a>
+    </div>
+  </section>
+
+  <!-- ========================= CƠ SỞ THÚ Y ========================= -->
+  <section class="container section" id="vets">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">THÚ Y</span>
+        <h2 class="section-title">Cơ sở thú y</h2>
+      </div>
+      <a class="link-strong" href="#">Xem bản đồ tất cả cơ sở →</a>
+    </div>
+
+    <div class="chips" role="group" aria-label="Lọc nhanh">
+      <button type="button" class="chip" data-chip="near" aria-pressed="true">Gần bạn</button>
+      <button type="button" class="chip" data-chip="rating" aria-pressed="false">Đánh giá cao</button>
+      <button type="button" class="chip" data-chip="emergency247" aria-pressed="false">Mở cửa 24/7</button>
+      <button type="button" class="chip" data-chip="inpatient" aria-pressed="false">Có nội trú</button>
+      <button type="button" class="chip chip--outline" id="btn-filter" aria-expanded="false" aria-controls="filter-panel">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>
+        Bộ lọc <span class="chip__count" id="filter-count" hidden></span>
+      </button>
+    </div>
+
+    <form class="filter-panel" id="filter-panel" hidden>
+      <div class="filter-panel__groups">
+        <div class="filter-group">
+          <label class="filter-group__title" for="f-area">Khu vực</label>
+          <select id="f-area" name="area">
+            <option value="">Tất cả quận, huyện</option>
+            <option>Cầu Giấy</option>
+            <option>Long Biên</option>
+            <option>Bắc Từ Liêm</option>
+            <option>Từ Liêm</option>
+          </select>
+          <label class="filter-group__title" for="f-distance">Khoảng cách</label>
+          <select id="f-distance" name="distance">
+            <option value="">Mọi khoảng cách</option>
+            <option value="2">Trong 2 km</option>
+            <option value="5">Trong 5 km</option>
+            <option value="10">Trong 10 km</option>
+          </select>
+        </div>
+        <fieldset class="filter-group" id="f-services"><legend class="filter-group__title">Dịch vụ</legend></fieldset>
+        <fieldset class="filter-group" id="f-species"><legend class="filter-group__title">Loài chữa được</legend></fieldset>
+        <fieldset class="filter-group">
+          <legend class="filter-group__title">Giờ mở cửa &amp; đánh giá</legend>
+          <label class="check"><input type="checkbox" name="openNow"> Đang mở cửa</label>
+          <label class="check"><input type="checkbox" name="emergency247"> Cấp cứu 24/7</label>
+          <label class="check"><input type="checkbox" name="inpatient"> Có nội trú</label>
+          <label class="check"><input type="checkbox" name="rating4"> Từ 4★ trở lên</label>
+        </fieldset>
+      </div>
+      <div class="filter-panel__actions">
+        <button type="button" class="btn btn--outline btn--sm" id="btn-filter-reset">Xóa bộ lọc</button>
+        <button type="submit" class="btn btn--primary btn--sm">Áp dụng</button>
+      </div>
+    </form>
+
+    <p class="result-note" id="vet-result" aria-live="polite"></p>
+    <div class="card-grid" id="vet-list"></div>
+  </section>
+
+  <!-- ========================== THẤT LẠC ========================== -->
+  <section class="container section" id="lost">
+    <div class="lost">
+      <div class="lost__intro">
+        <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
+        <h2 class="section-title">Thú cưng thất lạc gần bạn</h2>
+        <p>Tin báo mất trong bán kính 5 km. Bé có PetID sẽ được kết nối với chủ mà không lộ số điện thoại.</p>
+        <a class="btn btn--danger" href="#">Báo mất thú cưng</a>
+        <a class="link-strong link-strong--orange" href="#">Tôi nhặt được thú cưng →</a>
+      </div>
+      <div class="lost__list" id="lost-list"></div>
+    </div>
+  </section>
+
+  <!-- ======================= HỒ SƠ THÚ CƯNG ======================= -->
+  <section class="profile-cta">
+    <div class="container profile-cta__inner">
+      <div class="profile-cta__text">
+        <span class="eyebrow">HỒ SƠ THÚ CƯNG</span>
+        <h2 class="section-title section-title--lg">Khai báo thông tin – để yêu thương trọn vẹn hơn</h2>
+        <p>Tạo hồ sơ thú cưng giúp bạn quản lý thông tin, theo dõi sức khỏe, nhắc lịch tiêm phòng và kết nối nhanh khi thú cưng thất lạc.</p>
+        <ul class="benefits">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Quản lý thông tin tập trung</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Theo dõi vắc xin và sức khỏe</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Kết nối PetID, QR định danh</li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Hỗ trợ nhanh khi thất lạc</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#">Tạo hồ sơ thú cưng</a>
+          <a class="btn btn--white" href="#">Xem hướng dẫn khai báo</a>
+        </div>
+      </div>
+
+      <!-- Thẻ hồ sơ mẫu: bấm các tab để xem (JS) -->
+      <div class="pet-card">
+        <div class="pet-card__top">
+          <span class="pet-card__label">HỒ SƠ MẪU</span>
+          <span class="badge badge--green">Đã định danh</span>
+        </div>
+        <div class="pet-card__id">
+          <div class="pet-card__photo">Ảnh</div>
+          <div>
+            <div class="pet-card__name">Milo</div>
+            <div class="muted">Golden Retriever · Đực · 2 tuổi 3 tháng</div>
+          </div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Thông tin hồ sơ">
+          <button type="button" role="tab" class="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Tổng quan</button>
+          <button type="button" role="tab" class="tab" id="tab-health" aria-controls="panel-health" aria-selected="false" tabindex="-1">Sức khỏe</button>
+          <button type="button" role="tab" class="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">Lịch sử</button>
+        </div>
+        <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" class="tabpanel">
+          <div class="due">
+            <strong>Tiêm dại hằng năm</strong>
+            <span>Đến hạn sau 12 ngày</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat"><span class="muted">Cân nặng</span><strong>28 kg</strong></div>
+            <div class="stat"><span class="muted">PetID</span><strong>MP25000123</strong></div>
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-health" aria-labelledby="tab-health" class="tabpanel" hidden>
+          <ul class="timeline">
+            <li><strong>Tiêm dại</strong><span class="muted">[Ngày tiêm] · [Cơ sở]</span></li>
+            <li><strong>Vắc xin 7 bệnh</strong><span class="muted">[Ngày tiêm] · [Cơ sở]</span></li>
+            <li><strong>Tẩy giun</strong><span class="muted">[Ngày] · [Thuốc]</span></li>
+          </ul>
+        </div>
+        <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" class="tabpanel" hidden>
+          <ul class="timeline">
+            <li><strong>Khám tổng quát</strong><span class="muted">[Ngày khám] · [Cơ sở]</span></li>
+            <li><strong>Đăng ký PetID</strong><span class="muted">[Ngày đăng ký]</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================== CỘNG ĐỒNG ========================== -->
+  <section class="container section">
+    <span class="eyebrow">CỘNG ĐỒNG</span>
+    <h2 class="section-title">Cùng nhau vì thú cưng</h2>
+    <div class="card-grid card-grid--3">
+      <article class="card card--padded">
+        <h3>Nhận nuôi</h3>
+        <p class="grow">Những bé đang cần chủ mới quanh bạn. Hồ sơ sức khỏe đi theo bé khi chuyển chủ.</p>
+        <a class="link-strong" href="#">Xem các bé →</a>
+      </article>
+      <article class="card card--padded card--dark">
+        <span class="eyebrow eyebrow--light">CHIẾN DỊCH</span>
+        <h3>Chống nạn buôn bán thịt chó mèo ở Việt Nam</h3>
+        <p class="grow">Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch.</p>
+        <a class="btn btn--white btn--sm" href="#">Ký tên ủng hộ</a>
+      </article>
+      <article class="card card--padded">
+        <h3>Đại sứ MyPet</h3>
+        <p>Những người bạn lan tỏa yêu thương và đồng hành cùng cộng đồng thú cưng.</p>
+        <div class="avatars grow">
+          <span class="avatar">TV</span><span class="avatar">AD</span><span class="avatar">PN</span><span class="avatar">HN</span>
+          <span class="muted avatars__more">và các đại sứ khác</span>
+        </div>
+        <div class="link-row"><a class="link-strong" href="#">Gặp đại sứ →</a><a class="link-strong" href="#">Đăng ký đại sứ</a></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ========================== BÀI VIẾT ========================== -->
+  <section class="container section" id="blog">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">KIẾN THỨC</span>
+        <h2 class="section-title">Bài viết cho người nuôi thú cưng</h2>
+      </div>
+      <a class="link-strong" href="#">Xem tất cả bài viết →</a>
+    </div>
+    <div class="card-grid" id="post-list"></div>
+  </section>
+
+  <!-- ========================== CTA ========================== -->
+  <section class="container section section--tight">
+    <div class="join">
+      <div>
+        <h2>Gia nhập cộng đồng yêu thú cưng ngay hôm nay</h2>
+        <p>Tạo tài khoản miễn phí để quản lý PetID, đặt lịch khám và lưu hồ sơ sức khỏe.</p>
+      </div>
+      <a class="btn btn--white btn--lg" href="#">Đăng ký miễn phí</a>
+    </div>
+  </section>
+</main>
+
+<!-- =============================== FOOTER =============================== -->
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="footer-brand__name">MyPet</div>
+      <p>Đồng hành trọn đời cùng thú cưng</p>
+      <address>
+        [TÊN PHÁP NHÂN]<br>
+        [ĐỊA CHỈ]<br>
+        Hotline: [SỐ HOTLINE]<br>
+        Email: [EMAIL]
+      </address>
+      <div class="socials">
+        <a href="#">Facebook</a><a href="#">Zalo</a><a href="#">YouTube</a><a href="#">TikTok</a>
+      </div>
+    </div>
+    <nav class="footer-col" aria-label="Về MyPet">
+      <h3>Về MyPet</h3>
+      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="#">Trở thành đối tác</a>
+    </nav>
+    <nav class="footer-col" aria-label="Dịch vụ">
+      <h3>Dịch vụ</h3>
+      <a href="#">Phòng khám thú y</a><a href="#">Bệnh viện thú y</a><a href="#">Tiêm phòng</a><a href="#">Xét nghiệm</a><a href="#">Pet hotel</a>
+    </nav>
+    <nav class="footer-col" aria-label="Hỗ trợ">
+      <h3>Hỗ trợ</h3>
+      <a href="#">Kiến thức chăm sóc</a><a href="#">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+    </nav>
+    <form class="newsletter" id="newsletter" novalidate>
+      <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>
+      <div class="newsletter__row">
+        <input id="nl-email" type="email" placeholder="Email của bạn" autocomplete="email">
+        <button type="submit" class="btn btn--primary btn--sm">Đăng ký</button>
+      </div>
+      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="#">Chính sách bảo mật</a>.</span></label>
+      <p class="newsletter__error" id="nl-error" role="alert"></p>
+    </form>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 MyPet · Một sản phẩm trong hệ sinh thái TG Corp</span>
+    <span class="footer-bottom__links"><a href="#">Chính sách bảo mật</a><a href="#">Điều khoản sử dụng</a></span>
+  </div>
+</footer>
+
+<!-- Thông báo nhỏ góc màn hình -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="js/data.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
