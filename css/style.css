@@ -31,7 +31,8 @@
   --shadow: 0 16px 40px rgba(14, 46, 92, .10);
   --shadow-lg: 0 24px 48px rgba(14, 46, 92, .14);
 
-  --container: 1280px;
+  --container: none;         /* full màn hình. Muốn giới hạn lại thì đổi thành 1280px */
+  --gutter: 24px;            /* khoảng cách nội dung tới mép màn hình */
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -55,7 +56,7 @@ p { margin: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #2F6FEB; outline-offset: 2px; border-radius: 6px; }
 
-.container { max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+.container { max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
 .section { padding-top: 56px; padding-bottom: 8px; }
 .section--tight { padding-top: 48px; padding-bottom: 64px; }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
@@ -246,6 +247,22 @@ p { margin: 0; }
 .hero__bar { position: relative; display: block; width: 100%; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, .4); overflow: hidden; }
 .hero__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--white); border-radius: 999px; }
 
+/* Màn hình đầu tiên vừa khít: header + banner + lối tắt.
+   --header-h do JS đo chiều cao header thật rồi gán vào (xem main.js, mục 4). */
+@media (min-width: 901px) and (min-height: 560px) {
+  .first-screen {
+    height: calc(100vh - var(--header-h, 126px));
+    height: calc(100svh - var(--header-h, 126px));
+    min-height: 500px;
+    display: flex; flex-direction: column;
+    padding-bottom: 20px;
+  }
+  .first-screen .hero { flex: 1 1 0; min-height: 0; display: flex; }
+  .first-screen .quick-wrap { flex: none; width: 100%; }  /* margin auto của .container làm mất co giãn ngang */
+  .first-screen .hero > .container { flex: 1; display: flex; width: 100%; }
+  .first-screen .hero__frame { flex: 1; height: auto; min-height: 300px; }
+}
+
 /* ---------- 6. CÁC SECTION ---------- */
 /* Lối tắt */
 .quick {
@@ -257,7 +274,11 @@ p { margin: 0; }
 .quick__icon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; }
 
 /* Lưới thẻ dùng chung */
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+/* 4 cột trên màn hình rộng để 4 thẻ luôn giãn đủ chiều ngang; màn hình hẹp giảm dần số cột */
+.card-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+@media (max-width: 1100px) { .card-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 820px)  { .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .card-grid { grid-template-columns: 1fr; } }
 .card-grid--3 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 20px; }
 .card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; }
 .card--padded { padding: 24px; gap: 10px; }
@@ -395,7 +416,7 @@ legend.filter-group__title { margin-bottom: 8px; }
   .hero__title--long { font-size: 28px; }
 }
 @media (max-width: 600px) {
-  .container { padding: 0 16px; }
+  :root { --gutter: 16px; }
   .logo__tagline { display: none; }
   .header-actions .dropdown, .account-text { display: none; }
   .logo__icon { width: 30px; height: 30px; }
