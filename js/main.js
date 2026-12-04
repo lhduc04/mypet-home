@@ -124,6 +124,14 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- 4. BANNER TỰ CHẠY ---------- */
+// Đo chiều cao header để màn hình đầu tiên vừa khít (CSS dùng biến --header-h)
+const siteHeader = $('#site-header');
+function updateHeaderHeight() {
+  document.documentElement.style.setProperty('--header-h', siteHeader.offsetHeight + 'px');
+}
+updateHeaderHeight();
+new ResizeObserver(updateHeaderHeight).observe(siteHeader);
+
 const SLIDE_MS = 5000;              // mỗi slide hiện 5 giây
 const hero = $('#hero');
 const slides = $$('.hero__slide', hero);
