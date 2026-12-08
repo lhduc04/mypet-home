@@ -1,136 +1,11 @@
 /* =========================================================
-   MYPET – TƯƠNG TÁC TRANG CHỦ (JavaScript thuần, không thư viện)
-   1. Tiện ích chung        5. Cơ sở thú y + bộ lọc
-   2. Header + mega menu    6. Thất lạc, bài viết, hồ sơ mẫu
-   3. Hỗ trợ 24/7           7. Form tìm kiếm, nhận tin
-   4. Banner tự chạy        8. Link chưa có trang (bản demo)
+   MYPET – TƯƠNG TÁC RIÊNG CỦA TRANG CHỦ (index.html)
+   Header, footer, giỏ hàng, tìm kiếm… nằm ở assets/js/core/layout.js (dùng chung).
+   4. Banner tự chạy   5. Cơ sở thú y + bộ lọc   6. Thất lạc, bài viết, hồ sơ mẫu
    ========================================================= */
-
-/* ---------- 1. TIỆN ÍCH CHUNG ---------- */
-const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-
-// Chống chèn mã độc khi đưa chữ vào HTML (dữ liệu thật sau này lấy từ API)
-const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
-const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
-
-let toastTimer;
-function showToast(message) {
-  const toast = $('#toast');
-  toast.textContent = message;
-  toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
-}
-
-/* ---------- 2. HEADER + MEGA MENU ---------- */
-const navList = $('#nav-list');
-const mega = $('#mega');
-const backdrop = $('#backdrop');
-let openMenuId = null;
-
-navList.innerHTML = NAV_ITEMS.map((item) => `
-  ${item.sepBefore ? '<span class="nav-sep" aria-hidden="true"></span>' : ''}
-  <button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" aria-expanded="false" aria-controls="mega">
-    ${item.icon ? icon(item.icon, 'icon icon--sm') : ''}${esc(item.label)}${icon('i-chev', 'icon icon--xs')}
-  </button>`).join('');
-
-function renderMega(menu) {
-  if (menu.type === 'cols') {
-    const cols = menu.cols.map((col) => `
-      <div class="mega__col">
-        <a class="mega__col-title" href="#">${esc(col.title)} ›</a>
-        ${col.links.map((l) => `<a href="#">${esc(l)}</a>`).join('')}
-      </div>`).join('');
-    return `
-      <div class="container mega__cols">
-        ${cols}
-        <div class="mega__promo">
-          <h3>${esc(menu.promo.title)}</h3>
-          <p>${esc(menu.promo.desc)}</p>
-          <a class="btn btn--primary btn--sm" href="#">${esc(menu.promo.cta)}</a>
-        </div>
-      </div>`;
-  }
-  // type === 'cards'
-  const cards = menu.cards.map((c) => `
-    <a class="mega-card" href="#">
-      <span class="mega-card__icon">${icon('i-paw')}</span>
-      <span class="mega-card__body">
-        <span class="mega-card__title">${esc(c.title)}</span>
-        <span class="mega-card__desc">${esc(c.desc)}</span>
-        <span class="mega-card__cta">${esc(c.cta)} →</span>
-      </span>
-    </a>`).join('');
-  return `
-    <div class="container mega__cards-wrap">
-      <div class="mega__cards">${cards}</div>
-      <div class="mega__links">
-        <span class="mega__links-label">${esc(menu.linksLabel)}</span>
-        ${menu.links.map((l) => `<a href="#">${esc(l)}</a>`).join('')}
-      </div>
-    </div>`;
-}
-
-function openMenu(id) {
-  closeHelp();
-  openMenuId = id;
-  mega.innerHTML = renderMega(MEGA_MENUS[id]);
-  mega.hidden = false;
-  backdrop.hidden = false;
-  $$('.nav-btn').forEach((btn) => btn.setAttribute('aria-expanded', String(btn.dataset.menu === id)));
-}
-
-function closeMenu() {
-  openMenuId = null;
-  mega.hidden = true;
-  backdrop.hidden = true;
-  $$('.nav-btn').forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
-}
-
-navList.addEventListener('click', (e) => {
-  const btn = e.target.closest('.nav-btn');
-  if (!btn) return;
-  const id = btn.dataset.menu;
-  openMenuId === id ? closeMenu() : openMenu(id);
-});
-backdrop.addEventListener('click', closeMenu);
-
-/* ---------- 3. HỖ TRỢ 24/7 ---------- */
-const helpBtn = $('#btn-help');
-const helpMenu = $('#help-menu');
-
-function closeHelp() {
-  helpMenu.hidden = true;
-  helpBtn.setAttribute('aria-expanded', 'false');
-}
-helpBtn.addEventListener('click', (e) => {
-  e.stopPropagation();
-  const willOpen = helpMenu.hidden;
-  closeMenu();
-  helpMenu.hidden = !willOpen;
-  helpBtn.setAttribute('aria-expanded', String(willOpen));
-});
-document.addEventListener('click', (e) => {
-  if (!helpMenu.hidden && !e.target.closest('.dropdown')) closeHelp();
-});
-
-// Phím Esc đóng mọi menu đang mở
-document.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape') return;
-  if (openMenuId) { const btn = $(`.nav-btn[data-menu="${openMenuId}"]`); closeMenu(); btn.focus(); }
-  if (!helpMenu.hidden) { closeHelp(); helpBtn.focus(); }
-});
 
 /* ---------- 4. BANNER TỰ CHẠY ---------- */
 // Đo chiều cao header để màn hình đầu tiên vừa khít (CSS dùng biến --header-h)
-const siteHeader = $('#site-header');
-function updateHeaderHeight() {
-  document.documentElement.style.setProperty('--header-h', siteHeader.offsetHeight + 'px');
-}
-updateHeaderHeight();
-new ResizeObserver(updateHeaderHeight).observe(siteHeader);
 
 const SLIDE_MS = 5000;              // mỗi slide hiện 5 giây
 const hero = $('#hero');
@@ -351,7 +226,7 @@ $('#lost-list').innerHTML = LOST_PETS.map((p) => `
     <div class="lost-card__body">
       <div class="lost-card__name">${esc(orTodo(p.name, '[Tên bé]'))} · ${esc(orTodo(p.kind, '[Loài, giống]'))}</div>
       <div class="muted">Mất tại ${esc(orTodo(p.place, '[Phường, quận]'))} · ${esc(orTodo(p.time, '[Thời gian]'))}</div>
-      <a class="btn btn--sm" href="#" data-demo="Báo đã thấy bé cần backend: lưu tin và gửi thông báo cho chủ nuôi.">Tôi đã thấy bé</a>
+      <a class="btn btn--sm" href="lost-detail.html">Tôi đã thấy bé</a>
     </div>
   </article>`).join('');
 
@@ -383,37 +258,4 @@ tabs.forEach((tab, i) => {
     if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length]);
     if (e.key === 'ArrowLeft') selectTab(tabs[(i - 1 + tabs.length) % tabs.length]);
   });
-});
-
-/* ---------- 7. FORM TÌM KIẾM, NHẬN TIN ---------- */
-$('#search-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const q = $('#search-input').value.trim();
-  if (!q) { $('#search-input').focus(); return; }
-  showToast(`Tìm "${q}" cần backend: tra cứu cơ sở, sản phẩm và bài viết trong database.`);
-});
-
-$('#btn-location').addEventListener('click', () => {
-  showToast('Chọn khu vực: bản demo đang cố định Hà Nội.');
-});
-
-$('#newsletter').addEventListener('submit', (e) => {
-  e.preventDefault();
-  const email = $('#nl-email').value.trim();
-  const error = $('#nl-error');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = 'Vui lòng nhập email hợp lệ.'; $('#nl-email').focus(); return; }
-  if (!$('#nl-consent').checked) { error.textContent = 'Vui lòng đồng ý với Chính sách bảo mật.'; $('#nl-consent').focus(); return; }
-  error.textContent = '';
-  e.target.reset();
-  showToast('Đăng ký thành công (demo). Bản thật cần backend để lưu email.');
-});
-
-/* ---------- 8. LINK CHƯA CÓ TRANG (BẢN DEMO) ---------- */
-// Link href="#" sẽ không nhảy lên đầu trang mà hiện thông báo nhỏ
-document.addEventListener('click', (e) => {
-  const link = e.target.closest('a[href="#"]');
-  if (!link) return;
-  e.preventDefault();
-  const name = link.textContent.replace(/\s+/g, ' ').replace('→', '').trim();
-  showToast(link.dataset.demo || `"${name}" chưa có trang trong bản demo.`);
 });

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thú cưng của tôi – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="profile">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<main id="main" class="container page-main" data-profile="list">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Hồ sơ thú cưng</span></nav>
+  <h1 class="page-title">Thú cưng của tôi</h1>
+
+  <div class="layout-2col">
+    <div class="layout-2col__main stack">
+      <section class="pet-grid" id="pet-grid" aria-label="Danh sách thú cưng">
+        <a class="pet-add" href="add-pet.html">
+          <span class="pet-add__plus" aria-hidden="true">+</span>
+          <strong>Thêm thú cưng</strong>
+          <span class="muted">Tạo hồ sơ và mã PetID cho bé tiếp theo</span>
+        </a>
+      </section>
+      <section class="panel todo" aria-labelledby="h-todo">
+        <div class="todo__head">
+          <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+          <div class="seg" id="todo-filter" aria-label="Lọc theo bé"></div>
+        </div>
+        <ul class="todo__list" id="todo-list"></ul>
+      </section>
+    </div>
+
+    <aside class="layout-2col__side stack">
+      <div class="panel side-card">
+        <h2>Người cùng chăm sóc</h2>
+        <p class="muted">Thành viên gia đình xem được hồ sơ và nhận nhắc lịch. Chỉ bạn sửa và chuyển nhượng được.</p>
+        <div class="member"><span class="avatar">B</span><span><strong>Bạn</strong><em>Chủ nuôi</em></span></div>
+        <div class="member"><span class="avatar avatar--navy">[A]</span><span><strong>[Tên thành viên]</strong><em>Chỉ xem · nhận nhắc lịch</em></span></div>
+        <button type="button" class="btn-dashed" id="invite-toggle" aria-expanded="false" aria-controls="invite-form">+ Mời thành viên</button>
+        <form class="invite" id="invite-form" hidden>
+          <input id="invite-input" placeholder="Số điện thoại hoặc email" aria-label="Số điện thoại hoặc email người được mời">
+          <button type="submit" class="btn btn--primary btn--sm">Gửi</button>
+        </form>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/profile.js"></script>
+</body>
+</html>

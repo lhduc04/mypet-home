@@ -13,14 +13,15 @@ const NAV_ITEMS = [
   { id: 'meo', label: 'Mèo' },
   { id: 'khac', label: 'Vật nuôi khác' },
   { id: 'kienthuc', label: 'Kiến thức', sepBefore: true },
-  { id: 'congdong', label: 'Cộng đồng' },
-  { id: 'petshop', label: 'Petshop' }
+  { id: 'congdong', label: 'Cộng đồng' }
+  // Petshop không mở mega menu: là link sang petshop.html (xem layout.js)
 ];
 
 const PETID_PROMO = {
   title: 'Đăng ký PetID cho bé',
   desc: 'Mã định danh và thẻ QR giúp tìm lại bé nhanh khi thất lạc.',
-  cta: 'Đăng ký miễn phí'
+  cta: 'Đăng ký miễn phí',
+  href: 'add-pet.html'
 };
 
 function speciesMenu(name, shopLinks) {
@@ -43,7 +44,7 @@ const MEGA_MENUS = {
   petid: {
     type: 'cards',
     cards: [
-      { title: 'Đăng ký PetID', desc: 'Tạo mã định danh và thẻ QR cho bé.', cta: 'Đăng ký' },
+      { title: 'Đăng ký PetID', desc: 'Tạo mã định danh và thẻ QR cho bé.', cta: 'Đăng ký', href: 'add-pet.html' },
       { title: 'Tra cứu PetID', desc: 'Nhặt được thú cưng? Quét QR hoặc nhập mã.', cta: 'Tra cứu' },
       { title: 'Chuyển chủ / Tặng', desc: 'Chuyển hồ sơ cho chủ mới, giữ nguyên lịch sử sức khỏe.', cta: 'Bắt đầu' },
       { title: 'Hướng dẫn khai báo', desc: 'Các bước khai báo thú cưng với phường, xã.', cta: 'Xem hướng dẫn' }
@@ -96,26 +97,12 @@ const MEGA_MENUS = {
     type: 'cards',
     cards: [
       { title: 'Nhận nuôi', desc: 'Thú cưng đang cần chủ mới quanh bạn.', cta: 'Tìm bé' },
-      { title: 'Thất lạc & tìm thấy', desc: 'Báo mất hoặc báo tìm thấy, kèm vị trí.', cta: 'Xem tin' },
+      { title: 'Thất lạc & tìm thấy', desc: 'Báo mất hoặc báo tìm thấy, kèm vị trí.', cta: 'Xem tin', href: 'lost.html' },
       { title: 'Chiến dịch cộng đồng', desc: 'Cùng chung tay vì quyền lợi động vật.', cta: 'Tham gia' },
       { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ' }
     ],
     linksLabel: 'Khác:',
     links: ['Mua / bán vật nuôi', 'Hỏi đáp', 'Nhóm theo khu vực']
-  },
-  petshop: {
-    type: 'cols',
-    cols: [
-      { title: 'Thức ăn', links: ['Hạt cho chó', 'Hạt cho mèo', 'Pate & thức ăn ướt', 'Bánh thưởng', 'Thức ăn cho vật nuôi khác'] },
-      { title: 'Vệ sinh & chăm sóc', links: ['Cát vệ sinh', 'Khay vệ sinh', 'Khử mùi', 'Lược chải lông', 'Chăm sóc răng miệng'] },
-      { title: 'Phụ kiện', links: ['Vòng cổ, dây dắt', 'Balo vận chuyển', 'Chuồng, nệm', 'Đồ chơi', 'Thẻ đeo QR PetID'] },
-      { title: 'Sức khỏe', links: ['Vitamin & bổ sung', 'Tẩy giun', 'Phòng ve rận', 'Dụng cụ sơ cứu'] }
-    ],
-    promo: {
-      title: 'Không lo hết thức ăn',
-      desc: 'MyPet nhắc bạn mua lại trước khi bao thức ăn của bé sắp hết.',
-      cta: 'Bật nhắc mua lại'
-    }
   }
 };
 

@@ -1,0 +1,11 @@
+# File rác do hệ điều hành tự tạo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Cài đặt riêng của trình soạn thảo trên từng máy
+.vscode/
+*.swp
+
+# File log
+*.log
