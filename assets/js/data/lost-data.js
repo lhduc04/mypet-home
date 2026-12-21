@@ -134,11 +134,16 @@ const CLAIM_CLOSED = { id: 'da-dong', label: 'Đã đóng' };   // bạn rút đ
    BACKEND: GET/POST/PATCH /api/me/lost-posts · /api/me/stray-claims */
 const LostMine = {
   KEY: 'mypet_lost_mine',
+  // id, màu nền, toạ độ ghim được in thẳng vào thuộc tính HTML (không qua esc) → chỉ nhận đúng dạng newId() / lost.js tạo ra
+  ID: /^[a-z]+-[a-z0-9]+$/i,   // tin: 'm-…' (newId), đơn: 'DN-1234'
+  okPos: (n) => Number.isFinite(n) && n >= 0 && n <= 100,
   read() {
     try {
       const v = JSON.parse(localStorage.getItem(this.KEY)) || {};
-      return { posts: Array.isArray(v.posts) ? v.posts.filter((p) => p && typeof p.id === 'string' && LOST_STATUS[p.status]) : [],
-        claims: Array.isArray(v.claims) ? v.claims.filter((c) => c && typeof c.id === 'string' && strayNotice(c.noticeId)) : [] };
+      return { posts: Array.isArray(v.posts) ? v.posts.filter((p) => p && this.ID.test(p.id) && LOST_STATUS[p.status]
+          && /^#[0-9a-f]{6}$/i.test(p.bg) && this.okPos(p.x) && this.okPos(p.y)) : [],
+        claims: Array.isArray(v.claims) ? v.claims.filter((c) => c && this.ID.test(c.id) && strayNotice(c.noticeId)
+          && (CLAIM_STEPS.some((s) => s.id === c.status) || c.status === CLAIM_CLOSED.id)) : [] };
     } catch (e) { return { posts: [], claims: [] }; }
   },
   write(data) { try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
