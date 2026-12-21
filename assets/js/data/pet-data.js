@@ -238,30 +238,29 @@ function petHistory(pet) {
       detail: `${item.clinic} · ${item.verified ? 'Đã xác nhận' : 'Tự khai báo'}`
     }))
   ];
-  try {
-    const adoptionPosts = JSON.parse(localStorage.getItem('mypet_adopt_posts') || '[]');
-    adoptionPosts.filter((post) => post.petId === pet.id).forEach((post) => {
-      history.push({
-        id: post.id,
-        type: 'adoption-post',
-        date: post.createdAt.slice(0, 10),
-        title: 'Đăng tin cho nhận nuôi',
-        detail: post.status === 'active' ? 'Tin đang hiển thị trong phiên demo.' : 'Tin đã đóng.'
-      });
+  // Tin cho nhận nuôi và yêu cầu chuyển chủ bạn đã gửi trong phiên demo. Đọc thẳng localStorage vì file này nạp
+  // trước adopt-data.js (AdoptPosts) và profile.js; cùng id bé với ACCOUNT_PETS (milo, mochi…).
+  const stored = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const day = (iso) => (typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10) : null);
+  stored('mypet_adopt_my_posts').filter((post) => post && post.fromPet === pet.id && day(post.createdAt)).forEach((post) => {
+    history.push({
+      id: String(post.id),
+      type: 'adoption-post',
+      date: day(post.createdAt),
+      title: 'Đăng tin cho nhận nuôi',
+      detail: 'Tin đang hiển thị ở trang Nhận nuôi.'
     });
-    const transferRequests = JSON.parse(localStorage.getItem('mypet_transfer_requests') || '[]');
-    transferRequests.filter((request) => request.petId === pet.id).forEach((request) => {
-      history.push({
-        id: request.id,
-        type: 'transfer',
-        date: request.createdAt.slice(0, 10),
-        title: 'Yêu cầu chuyển chủ',
-        detail: `Chờ ${request.receiverName} xác nhận · ${request.status === 'pending' ? 'Đang chờ' : 'Hoàn tất'}`
-      });
+  });
+  // mypet_transfers: [{ code, pet, name, sentAt, … }] – profile.js mục chuyển chủ
+  stored('mypet_transfers').filter((req) => req && req.pet === pet.id && day(req.sentAt)).forEach((req) => {
+    history.push({
+      id: String(req.code),
+      type: 'transfer',
+      date: day(req.sentAt),
+      title: 'Yêu cầu chuyển chủ',
+      detail: `Chờ ${typeof req.name === 'string' ? req.name : 'người nhận'} xác nhận · Mã ${req.code}`
     });
-  } catch (error) {
-    console.warn('[MyPet] Không thể đọc lịch sử hồ sơ demo.', error);
-  }
+  });
   return history.sort((a, b) => b.date.localeCompare(a.date));
 }
 

@@ -7,7 +7,8 @@
      <script src="assets/js/data/data.js"></script>
      <script src="assets/js/core/layout.js"></script>
      <script src="assets/js/pages/<trang>.js"></script>
-   1. Tiện ích chung, tài khoản   4. Menu thả xuống (Hỗ trợ 24/7, Tài khoản), phím Esc
+   1. Tiện ích chung, tài khoản   4. Menu thả xuống (Hỗ trợ 24/7, Thông báo, Tài khoản), phím Esc
+   1b. Thông báo (chuông)
    2. Chèn header/footer          5. Giỏ hàng (lưu trong trình duyệt)
    3. Menu + mega menu            6. Tìm kiếm, nhận tin, link demo
    ========================================================= */
@@ -19,6 +20,8 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
+// Link Đăng nhập rồi quay lại đúng trang (auth.js chỉ nhận next dạng "ten-trang.html?…")
+const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
 
 let toastTimer;
@@ -176,7 +179,7 @@ function paintAccountHeader() {
 // Nút tài khoản trên header: chưa đăng nhập → link Đăng nhập; đã đăng nhập → nút mở menu tài khoản
 function accountHeaderHTML() {
   if (!Account.loggedIn()) return `
-      <a class="header-link header-link--account" href="login.html">
+      <a class="header-link header-link--account" href="login.html" aria-label="Đăng nhập">
         <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
         <span class="account-text">
           <span class="account-text__hello">Xin chào</span>
@@ -209,6 +212,75 @@ function accountHeaderHTML() {
       </div>`;
 }
 
+/* ---------- 1b. THÔNG BÁO (chuông trên header, chỉ khi đã đăng nhập) ----------
+   Bản demo: danh sách MẪU, ngày tính từ hôm nay. 3 việc chăm sóc khớp với TODOS ở profile.js (Milo tiêm dại còn 6 ngày,
+   Mochi tẩy giun còn 12 ngày, Bông khám lần đầu còn 14 ngày) – sửa 1 bên thì sửa cả bên kia.
+   Đã đọc lưu trong trình duyệt: mypet_notif_read = [id…]. Bấm 1 thông báo = đã đọc rồi mở link.
+   BACKEND: GET /api/me/notifications · POST /api/me/notifications/read { ids | all } */
+const NOTIF_KEY = 'mypet_notif_read';
+const notifDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const notifDue = (n) => `hạn ${notifDay(n).slice(8, 10)}/${notifDay(n).slice(5, 7)} · còn ${n} ngày`;
+// group: 'care' = Lịch chăm sóc sắp tới · 'update' = Cập nhật MyPet. ago: cách đây mấy ngày (0 = hôm nay), at: giờ
+function notifList() {
+  return [
+    { id: 'c-milo-dai', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(6)}&pet=milo` },
+    { id: 'c-mochi-giun', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(12)}&pet=mochi` },
+    { id: 'c-bong-kham', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(14)}&pet=bong` },
+    { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Người cùng chăm giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?muc=thanh-vien' },
+    { id: 'u-lost', group: 'update', icon: 'i-alert', title: 'Có bé thất lạc gần bạn', sub: 'Chó Poodle nâu, vòng cổ đỏ · Cầu Giấy', ago: 3, at: '07:15', href: 'lost.html' },
+    { id: 'u-health', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
+    { id: 'u-petid', group: 'update', icon: 'i-shield', title: 'PetID của Milo đã được kích hoạt', sub: 'Người nhặt được bé quét mã QR là liên hệ được bạn', ago: 400, at: '10:05', href: 'pet-profile.html?pet=milo' }
+  ];
+}
+const NOTIF_READ_SEED = ['u-health', 'u-petid'];   // lần đầu: 2 thông báo cũ coi như đã đọc
+function notifRead() {
+  try {
+    const raw = localStorage.getItem(NOTIF_KEY);
+    if (raw === null) return new Set(NOTIF_READ_SEED);
+    const v = JSON.parse(raw);
+    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
+  } catch (e) { return new Set(NOTIF_READ_SEED); }
+}
+function saveNotifRead(set) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify([...set])); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } }
+const notifWhen = (n) => (n.ago === 0 ? `Hôm nay ${n.at}` : n.ago === 1 ? `Hôm qua ${n.at}` : n.ago < 30 ? `${n.ago} ngày trước`
+  : notifDay(-n.ago).split('-').reverse().join('/'));
+
+function notifHeaderHTML() {
+  if (!Account.loggedIn()) return '';
+  return `
+      <div class="dropdown dropdown--notif">
+        <button type="button" class="header-link header-link--icon" id="btn-notif" aria-expanded="false" aria-controls="notif-menu" aria-label="Thông báo">
+          <svg class="icon icon--lg" aria-hidden="true"><use href="#i-bell"/></svg>
+          <span class="notif-badge" id="notif-count" aria-hidden="true" hidden></span>
+        </button>
+        <div class="dropdown__menu notif-menu" id="notif-menu" hidden>
+          <div class="notif-head"><h2>Thông báo</h2><button type="button" class="notif-head__all" data-notif-all>Đánh dấu đã đọc hết</button></div>
+          <div class="notif-body" id="notif-list"></div>
+          <a class="notif-foot" href="pet-calendar.html">Xem lịch chăm sóc của các bé</a>
+        </div>
+      </div>`;
+}
+function paintNotifs() {
+  const list = $('#notif-list');
+  if (!list) return;
+  const read = notifRead();
+  const all = notifList();
+  const unread = all.filter((n) => !read.has(n.id)).length;
+  const item = (n) => `
+    <a class="notif-item${read.has(n.id) ? '' : ' is-unread'}" href="${n.href}" data-notif="${n.id}">
+      <span class="notif-item__icon">${icon(n.icon)}</span>
+      <span class="notif-item__text"><strong>${esc(n.title)}</strong><span>${esc(n.sub)}</span><time>${notifWhen(n)}</time></span>
+      ${read.has(n.id) ? '' : '<span class="notif-item__dot"><span class="visually-hidden">Chưa đọc</span></span>'}
+    </a>`;
+  list.innerHTML = [['care', 'Lịch chăm sóc sắp tới'], ['update', 'Cập nhật MyPet']].map(([g, label]) => `
+    <section class="notif-group" aria-label="${label}"><h3>${label}</h3>${all.filter((n) => n.group === g).map(item).join('')}</section>`).join('');
+  const badge = $('#notif-count');
+  badge.hidden = !unread;
+  badge.textContent = unread > 9 ? '9+' : unread;
+  $('#btn-notif').setAttribute('aria-label', unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo');
+  $('[data-notif-all]').disabled = !unread;
+}
+
 /* ---------- 2. CHÈN HEADER, FOOTER ---------- */
 const SPRITE_HTML = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -221,6 +293,7 @@ const SPRITE_HTML = `
   <symbol id="i-qr" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></g></symbol>
   <symbol id="i-steth" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v3a5 5 0 0 0 10 0v-2"/><circle cx="20" cy="12" r="2"/></g></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></g></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -297,6 +370,7 @@ const HEADER_HTML = `
         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>
         Đăng ký PetID
       </a>
+      ${notifHeaderHTML()}
       ${accountHeaderHTML()}
       <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop") -->
       <a class="cart-link" href="petshop.html" id="cart-link" hidden>
@@ -347,7 +421,7 @@ const FOOTER_HTML = `
     </div>
     <nav class="footer-col" aria-label="Về MyPet">
       <h3>Về MyPet</h3>
-      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="#">Trở thành đối tác</a>
+      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>
@@ -355,7 +429,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
-      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="account.html">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
     </nav>
     <form class="newsletter" id="newsletter" novalidate>
       <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>
@@ -470,11 +544,30 @@ navList.addEventListener('click', (e) => {
 });
 backdrop.addEventListener('click', closeMenu);
 
-/* ---------- 4. MENU THẢ XUỐNG (HỖ TRỢ 24/7, TÀI KHOẢN), PHÍM ESC ---------- */
+/* ---------- 4. MENU THẢ XUỐNG (HỖ TRỢ 24/7, THÔNG BÁO, TÀI KHOẢN), PHÍM ESC ---------- */
 // Mỗi lúc chỉ mở 1 menu: mở cái này thì đóng cái kia (và đóng mega menu)
-const dropdowns = [['#btn-help', '#help-menu'], ['#btn-account', '#account-menu']]
+const dropdowns = [['#btn-help', '#help-menu'], ['#btn-notif', '#notif-menu'], ['#btn-account', '#account-menu']]
   .map(([b, m]) => ({ btn: $(b), menu: $(m) }))
-  .filter((d) => d.btn);   // chưa đăng nhập thì không có menu tài khoản
+  .filter((d) => d.btn);   // chưa đăng nhập thì không có menu tài khoản, chuông thông báo
+paintNotifs();
+// Màn hẹp: bảng thông báo cố định theo màn hình, mở ngay dưới nút chuông (header có thể xuống 2 dòng)
+$('#btn-notif')?.addEventListener('click', (e) => {
+  $('#notif-menu').style.setProperty('--notif-top', `${Math.round(e.currentTarget.getBoundingClientRect().bottom + 6)}px`);
+});
+// Bấm 1 thông báo: đánh dấu đã đọc rồi đi theo link · "Đánh dấu đã đọc hết": vẽ lại, giữ menu mở
+$('#notif-menu')?.addEventListener('click', (e) => {
+  const read = notifRead();
+  const a = e.target.closest('[data-notif]');
+  if (a) { read.add(a.dataset.notif); saveNotifRead(read); return; }
+  if (e.target.closest('[data-notif-all]')) {
+    notifList().forEach((n) => read.add(n.id));
+    saveNotifRead(read);
+    paintNotifs();
+    $('#notif-menu .notif-head h2').setAttribute('tabindex', '-1');
+    $('#notif-menu .notif-head h2').focus();   // nút vừa bấm bị khóa → đưa con trỏ về tiêu đề, không rơi khỏi menu
+    showToast('Đã đánh dấu đã đọc tất cả thông báo.');
+  }
+});
 function closeDropdowns() {
   dropdowns.forEach(({ btn, menu }) => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
 }

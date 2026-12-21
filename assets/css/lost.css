@@ -158,7 +158,7 @@
 }
 @media (max-width: 1280px) { .lgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 1024px) {
-  .lost-layout, .report-layout, .detail-layout { grid-template-columns: 1fr; }
+  .lost-layout, .report-layout, .detail-layout { grid-template-columns: minmax(0, 1fr); }   /* minmax(0,…): con rộng (bảng giá, hàng nút) không đẩy cột tràn màn hình */
   .lost-side, .report-aside { position: static; }
   .detail { grid-template-columns: 1fr; }
   .lgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

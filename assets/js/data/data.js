@@ -54,7 +54,7 @@ const MEGA_MENUS = {
     type: 'cards',
     cards: [
       { title: 'Nhận nuôi', desc: 'Thú cưng đang cần chủ mới quanh bạn.', cta: 'Tìm bé', href: 'adopt.html' },
-      { title: 'Thất lạc & tìm thấy', desc: 'Báo mất hoặc báo tìm thấy, kèm vị trí.', cta: 'Xem tin', href: 'lost.html' },
+      { title: 'Thất lạc & tìm thấy', desc: 'Báo mất, báo tìm thấy và thông báo thả rông của phường, xã.', cta: 'Xem tin', href: 'lost.html' },
       { title: 'Chiến dịch cộng đồng', desc: 'Cùng chung tay vì quyền lợi động vật.', cta: 'Tham gia' },
       { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ', href: 'ambassadors.html' }
     ],
@@ -229,13 +229,6 @@ const SERVICE_GUIDE = {
   }
 };
 
-/* ---------- Thú cưng thất lạc (chưa có dữ liệu thật) ---------- */
-const LOST_PETS = [
-  { name: null, kind: null, place: null, time: null },
-  { name: null, kind: null, place: null, time: null },
-  { name: null, kind: null, place: null, time: null }
-];
-
 /* ---------- Bài viết (lấy từ trang chủ mypet.com.vn) ----------
    Trang chủ hiện 4 bài này; trang Kiến thức dùng chung (knowledge-data.js nối thêm bài mẫu).
    id        số trên link: article.html?id=1
@@ -265,13 +258,13 @@ const POSTS = [
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID) */
 const ACCOUNT_PETS = [
   { id: 'milo', name: 'Milo', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
-    weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '', microchip: '', health: '',
+    weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '2024-09-14', microchip: '', health: '',
     bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
   { id: 'mochi', name: 'Mochi', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
-    weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '', microchip: '', health: '',
+    weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '2025-11-28', microchip: '', health: '',
     bg: '#E6EEF8', petId: null },
   { id: 'bong', name: 'Bông', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
-    weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '', microchip: '', health: '',
+    weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '2026-04-12', microchip: '', health: '',
     bg: '#FBE7E1', petId: null }
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
@@ -306,7 +299,10 @@ function applyPetEdit(p, ed) {
   p.weight = `${String(p.weightKg).replace('.', ',')} kg`;
   if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; } else [p.age, p.ageMonths] = p.ageSample;   // xóa ngày sinh → về tuổi mẫu
 }
-ACCOUNT_PETS.forEach((p) => { p.ageSample = [p.age, p.ageMonths]; });
+ACCOUNT_PETS.forEach((p) => {
+  p.ageSample = [p.age, p.ageMonths];
+  if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; }   // có ngày sinh mẫu → tuổi tính theo hôm nay
+});
 (function loadPetEdits() {
   let saved;
   try { saved = JSON.parse(localStorage.getItem(PET_EDITS_KEY)); } catch (e) { saved = null; }

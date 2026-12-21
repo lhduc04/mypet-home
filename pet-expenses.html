@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi phí nuôi thú cưng – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="profile">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Chi phí nuôi: mọi bé của tài khoản (ACCOUNT_PETS), xem theo tháng / toàn bộ, lọc theo bé.
+     ?pet=milo chọn sẵn bé · ?thang=2026-12 chọn sẵn tháng · ?them=1 mở luôn hộp Thêm khoản chi.
+     Dữ liệu: pet-care-data.js mục 3 (khoản mẫu + khoản tự ghi trong mypet_expenses). Tương tác: assets/js/pages/pet-expenses.js.
+     CSS: profile.css mục "Chi phí nuôi". -->
+<main id="main" class="container page-main" data-profile="expenses">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Chi phí nuôi</span></nav>
+
+  <div class="ex-head">
+    <div>
+      <h1 class="page-title">Chi phí nuôi thú cưng</h1>
+      <p class="muted">Ghi lại các khoản chi để biết mỗi tháng tốn bao nhiêu, cho bé nào và vào việc gì.</p>
+    </div>
+    <button type="button" class="btn btn--primary" id="ex-add">+ Thêm khoản chi</button>
+  </div>
+
+  <div class="panel ex-bar">
+    <div class="ex-months" role="group" aria-label="Chọn tháng">
+      <button type="button" class="ex-months__arrow" id="ex-prev" aria-label="Tháng trước">‹</button>
+      <div class="ex-months__list" id="ex-month-list"></div>
+      <button type="button" class="ex-months__arrow" id="ex-next" aria-label="Tháng sau">›</button>
+    </div>
+    <button type="button" class="chip" id="ex-all" aria-pressed="false">Toàn bộ thời gian</button>
+    <div class="ex-pets" role="group" aria-label="Lọc theo bé" id="ex-pets"></div>
+  </div>
+
+  <div class="ex-grid">
+    <section class="panel ex-card" aria-labelledby="ex-total-label">
+      <p class="ex-total__label" id="ex-total-label">Tổng chi</p>
+      <p class="ex-total"><strong id="ex-total">0 đ</strong></p>
+      <p class="ex-total__delta" id="ex-delta"></p>
+      <h2 class="ex-card__h">Theo hạng mục</h2>
+      <div class="seg-bar ex-seg" id="ex-seg" aria-hidden="true"></div>
+      <ul class="cost-legend ex-legend" id="ex-cats"></ul>
+    </section>
+
+    <section class="panel ex-card" aria-labelledby="h-ex-trend">
+      <div class="ex-card__head"><h2 class="ex-card__h" id="h-ex-trend">6 tháng gần nhất</h2><span class="muted pp-small">Bấm 1 cột để xem tháng đó</span></div>
+      <div class="ex-trend" id="ex-trend"></div>
+      <p class="ex-tip" id="ex-tip" aria-hidden="true"></p>
+    </section>
+
+    <section class="panel ex-card" aria-labelledby="h-ex-pets" id="ex-bypet-card">
+      <div class="ex-card__head"><h2 class="ex-card__h" id="h-ex-pets">Theo thú cưng</h2><span class="muted pp-small">Đơn vị: đồng</span></div>
+      <ul class="ex-meters" id="ex-bypet"></ul>
+    </section>
+  </div>
+
+  <section class="panel ex-list" aria-labelledby="h-ex-list">
+    <div class="ex-card__head"><h2 class="ex-card__h" id="h-ex-list">Các khoản chi</h2><span class="muted pp-small" id="ex-count"></span></div>
+    <div id="ex-items"></div>
+  </section>
+  <p class="privacy-note"><strong>Bản demo:</strong> khoản có nhãn "Mẫu" là dữ liệu minh họa; khoản bạn tự ghi chỉ lưu trong trình duyệt này. Sửa một khoản mẫu sẽ tạo bản của bạn thay cho khoản đó.</p>
+</main>
+
+<!-- Hộp "Thêm / sửa khoản chi" -->
+<dialog class="pp-dialog pp-dialog--sm" id="ex-dlg" aria-labelledby="ex-dlg-title">
+  <form id="ex-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="ex-dlg-title">Thêm khoản chi</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+    <div class="pp-dialog__body">
+      <div class="pp-f--wide"><label class="field"><span>Số tiền (đồng) <span class="req" aria-hidden="true">*</span></span><input name="amount" inputmode="numeric" autocomplete="off" placeholder="VD: 250.000" aria-describedby="ex-err-amount"></label><p class="f-err" id="ex-err-amount"></p></div>
+      <div class="pp-f--wide"><label class="field"><span>Nội dung <span class="req" aria-hidden="true">*</span></span><input name="title" maxlength="80" autocomplete="off" placeholder="VD: Hạt khô túi 8 kg" aria-describedby="ex-err-title"></label><p class="f-err" id="ex-err-title"></p></div>
+      <div><label class="field"><span>Hạng mục <span class="req" aria-hidden="true">*</span></span><select name="cat" id="ex-cat"></select></label></div>
+      <div><label class="field"><span>Cho bé <span class="req" aria-hidden="true">*</span></span><select name="pet" id="ex-pet"></select></label></div>
+      <div><label class="field"><span>Ngày chi <span class="req" aria-hidden="true">*</span></span><input name="date" type="date" aria-describedby="ex-err-date"></label><p class="f-err" id="ex-err-date"></p></div>
+      <div class="pp-f--wide"><label class="field"><span>Ghi chú <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="2" maxlength="200"></textarea></label></div>
+    </div>
+    <div class="pp-dialog__foot">
+      <button type="button" class="btn btn--sm btn--soft-orange pp-foot-left" id="ex-delete" hidden>Xóa khoản chi</button>
+      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
+      <button type="submit" class="btn btn--primary btn--sm" id="ex-submit">Lưu khoản chi</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/pet-care-data.js"></script>
+<script src="assets/js/pages/pet-expenses.js"></script>
+</body>
+</html>

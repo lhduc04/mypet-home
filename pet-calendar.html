@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch chăm sóc thú cưng – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
+</head>
+<body data-page="profile">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Lịch chăm sóc: mọi bé của tài khoản (ACCOUNT_PETS), xem theo tuần / tháng, lọc theo bé.
+     Gom: việc sắp tới, nhắc nhở, hạn tiêm nhắc lại, đợt thuốc, lần tiêm / khám / xét nghiệm đã làm.
+     ?xem=tuan|thang · ?ngay=2026-12-21 (ngày đang chọn) · ?pet=milo
+     Dữ liệu: careEvents() ở profile.js mục 3b. Tương tác: profile.js mục 7. CSS: profile.css mục "Lịch chăm sóc". -->
+<main id="main" class="container page-main" data-profile="calendar">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Lịch chăm sóc</span></nav>
+
+  <div class="ex-head">
+    <div>
+      <h1 class="page-title">Lịch chăm sóc</h1>
+      <p class="muted">Ngày nào cần tiêm, khám, uống thuốc cho bé nào, và những gì đã làm, trên cùng một lịch.</p>
+    </div>
+  </div>
+
+  <div class="panel ex-bar cal-bar">
+    <div class="cal-view" role="group" aria-label="Kiểu xem">
+      <button type="button" class="chip" data-view="tuan" aria-pressed="false">Tuần</button>
+      <button type="button" class="chip" data-view="thang" aria-pressed="true">Tháng</button>
+    </div>
+    <div class="cal-nav">
+      <button type="button" class="ex-months__arrow" id="cal-prev" aria-label="Tháng trước">‹</button>
+      <h2 class="cal-nav__label" id="cal-label" aria-live="polite">Tháng 12/2026</h2>
+      <button type="button" class="ex-months__arrow" id="cal-next" aria-label="Tháng sau">›</button>
+      <button type="button" class="chip" id="cal-today">Hôm nay</button>
+    </div>
+    <div class="ex-pets" role="group" aria-label="Lọc theo bé" id="cal-pets"></div>
+  </div>
+
+  <div class="cal-layout">
+    <section class="panel cal-main" aria-labelledby="cal-label">
+      <div class="cal-dow" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
+      <!-- Mỗi ngày là 1 nút: bấm để xem việc trong ngày. Phím mũi tên ← → ↑ ↓ chuyển ngày. -->
+      <div class="cal-grid" id="cal-grid"></div>
+      <ul class="cal-legend" aria-label="Chú thích">
+        <li><i class="cal-key cal-key--todo" aria-hidden="true"></i>Cần làm</li>
+        <li><i class="cal-key cal-key--late" aria-hidden="true"></i>Quá hạn</li>
+        <li><i class="cal-key cal-key--done" aria-hidden="true"></i>Đã làm</li>
+      </ul>
+    </section>
+
+    <section class="panel cal-agenda" aria-labelledby="cal-day-h">
+      <div class="ex-card__head"><h2 class="ex-card__h" id="cal-day-h">Hôm nay</h2><span class="muted pp-small" id="cal-day-n"></span></div>
+      <ul class="todo__list cal-list" id="cal-day"></ul>
+      <div class="ex-card__head cal-agenda__more"><h2 class="ex-card__h" id="cal-rest-h">Sắp tới trong tháng</h2></div>
+      <ul class="todo__list cal-list" id="cal-rest"></ul>
+    </section>
+  </div>
+  <p class="privacy-note"><strong>Bản demo:</strong> việc gợi ý, mũi tiêm và lần khám mẫu là dữ liệu minh họa. Nhắc nhở, bản ghi bạn tự thêm ở hồ sơ từng bé chỉ lưu trong trình duyệt này và hiện ở đây.</p>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/pet-care-data.js"></script>
+<script src="assets/js/pages/profile.js"></script>
+</body>
+</html>

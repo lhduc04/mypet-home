@@ -10,6 +10,7 @@
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/lost-tabs.css">
 </head>
 <body data-page="lost">
 
@@ -41,7 +42,19 @@
   <div class="container lost-layout" id="lost-page">
     <section class="lost-main" aria-labelledby="h-posts">
       <h2 class="visually-hidden" id="h-posts">Danh sách tin</h2>
-      <div class="panel lfilter">
+      <!-- 3 tab, mở thẳng bằng ?tab=tha-rong | cua-toi (mặc định: Thất lạc). JS: lost.js mục 2 -->
+      <div class="ltabs" role="tablist" aria-label="Loại tin" id="lost-tabs">
+        <button type="button" role="tab" class="ltab" id="tab-that-lac" data-tab="that-lac" aria-controls="lost-panel" aria-selected="true">Thất lạc <span class="ltab__n" id="n-that-lac"></span></button>
+        <button type="button" role="tab" class="ltab" id="tab-tha-rong" data-tab="tha-rong" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Thả rông <span class="ltab__n" id="n-tha-rong"></span></button>
+        <button type="button" role="tab" class="ltab" id="tab-cua-toi" data-tab="cua-toi" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Tin của tôi <span class="ltab__n" id="n-cua-toi"></span></button>
+      </div>
+      <div class="lost-panel" id="lost-panel" role="tabpanel" aria-labelledby="tab-that-lac">
+      <div class="stray-intro" id="stray-intro" hidden>
+        <span class="gov-tag"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-shield"/></svg> Thông báo chính quyền</span>
+        <p>Thú nuôi bị thả rông nơi công cộng được đơn vị tiếp nhận (UBND phường, xã) bắt giữ và lưu giữ có thời hạn. Nếu thấy bé của bạn, hãy <strong>gửi đơn nhận lại trước hạn</strong> và mang giấy tờ chứng minh khi đến nhận.</p>
+        <p class="muted">Bản demo: các thông báo dưới đây là dữ liệu mẫu, không phải thông báo thật của cơ quan nhà nước. Phí lưu giữ và thủ tục theo quy định của từng địa phương.</p>
+      </div>
+      <div class="panel lfilter" id="lost-filter">
         <div class="lfilter__row">
           <label class="field field--inline">Loài<select id="f-species"><option value="all">Tất cả</option><option value="cho">Chó</option><option value="meo">Mèo</option><option value="khac">Khác</option></select></label>
           <label class="field field--inline">Khu vực<select id="f-area"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
@@ -60,6 +73,8 @@
       <div class="lmap" id="lost-map" hidden>
         <span class="lmap__label">Bản đồ minh họa · bản thật dùng Google Maps hoặc Leaflet</span>
         <div id="lost-pins"></div>
+      </div>
+      <div class="my-lost" id="my-lost" hidden></div>
       </div>
     </section>
 

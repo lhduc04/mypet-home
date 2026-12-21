@@ -133,6 +133,17 @@ html[data-theme="dark"] .cert {
 .amb-form__group { border: 0; margin: 0; padding: 0; min-width: 0; }
 .amb-form__group legend { padding: 0; margin-bottom: 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .amb-form__options { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+/* Thẻ chọn "Nhóm đại sứ" (2 cột, điện thoại 1 cột): tên nhóm + 1 dòng mô tả */
+.amb-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.amb-group { position: relative; display: flex; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 12px; cursor: pointer; background: var(--surface); }
+.amb-group input { position: absolute; opacity: 0; }
+.amb-group span { display: flex; flex-direction: column; gap: 2px; }
+.amb-group strong { color: var(--navy); font-size: calc(14.5px * var(--fs)); }
+.amb-group em { font-style: normal; font-size: calc(13px * var(--fs)); color: var(--muted); line-height: 1.45; }
+.amb-group:hover { border-color: var(--green-dark); }
+.amb-group:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
+.amb-group:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
+@media (max-width: 600px) { .amb-groups { grid-template-columns: 1fr; } }
 .amb-form .btn { align-self: flex-start; }
 .amb-done h3 { font-size: calc(22px * var(--fs)); }
 

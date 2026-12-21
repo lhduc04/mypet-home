@@ -594,12 +594,10 @@ if ($('[data-vets="booking"]')) {
   }
 
   /* 4d. Bước 4: điền sẵn họ tên, SĐT từ hồ sơ người nuôi (lưu ở trang Tài khoản › Thông tin cá nhân) */
-  try {
-    const owner = JSON.parse(localStorage.getItem('mypet_owner')) || {};
-    if (owner.ownerName) f.fullName.value = owner.ownerName;
-    if (owner.ownerPhone) f.phone.value = owner.ownerPhone;
-    $('#vb-prefill').hidden = !(owner.ownerName || owner.ownerPhone);
-  } catch (e) { /* không đọc được: để trống */ }
+  const owner = Account.get();   // layout.js: tự bỏ qua dữ liệu hỏng / trình duyệt chặn lưu
+  if (owner.ownerName) f.fullName.value = owner.ownerName;
+  if (owner.ownerPhone) f.phone.value = owner.ownerPhone;
+  $('#vb-prefill').hidden = !(owner.ownerName || owner.ownerPhone);
 
   /* 4e. Kiểm tra từng bước – báo lỗi đỏ ngay dưới ô, ô đúng giữ nguyên */
   const ERR = { clinic: 'err-clinic', services: 'err-services', pet: 'err-pet', petName: 'err-petName', date: 'err-date', slot: 'err-slot', fullName: 'err-fullName', phone: 'err-phone' };
@@ -683,13 +681,13 @@ if ($('[data-vets="booking"]')) {
   }
   function preview() {
     const s = summary();
-    $('#pv-clinic').textContent = s.clinic ? s.clinic.name : '[Chưa chọn cơ sở]';
+    $('#pv-clinic').textContent = s.clinic ? s.clinic.name : 'Chưa chọn cơ sở (bước 1)';
     $('#pv-address').textContent = s.clinic ? s.clinic.address : '';
-    $('#pv-services').textContent = s.services.join(', ') || '[Dịch vụ]';
-    $('#pv-est').textContent = s.estimate || '[Tạm tính]';
-    $('#pv-pet').textContent = s.pet || '[Thú cưng]';
-    $('#pv-time').textContent = s.time || '[Ngày, giờ]';
-    $('#pv-contact').textContent = s.contact || '[Họ tên, số điện thoại]';
+    $('#pv-services').textContent = s.services.join(', ') || 'Chưa chọn (bước 1)';
+    $('#pv-est').textContent = s.estimate || 'Tính khi chọn dịch vụ';
+    $('#pv-pet').textContent = s.pet || 'Chưa chọn (bước 2)';
+    $('#pv-time').textContent = s.time || 'Chưa chọn (bước 3)';
+    $('#pv-contact').textContent = s.contact || 'Chưa nhập (bước 4)';
     $('#vb-note-count').textContent = `${f.note.value.length} / 500`;
   }
 

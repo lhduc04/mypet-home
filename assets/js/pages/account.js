@@ -1,12 +1,12 @@
 /* =========================================================
    TÀI KHOẢN – account.html: mục "Thông tin cá nhân" + "Thành viên & quyền" (?muc=thanh-vien)
-   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Cài đặt chung" (?muc=cai-dat-chung)
+   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Tin thất lạc của tôi" (?muc=tin-that-lac) + "Cài đặt chung" (?muc=cai-dat-chung)
    Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
-   → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi).
+   → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost).
    Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
    form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
    Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
-   1. Tiện ích          4. Các ô có nút Sửa             7. Chọn mục (?muc=…) + Đơn nhận nuôi
+   1. Tiện ích          4. Các ô có nút Sửa             7. Chọn mục (?muc=…) + Đơn nhận nuôi + Tin thất lạc
    2. Chưa đăng nhập    5. Đổi số điện thoại (mã OTP)   8. Cài đặt chung (giao diện)
    3. Ảnh đại diện      6. Quét QR PetID                9. Thành viên & quyền
    ========================================================= */
@@ -290,8 +290,8 @@ if (!Account.loggedIn()) {
     const area = [d.ownerWard, d.ownerProvince].filter(Boolean).join(', ');
     $('#qr-preview').innerHTML = [
       'Tên, ảnh và ghi chú của bé',
-      `Chủ nuôi: <strong>${name ? esc(name) : '[tên của bạn]'}</strong>`,
-      s.qrShowArea ? `Khu vực: <strong>${area ? esc(area) : '[chưa có địa chỉ]'}</strong>` : '',
+      `Chủ nuôi: <strong>${name ? esc(name) : 'chưa nhập tên'}</strong>`,
+      s.qrShowArea ? `Khu vực: <strong>${area ? esc(area) : 'chưa có địa chỉ'}</strong>` : '',
       s.qrShowPhone
         ? `Điện thoại: <strong>${d.ownerPhone ? esc(d.ownerPhone) : '[chưa có số]'}</strong>`
         : 'Nút <strong>Báo cho chủ nuôi</strong> (số điện thoại của bạn được ẩn)'
@@ -309,11 +309,11 @@ if (!Account.loggedIn()) {
   paintMe();
   paintQr();
 
-  /* ---------- 7. CHỌN MỤC (?muc=…) + ĐƠN NHẬN NUÔI ----------
+  /* ---------- 7. CHỌN MỤC (?muc=…) + ĐƠN NHẬN NUÔI + TIN THẤT LẠC CỦA TÔI ----------
      account.html → Thông tin cá nhân · account.html?muc=don-nhan-nuoi → Đơn nhận nuôi.
      Mỗi mục là 1 khối <div class="acc-main" data-muc="…"> trong account.html; muốn thêm mục: thêm khối + 1 dòng vào MUC.
      Đơn được nộp ở adopt-apply.html, lưu bằng AdoptApps (adopt-data.js). BACKEND: GET /api/me/adoption-applications */
-  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'cai-dat-chung': 'Cài đặt chung' };
+  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
   const mucQS = new URLSearchParams(location.search).get('muc');
   const muc = MUC[mucQS] ? mucQS : '';
   $$('[data-muc]').forEach((box) => { box.hidden = box.dataset.muc !== muc; });
@@ -395,6 +395,12 @@ if (!Account.loggedIn()) {
     }
   });
   if (muc === 'don-nhan-nuoi') paintApps();
+
+  // Tin thất lạc của tôi (?muc=tin-that-lac): cùng danh sách với tab "Tin của tôi" ở lost.html (lost-data.js mục 4)
+  const myLostBox = $('#acc-my-lost');
+  const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
+  bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
+  if (muc === 'tin-that-lac') paintMyLost();
 
   /* ---------- 8. CÀI ĐẶT CHUNG (?muc=cai-dat-chung) ----------
      8a. Giao diện: Chế độ màu, Màu chủ đạo, Cỡ chữ (chọn 1, nút đang chọn có aria-pressed="true"), Giảm chuyển động.

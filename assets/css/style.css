@@ -347,6 +347,25 @@ p { margin: 0; }
 /* Menu tài khoản (khi đã đăng nhập): ảnh/chữ cái đầu + tên, SĐT; nút Đăng xuất trông như 1 dòng link */
 .dropdown__item { padding: 10px 8px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-weight: 600; text-align: left; }
 .dropdown__item:hover { background: var(--bg); }
+/* Chuông thông báo (đã đăng nhập): số chưa đọc ở góc · bảng thông báo nhóm "Lịch chăm sóc sắp tới" / "Cập nhật MyPet" */
+.header-link--icon { position: relative; width: 48px; padding: 0; justify-content: center; }
+.notif-badge { position: absolute; top: 6px; right: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; border: 2px solid var(--surface); background: var(--orange-solid); color: var(--white); font-size: calc(11px * var(--fs)); font-weight: 800; line-height: 14px; text-align: center; }
+.dropdown__menu.notif-menu { width: 380px; max-height: min(560px, calc(100vh - 120px)); padding: 0; overflow: hidden; }
+.notif-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 14px 16px 10px; border-bottom: 1px solid var(--line); }
+.notif-head h2 { font-size: calc(17px * var(--fs)); color: var(--navy); outline: none; }
+.notif-head__all { padding: 4px 0; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; }
+.notif-head__all:disabled { color: var(--muted); cursor: default; }
+.notif-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 8px 8px; }
+.notif-group h3 { padding: 12px 8px 4px; font-size: calc(12px * var(--fs)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+.dropdown__menu .notif-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 8px; font-weight: 400; }
+.notif-item__icon { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--bg); color: var(--text-2); }
+.notif-item.is-unread .notif-item__icon { background: var(--mint); color: var(--green-dark); }
+.notif-item__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: calc(13px * var(--fs)); color: var(--text-2); }
+.notif-item__text strong { font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--text); }
+.notif-item.is-unread .notif-item__text strong { font-weight: 800; color: var(--navy); }
+.notif-item__text time { font-size: calc(12px * var(--fs)); color: var(--muted); }
+.notif-item__dot { flex: none; width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; background: var(--orange-solid); }
+.dropdown__menu .notif-foot { padding: 12px 16px; border-top: 1px solid var(--line); border-radius: 0; text-align: center; color: var(--green-dark); font-weight: 700; }
 .header-link--account .icon--xs { transition: transform .2s; }
 .header-link--account[aria-expanded="true"] .icon--xs { transform: rotate(180deg); }
 .avatar-me { flex: none; width: 32px; height: 32px; border-radius: 50%; overflow: hidden; background: var(--mint); color: var(--green-darker); display: grid; place-items: center; font-size: calc(14px * var(--fs)); font-weight: 800; }
@@ -642,11 +661,12 @@ legend.filter-group__title { margin-bottom: 8px; }
 .lost__intro { flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .lost__intro p { font-size: calc(15px * var(--fs)); color: var(--text-2); }
 .lost__list { flex: 3 1 600px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.lost-card { background: var(--surface); border: 1px solid var(--orange-line); border-radius: 18px; overflow: hidden; }
+.lost-card { background: var(--surface); border: 1px solid var(--orange-line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
 .lost-card__img { height: 140px; background: var(--ph-warm); display: grid; place-items: center; color: var(--ph-warm-text); font-size: calc(13px * var(--fs)); }
-.lost-card__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.lost-card__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .lost-card__name { font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--navy); }
-.lost-card .btn { margin-top: 6px; height: 40px; border: 1.5px solid var(--orange); color: var(--orange-text); background: var(--surface); }
+.lost-card__body .muted { margin-bottom: 6px; }
+.lost-card .btn { margin-top: auto; height: 40px; border: 1.5px solid var(--orange); color: var(--orange-text); background: var(--surface); }   /* tên dài 2 dòng vẫn giữ nút ở đáy thẻ: 3 nút thẳng hàng */
 
 /* Hồ sơ thú cưng */
 .profile-cta { background: var(--mint); margin-top: 56px; padding: 64px 0; }
@@ -739,13 +759,24 @@ legend.filter-group__title { margin-bottom: 8px; }
   .hero__content h1, .hero__title { font-size: calc(32px * var(--fs)); }
   .hero__title--long { font-size: calc(28px * var(--fs)); }
 }
+@media (max-width: 400px) {   /* màn rất hẹp (360px): bỏ icon của nút Đăng ký PetID để logo + 3 nút vẫn 1 dòng */
+  .header-top { column-gap: 8px; }
+  .header-cta .icon { display: none; }
+}
 @media (max-width: 600px) {
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }
   .header-actions .dropdown--help, .account-text { display: none; }
+  /* Thêm chuông mà header vẫn 1 dòng: chuông, nút tài khoản hẹp lại (bỏ mũi tên nhỏ) */
+  .header-actions { gap: 2px; }
+  .header-link--icon { width: 40px; }
+  .header-link--account { padding: 0 6px; }
+  .header-link--account .icon--xs { display: none; }
+  .dropdown--notif { position: static; }   /* bảng thông báo bám theo header, rộng gần hết màn hình */
+  .dropdown__menu.notif-menu { position: fixed; top: var(--notif-top, 64px); left: 12px; right: 12px; width: auto; max-height: calc(100vh - var(--notif-top, 64px) - 12px); }
   .logo__icon { width: 30px; height: 30px; }
   .logo__name { font-size: calc(22px * var(--fs)); }
-  .header-actions .btn--primary { padding: 0 14px; }
+  .header-actions .btn--primary { padding: 0 12px; }
   .mega__cols, .mega__cards { grid-template-columns: 1fr; }
   .section-title { font-size: calc(24px * var(--fs)); }
   .section-title--lg { font-size: calc(28px * var(--fs)); }

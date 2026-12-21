@@ -42,7 +42,7 @@
       <fieldset class="rstep">
         <legend>Thông tin bé</legend>
         <div class="field"><span id="sp-label">Loài</span></div>
-        <div class="sp-grid" role="radiogroup" aria-labelledby="sp-label"><label class="sp-card"><input type="radio" name="species" value="cho" data-hint="VD: Poodle, Phốc sóc, chó ta…" data-bg="#F4E3C8"><span class="sp-card__dot" style="background:#F4E3C8">CHÓ</span>Chó</label><label class="sp-card"><input type="radio" name="species" value="meo" data-hint="VD: Anh lông ngắn, mèo ta…" data-bg="#E6EEF8" checked><span class="sp-card__dot" style="background:#E6EEF8">MÈO</span>Mèo</label><label class="sp-card"><input type="radio" name="species" value="chim" data-hint="VD: Vẹt, chào mào…" data-bg="#FFF3D6"><span class="sp-card__dot" style="background:#FFF3D6">CHIM</span>Chim</label><label class="sp-card"><input type="radio" name="species" value="tho" data-hint="VD: Thỏ Hà Lan…" data-bg="#FBE7E1"><span class="sp-card__dot" style="background:#FBE7E1">THỎ</span>Thỏ</label><label class="sp-card"><input type="radio" name="species" value="ca" data-hint="VD: Cá vàng, cá betta…" data-bg="#E3F0F1"><span class="sp-card__dot" style="background:#E3F0F1">CÁ</span>Cá cảnh</label><label class="sp-card"><input type="radio" name="species" value="bosat" data-hint="" data-bg="#EAF5E4"><span class="sp-card__dot" style="background:#EAF5E4">BÒ SÁT</span>Bò sát</label><label class="sp-card"><input type="radio" name="species" value="khac" data-hint="" data-bg="#EDE6F5"><span class="sp-card__dot" style="background:#EDE6F5">?</span>Khác</label></div>
+        <div class="sp-grid" role="radiogroup" aria-labelledby="sp-label"><label class="sp-card"><input type="radio" name="species" value="cho" data-hint="VD: Poodle, Phốc sóc, chó ta…" data-bg="#F4E3C8"><span class="sp-card__dot" style="background:#F4E3C8">CHÓ</span>Chó</label><label class="sp-card"><input type="radio" name="species" value="meo" data-hint="VD: Anh lông ngắn, mèo ta…" data-bg="#E6EEF8" checked><span class="sp-card__dot" style="background:#E6EEF8">MÈO</span>Mèo</label><label class="sp-card"><input type="radio" name="species" value="chim" data-hint="VD: Vẹt, chào mào…" data-bg="#FFF3D6"><span class="sp-card__dot" style="background:#FFF3D6">CHIM</span>Chim</label><label class="sp-card"><input type="radio" name="species" value="tho" data-hint="VD: Thỏ Hà Lan…" data-bg="#FBE7E1"><span class="sp-card__dot" style="background:#FBE7E1">THỎ</span>Thỏ</label><label class="sp-card"><input type="radio" name="species" value="ca" data-hint="VD: Cá vàng, cá betta…" data-bg="#E3F0F1"><span class="sp-card__dot" style="background:#E3F0F1">CÁ</span>Cá cảnh</label><label class="sp-card"><input type="radio" name="species" value="hamster" data-hint="VD: Hamster Bear, Winter White…" data-bg="#F6EBD9"><span class="sp-card__dot" style="background:#F6EBD9">HAM</span>Hamster</label><label class="sp-card"><input type="radio" name="species" value="bou" data-hint="VD: American, Abyssinian…" data-bg="#F3E3D3"><span class="sp-card__dot" style="background:#F3E3D3">BỌ Ú</span>Bọ ú</label><label class="sp-card"><input type="radio" name="species" value="bosat" data-hint="" data-bg="#EAF5E4"><span class="sp-card__dot" style="background:#EAF5E4">BÒ SÁT</span>Bò sát</label><label class="sp-card"><input type="radio" name="species" value="khac" data-hint="" data-bg="#EDE6F5"><span class="sp-card__dot" style="background:#EDE6F5">?</span>Khác</label></div>
         <div class="stack" id="wild-box" hidden>
           <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
           <div class="legal-box" role="note"><strong>Lưu ý pháp lý:</strong> một số loài động vật hoang dã thuộc danh mục nguy cấp, quý, hiếm được pháp luật bảo vệ; nuôi các loài này cần giấy tờ nguồn gốc hoặc giấy phép. MyPet sẽ đối chiếu tên loài bạn nhập và nhắc nếu loài cần giấy phép.</div>
@@ -50,10 +50,16 @@
         <label class="avatar-up" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh đại diện</span></label>
         <div class="grid-2">
           <label class="field">Tên bé<input name="petName" required placeholder="VD: Bông"></label>
-          <label class="field" id="breed-field">Giống
-            <input name="breed" id="breed-input" placeholder="VD: Anh lông ngắn, mèo ta…">
-            <span class="muted">Không rõ thì để trống hoặc ghi "Lai / không rõ".</span>
-          </label>
+          <!-- Ô Giống: gõ để lọc danh sách giống của loài đã chọn (BREEDS ở breed-data.js), hoặc gõ tên giống khác -->
+          <div class="field" id="breed-field">
+            <label for="breed-input">Giống</label>
+            <div class="bp">
+              <input name="breed" id="breed-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="breed-list" aria-describedby="breed-hint" autocomplete="off" placeholder="VD: Anh lông ngắn, mèo ta…">
+              <button type="button" class="bp__toggle" tabindex="-1" aria-label="Mở danh sách giống" data-bp-toggle><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+              <div class="bp__list" id="breed-list" role="listbox" aria-label="Giống" hidden></div>
+            </div>
+            <span class="muted" id="breed-hint">Gõ để tìm (không cần dấu). Không thấy giống của bé thì cứ gõ tên; không rõ thì chọn "Lai" hoặc "Chưa rõ".</span>
+          </div>
           <label class="field">Giới tính
             <select name="gender"><option value="" selected disabled>Chọn giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
           </label>
@@ -100,7 +106,7 @@
 
     <section class="panel report-done" id="report-done" hidden>
       <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
-      <h1 tabindex="-1">Đã tạo hồ sơ cho <span id="done-name">[Tên bé]</span></h1>
+      <h1 tabindex="-1">Đã tạo hồ sơ cho <span id="done-name"></span></h1>
       <p id="done-text"></p>
       <div class="btn-row">
         <a class="btn btn--primary" href="pet-profile.html">Về hồ sơ thú cưng</a>
@@ -111,7 +117,7 @@
     <aside class="report-aside" id="report-aside" aria-label="Xem trước hồ sơ">
       <div class="panel preview">
         <span class="muted"><strong>XEM TRƯỚC HỒ SƠ</strong></span>
-        <div class="pv-pet"><span class="pv-pet__img ph" id="pv-img">Ảnh</span><span><strong id="pv-name">[Tên bé]</strong><span id="pv-info"></span></span></div>
+        <div class="pv-pet"><span class="pv-pet__img ph" id="pv-img">Ảnh</span><span><strong id="pv-name">Chưa đặt tên</strong><span id="pv-info"></span></span></div>
         <div class="pv-id"><span class="pv-id__qr">QR</span><span><strong>MYPET ID</strong><span id="pv-id"></span></span></div>
         <div class="progress"><div class="row-between"><span class="muted">Hồ sơ hoàn thiện</span><strong id="pv-progress">25%</strong></div><span class="progress__bar"><span id="pv-bar" style="width:25%"></span></span></div>
       </div>
@@ -125,6 +131,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
+<script src="assets/js/data/breed-data.js"></script>
 <script src="assets/js/pages/profile.js"></script>
 </body>
 </html>

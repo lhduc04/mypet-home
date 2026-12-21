@@ -28,6 +28,8 @@
       <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span></div>
       <ul class="pp-pets" id="pp-pets"></ul>
       <a class="pp-add" href="add-pet.html"><span aria-hidden="true">+</span> <span class="pp-add__text">Thêm thú cưng</span></a>
+      <a class="pp-list__link" href="pet-calendar.html" id="pp-calendar-link"><span class="pp-list__link-tag" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="pp-list__link-text"><strong>Lịch chăm sóc</strong><em>Tất cả các bé, theo tuần / tháng</em></span></a>
+      <a class="pp-list__link" href="pet-expenses.html" id="pp-expenses-link"><span class="pp-list__link-tag" aria-hidden="true">₫</span><span class="pp-list__link-text"><strong>Chi phí nuôi</strong><em>Tất cả các bé, theo tháng</em></span></a>
     </aside>
 
     <section class="panel pp-main" aria-labelledby="pp-name">
@@ -40,6 +42,7 @@
           <p class="pp-head__id" id="pp-id"></p>
           <div class="pp-actions">
             <button type="button" class="btn btn--navy btn--sm" id="pp-edit-open">Sửa hồ sơ</button>
+            <button type="button" class="btn btn--outline btn--sm pp-btn-icon" id="pp-card-open"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Thẻ PetID &amp; mã QR</button>
             <button type="button" class="btn btn--outline btn--sm" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
             <a class="btn btn--sm btn--soft-orange" href="lost-report.html">Báo mất</a>
             <div class="pp-more">
@@ -57,7 +60,7 @@
         </div>
       </div>
 
-      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sức khỏe &amp; tiêm phòng</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Hồ sơ &amp; giấy tờ</button><button type="button" role="tab" id="t-log" aria-controls="p-log" aria-selected="false" tabindex="-1">Lịch sử</button></div>
+      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Hồ sơ &amp; giấy tờ</button><button type="button" role="tab" id="t-log" aria-controls="p-log" aria-selected="false" tabindex="-1">Lịch sử</button></div>
 
       <!-- Tab 1: Tổng quan -->
       <div class="tab-panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
@@ -70,26 +73,36 @@
           <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
             <div class="todo__head">
               <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+              <button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Tạo nhắc nhở</button>
             </div>
             <ul class="todo__list" id="todo-list"></ul>
+            <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
           </section>
         </div>
-        <section class="pp-card" aria-labelledby="h-pp-quick">
-          <h2 id="h-pp-quick">Làm nhanh</h2>
-          <div class="pp-quick" id="pp-quick"></div>
-        </section>
+        <div class="pp-grid pp-grid--wide-left">
+          <section class="pp-card" aria-labelledby="h-pp-quick">
+            <h2 id="h-pp-quick">Làm nhanh</h2>
+            <div class="pp-quick" id="pp-quick"></div>
+          </section>
+          <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
+            <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="pp-small" href="pet-expenses.html" id="pp-cost-link">Xem chi tiết</a></div>
+            <div id="pp-cost"></div>
+          </section>
+        </div>
       </div>
 
-      <!-- Tab 2: Sức khỏe & tiêm phòng (gộp 3 tab cũ: Tiêm phòng & tẩy giun, Lịch sử khám, Cân nặng) -->
+      <!-- Tab 2: Sổ sức khỏe = lịch chăm sóc sắp tới + lịch sử sức khỏe (Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm, lọc theo loại) + cân nặng -->
       <div class="tab-panel" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
-        <section class="pp-card" aria-labelledby="h-pp-vac">
-          <div class="pp-card__head"><h2 id="h-pp-vac">Tiêm phòng &amp; tẩy giun</h2><button type="button" class="btn btn--outline btn--sm" id="vac-add">+ Thêm mũi</button></div>
-          <p class="muted pp-small">Dấu <span class="ok-mark">✓</span> xanh: do cơ sở thú y xác nhận · còn lại do chủ nuôi tự ghi</p>
-          <div class="table-wrap" id="vac-wrap"><table class="vac-table">
-            <thead><tr><th scope="col">Loại</th><th scope="col">Ngày</th><th scope="col">Hạn nhắc lại</th><th scope="col">Nơi thực hiện</th><th scope="col">Trạng thái</th></tr></thead>
-            <tbody id="vac-body"></tbody>
-          </table></div>
-          <p class="pp-empty" id="vac-empty" hidden>Chưa có mũi tiêm hay lần tẩy giun nào. Bấm <strong>+ Thêm mũi</strong> để ghi lại.</p>
+        <section class="pp-card" aria-labelledby="h-hb-next">
+          <div class="pp-card__head"><h2 id="h-hb-next">Lịch chăm sóc sắp tới</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Tạo nhắc nhở</button></div>
+          <ul class="hb-next" id="hb-next"></ul>
+        </section>
+
+        <section class="pp-card" aria-labelledby="h-hb">
+          <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="hb-add">+ Thêm bản ghi</button></div>
+          <div class="hb-filter" role="group" aria-label="Lọc theo loại" id="hb-filter"></div>
+          <p class="muted pp-small"><span id="hb-count"></span> · Dấu <span class="ok-mark">✓</span> xanh: do cơ sở thú y xác nhận, còn lại do chủ nuôi tự ghi</p>
+          <ol class="hb-list" id="hb-list"></ol>
         </section>
 
         <section class="pp-card weight" aria-labelledby="h-pp-weight">
@@ -107,20 +120,24 @@
             <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
           </form>
         </section>
+      </div>
 
-        <section class="pp-card" aria-labelledby="h-pp-visit">
-          <h2 id="h-pp-visit">Lịch sử khám</h2>
-          <ol class="visit-list" id="visit-list"></ol>
-          <p class="pp-empty" id="visit-empty" hidden>Chưa có lần khám nào. Khi bé khám ở cơ sở có dùng MyPet, phiếu khám sẽ tự hiện ở đây.</p>
+      <!-- Tab 3: Nhật ký (chủ nuôi tự viết: ngày giờ, tiêu đề, ảnh, nội dung) -->
+      <div class="tab-panel" role="tabpanel" id="p-diary" aria-labelledby="t-diary" hidden>
+        <section class="pp-card" aria-labelledby="h-diary">
+          <div class="pp-card__head"><h2 id="h-diary">Nhật ký</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="diary-add">+ Viết nhật ký</button></div>
+          <p class="muted pp-small">Ghi lại khoảnh khắc, thói quen ăn uống, biểu hiện lạ… Chỉ bạn và người cùng chăm xem được.</p>
+          <ol class="diary" id="diary-list"></ol>
         </section>
       </div>
 
-      <!-- Tab 3: Hồ sơ & giấy tờ -->
+      <!-- Tab 4: Hồ sơ & giấy tờ -->
       <div class="tab-panel" role="tabpanel" id="p-docs" aria-labelledby="t-docs" hidden>
         <div class="pp-grid">
           <section class="pp-card" aria-labelledby="h-pp-ident">
             <h2 id="h-pp-ident">Định danh</h2>
             <dl class="info-dl" id="pp-ident"></dl>
+            <button type="button" class="btn btn--outline btn--sm pp-btn-icon pp-btn-tight" data-card-open><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Xem thẻ PetID &amp; mã QR</button>
             <p class="muted pp-small">Người quét QR PetID chỉ thấy tên, loài, giống, màu lông, đặc điểm nhận dạng và phần thông tin chủ nuôi bạn cho phép (<a href="account.html">cài đặt trong Tài khoản</a>). Số microchip và sức khỏe không công khai.</p>
           </section>
           <section class="pp-card" aria-labelledby="h-pp-remind">
@@ -139,7 +156,7 @@
         <p class="privacy-note"><strong>Quyền riêng tư:</strong> hồ sơ sức khỏe chỉ bạn, người cùng chăm và bác sĩ bạn chia sẻ mới xem được. Trang công khai khi quét QR PetID không hiện số điện thoại của bạn nếu bạn không cho phép.</p>
       </div>
 
-      <!-- Tab 4: Lịch sử thay đổi hồ sơ -->
+      <!-- Tab 5: Lịch sử thay đổi hồ sơ -->
       <div class="tab-panel" role="tabpanel" id="p-log" aria-labelledby="t-log" hidden>
         <section class="pp-card" aria-labelledby="h-pp-log">
           <div class="pp-card__head"><h2 id="h-pp-log">Lịch sử hồ sơ</h2><span class="muted pp-small">Mới nhất ở trên</span></div>
@@ -172,22 +189,93 @@
   </form>
 </dialog>
 
-<!-- Hộp "Thêm mũi" (mũi tiêm, tẩy giun, phòng ve rận… do chủ nuôi tự ghi) -->
-<dialog class="pp-dialog pp-dialog--sm" id="pp-vac" aria-labelledby="pp-vac-title">
-  <form id="pp-vac-form" novalidate>
-    <div class="pp-dialog__head"><h2 id="pp-vac-title">Thêm mũi</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+<!-- Hộp "Thêm vào sổ sức khỏe": 4 loại dùng chung 1 form, nhãn / ô hiện theo loại (profile.js mục 4j, REC_FORM).
+     Tiêm chủng lưu vào mypet_pet_records.vaccines như trước; 3 loại còn lại lưu ở mypet_pet_care (pet-care-data.js). -->
+<dialog class="pp-dialog pp-dialog--sm" id="pp-rec" aria-labelledby="pp-rec-title">
+  <form id="pp-rec-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="pp-rec-title">Thêm vào sổ sức khỏe</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
     <div class="pp-dialog__body">
-      <div class="pp-f--wide"><label class="field"><span>Loại <span class="req" aria-hidden="true">*</span></span><input name="name" list="vac-kinds" maxlength="60" autocomplete="off" aria-describedby="pv-err-name"></label><p class="f-err" id="pv-err-name"></p></div>
-      <div><label class="field"><span>Ngày thực hiện <span class="req" aria-hidden="true">*</span></span><input name="date" type="date" aria-describedby="pv-err-date"></label><p class="f-err" id="pv-err-date"></p></div>
-      <div><label class="field"><span>Hạn nhắc lại <span class="muted">(không bắt buộc)</span></span><input name="next" type="date" aria-describedby="pv-err-next"></label><p class="f-err" id="pv-err-next"></p></div>
-      <div class="pp-f--wide"><label class="field"><span>Nơi thực hiện <span class="muted">(không bắt buộc)</span></span><input name="place" maxlength="60" placeholder="VD: Tự làm tại nhà, tên phòng khám"></label></div>
+      <fieldset class="pp-f--wide pp-seg"><legend>Loại bản ghi</legend>
+        <label><input type="radio" name="type" value="tiem" checked><span>Tiêm chủng</span></label>
+        <label><input type="radio" name="type" value="kham"><span>Khám bệnh</span></label>
+        <label><input type="radio" name="type" value="thuoc"><span>Thuốc</span></label>
+        <label><input type="radio" name="type" value="xet-nghiem"><span>Xét nghiệm</span></label>
+      </fieldset>
+      <div class="pp-f--wide"><label class="field"><span><span data-rec-label="name">Loại mũi</span> <span class="req" aria-hidden="true">*</span></span><input name="name" maxlength="80" autocomplete="off" aria-describedby="pr-err-name"></label><p class="f-err" id="pr-err-name"></p></div>
+      <div><label class="field"><span><span data-rec-label="date">Ngày thực hiện</span> <span class="req" aria-hidden="true">*</span></span><input name="date" type="date" aria-describedby="pr-err-date"></label><p class="f-err" id="pr-err-date"></p></div>
+      <div data-rec-for="tiem thuoc"><label class="field"><span><span data-rec-label="next">Hạn nhắc lại</span> <span class="muted">(không bắt buộc)</span></span><input name="next" type="date" aria-describedby="pr-err-next"></label><p class="f-err" id="pr-err-next"></p></div>
+      <div class="pp-f--wide" data-rec-for="thuoc"><label class="field"><span>Liều dùng <span class="muted">(không bắt buộc)</span></span><input name="dose" maxlength="80" placeholder="VD: 1 viên × 2 lần / ngày, sau ăn"></label></div>
+      <div class="pp-f--wide" data-rec-for="tiem kham xet-nghiem"><label class="field"><span>Nơi thực hiện <span class="muted">(không bắt buộc)</span></span><input name="place" maxlength="60" placeholder="VD: Tự làm tại nhà, tên phòng khám"></label></div>
+      <div class="pp-f--wide" data-rec-for="kham thuoc xet-nghiem"><label class="field"><span><span data-rec-label="note">Kết luận, chỉ định</span> <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="3" maxlength="300"></textarea></label></div>
     </div>
     <datalist id="vac-kinds"><option value="Vắc xin dại"></option><option value="Vắc xin phòng nhiều bệnh"></option><option value="Tẩy giun"></option><option value="Phòng ve, rận"></option></datalist>
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
-      <button type="submit" class="btn btn--primary btn--sm">Lưu mũi này</button>
+      <button type="submit" class="btn btn--primary btn--sm">Lưu vào sổ</button>
     </div>
   </form>
+</dialog>
+
+<!-- Hộp "Tạo / sửa nhắc nhở" -->
+<dialog class="pp-dialog pp-dialog--sm" id="pp-remind" aria-labelledby="pp-remind-title">
+  <form id="pp-remind-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="pp-remind-title">Tạo nhắc nhở</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+    <div class="pp-dialog__body">
+      <div class="pp-f--wide"><label class="field"><span>Thời gian nhắc <span class="req" aria-hidden="true">*</span></span><input name="at" type="datetime-local" aria-describedby="pm-err-at"></label><p class="f-err" id="pm-err-at"></p></div>
+      <div class="pp-f--wide"><label class="field"><span>Nhắc việc gì <span class="req" aria-hidden="true">*</span></span><input name="title" maxlength="80" autocomplete="off" list="remind-kinds" placeholder="VD: Cho uống thuốc, mua cát vệ sinh" aria-describedby="pm-err-title"></label><p class="f-err" id="pm-err-title"></p></div>
+      <div class="pp-f--wide"><label class="field"><span>Ghi chú <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="3" maxlength="300"></textarea></label></div>
+      <p class="pp-f--wide note" id="pm-channels"></p>
+    </div>
+    <datalist id="remind-kinds"><option value="Cho uống thuốc"></option><option value="Tẩy giun"></option><option value="Nhỏ thuốc phòng ve, rận"></option><option value="Tắm, cắt móng"></option><option value="Mua thức ăn"></option><option value="Tái khám"></option></datalist>
+    <div class="pp-dialog__foot">
+      <button type="button" class="btn btn--sm btn--soft-orange pp-foot-left" id="pm-delete" hidden>Xóa nhắc nhở</button>
+      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
+      <button type="submit" class="btn btn--primary btn--sm" id="pm-submit">Tạo nhắc nhở</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Hộp "Viết / sửa nhật ký" (ảnh được cắt vuông, thu về 520 × 520 JPEG rồi lưu trong trình duyệt) -->
+<dialog class="pp-dialog pp-dialog--sm" id="pp-diary" aria-labelledby="pp-diary-title">
+  <form id="pp-diary-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="pp-diary-title">Viết nhật ký</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+    <div class="pp-dialog__body">
+      <div class="pp-f--wide"><label class="field"><span>Ngày giờ <span class="req" aria-hidden="true">*</span></span><input name="at" type="datetime-local" aria-describedby="pd-err-at"></label><p class="f-err" id="pd-err-at"></p></div>
+      <div class="pp-f--wide"><label class="field"><span>Tiêu đề <span class="req" aria-hidden="true">*</span></span><input name="title" maxlength="80" autocomplete="off" aria-describedby="pd-err-title"></label><p class="f-err" id="pd-err-title"></p></div>
+      <div class="pp-f--wide">
+        <div class="diary-photo" id="pd-photo">
+          <label class="diary-photo__pick"><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="pd-photo-hint">
+            <span class="diary-photo__thumb" id="pd-thumb" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg></span>
+            <span><strong id="pd-photo-text">Thêm ảnh</strong><em id="pd-photo-hint">Không bắt buộc · ảnh được cắt vuông 520 × 520</em></span>
+          </label>
+          <button type="button" class="btn-link pp-del" id="pd-photo-del" hidden>Bỏ ảnh</button>
+        </div>
+      </div>
+      <div class="pp-f--wide"><label class="field"><span>Nội dung <span class="muted">(không bắt buộc)</span></span><textarea name="body" rows="5" maxlength="2000"></textarea></label></div>
+    </div>
+    <div class="pp-dialog__foot">
+      <button type="button" class="btn btn--sm btn--soft-orange pp-foot-left" id="pd-delete" hidden>Xóa bài</button>
+      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
+      <button type="submit" class="btn btn--primary btn--sm" id="pd-submit">Lưu nhật ký</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Hộp "Thẻ PetID": mặt trước (thông tin công khai) + mặt sau (mã QR mở petid-lookup.html?code=…) -->
+<dialog class="pp-dialog pp-dialog--card" id="pp-petcard" aria-labelledby="pp-petcard-title">
+  <div class="pp-dialog__head"><h2 id="pp-petcard-title">Thẻ PetID</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+  <div class="petcard-wrap">
+    <div class="petcard" id="petcard">
+      <div class="petcard__face petcard__front" id="petcard-front"></div>
+      <div class="petcard__face petcard__back" id="petcard-back"></div>
+    </div>
+    <div class="petcard-actions">
+      <button type="button" class="btn btn--outline btn--sm" id="petcard-flip" aria-pressed="false">Xem mặt sau (mã QR)</button>
+      <button type="button" class="btn btn--outline btn--sm" id="petcard-png">Tải mã QR (PNG)</button>
+      <button type="button" class="btn btn--outline btn--sm" id="petcard-link">Sao chép link tra cứu</button>
+    </div>
+    <p class="note">Người quét chỉ thấy thông tin công khai bạn cho phép (<a href="account.html">cài đặt trong Tài khoản</a>), không thấy số microchip hay hồ sơ sức khỏe. Cần thẻ đeo cổ in sẵn mã? <a href="petshop.html">Mua thẻ đeo QR PetID</a>.</p>
+  </div>
 </dialog>
 
 <div id="site-footer"></div>
@@ -195,6 +283,9 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
+<script src="assets/js/data/pet-care-data.js"></script>
+<!-- Tạo mã QR cho Thẻ PetID (chạy trên trình duyệt). Không tải được thì thẻ chỉ hiện mã chữ. -->
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script src="assets/js/pages/profile.js"></script>
 </body>
 </html>

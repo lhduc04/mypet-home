@@ -1,0 +1,261 @@
+/* =========================================================
+   CHI PHÍ NUÔI THÚ CƯNG – pet-expenses.html
+   Dữ liệu + hàm tính: pet-care-data.js mục 3 (readExpenses, saveExpenses, sumByCat, vnd…).
+   Header/footer, $, $$, esc, showToast lấy từ layout.js. Bé lấy từ ACCOUNT_PETS (data.js).
+   1. Trạng thái + link      3. Vẽ trang                 4. Hộp thêm / sửa khoản chi
+   2. Thanh tháng, lọc bé
+   ========================================================= */
+if ($('[data-profile="expenses"]')) {
+  /* ---------- 1. TRẠNG THÁI (ghi lên link để tải lại / chia sẻ vẫn giữ) ---------- */
+  const CURRENT = monthKey(careDay());
+  const q = new URLSearchParams(location.search);
+  const state = {
+    month: /^\d{4}-\d{2}$/.test(q.get('thang') || '') && q.get('thang') <= CURRENT ? q.get('thang') : CURRENT,
+    all: q.get('thang') === 'tat-ca',
+    pet: accountPet(q.get('pet')) ? q.get('pet') : 'all'
+  };
+  const OLDEST = shiftMonth(CURRENT, -23);   // xem lùi tối đa 2 năm
+  function writeUrl() {
+    const p = new URLSearchParams();
+    if (state.pet !== 'all') p.set('pet', state.pet);
+    if (state.all) p.set('thang', 'tat-ca'); else if (state.month !== CURRENT) p.set('thang', state.month);
+    const s = p.toString();
+    try { history.replaceState(null, '', s ? `?${s}` : location.pathname); } catch (e) { /* file:// có trình duyệt chặn: bỏ qua */ }
+  }
+  const petName = (id) => (accountPet(id) || { name: '?' }).name;
+  const firstChar = (s) => Array.from(s)[0] || '?';
+  const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
+
+  /* ---------- 2. THANH THÁNG + LỌC THEO BÉ ---------- */
+  function paintBar() {
+    // 3 tháng liền nhau, tháng đang chọn ở giữa (tháng này thì ở cuối, không hiện tháng tương lai)
+    const end = state.month === CURRENT ? CURRENT : shiftMonth(state.month, 1);
+    const months = [-2, -1, 0].map((n) => shiftMonth(end, n));
+    $('#ex-month-list').innerHTML = months.map((m) => `
+      <button type="button" class="ex-months__btn" data-month="${m}" aria-pressed="${!state.all && m === state.month}">${monthLabel(m)}</button>`).join('');
+    $('#ex-prev').disabled = state.all || state.month <= OLDEST;
+    $('#ex-next').disabled = state.all || state.month >= CURRENT;
+    $('#ex-month-list').classList.toggle('is-off', state.all);
+    $('#ex-all').setAttribute('aria-pressed', String(state.all));
+    $('#ex-pets').innerHTML = [`<button type="button" class="chip" data-pet="all" aria-pressed="${state.pet === 'all'}">Tất cả bé</button>`]
+      .concat(ACCOUNT_PETS.map((p) => `
+        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${state.pet === p.id}"><span class="ex-dot" style="background:${p.bg}" aria-hidden="true">${esc(firstChar(p.name))}</span>${esc(p.name)}</button>`)).join('');
+  }
+  $('#ex-month-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-month]');
+    if (!b) return;
+    Object.assign(state, { month: b.dataset.month, all: false });
+    update();
+    $(`#ex-month-list [data-month="${state.month}"]`).focus();
+  });
+  $('#ex-prev').addEventListener('click', () => { state.month = shiftMonth(state.month, -1); update(); });
+  $('#ex-next').addEventListener('click', () => { state.month = shiftMonth(state.month, 1); update(); if ($('#ex-next').disabled) $('#ex-prev').focus(); });
+  $('#ex-all').addEventListener('click', () => { state.all = !state.all; update(); });
+  $('#ex-pets').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pet]');
+    if (!b) return;
+    state.pet = b.dataset.pet;
+    update();
+    $(`#ex-pets [data-pet="${state.pet}"]`).focus();
+  });
+
+  /* ---------- 3. VẼ TRANG ---------- */
+  let data = readExpenses();
+  const ofPet = (items) => (state.pet === 'all' ? items : items.filter((x) => x.pet === state.pet));
+  const ofPeriod = (items) => (state.all ? items : items.filter((x) => monthKey(x.date) === state.month));
+
+  function paintSummary(period, petItems) {
+    const total = sumOf(period);
+    const who = state.pet === 'all' ? '' : ` cho ${petName(state.pet)}`;
+    $('#ex-total-label').textContent = state.all ? `Tổng chi toàn bộ thời gian${who}` : `Tổng chi ${monthLabel(state.month, true).toLowerCase()}${who}`;
+    $('#ex-total').textContent = vnd(total);
+    if (state.all) {
+      const months = new Set(petItems.map((x) => monthKey(x.date))).size;
+      $('#ex-delta').textContent = months ? `Trung bình ${vnd(total / months)} / tháng · ${months} tháng có ghi chép` : '';
+    } else {
+      const prev = sumOf(petItems.filter((x) => monthKey(x.date) === shiftMonth(state.month, -1)));
+      const d = prev ? Math.round(((total - prev) / prev) * 100) : null;
+      $('#ex-delta').innerHTML = d === null ? 'Tháng trước chưa có khoản chi để so sánh'
+        : total === prev ? 'Bằng tháng trước'
+        : d === 0 ? `Gần bằng tháng trước (${vnd(prev)})`
+          : `<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${vnd(prev)})`;
+    }
+    const cats = sumByCat(period);
+    $('#ex-seg').innerHTML = cats.map((c) => `<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`).join('');
+    $('#ex-seg').hidden = !cats.length;
+    $('#ex-cats').innerHTML = cats.length ? cats.map((c) => `
+      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><em>${pct(c.total, total)}%</em><strong>${vnd(c.total)}</strong></li>`).join('')
+      : '<li class="pp-empty">Chưa có khoản chi nào trong khoảng này.</li>';
+  }
+
+  // Cột theo tháng: 1 màu, tháng đang xem đậm hơn (các tháng khác là bối cảnh). Số tiền ghi trên cột đang xem;
+  // rê chuột / Tab tới cột khác thì dòng dưới biểu đồ hiện số của cột đó. Mỗi cột là nút bấm có nhãn đọc được.
+  function paintTrend(petItems) {
+    const end = state.all || state.month >= shiftMonth(CURRENT, -5) ? CURRENT : shiftMonth(state.month, 5);
+    const months = [-5, -4, -3, -2, -1, 0].map((n) => shiftMonth(end, n));
+    const sums = months.map((m) => sumOf(petItems.filter((x) => monthKey(x.date) === m)));
+    const max = Math.max(...sums, 1);
+    $('#ex-trend').innerHTML = `<div class="ex-cols">${months.map((m, i) => {
+      const sel = !state.all && m === state.month;
+      return `
+      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${vnd(sums[i])}">
+        <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? vnd(sums[i]).replace(' đ', '') : ''}</span>
+        <span class="ex-col__bar" style="height:${sums[i] ? Math.max(2, Math.round((sums[i] / max) * 100)) : 0}%"></span>
+      </button>`;
+    }).join('')}</div>
+      <div class="ex-cols__labels" aria-hidden="true">${months.map((m) => `<span>${monthLabel(m).replace(/\/\d{4}$/, '')}</span>`).join('')}</div>`;
+    $('#ex-tip').textContent = '';
+  }
+  const showTip = (el) => { $('#ex-tip').textContent = el ? el.getAttribute('aria-label') : ''; };
+  $('#ex-trend').addEventListener('mouseover', (e) => showTip(e.target.closest('[data-col]')));
+  $('#ex-trend').addEventListener('mouseleave', () => showTip(null));
+  $('#ex-trend').addEventListener('focusin', (e) => showTip(e.target.closest('[data-col]')));
+  $('#ex-trend').addEventListener('focusout', () => showTip(null));
+  $('#ex-trend').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-col]');
+    if (!b) return;
+    Object.assign(state, { month: b.dataset.col, all: false });
+    update();
+    $(`#ex-trend [data-col="${state.month}"]`).focus();
+  });
+
+  // Theo thú cưng (chỉ khi xem "Tất cả bé"): mỗi bé 1 dòng tên – thanh – số tiền, lớn nhất trước. Bấm để lọc bé đó.
+  function paintByPet(period) {
+    $('#ex-bypet-card').hidden = state.pet !== 'all';
+    if (state.pet !== 'all') return;
+    const total = sumOf(period);
+    const rows = ACCOUNT_PETS.map((p) => ({ p, sum: sumOf(period.filter((x) => x.pet === p.id)) })).sort((a, b) => b.sum - a.sum);
+    const max = Math.max(...rows.map((r) => r.sum), 1);
+    $('#ex-bypet').innerHTML = rows.map(({ p, sum }) => `
+      <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${vnd(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
+        <span class="ex-dot" style="background:${p.bg}" aria-hidden="true">${esc(firstChar(p.name))}</span>
+        <span class="ex-meter__name">${esc(p.name)}</span>
+        <span class="ex-meter__track" aria-hidden="true"><i style="width:${sum ? Math.max(1, Math.round((sum / max) * 100)) : 0}%"></i></span>
+        <span class="ex-meter__pct">${pct(sum, total)}%</span>
+        <strong>${sum.toLocaleString('vi-VN')}</strong>
+      </button></li>`).join('');
+  }
+  $('#ex-bypet').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pet]');
+    if (!b) return;
+    state.pet = b.dataset.pet;
+    update();
+    $(`#ex-pets [data-pet="${state.pet}"]`).focus();
+  });
+
+  // Danh sách khoản chi: gom theo ngày, mới nhất trước
+  function paintList(period) {
+    const list = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
+    $('#ex-count').textContent = `${list.length} khoản`;
+    if (!list.length) {
+      $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. Bấm <strong>+ Thêm khoản chi</strong> để ghi lại.</p>`;
+      return;
+    }
+    const days = [];
+    list.forEach((x) => { const last = days[days.length - 1]; if (last && last.date === x.date) last.items.push(x); else days.push({ date: x.date, items: [x] }); });
+    $('#ex-items').innerHTML = days.map((d) => `
+      <h3 class="ex-day"><span>${careDate(d.date)}</span>${d.items.length > 1 ? `<span>Cả ngày ${vnd(sumOf(d.items))}</span>` : ''}</h3>
+      <ul class="ex-rows">${d.items.map((x) => `
+        <li class="ex-row">
+          <i class="ex-row__sw" style="background:var(--cat-${catSlot(x.cat)})" aria-hidden="true"></i>
+          <span class="ex-row__text">
+            <strong>${esc(x.title)}${x.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</strong>
+            <span>${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
+          </span>
+          <strong class="ex-row__amount">${vnd(x.amount)}</strong>
+          <button type="button" class="btn-link" data-edit="${esc(x.id)}" aria-label="Sửa khoản: ${esc(x.title)}">Sửa</button>
+        </li>`).join('')}</ul>`).join('');
+  }
+
+  function update() {
+    data = readExpenses();
+    const petItems = ofPet(data.all);
+    const period = ofPeriod(petItems);
+    writeUrl();
+    paintBar();
+    paintSummary(period, petItems);
+    paintTrend(petItems);
+    paintByPet(ofPeriod(data.all));
+    paintList(period);
+  }
+
+  /* ---------- 4. HỘP THÊM / SỬA KHOẢN CHI ---------- */
+  // Khoản mẫu: sửa = ẩn khoản mẫu + tạo khoản của bạn thay thế; xóa = ẩn. BACKEND: POST / PATCH / DELETE /api/me/expenses
+  const dlg = $('#ex-dlg');
+  const F = $('#ex-form').elements;
+  let editing = null;
+  $('#ex-cat').innerHTML = EXPENSE_CATS.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+  $('#ex-pet').innerHTML = ACCOUNT_PETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  const parseAmount = (v) => Number(String(v).replace(/\D/g, '')) || 0;
+  F.amount.addEventListener('input', () => {   // gõ tới đâu thêm dấu chấm tới đó: 250000 → 250.000
+    const n = parseAmount(F.amount.value);
+    F.amount.value = n ? n.toLocaleString('vi-VN') : '';
+  });
+  const RULES = {
+    amount: () => { const n = parseAmount(F.amount.value); return !n ? 'Nhập số tiền, VD: 250.000' : n < 1000 ? 'Số tiền tối thiểu 1.000 đ.' : n > 100000000 ? 'Số tiền tối đa 100.000.000 đ.' : ''; },
+    title: () => (F.title.value.trim() ? '' : 'Nhập nội dung, VD: Hạt khô túi 8 kg.'),
+    date: () => (!F.date.value ? 'Chọn ngày chi.' : F.date.value > careDay() ? 'Ngày chi không được sau hôm nay.' : F.date.value < '2000-01-01' ? 'Ngày chưa đúng, bạn kiểm tra lại năm.' : '')
+  };
+  const setErr = (k, msg) => { $(`#ex-err-${k}`).textContent = msg; F[k].setAttribute('aria-invalid', msg ? 'true' : 'false'); };
+  $('#ex-form').addEventListener('input', (e) => { const k = e.target.name; if (RULES[k] && e.target.getAttribute('aria-invalid') === 'true') setErr(k, RULES[k]()); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target.closest('[data-close]')) dlg.close(); });
+
+  function openForm(item = null) {
+    if (!dlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp thêm khoản chi.'); return; }
+    editing = item;
+    $('#ex-form').reset();
+    $('#ex-dlg-title').textContent = item ? 'Sửa khoản chi' : 'Thêm khoản chi';
+    $('#ex-delete').hidden = !item;
+    F.amount.value = item ? item.amount.toLocaleString('vi-VN') : '';
+    F.title.value = item ? item.title : '';
+    F.cat.value = item ? item.cat : EXPENSE_CATS[0].id;
+    F.pet.value = item ? item.pet : (state.pet !== 'all' ? state.pet : ACCOUNT_PETS[0].id);
+    F.date.value = item ? item.date : careDay();
+    F.date.max = careDay();
+    F.note.value = item ? item.note || '' : '';
+    Object.keys(RULES).forEach((k) => setErr(k, ''));
+    dlg.showModal();
+    F.amount.focus();
+  }
+  function persist(own, hidden, msg) {
+    if (!saveExpenses(own, hidden)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return false; }
+    dlg.close();
+    update();
+    showToast(msg);
+    return true;
+  }
+  $('#ex-add').addEventListener('click', () => openForm());
+  $('#ex-items').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-edit]');
+    if (b) openForm(data.all.find((x) => x.id === b.dataset.edit) || null);
+  });
+  $('#ex-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let first = null;
+    Object.keys(RULES).forEach((k) => { const m = RULES[k](); setErr(k, m); if (m && !first) first = k; });
+    if (first) { F[first].focus(); return; }
+    const item = { pet: F.pet.value, date: F.date.value, cat: F.cat.value, amount: parseAmount(F.amount.value), title: F.title.value.trim(), note: F.note.value.trim() };
+    const own = data.own.slice();
+    const hidden = new Set(data.hidden);
+    const at = editing && !editing.sample ? own.findIndex((x) => x.id === editing.id) : -1;
+    if (at >= 0) own.splice(at, 1, Object.assign({ id: editing.id }, item));
+    else {
+      if (editing) hidden.add(editing.id);
+      own.push(Object.assign({ id: careId('e') }, item));
+    }
+    const moved = !state.all && monthKey(item.date) !== state.month;
+    if (moved) state.month = monthKey(item.date);   // khoản thuộc tháng khác → chuyển sang tháng đó để thấy ngay
+    persist(own, hidden, `${editing ? 'Đã lưu' : 'Đã thêm'} ${vnd(item.amount)} cho ${petName(item.pet)}${moved ? ` · đang xem ${monthLabel(state.month, true).toLowerCase()}` : ''}.`);
+    $('#ex-add').focus();
+  });
+  $('#ex-delete').addEventListener('click', () => {
+    if (!editing || !confirm(`Xóa khoản "${editing.title}" (${vnd(editing.amount)})?`)) return;
+    const hidden = new Set(data.hidden);
+    const own = data.own.filter((x) => x.id !== editing.id);
+    if (editing.sample) hidden.add(editing.id);
+    if (persist(own, hidden, 'Đã xóa khoản chi.')) $('#ex-add').focus();
+  });
+
+  update();
+  if (q.get('them') === '1') openForm();
+}
