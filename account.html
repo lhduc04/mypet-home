@@ -37,7 +37,8 @@
         <!-- data-muc-link = giá trị ?muc=… của mục (account.js mục 7 tô đậm mục đang mở) -->
         <a href="account.html" data-muc-link="" aria-current="page">Thông tin cá nhân</a>
         <a href="#" data-demo="Sổ địa chỉ (nhiều địa chỉ nhận hàng): mục này sẽ làm sau.">Sổ địa chỉ <span class="soon">Sắp có</span></a>
-        <a href="my-pets.html">Thú cưng của tôi</a>
+        <a href="pet-profile.html">Thú cưng của tôi</a>
+        <a href="account.html?muc=thanh-vien" data-muc-link="thanh-vien">Thành viên &amp; quyền</a>
         <a href="account.html?muc=don-nhan-nuoi" data-muc-link="don-nhan-nuoi">Đơn nhận nuôi</a>
         <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau.">Lịch hẹn thú y <span class="soon">Sắp có</span></a>
         <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau.">Đơn hàng Petshop <span class="soon">Sắp có</span></a>
@@ -211,6 +212,70 @@
           <p id="qr-preview"></p>
         </div>
       </section>
+    </div>
+
+    <!-- Mục "Thành viên & quyền" (account.html?muc=thanh-vien): mời người nhà / người trông hộ cùng xem, cập nhật hồ sơ các bé.
+         Quyền theo từng bé: Xem · Thêm · Sửa · Xóa. JS: account.js mục 9 · CSS: account.css mục 9 -->
+    <div class="acc-main" data-muc="thanh-vien" hidden>
+      <div class="acc-head acc-head--row">
+        <div>
+          <h1 class="acc-title" id="mb-title" tabindex="-1">Thành viên &amp; quyền</h1>
+          <p class="muted">Mời người nhà, người trông hộ cùng xem hoặc cập nhật hồ sơ của bé. Bạn chọn quyền riêng cho từng bé.</p>
+        </div>
+        <button type="button" class="btn btn--primary btn--sm" id="mb-invite-open" aria-expanded="false" aria-controls="mb-invite">+ Mời thành viên</button>
+      </div>
+
+      <!-- Mời thành viên: bấm nút "+ Mời thành viên" mới hiện -->
+      <section class="panel acc-card" id="mb-invite" aria-labelledby="h-mb-invite" hidden>
+        <div class="acc-card__head"><h2 id="h-mb-invite">Mời thành viên</h2></div>
+        <p class="acc-card__note">MyPet gửi lời mời qua email. Người được mời cần đăng nhập (hoặc tạo tài khoản) bằng đúng email này để nhận lời.</p>
+        <form class="acc-form" id="mb-invite-form" novalidate>
+          <div class="grid-2">
+            <div class="fld">
+              <label class="field" for="mb-email">Email <span class="req" aria-hidden="true">*</span></label>
+              <input class="inp" id="mb-email" name="email" type="email" autocomplete="off" placeholder="VD: ten@gmail.com" aria-describedby="e-mb-email">
+              <p class="f-err" id="e-mb-email"></p>
+            </div>
+            <div class="fld">
+              <label class="field" for="mb-name">Tên gọi <span class="muted">(không bắt buộc)</span></label>
+              <input class="inp" id="mb-name" name="name" autocomplete="off" placeholder="VD: Chị Hoa, Bố" aria-describedby="e-mb-name">
+              <p class="f-err" id="e-mb-name"></p>
+            </div>
+          </div>
+          <p class="muted">Quyền ban đầu: <strong>chỉ xem</strong> hồ sơ tất cả các bé. Bạn đổi được sau khi mời.</p>
+          <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Gửi lời mời</button><button type="button" class="btn btn--outline btn--sm" id="mb-invite-cancel">Hủy</button></div>
+        </form>
+      </section>
+
+      <section class="panel acc-card" aria-labelledby="h-mb-list">
+        <div class="acc-card__head"><h2 id="h-mb-list" tabindex="-1">Thành viên</h2></div>
+        <ul class="mb-list" id="mb-list"></ul>
+      </section>
+
+      <!-- Bảng quyền của 1 thành viên: hiện khi bấm "Sửa quyền" -->
+      <section class="panel acc-card" id="mb-perm" aria-labelledby="h-mb-perm" hidden>
+        <div class="acc-card__head"><h2 id="h-mb-perm" tabindex="-1">Quyền</h2></div>
+        <p class="acc-card__note">Thêm / Sửa / Xóa cần có quyền Xem. Bỏ Xem thì bé đó không còn được chia sẻ.</p>
+        <div class="mb-presets" role="group" aria-label="Chọn nhanh cho tất cả các bé">
+          <button type="button" class="btn-edit" data-preset="xem">Chỉ xem tất cả</button>
+          <button type="button" class="btn-edit" data-preset="sua">Được sửa tất cả</button>
+          <button type="button" class="btn-edit" data-preset="bo">Bỏ chia sẻ tất cả</button>
+        </div>
+        <div class="table-wrap">
+          <table class="mb-table">
+            <thead><tr><th scope="col">Bé</th><th scope="col">Xem<small>hồ sơ, sổ tiêm</small></th><th scope="col">Thêm<small>mũi tiêm, cân nặng, giấy tờ</small></th><th scope="col">Sửa<small>thông tin đã có</small></th><th scope="col">Xóa<small>bản ghi, giấy tờ</small></th></tr></thead>
+            <tbody id="mb-perm-body"></tbody>
+          </table>
+        </div>
+        <p class="mb-dirty" id="mb-dirty" role="status"></p>
+        <div class="acc-form__btns">
+          <button type="button" class="btn btn--primary btn--sm" id="mb-save">Lưu quyền</button>
+          <button type="button" class="btn btn--outline btn--sm" id="mb-undo">Hoàn tác</button>
+          <button type="button" class="acc-link mb-remove" id="mb-remove">Xóa thành viên</button>
+        </div>
+      </section>
+
+      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Chủ nuôi (bạn) luôn có toàn quyền. Chuyển chủ / tặng, Báo mất và xóa hồ sơ bé chỉ chủ nuôi làm được. Bản demo: lời mời không gửi email thật; bấm "Demo: đã nhận lời" để xem trạng thái sau.</span></p>
     </div>
 
     <!-- Mục "Đơn nhận nuôi" (account.html?muc=don-nhan-nuoi): đơn đã nộp ở adopt-apply.html. JS: account.js mục 7 -->
