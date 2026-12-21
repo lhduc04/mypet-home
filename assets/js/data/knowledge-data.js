@@ -65,7 +65,7 @@ const ARTICLES = POSTS.concat([
   { id: 19, sample: true, title: 'Nuôi bò sát: những điều cần biết trước', species: ['khac'], group: 'bo-sat', topic: 'moi-nuoi', ages: [] }
 ]);
 
-// Thú cưng trong tài khoản (khối "Dành cho bé nhà bạn"). Bản demo dùng hồ sơ mẫu giống my-pets.html.
+// Thú cưng trong tài khoản (khối "Dành cho bé nhà bạn"). Bản demo dùng hồ sơ mẫu giống trang Hồ sơ thú cưng (pet-profile.html).
 // Bản thật: lấy từ tài khoản đang đăng nhập; chưa đăng nhập thì ẩn cả mục (demo: đăng nhập ở login.html hoặc thêm ?dangnhap=1 vào link).
 const KT_MY_PETS = [
   { id: 'milo', name: 'Milo', info: 'Chó · Golden Retriever · 2 tuổi', species: 'cho', age: 'truong-thanh', bg: '#F4E3C8' },

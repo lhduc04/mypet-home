@@ -412,7 +412,7 @@ if ($('[data-vets="booking"]')) {
   let clinic = findClinic(QS.get('id'));
   const clinicFixed = !!clinic;   // đến từ trang chi tiết → cơ sở đã chọn sẵn
 
-  // Thú cưng của tôi – mẫu, trùng với hồ sơ ở my-pets.html. BACKEND: GET /api/me/pets
+  // Thú cưng của tôi – mẫu, trùng với hồ sơ ở pet-profile.html. BACKEND: GET /api/me/pets
   const MY_PETS_SAMPLE = [
     { id: 'milo', name: 'Milo', info: 'Chó · Golden Retriever · 2 tuổi 3 tháng', bg: '#F4E3C8' },
     { id: 'mochi', name: 'Mochi', info: 'Mèo · Anh lông ngắn · 1 tuổi', bg: '#E6EEF8' }

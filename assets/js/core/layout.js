@@ -199,7 +199,7 @@ function accountHeaderHTML() {
           <div class="account-who">${accountWhoHTML(me)}</div>
           <hr>
           <a href="account.html">Hồ sơ của tôi</a>
-          <a href="my-pets.html">Thú cưng của tôi</a>
+          <a href="pet-profile.html">Thú cưng của tôi</a>
           <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau trong trang Tài khoản.">Lịch hẹn thú y</a>
           <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau trong trang Tài khoản.">Đơn hàng Petshop</a>
           <a href="account.html?muc=cai-dat-chung">Cài đặt chung</a>
@@ -312,7 +312,7 @@ const HEADER_HTML = `
     <div class="container main-nav__inner">
       <div class="main-nav__list" id="nav-list"></div>
       <div class="main-nav__quick">
-        <a class="pill pill--green" href="my-pets.html" data-nav="profile">
+        <a class="pill pill--green" href="pet-profile.html" data-nav="profile">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>
           Hồ sơ thú cưng
         </a>
@@ -355,7 +355,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
-      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="#">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
     </nav>
     <form class="newsletter" id="newsletter" novalidate>
       <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>
