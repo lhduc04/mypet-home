@@ -1,5 +1,5 @@
 /* =========================================================
-   HỒ SƠ THÚ CƯNG – pet-profile.html, pet-expenses.html, add-pet.html, pet-transfer.html
+   HỒ SƠ THÚ CƯNG – pet-profile.html, pet-calendar.html, pet-expenses.html, add-pet.html, pet-transfer.html
    + pet-declaration-guide.html (mục cuối file, trang này không cần lost.css)
    Dùng cùng style.css + lost.css (thanh bước, thẻ chọn, công tắc).
    ========================================================= */
@@ -149,6 +149,7 @@
 .pp-card .info-dl { grid-template-columns: 150px minmax(0, 1fr); }
 .pp-card.todo { gap: 6px; }
 .pp-card.todo .todo__head h2 { font-size: calc(17px * var(--fs)); }
+.todo__cal { align-self: flex-start; margin-top: 4px; font-weight: 700; }
 /* Thẻ Việc sắp tới hẹp (container query: đo bề ngang CHÍNH thẻ) → ẩn nhãn loại để dành chỗ cho tên việc */
 .pp-todo { container-type: inline-size; }
 @container (max-width: 400px) {
@@ -344,6 +345,10 @@ html[data-theme="dark"] {
   .pp-list__link-tag { background: transparent; }
   .pp-list__link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
+@media (max-width: 480px) {   /* hàng bé chiếm trọn 1 dòng, 3 nút tròn (+, Lịch, Chi phí) xuống dòng dưới */
+  .pp-list { flex-wrap: wrap; }
+  .pp-pets { flex-basis: 100%; }
+}
 @media (max-width: 600px) {
   .diary-item.has-photo { grid-template-columns: minmax(0, 1fr); }
   .diary-item__photo { height: auto; }
@@ -440,6 +445,65 @@ html[data-theme="dark"] {
   .ex-row__text { flex-basis: calc(100% - 22px); }
   .ex-row__amount { margin-left: 22px; }
   .ex-row .btn-link { margin-left: auto; }
+}
+
+/* ---------- Lịch chăm sóc (pet-calendar.html) ----------
+   Thanh trên dùng lại .ex-bar / .ex-pets của Chi phí. Lịch (trái) + việc của ngày đang chọn (phải).
+   Mỗi ngày là 1 nút .cal-day: số ngày + thẻ việc .cal-chip (màn hẹp: chấm màu .cal-key thay cho thẻ).
+   Trạng thái: cần làm = màu nhãn loại (KIND ở profile.js) · quá hạn = thêm vạch cam bên trái · đã làm = xám. */
+.cal-view { display: flex; gap: 6px; }
+.cal-nav { display: flex; align-items: center; gap: 6px; }
+.cal-nav__label { min-width: 150px; text-align: center; font-size: calc(17px * var(--fs)); color: var(--navy); }
+.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; align-items: start; margin-bottom: 16px; }
+.cal-main { padding: 14px; min-width: 0; }
+.cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-dow span { padding: 4px 6px 8px; font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--muted); }
+.cal-grid--tuan + .cal-legend { margin-top: 10px; }
+.cal-main:has(.cal-grid--tuan) .cal-dow { display: none; }   /* xem tuần: thứ đã ghi trong từng ô */
+.cal-day { min-width: 0; min-height: 108px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.cal-grid--tuan .cal-day { min-height: 280px; }
+.cal-day:hover { border-color: var(--line-2); }
+.cal-day.is-out { background: transparent; opacity: .55; }
+.cal-day[aria-pressed="true"] { border-color: var(--btn); box-shadow: inset 0 0 0 1px var(--btn); opacity: 1; }
+.cal-day__n { display: flex; align-items: center; gap: 6px; font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--navy); }
+.cal-day__n small { font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--muted); }
+.cal-day.is-today .cal-day__n { color: var(--btn); }
+.cal-day.is-today .cal-day__n::after { content: "Hôm nay"; padding: 1px 6px; border-radius: 999px; background: var(--btn); color: var(--white); font-size: calc(10px * var(--fs)); font-weight: 800; }
+.cal-day__chips { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.cal-chip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px 2px 3px; border-radius: 6px; background: var(--k-bg); color: var(--k-fg); font-size: calc(11.5px * var(--fs)); font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-chip i { flex: none; width: 15px; height: 15px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: calc(9px * var(--fs)); font-weight: 800; color: #6B5A2E; }
+.cal-chip--late { box-shadow: inset 3px 0 0 var(--orange-text); padding-left: 6px; }
+.cal-chip--done, .cal-chip--info { background: var(--surface-2); color: var(--text-2); font-weight: 600; }
+.cal-more { padding-left: 4px; font-size: calc(11.5px * var(--fs)); font-weight: 700; color: var(--muted); }
+.cal-day__dots { display: none; gap: 3px; flex-wrap: wrap; }
+.cal-key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.cal-key--todo { background: var(--btn); }
+.cal-key--late { background: var(--orange-text); }
+.cal-key--done { background: var(--muted); opacity: .45; }
+.cal-legend { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: calc(13px * var(--fs)); color: var(--text-2); }
+.cal-legend li { display: flex; align-items: center; gap: 6px; }
+.cal-agenda { padding: 18px; display: flex; flex-direction: column; gap: 4px; min-width: 0; position: sticky; top: 16px; }
+.cal-agenda__more { margin-top: 14px; }
+.cal-list .todo-item:first-child { border-top: 0; }
+.cal-list .pp-empty { padding: 8px 0; }
+
+@media (max-width: 1100px) {
+  .cal-layout { grid-template-columns: minmax(0, 1fr); }
+  .cal-agenda { position: static; }
+}
+@media (max-width: 700px) {   /* màn hẹp: ô ngày chỉ còn số + chấm màu, chi tiết xem ở danh sách bên dưới */
+  .cal-bar .ex-pets { margin-left: 0; }
+  .cal-nav { width: 100%; }
+  .cal-nav__label { flex: 1; min-width: 0; }
+  .cal-main { padding: 10px 8px; }
+  .cal-dow, .cal-grid { gap: 2px; }
+  .cal-dow span { padding: 2px 0 6px; text-align: center; }
+  .cal-day, .cal-grid--tuan .cal-day { min-height: 54px; padding: 6px 2px; align-items: center; }
+  .cal-day__n { flex-direction: column; gap: 0; }
+  .cal-day.is-today .cal-day__n::after { content: none; }
+  .cal-day.is-today .cal-day__n { text-decoration: underline 2px; text-underline-offset: 3px; }
+  .cal-day__chips { display: none; }
+  .cal-day__dots { display: flex; justify-content: center; }
 }
 
 /* ---------- Thêm thú cưng ---------- */

@@ -16,7 +16,7 @@ mypet-home/
 ├── lost-detail.html      Thất lạc – chi tiết 1 tin
 ├── found-report.html     Thất lạc – người nhặt được khai báo (4 bước)
 ├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 5 tab: Tổng quan · Sổ sức khỏe · Nhật ký · Hồ sơ & giấy tờ · Lịch sử; hộp Sửa hồ sơ, Thêm vào sổ sức khỏe, Nhắc nhở, Nhật ký, Thẻ PetID & mã QR)
-├── pet-expenses.html     Hồ sơ – Chi phí nuôi của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
+├── pet-calendar.html     Hồ sơ – Lịch chăm sóc của mọi bé: xem tuần / tháng, lọc theo bé, bấm ngày xem chi tiết (?xem=tuan|thang, ?ngay=yyyy-mm-dd, ?pet=…) của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
 ├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
 ├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
 ├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
@@ -69,7 +69,7 @@ mypet-home/
 │   │       ├── petshop.js    3 trang Petshop
 │   │       ├── lost.js       4 trang Thất lạc
 │   │       ├── vets.js       3 trang Dịch vụ thú y (danh sách, chi tiết, đặt lịch)
-│   │       ├── profile.js    3 trang Hồ sơ: hồ sơ thú cưng (danh sách bé + 5 tab, sổ sức khỏe, nhắc nhở, nhật ký, thẻ PetID), tạo hồ sơ, chuyển chủ / tặng (kèm dữ liệu mẫu từng bé)
+│   │       ├── profile.js    4 trang Hồ sơ: hồ sơ thú cưng (danh sách bé + 5 tab, sổ sức khỏe, nhắc nhở, nhật ký, thẻ PetID), tạo hồ sơ, chuyển chủ / tặng, lịch chăm sóc (kèm dữ liệu mẫu từng bé)
 │   │       ├── pet-expenses.js     Trang Chi phí nuôi: chọn tháng, lọc bé, biểu đồ, thêm / sửa / xóa khoản chi
 │   │       ├── petid-lookup.js     Trang Tra cứu PetID: nhập / quét mã, hiện kết quả
 │   │       ├── pet-declaration-guide.js  Trang Hướng dẫn khai báo: danh sách giấy tờ (đánh dấu, lưu lại, in)
@@ -141,7 +141,7 @@ mypet-home/
 | Bấm 1 bé ở cột trái trang Hồ sơ | đổi hồ sơ ngay, link thành `pet-profile.html?pet=…` (nút Back quay lại bé trước) |
 | Nút "Thêm ▾" › Chuyển chủ / tặng · Đăng tin cho nuôi (trang Hồ sơ) | `pet-transfer.html?pet=…` · `adopt-post.html?pet=…` (chọn sẵn bé đang xem) |
 | "Về hồ sơ của bé" (sau khi gửi yêu cầu chuyển chủ) | `pet-profile.html?pet=…` |
-| "Chi phí nuôi" (cột trái trang Hồ sơ) · "Xem chi tiết" ở ô Chi phí tháng này · "Thêm khoản chi" khi bé chưa có khoản nào | `pet-expenses.html` · `pet-expenses.html?pet=…` · `pet-expenses.html?pet=…&them=1` |
+| "Lịch chăm sóc" (cột trái trang Hồ sơ) · "Xem trên lịch chăm sóc" ở thẻ Việc sắp tới | `pet-calendar.html` · `pet-calendar.html?pet=…` | · "Xem chi tiết" ở ô Chi phí tháng này · "Thêm khoản chi" khi bé chưa có khoản nào | `pet-expenses.html` · `pet-expenses.html?pet=…` · `pet-expenses.html?pet=…&them=1` |
 | Mã QR trên Thẻ PetID (quét bằng camera), "Sao chép link tra cứu" | `petid-lookup.html?code=…` (tra luôn mã của bé) |
 | "Tôi nhặt được thú cưng" (trang chủ, trang Thất lạc) | `found-report.html` |
 | Banner Thú y "Đặt lịch khám", lối tắt "Đặt lịch khám thú y", mega menu Thú y › Đặt lịch | `vet-booking.html` (bước 1 có ô chọn cơ sở) |
@@ -315,7 +315,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
     không tải được thì mặt sau báo lỗi và khóa nút tải. QR luôn màu tối trên nền trắng (cả chế độ Tối).
   - **Ô "Chi phí tháng này"** ở Tổng quan: tổng của bé trong tháng, so với tháng trước, thanh chia theo hạng mục + danh sách, link sang trang Chi phí nuôi.
   Lưu trong `mypet_pet_care` (nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm).
-- **Chi phí nuôi (`pet-expenses.html`):** chung cho mọi bé (khác app: app xem từng tháng, web có thêm tổng quan nhiều tháng).
+- **Lịch chăm sóc (`pet-calendar.html`):** chung cho mọi bé, chỉ để xem (thêm / sửa ở hồ sơ từng bé). Xem Tuần / Tháng, ‹ ›, "Hôm nay", lọc Tất cả bé / từng bé. (khác app: app xem từng tháng, web có thêm tổng quan nhiều tháng).
   Thanh chọn tháng (‹ 3 tháng ›, không đi quá tháng này, lùi tối đa 2 năm) hoặc "Toàn bộ thời gian" (có trung bình / tháng); lọc Tất cả bé / từng bé.
   Thẻ **Tổng chi** (so với tháng trước) + **Theo hạng mục** (thanh chia phần + tên, %, số tiền), **6 tháng gần nhất** (cột 1 màu,
   tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi gom theo ngày.
