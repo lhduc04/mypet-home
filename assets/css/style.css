@@ -661,11 +661,12 @@ legend.filter-group__title { margin-bottom: 8px; }
 .lost__intro { flex: 1 1 280px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
 .lost__intro p { font-size: calc(15px * var(--fs)); color: var(--text-2); }
 .lost__list { flex: 3 1 600px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
-.lost-card { background: var(--surface); border: 1px solid var(--orange-line); border-radius: 18px; overflow: hidden; }
+.lost-card { background: var(--surface); border: 1px solid var(--orange-line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
 .lost-card__img { height: 140px; background: var(--ph-warm); display: grid; place-items: center; color: var(--ph-warm-text); font-size: calc(13px * var(--fs)); }
-.lost-card__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+.lost-card__body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .lost-card__name { font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--navy); }
-.lost-card .btn { margin-top: 6px; height: 40px; border: 1.5px solid var(--orange); color: var(--orange-text); background: var(--surface); }
+.lost-card__body .muted { margin-bottom: 6px; }
+.lost-card .btn { margin-top: auto; height: 40px; border: 1.5px solid var(--orange); color: var(--orange-text); background: var(--surface); }   /* tên dài 2 dòng vẫn giữ nút ở đáy thẻ: 3 nút thẳng hàng */
 
 /* Hồ sơ thú cưng */
 .profile-cta { background: var(--mint); margin-top: 56px; padding: 64px 0; }
