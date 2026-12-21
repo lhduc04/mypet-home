@@ -15,7 +15,8 @@ mypet-home/
 ├── lost-report.html      Thất lạc – form báo mất 4 bước
 ├── lost-detail.html      Thất lạc – chi tiết 1 tin
 ├── found-report.html     Thất lạc – người nhặt được khai báo (4 bước)
-├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 4 tab, hộp Sửa hồ sơ / Thêm mũi)
+├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 5 tab: Tổng quan · Sổ sức khỏe · Nhật ký · Hồ sơ & giấy tờ · Lịch sử; hộp Sửa hồ sơ, Thêm vào sổ sức khỏe, Nhắc nhở, Nhật ký, Thẻ PetID & mã QR)
+├── pet-expenses.html     Hồ sơ – Chi phí nuôi của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
 ├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
 ├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; chủ nuôi lấy từ tài khoản)
 ├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
@@ -40,7 +41,7 @@ mypet-home/
 │   │   ├── petshop.css       Chỉ cho 3 trang Petshop
 │   │   ├── lost.css          Trang Thất lạc (+ thanh bước, thẻ chọn dùng lại ở Hồ sơ, Thú y)
 │   │   ├── vets.css          Chỉ cho 3 trang Dịch vụ thú y
-│   │   ├── profile.css       3 trang Hồ sơ thú cưng (hồ sơ, tạo hồ sơ, chuyển chủ) + trang Hướng dẫn khai báo
+│   │   ├── profile.css       4 trang Hồ sơ thú cưng (hồ sơ, chi phí nuôi, tạo hồ sơ, chuyển chủ) + trang Hướng dẫn khai báo; màu hạng mục chi phí --cat-1…6
 │   │   ├── petid-lookup.css  Chỉ cho trang Tra cứu PetID
 │   │   ├── ambassador.css    Chỉ cho trang Đại sứ MyPet
 │   │   ├── knowledge.css     Chỉ cho 3 trang Kiến thức
@@ -59,6 +60,7 @@ mypet-home/
 │   │   │   ├── ambassador-data.js  Đại sứ, vai trò đại sứ
 │   │   │   ├── adopt-data.js Nhận nuôi: các bé (tin mẫu), điều kiện bắt buộc, trạng thái đơn, đơn của tài khoản (AdoptApps), tin bạn tự đăng (AdoptPosts)
 │   │   │   ├── petid-lookup.js     Tra cứu PetID: lookupPetId (bản demo tìm trong ACCOUNT_PETS; sau này thay bằng API)
+│   │   ├── pet-care-data.js    Chăm sóc: nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm từng bé (mypet_pet_care) + chi phí nuôi (mypet_expenses), dữ liệu mẫu, hàm tính tổng
 │   │   │   └── knowledge-data.js   Kiến thức: loài, chủ đề, bài viết (POSTS + bài mẫu), hỏi đáp
 │   │   └── pages/            Tương tác riêng của từng khu
 │   │       ├── home.js       Trang chủ: bố cục theo Cài đặt chung (thứ tự / ẩn khối, lối tắt), banner, bộ lọc thú y, tab hồ sơ
@@ -66,7 +68,8 @@ mypet-home/
 │   │       ├── petshop.js    3 trang Petshop
 │   │       ├── lost.js       4 trang Thất lạc
 │   │       ├── vets.js       3 trang Dịch vụ thú y (danh sách, chi tiết, đặt lịch)
-│   │       ├── profile.js    3 trang Hồ sơ: hồ sơ thú cưng (danh sách bé + 4 tab), tạo hồ sơ, chuyển chủ / tặng (kèm dữ liệu mẫu từng bé)
+│   │       ├── profile.js    3 trang Hồ sơ: hồ sơ thú cưng (danh sách bé + 5 tab, sổ sức khỏe, nhắc nhở, nhật ký, thẻ PetID), tạo hồ sơ, chuyển chủ / tặng (kèm dữ liệu mẫu từng bé)
+│   │       ├── pet-expenses.js     Trang Chi phí nuôi: chọn tháng, lọc bé, biểu đồ, thêm / sửa / xóa khoản chi
 │   │       ├── petid-lookup.js     Trang Tra cứu PetID: nhập / quét mã, hiện kết quả
 │   │       ├── pet-declaration-guide.js  Trang Hướng dẫn khai báo: danh sách giấy tờ (đánh dấu, lưu lại, in)
 │   │       ├── ambassador.js Trang Đại sứ: lọc đại sứ, xem giấy chứng nhận cỡ lớn, form đăng ký
@@ -137,6 +140,8 @@ mypet-home/
 | Bấm 1 bé ở cột trái trang Hồ sơ | đổi hồ sơ ngay, link thành `pet-profile.html?pet=…` (nút Back quay lại bé trước) |
 | Nút "Thêm ▾" › Chuyển chủ / tặng · Đăng tin cho nuôi (trang Hồ sơ) | `pet-transfer.html?pet=…` · `adopt-post.html?pet=…` (chọn sẵn bé đang xem) |
 | "Về hồ sơ của bé" (sau khi gửi yêu cầu chuyển chủ) | `pet-profile.html?pet=…` |
+| "Chi phí nuôi" (cột trái trang Hồ sơ) · "Xem chi tiết" ở ô Chi phí tháng này · "Thêm khoản chi" khi bé chưa có khoản nào | `pet-expenses.html` · `pet-expenses.html?pet=…` · `pet-expenses.html?pet=…&them=1` |
+| Mã QR trên Thẻ PetID (quét bằng camera), "Sao chép link tra cứu" | `petid-lookup.html?code=…` (tra luôn mã của bé) |
 | "Tôi nhặt được thú cưng" (trang chủ, trang Thất lạc) | `found-report.html` |
 | Banner Thú y "Đặt lịch khám", lối tắt "Đặt lịch khám thú y", mega menu Thú y › Đặt lịch | `vet-booking.html` (bước 1 có ô chọn cơ sở) |
 | Banner Thú y "Cấp cứu 24/7 gần bạn", mega menu Thú y › Cấp cứu 24/7 | `vets.html?emergency=1` |
@@ -225,7 +230,11 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Câu hỏi trong form nộp đơn | `adopt-apply.html` | khối `.q` (`data-msg` = bắt buộc + câu báo lỗi) |
 | Thêm 1 mục vào trang Tài khoản | `account.html` + `assets/js/pages/account.js` | khối `data-muc="…"` + `MUC` |
 | 3 bé mẫu của tài khoản (dùng ở Hồ sơ thú cưng, Chuyển chủ, Đăng tin cho nuôi, Thành viên & quyền, Tra cứu PetID) | `assets/js/data/data.js` | `ACCOUNT_PETS` (chỉ Milo có `petId`) |
-| Mũi tiêm, lần khám, cân nặng, giấy tờ, lịch sử mẫu của từng bé · việc sắp tới | `assets/js/pages/profile.js` (mục 1) | `PET_SAMPLE` · `TODOS` (`vac` = nút "Ghi lại" mở hộp Thêm mũi) |
+| Mũi tiêm, lần khám, cân nặng, giấy tờ, lịch sử mẫu của từng bé · việc sắp tới | `assets/js/pages/profile.js` (mục 1) | `PET_SAMPLE` · `TODOS` (`vac` = nút "Ghi lại" mở hộp Thêm vào sổ sức khỏe, loại Tiêm chủng) |
+| Loại bản ghi sổ sức khỏe (nhãn, ô hiện theo loại) | `assets/js/data/pet-care-data.js` · `assets/js/pages/profile.js` (mục 4j) | `HEALTH_TYPES` · `REC_FORM` |
+| Bài nhật ký, bản ghi thuốc / xét nghiệm mẫu từng bé | `assets/js/data/pet-care-data.js` | `CARE_SAMPLE` (ngày tính lùi từ hôm nay) |
+| Hạng mục chi phí (thứ tự = màu `--cat-1…6` ở `profile.css`) · khoản chi mẫu 6 tháng | `assets/js/data/pet-care-data.js` | `EXPENSE_CATS` · `EXPENSE_PLAN` |
+| Nội dung mặt trước / mặt sau Thẻ PetID, ảnh QR tải về | `assets/js/pages/profile.js` (mục 4n) | `openCard`, `qrSvg` |
 | Các ô trong hộp "Sửa hồ sơ" và điều kiện kiểm tra | `pet-profile.html` (thẻ `<dialog id="pp-edit">`) + `assets/js/pages/profile.js` (mục 4i) | `PET_EDIT_FIELDS` ở `data.js` = các ô được lưu |
 | Điều kiện kiểm tra form Chuyển chủ (tên, SĐT, email, ngày bàn giao trong 1 năm…) | `assets/js/pages/profile.js` (mục 6) | `RULES`, `STEP_FIELDS` |
 | Câu hỏi trong form đăng tin cho nuôi | `adopt-post.html` | khối `.q` (`data-msg` = bắt buộc, `data-check` = kiểm tra định dạng, `data-min` = số ký tự tối thiểu) |
@@ -277,14 +286,39 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 - **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn;
   bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh, nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
   + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; nút Sửa hồ sơ, Chia sẻ với bác sĩ, Báo mất,
-  "Thêm ▾" (Chuyển chủ / tặng, Đăng tin cho nuôi). 4 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
-  Việc sắp tới, Làm nhanh) · **Sức khỏe & tiêm phòng** (bảng mũi tiêm + "Thêm mũi", biểu đồ cân nặng + ô ghi cân hôm nay,
-  lịch sử khám) · **Hồ sơ & giấy tờ** (định danh, nhắc lịch qua SMS / Email / App, giấy tờ) · **Lịch sử** (mỗi lần sửa thêm 1 dòng).
+  "Thêm ▾" (Chuyển chủ / tặng, Đăng tin cho nuôi), Thẻ PetID & mã QR. 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
+  Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (lịch chăm sóc sắp tới, lịch sử sức khỏe 4 loại + lọc,
+  biểu đồ cân nặng + ô ghi cân hôm nay) · **Nhật ký** · **Hồ sơ & giấy tờ** (định danh + thẻ PetID, nhắc lịch qua SMS / Email / App, giấy tờ)
+  · **Lịch sử** (mỗi lần sửa thêm 1 dòng). Chi tiết phần Chăm sóc ở mục ngay dưới.
   Hộp **Sửa hồ sơ**: tên, giống, giới tính, ngày sinh (tự tính tuổi), cân nặng, màu lông, microchip (15 số), đặc điểm, dị ứng;
   báo lỗi đỏ dưới ô. Sửa xong mọi trang dùng `ACCOUNT_PETS` thấy tên / cân nặng mới (Chuyển chủ, Đăng tin, Tra cứu PetID…).
-  Nút "Ghi lại" (tẩy giun) mở hộp Thêm mũi điền sẵn, ghi xong việc tự tick. Mọi thay đổi lưu trong trình duyệt
-  (`mypet_pet_edits`, `mypet_pet_records`), tải lại vẫn còn; giấy tờ tải lên chỉ giữ trong lần mở trang (cần backend).
+  Nút "Ghi lại" (tẩy giun) mở hộp Thêm vào sổ sức khỏe (loại Tiêm chủng) điền sẵn, ghi xong việc tự tick. Mọi thay đổi lưu trong trình duyệt
+  (`mypet_pet_edits`, `mypet_pet_records`, `mypet_pet_care`), tải lại vẫn còn; giấy tờ tải lên chỉ giữ trong lần mở trang (cần backend).
   Màn hình ≤ 900px: các bé thành hàng vuốt ngang ở trên. `my-pets.html` cũ tự chuyển sang trang này.
+  **Chăm sóc (bổ sung theo app MyPet):**
+  - **Sổ sức khỏe** (thay tab "Sức khỏe & tiêm phòng"): "Lịch chăm sóc sắp tới" (nhắc nhở chưa xong, mũi sắp đến hạn / quá hạn,
+    thuốc đang dùng) + "Lịch sử sức khỏe" gộp 4 loại **Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm**, chip lọc có đếm số,
+    bản ghi tự thêm (có ngày thật) lên đầu, xóa được. Hộp "+ Thêm bản ghi" dùng chung cho 4 loại: chọn loại thì nhãn / ô đổi theo
+    (thuốc: ngày bắt đầu – kết thúc + liều dùng; xét nghiệm: kết quả). Tiêm chủng vẫn lưu ở `mypet_pet_records` như trước
+    (nút "Ghi lại" ở Việc sắp tới mở hộp này, loại Tiêm chủng). Biểu đồ cân nặng giữ nguyên ở cuối tab.
+  - **Nhắc nhở:** "+ Tạo nhắc nhở" (thẻ Việc sắp tới, Sổ sức khỏe): giờ nhắc phải sau bây giờ, việc cần nhắc (có gợi ý), ghi chú;
+    hiện đầu Việc sắp tới với nhãn hạn (Hôm nay / Ngày mai / Còn N ngày / Quá hạn), tick xong, Sửa / Xóa.
+    Hộp ghi rõ đang nhắc qua kênh nào (theo công tắc "Nhắc lịch qua", nút "Đổi cách nhắc"). Bản demo không gửi SMS / Email thật.
+  - **Nhật ký:** "+ Viết nhật ký": ngày giờ (không sau bây giờ), tiêu đề, ảnh (cắt vuông 520 × 520, nén JPEG, lưu cùng bài), nội dung.
+    Mới nhất ở trên, bài tự viết có Sửa / Xóa; bài mẫu có nhãn "Mẫu". Bộ nhớ trình duyệt đầy → báo và không mất bài.
+  - **Thẻ PetID & mã QR** (nút ở phần đầu hồ sơ + thẻ Định danh; chỉ bé đã có PetID): mặt trước giống thẻ trong app
+    (tên, giới tính, ngày sinh, giống / loài, mã PetID), "Xem mặt sau" lật thẻ ra mã QR mở `petid-lookup.html?code=…`
+    (quét ra đúng hồ sơ Milo). Tải mã QR (PNG), Sao chép link tra cứu. QR tạo trên trình duyệt bằng `qrcode-generator` 1.4.4 (unpkg, có SRI);
+    không tải được thì mặt sau báo lỗi và khóa nút tải. QR luôn màu tối trên nền trắng (cả chế độ Tối).
+  - **Ô "Chi phí tháng này"** ở Tổng quan: tổng của bé trong tháng, so với tháng trước, thanh chia theo hạng mục + danh sách, link sang trang Chi phí nuôi.
+  Lưu trong `mypet_pet_care` (nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm).
+- **Chi phí nuôi (`pet-expenses.html`):** chung cho mọi bé (khác app: app xem từng tháng, web có thêm tổng quan nhiều tháng).
+  Thanh chọn tháng (‹ 3 tháng ›, không đi quá tháng này, lùi tối đa 2 năm) hoặc "Toàn bộ thời gian" (có trung bình / tháng); lọc Tất cả bé / từng bé.
+  Thẻ **Tổng chi** (so với tháng trước) + **Theo hạng mục** (thanh chia phần + tên, %, số tiền), **6 tháng gần nhất** (cột 1 màu,
+  tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi gom theo ngày.
+  Hộp Thêm / Sửa: số tiền tự thêm dấu chấm (1.000 – 100.000.000 đ), nội dung, hạng mục, bé, ngày (không sau hôm nay), ghi chú;
+  thêm khoản thuộc tháng khác thì tự chuyển sang tháng đó. Khoản mẫu (6 tháng gần nhất, tính lùi từ hôm nay) có nhãn "Mẫu";
+  sửa khoản mẫu = tạo khoản của bạn thay thế. Bộ lọc ghi lên link. Lưu trong `mypet_expenses`.
 - **Tài khoản (`account.html`, mục Thông tin cá nhân):** menu trái (ảnh, tên, SĐT + các mục; mục chưa làm ghi "Sắp có";
   màn hình ≤ 900px thành hàng tab vuốt ngang). 5 ô: Thông tin cơ bản (ảnh đại diện, họ tên, ngày sinh, giới tính),
   Liên hệ (SĐT đã xác minh, email), Địa chỉ (tỉnh + phường / xã, không có quận / huyện), Người liên hệ khẩn cấp,
