@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/petid-lookup.css">
 </head>
@@ -58,16 +59,27 @@
         <div class="petid-lookup__result-icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg></div>
       </div>
       <div id="lookup-status" class="petid-lookup__status" role="status" aria-live="polite">Nhập mã PetID để bắt đầu.</div>
+      <!-- Kết quả: thông tin công khai của bé + chủ nuôi (đã lọc theo cài đặt quét QR của chủ). JS: pages/petid-lookup.js showPet() -->
       <article id="lookup-result" hidden>
-        <p class="petid-lookup__badge" id="result-badge" hidden>Thông tin minh họa, không phải hồ sơ thật</p>
-        <div class="petid-lookup__pet"><div><h3 id="result-name"></h3><p id="result-details"></p></div></div>
-        <p id="result-flags"></p>
-        <a href="found-report.html">Khai báo tìm thấy thú cưng</a>
-        <p class="muted">Chỉ thông tin được phép công khai mới hiển thị tại đây.</p>
+        <p class="petid-lookup__badge" id="result-badge" hidden>Dữ liệu mẫu, không phải hồ sơ thật</p>
+        <div class="petid-lookup__pet">
+          <span class="petid-lookup__photo ph" id="result-photo" aria-hidden="true">Ảnh</span>
+          <div><h3 id="result-name"></h3><p id="result-details"></p><p class="petid-lookup__flags" id="result-flags"></p></div>
+        </div>
+        <dl class="petid-lookup__dl" id="result-info"></dl>
+        <div class="petid-lookup__owner" id="result-owner" hidden>
+          <span class="petid-lookup__owner-label">Chủ nuôi</span>
+          <p id="result-owner-text"></p>
+          <div class="btn-row">
+            <button type="button" class="btn btn--primary btn--sm" id="notify-owner">Báo cho chủ nuôi</button>
+            <a class="btn btn--outline btn--sm" id="call-owner" href="#" hidden>Gọi chủ nuôi</a>
+          </div>
+        </div>
+        <p class="muted">Chỉ thông tin chủ nuôi cho phép công khai mới hiện tại đây. Số microchip, số nhà và email không bao giờ hiện. <a href="found-report.html">Khai báo tìm thấy thú cưng</a></p>
       </article>
       <div class="petid-lookup__demo">
-        <p>Chưa kết nối dữ liệu thật. Việc tra cứu không tự động thông báo cho chủ nuôi.</p>
-        <button class="petid-lookup__example" id="show-example" type="button">Xem kết quả minh họa <span aria-hidden="true">→</span></button>
+        <p>Bản demo: chưa kết nối dữ liệu thật, chỉ tra được mã mẫu của Milo (bé trong tài khoản demo). Việc tra cứu không tự động báo cho chủ nuôi.</p>
+        <button class="petid-lookup__example" id="show-example" type="button">Thử mã mẫu của Milo <span aria-hidden="true">→</span></button>
       </div>
     </section>
     <p class="petid-lookup__next">Nhặt được thú cưng đi lạc? <a href="found-report.html">Xem biểu mẫu tìm chủ</a> · <a href="lost.html">Xem tin thất lạc</a></p>
