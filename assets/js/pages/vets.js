@@ -681,13 +681,13 @@ if ($('[data-vets="booking"]')) {
   }
   function preview() {
     const s = summary();
-    $('#pv-clinic').textContent = s.clinic ? s.clinic.name : '[Chưa chọn cơ sở]';
+    $('#pv-clinic').textContent = s.clinic ? s.clinic.name : 'Chưa chọn cơ sở (bước 1)';
     $('#pv-address').textContent = s.clinic ? s.clinic.address : '';
-    $('#pv-services').textContent = s.services.join(', ') || '[Dịch vụ]';
-    $('#pv-est').textContent = s.estimate || '[Tạm tính]';
-    $('#pv-pet').textContent = s.pet || '[Thú cưng]';
-    $('#pv-time').textContent = s.time || '[Ngày, giờ]';
-    $('#pv-contact').textContent = s.contact || '[Họ tên, số điện thoại]';
+    $('#pv-services').textContent = s.services.join(', ') || 'Chưa chọn (bước 1)';
+    $('#pv-est').textContent = s.estimate || 'Tính khi chọn dịch vụ';
+    $('#pv-pet').textContent = s.pet || 'Chưa chọn (bước 2)';
+    $('#pv-time').textContent = s.time || 'Chưa chọn (bước 3)';
+    $('#pv-contact').textContent = s.contact || 'Chưa nhập (bước 4)';
     $('#vb-note-count').textContent = `${f.note.value.length} / 500`;
   }
 

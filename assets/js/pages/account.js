@@ -290,8 +290,8 @@ if (!Account.loggedIn()) {
     const area = [d.ownerWard, d.ownerProvince].filter(Boolean).join(', ');
     $('#qr-preview').innerHTML = [
       'Tên, ảnh và ghi chú của bé',
-      `Chủ nuôi: <strong>${name ? esc(name) : '[tên của bạn]'}</strong>`,
-      s.qrShowArea ? `Khu vực: <strong>${area ? esc(area) : '[chưa có địa chỉ]'}</strong>` : '',
+      `Chủ nuôi: <strong>${name ? esc(name) : 'chưa nhập tên'}</strong>`,
+      s.qrShowArea ? `Khu vực: <strong>${area ? esc(area) : 'chưa có địa chỉ'}</strong>` : '',
       s.qrShowPhone
         ? `Điện thoại: <strong>${d.ownerPhone ? esc(d.ownerPhone) : '[chưa có số]'}</strong>`
         : 'Nút <strong>Báo cho chủ nuôi</strong> (số điện thoại của bạn được ẩn)'

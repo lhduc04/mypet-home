@@ -179,7 +179,7 @@ function paintAccountHeader() {
 // Nút tài khoản trên header: chưa đăng nhập → link Đăng nhập; đã đăng nhập → nút mở menu tài khoản
 function accountHeaderHTML() {
   if (!Account.loggedIn()) return `
-      <a class="header-link header-link--account" href="login.html">
+      <a class="header-link header-link--account" href="login.html" aria-label="Đăng nhập">
         <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
         <span class="account-text">
           <span class="account-text__hello">Xin chào</span>
@@ -421,7 +421,7 @@ const FOOTER_HTML = `
     </div>
     <nav class="footer-col" aria-label="Về MyPet">
       <h3>Về MyPet</h3>
-      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="#">Trở thành đối tác</a>
+      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>
@@ -429,7 +429,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
-      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="#">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="account.html">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
     </nav>
     <form class="newsletter" id="newsletter" novalidate>
       <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>

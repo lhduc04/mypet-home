@@ -1437,7 +1437,7 @@ if ($('[data-profile="transfer"]')) {
     img.style.backgroundColor = d.pet ? d.pet.bg : '';
     img.textContent = d.pet ? d.pet.name[0] : 'Ảnh';
     img.classList.toggle('has-pet', !!d.pet);
-    $('#tr-pv-name').textContent = d.pet ? d.pet.name : '[Chọn bé]';
+    $('#tr-pv-name').textContent = d.pet ? d.pet.name : 'Chưa chọn bé';
     $('#tr-pv-info').textContent = d.pet ? `${d.pet.speciesLabel} · ${d.pet.breed}` : 'Chưa chọn bé';
     $('#tr-pv-list').innerHTML =
       row('Chủ mới', d.name ? esc(d.name) : '—') +
