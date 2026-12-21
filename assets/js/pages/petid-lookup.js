@@ -22,15 +22,14 @@ if (!cameraSupported) {
 }
 
 function normalizeCode(value) {
-  let code = value.trim();
+  let code = value.trim().toUpperCase();
   if (/^https?:\/\//i.test(code)) {
     const url = new URL(code);
     const parts = url.pathname.split('/').filter(Boolean);
     code = url.searchParams.get('code') || decodeURIComponent(parts[parts.length - 1] || '');
   }
   code = code.replace(/\s+/g, '');
-  if (!code || code.length > 128 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(code) ||
-      (/^\d+$/.test(code) && ![8, 12, 13, 15].includes(code.length))) {
+  if (!/^MP-[0-9A-F]{32}$/.test(code) && !/^[0-9]{15}$/.test(code)) {
     throw new Error('Mã không hợp lệ');
   }
   return code;

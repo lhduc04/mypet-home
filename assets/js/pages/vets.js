@@ -447,6 +447,20 @@ if ($('[data-vets="booking"]')) {
   // Mỗi dịch vụ: dòng tích + khung chi tiết (ẩn, mở khi tích). Quy trình chung lấy ở SERVICE_GUIDE,
   // dòng giá vẽ ở paintServices() vì giá đổi theo cơ sở đang chọn.
   const SVC = FILTER_OPTIONS.services;
+  $('#vb-service-compare').innerHTML = SVC.map((s) => {
+    const g = SERVICE_GUIDE[s.id] || {};
+    return `
+      <article class="svc-compare-card">
+        <div class="svc-compare-card__top"><span><strong>${esc(s.label)}</strong><small>${esc(g.description || 'Dịch vụ theo nhu cầu của thú cưng.')}</small></span></div>
+        <dl>
+          <div><dt>Phù hợp</dt><dd>${esc(g.forWhom || 'Cơ sở tư vấn theo hồ sơ.')}</dd></div>
+          <div><dt>Chi phí</dt><dd data-compare-price="${s.id}">Chọn cơ sở để xem giá</dd></div>
+          <div><dt>Thời gian</dt><dd>${esc(g.time || 'Cơ sở tư vấn')}</dd></div>
+          <div><dt>Phát sinh</dt><dd>${esc(g.extras || 'Cơ sở báo trước khi thực hiện.')}</dd></div>
+        </dl>
+        <button type="button" class="svc-compare-card__pick" data-compare-pick="${s.id}" aria-pressed="false">Chọn dịch vụ</button>
+      </article>`;
+  }).join('');
   $('#vb-services').innerHTML = SVC.map((s) => {
     const g = SERVICE_GUIDE[s.id] || { steps: [] };
     return `
@@ -454,12 +468,17 @@ if ($('[data-vets="booking"]')) {
       <label class="svc__row"><input type="checkbox" name="services" value="${esc(s.label)}" data-svc="${s.id}" aria-controls="svc-${s.id}">${esc(s.label)}</label>
       <div class="svc__detail" id="svc-${s.id}" hidden>
         <p class="svc__price"><strong data-price="${s.id}"></strong><span class="svc__tag" data-tag="${s.id}"></span>${g.time ? `<span class="svc__time"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg>${esc(g.time)}</span>` : ''}</p>
+        ${g.description ? `<p class="svc__description">${esc(g.description)}</p>` : ''}
+        ${g.forWhom ? `<p class="svc__fit"><b>Phù hợp:</b> ${esc(g.forWhom)}</p>` : ''}
+        ${g.includes && g.includes.length ? `<p class="svc__label">Quyền lợi gồm</p><ul class="svc__includes">${g.includes.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` : ''}
+        ${g.extras ? `<p class="svc__extras"><b>Có thể phát sinh:</b> ${esc(g.extras)}</p>` : ''}
         ${g.prep ? `<p class="svc__prep"><b>Chuẩn bị:</b> ${esc(g.prep)}</p>` : ''}
         ${g.steps.length ? `<p class="svc__label">Quy trình</p><ol class="svc__steps">${g.steps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>` : ''}
         <p class="svc__note">Quy trình chung, mỗi cơ sở có thể khác đôi chút.</p>
       </div>
     </div>`;
   }).join('');
+  // Nhập checkbox ẩn giữ tương thích validation/form hiện có; người dùng chọn qua thẻ so sánh.
 
   // Giá 1 dịch vụ ở cơ sở đang chọn → { text: chữ hiện, range: [thấp, cao] hoặc null nếu chưa có số }
   const money = (n) => `${n.toLocaleString('vi-VN')}đ`;   // 150000 → 150.000đ
@@ -468,9 +487,14 @@ if ($('[data-vets="booking"]')) {
     const g = SERVICE_GUIDE[id] || {};
     if (g.afterExam) return { text: 'Báo giá sau khi khám', range: null };
     if (!clinic) return { text: 'Chọn cơ sở thú y ở trên để xem giá', range: null };
-    const r = clinic.prices && clinic.prices[id];
-    if (!r) return { text: 'Cơ sở chưa cập nhật giá dịch vụ này', range: null };
-    return { text: moneyRange(r) + (g.unit ? ` / ${g.unit}` : ''), range: r };
+    const clinicRange = clinic.prices && clinic.prices[id];
+    const range = clinicRange || g.reference || null;
+    if (!range) return { text: 'Cơ sở chưa cập nhật giá dịch vụ này', range: null };
+    return {
+      text: moneyRange(range) + (g.unit ? ` / ${g.unit}` : '') + (clinicRange ? '' : ' (tham khảo)'),
+      range,
+      reference: !clinicRange
+    };
   }
 
   // Tạm tính: cộng giá thấp nhất / cao nhất của các dịch vụ đã tích có giá
@@ -497,6 +521,14 @@ if ($('[data-vets="booking"]')) {
       strong.textContent = p.text;
       strong.classList.toggle('is-none', !p.range);
       $(`[data-tag="${i.dataset.svc}"]`).innerHTML = p.range && clinic.sample ? '<span class="tag tag--sample">Giá mẫu</span>' : '';
+      const comparePrice = $(`[data-compare-price="${i.dataset.svc}"]`);
+      if (comparePrice) comparePrice.textContent = p.text;
+      const comparePick = $(`[data-compare-pick="${i.dataset.svc}"]`);
+      if (comparePick) {
+        comparePick.textContent = i.checked ? 'Đã chọn' : 'Chọn dịch vụ';
+        comparePick.setAttribute('aria-pressed', String(i.checked));
+        comparePick.classList.toggle('is-selected', i.checked);
+      }
     });
     const e = estimate();
     $('#vb-est').hidden = !e.rows.length;
@@ -505,6 +537,13 @@ if ($('[data-vets="booking"]')) {
     $('#vb-est-total').textContent = e.total || (clinic ? 'Cơ sở báo giá khi liên hệ' : 'Chọn cơ sở để tạm tính');
     $('#vb-est-note').textContent = e.notes.join(' ');
   }
+  $$('[data-compare-pick]', form).forEach((button) => {
+    button.addEventListener('click', () => {
+      const checkbox = $(`input[data-svc="${button.dataset.comparePick}"]`, form);
+      checkbox.checked = !checkbox.checked;
+      checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
   // Một dòng tạm tính cho cột xem trước + màn hình đã gửi ('' = chưa có gì để tính)
   function estimateText() {
     const e = estimate();
