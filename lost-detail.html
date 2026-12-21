@@ -28,21 +28,21 @@
         </div>
         <div class="detail__info">
           <div id="d-status"></div>
-          <h1>[Tên bé] <span class="ptag ptag--mint" id="d-petid" hidden>Có PetID</span></h1>
+          <h1><span id="d-name"></span> <span class="ptag ptag--mint" id="d-petid" hidden>Có PetID</span></h1>
           <p class="detail__desc" id="d-desc"></p>
           <dl class="info-dl">
             <dt>Khu vực</dt><dd id="d-area"></dd>
-            <dt>Thấy lần cuối</dt><dd id="d-time"></dd>
-            <dt>Giống, màu lông</dt><dd>[Giống] · [Màu lông]</dd>
-            <dt>Đặc điểm nhận dạng</dt><dd>[Đặc điểm do chủ nuôi nhập]</dd>
-            <dt>Lúc mất đang đeo</dt><dd>Vòng cổ, thẻ PetID</dd>
+            <dt id="d-time-label">Thấy lần cuối</dt><dd id="d-time"></dd>
+            <dt>Giống, màu lông</dt><dd id="d-breed"></dd>
+            <dt>Đặc điểm nhận dạng</dt><dd id="d-marks"></dd>
+            <dt id="d-wear-label">Lúc mất đang đeo</dt><dd id="d-wear"></dd>
           </dl>
         </div>
       </section>
 
       <section class="panel detail-sec">
-        <h2>Nơi thấy bé lần cuối</h2>
-        <div class="map-box ph">Bản đồ khu vực gần đúng · [Phường], Cầu Giấy</div>
+        <h2 id="d-map-title">Nơi thấy bé lần cuối</h2>
+        <div class="map-box ph" id="d-map">Bản đồ khu vực gần đúng</div>
       </section>
 
       <section class="panel detail-sec">
@@ -72,8 +72,8 @@
       </div>
 
 
-      <div class="panel side-form owner">
-        <span class="muted">Chỉ chủ tin thấy phần này</span>
+      <div class="panel side-form owner" id="d-owner" hidden>
+        <span class="muted">Chỉ bạn (người đăng tin) thấy phần này · <a href="lost.html?tab=cua-toi">Tin của tôi</a></span>
         <button class="btn btn--primary full" type="button" id="btn-found"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> Đã tìm thấy bé</button>
       </div>
     </aside>

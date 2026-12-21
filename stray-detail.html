@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông báo thả rông – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/lost-tabs.css">
+</head>
+<body data-page="lost">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Thông báo thả rông (do đơn vị tiếp nhận đăng) + đơn nhận lại vật nuôi. ?id=tb-1 … JS: lost.js mục 6 · dữ liệu: lost-data.js mục 2 -->
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <a href="lost.html?tab=tha-rong">Thả rông</a> › <span aria-current="page">Thông báo</span></nav>
+
+  <div class="detail-layout" id="stray-detail">
+    <div class="detail-main">
+      <section class="panel detail">
+        <div class="detail__gallery">
+          <div class="detail__img ph" id="s-main">Ảnh bé do đơn vị tiếp nhận chụp</div>
+        </div>
+        <div class="detail__info">
+          <div class="stray-head"><span id="s-status"></span><span class="gov-tag"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-shield"/></svg> Thông báo chính quyền</span></div>
+          <h1 id="s-title"></h1>
+          <p class="muted" id="s-unit"></p>
+          <dl class="info-dl">
+            <dt>Mã thông báo</dt><dd id="s-code"></dd>
+            <dt>Nơi bắt giữ</dt><dd id="s-place"></dd>
+            <dt>Thời điểm</dt><dd id="s-caught"></dd>
+            <dt>Đặc điểm</dt><dd id="s-marks"></dd>
+            <dt>Đồ đang đeo</dt><dd id="s-wear"></dd>
+            <dt>Microchip / PetID</dt><dd id="s-chip"></dd>
+            <dt>Nơi lưu giữ</dt><dd id="s-kept"></dd>
+            <dt>Hạn nhận lại</dt><dd id="s-deadline"></dd>
+          </dl>
+        </div>
+      </section>
+
+      <section class="panel detail-sec">
+        <h2>Khi đến nhận lại bé, cần mang theo</h2>
+        <ul class="stray-list">
+          <li>CCCD / giấy tờ tùy thân của chủ nuôi (người đứng tên đơn).</li>
+          <li>Bản gốc giấy tờ chứng minh là chủ của bé: thẻ PetID hoặc mã microchip, sổ tiêm phòng, ảnh chụp cùng bé, giấy mua bán / nhận nuôi.</li>
+          <li>Phí lưu giữ, chăm sóc trong thời gian bé được giữ (nếu có), theo quy định của địa phương.</li>
+          <li>Dây dắt / lồng vận chuyển để đưa bé về an toàn.</li>
+        </ul>
+        <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg> <span>Quá hạn nhận lại, đơn vị tiếp nhận xử lý bé theo quy định của địa phương. Nếu chưa kịp đến, hãy gửi đơn trước để được giữ chỗ hẹn.</span></p>
+      </section>
+
+      <p class="muted stray-demo">Bản demo: thông báo này là dữ liệu mẫu, không phải thông báo thật của cơ quan nhà nước. Bản thật do đơn vị tiếp nhận đã xác minh tài khoản đăng.</p>
+    </div>
+
+    <aside class="detail-side">
+      <!-- Trạng thái thay cho form: chưa đăng nhập / đã có đơn / bé đã được nhận / hết hạn (JS vẽ) -->
+      <div class="panel side-form" id="claim-state" hidden></div>
+
+      <form class="panel side-form claim-form" id="claim-form" novalidate hidden aria-labelledby="claim-title">
+        <h2 id="claim-title">Đơn nhận lại vật nuôi</h2>
+        <p class="muted">Gửi tới <span id="claim-unit"></span>. Đơn vị tiếp nhận đối chiếu rồi hẹn bạn đến nhận.</p>
+
+        <fieldset class="claim-set">
+          <legend>Bé này là</legend>
+          <div class="claim-pets" id="claim-pets"></div>
+          <label class="field" id="claim-other" hidden>Tên bé<input name="petName" placeholder="VD: Vàng"></label>
+        </fieldset>
+
+        <fieldset class="claim-set">
+          <legend>Giấy tờ chứng minh bạn là chủ <span class="muted">(chọn ít nhất 1)</span></legend>
+          <div class="claim-proofs" id="claim-proofs"></div>
+          <label class="upload upload--sm"><strong>Đính kèm ảnh giấy tờ, ảnh chụp cùng bé</strong><span class="muted" id="claim-files">Chưa chọn ảnh</span><input type="file" id="claim-photos" accept="image/*" multiple></label>
+        </fieldset>
+
+        <label class="field">Số điện thoại<input type="tel" name="phone" required placeholder="09xx xxx xxx" pattern="[0-9 +]{9,14}" autocomplete="tel"></label>
+        <div class="claim-when">
+          <label class="field">Ngày muốn đến nhận<input type="date" name="pickupDate" required></label>
+          <label class="field">Giờ (gần đúng)<input type="time" name="pickupTime" value="09:00"></label>
+        </div>
+        <label class="field">Ghi chú cho đơn vị tiếp nhận<textarea name="note" rows="2" placeholder="VD: bé tên Vàng, nghe gọi tên sẽ vẫy đuôi"></textarea></label>
+        <label class="check"><input type="checkbox" name="commit" required>Tôi cam kết là chủ nuôi hợp pháp của bé, thông tin trên là đúng và sẽ không để bé thả rông nơi công cộng.</label>
+        <button class="btn btn--primary full" type="submit">Gửi đơn nhận lại</button>
+      </form>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/pet-data.js"></script>
+<script src="assets/js/data/lost-data.js"></script>
+<script src="assets/js/pages/lost.js"></script>
+</body>
+</html>

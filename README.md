@@ -11,10 +11,11 @@ mypet-home/
 ├── petshop.html          Petshop – trang chủ cửa hàng
 ├── petshop-list.html     Petshop – danh sách "Thức ăn cho chó" + bộ lọc
 ├── product.html          Petshop – chi tiết sản phẩm
-├── lost.html             Thất lạc – danh sách tin + bản đồ + tra cứu PetID
+├── lost.html             Thất lạc – 3 tab (Thất lạc · Thả rông · Tin của tôi, ?tab=tha-rong|cua-toi) + bản đồ + tra cứu PetID
 ├── lost-report.html      Thất lạc – form báo mất 4 bước
 ├── lost-detail.html      Thất lạc – chi tiết 1 tin
 ├── found-report.html     Thất lạc – người nhặt được khai báo (4 bước)
+├── stray-detail.html     Thất lạc – thông báo thả rông (đơn vị tiếp nhận đăng) + đơn nhận lại vật nuôi (?id=tb-…)
 ├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 5 tab: Tổng quan · Sổ sức khỏe · Nhật ký · Hồ sơ & giấy tờ · Lịch sử; hộp Sửa hồ sơ, Thêm vào sổ sức khỏe, Nhắc nhở, Nhật ký, Thẻ PetID & mã QR)
 ├── pet-calendar.html     Hồ sơ – Lịch chăm sóc của mọi bé: xem tuần / tháng, lọc theo bé, bấm ngày xem chi tiết (?xem=tuan|thang, ?ngay=yyyy-mm-dd, ?pet=…) của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
 ├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
@@ -22,7 +23,7 @@ mypet-home/
 ├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
 ├── petid-lookup.html     PetID – tra cứu mã (gõ, dán link, quét QR / mã vạch bằng camera hoặc ảnh; ?code=… tra luôn)
 ├── pet-declaration-guide.html  PetID – hướng dẫn khai báo với phường / xã (3 bước + danh sách giấy tờ đánh dấu được, in được)
-├── account.html          Tài khoản – hồ sơ người dùng: mục "Thông tin cá nhân", "Thành viên & quyền" (?muc=thanh-vien), "Đơn nhận nuôi" (?muc=don-nhan-nuoi), "Cài đặt chung" (?muc=cai-dat-chung); mục khác: Sắp có
+├── account.html          Tài khoản – hồ sơ người dùng: mục "Thông tin cá nhân", "Thành viên & quyền" (?muc=thanh-vien), "Đơn nhận nuôi" (?muc=don-nhan-nuoi), "Tin thất lạc của tôi" (?muc=tin-that-lac), "Cài đặt chung" (?muc=cai-dat-chung); mục khác: Sắp có
 ├── login.html            Tài khoản – đăng nhập (Người nuôi / Đối tác)
 ├── register.html         Tài khoản – đăng ký người nuôi (SĐT → OTP → thông tin)
 ├── register-partner.html Tài khoản – đăng ký đối tác (phòng khám, spa, hotel)
@@ -40,6 +41,7 @@ mypet-home/
 │   │   ├── style.css         Dùng chung: màu, nút, header, footer, trang chủ
 │   │   ├── petshop.css       Chỉ cho 3 trang Petshop
 │   │   ├── lost.css          Trang Thất lạc (+ thanh bước, thẻ chọn dùng lại ở Hồ sơ, Thú y)
+│   │   ├── lost-tabs.css     Tab Thất lạc / Thả rông / Tin của tôi, trang thông báo thả rông (cả account.html)
 │   │   ├── vets.css          Chỉ cho 3 trang Dịch vụ thú y
 │   │   ├── profile.css       4 trang Hồ sơ thú cưng (hồ sơ, chi phí nuôi, tạo hồ sơ, chuyển chủ) + trang Hướng dẫn khai báo; màu hạng mục chi phí --cat-1…6
 │   │   ├── petid-lookup.css  Chỉ cho trang Tra cứu PetID
@@ -56,7 +58,7 @@ mypet-home/
 │   │   ├── data/             Dữ liệu mẫu (sau này thay bằng API backend)
 │   │   │   ├── data.js       Menu, mega menu, cơ sở thú y, bài viết, 3 bé mẫu của tài khoản (ACCOUNT_PETS: Milo, Mochi, Bông + phần đã sửa ở trang Hồ sơ)
 │   │   │   ├── shop-data.js  Sản phẩm, banner, danh mục Petshop
-│   │   │   ├── lost-data.js  Tin thất lạc
+│   │   │   ├── lost-data.js  Tin thất lạc, thông báo thả rông, "Tin của tôi" (LostMine) + thẻ tin dùng chung
 │   │   │   ├── ambassador-data.js  Đại sứ, vai trò đại sứ
 │   │   │   ├── adopt-data.js Nhận nuôi: các bé (tin mẫu), điều kiện bắt buộc, trạng thái đơn, đơn của tài khoản (AdoptApps), tin bạn tự đăng (AdoptPosts)
 │   │   │   ├── petid-lookup.js     Tra cứu PetID: lookupPetId (bản demo tìm trong ACCOUNT_PETS; sau này thay bằng API)
@@ -67,7 +69,7 @@ mypet-home/
 │   │       ├── home.js       Trang chủ: bố cục theo Cài đặt chung (thứ tự / ẩn khối, lối tắt), banner, bộ lọc thú y, tab hồ sơ
 │   │       ├── home-fullscreen.js  Trang chủ + Đại sứ (bản thử): banner phủ kín màn hình, chuyển cảnh bằng GSAP
 │   │       ├── petshop.js    3 trang Petshop
-│   │       ├── lost.js       4 trang Thất lạc
+│   │       ├── lost.js       5 trang Thất lạc (kể cả stray-detail.html)
 │   │       ├── vets.js       3 trang Dịch vụ thú y (danh sách, chi tiết, đặt lịch)
 │   │       ├── profile.js    4 trang Hồ sơ: hồ sơ thú cưng (danh sách bé + 5 tab, sổ sức khỏe, nhắc nhở, nhật ký, thẻ PetID), tạo hồ sơ, chuyển chủ / tặng, lịch chăm sóc (kèm dữ liệu mẫu từng bé)
 │   │       ├── pet-expenses.js     Trang Chi phí nuôi: chọn tháng, lọc bé, biểu đồ, thêm / sửa / xóa khoản chi
@@ -165,6 +167,10 @@ mypet-home/
 | "Xem tin" (sau khi đăng), thẻ có nhãn "Tin của bạn" | `adopt-detail.html?id=toi-…` (có nút "Gỡ tin" → về `adopt.html?go-tin=1`) |
 | "Xem đơn của tôi" (sau khi gửi đơn), menu trái trang Tài khoản › Đơn nhận nuôi | `account.html?muc=don-nhan-nuoi` |
 | Menu trái trang Tài khoản › Thành viên & quyền | `account.html?muc=thanh-vien` |
+| Tab **Thả rông** (trang Thất lạc), link sau khi báo mất | `lost.html?tab=tha-rong` |
+| Thẻ thông báo thả rông | `stray-detail.html?id=tb-…` |
+| Tab **Tin của tôi**, "Theo dõi ở Tin của tôi" sau khi đăng tin / gửi đơn | `lost.html?tab=cua-toi` |
+| Menu trái trang Tài khoản › Tin thất lạc của tôi | `account.html?muc=tin-that-lac` |
 | "Cài đặt chung" (menu "Xin chào", menu trái trang Tài khoản) | `account.html?muc=cai-dat-chung` |
 | "Tùy chỉnh trang chủ" (cuối trang chủ, chỉ hiện khi đã đăng nhập) | `account.html?muc=cai-dat-chung#trang-chu` |
 | "Xem trang chủ →" (thẻ Trang chủ trong Cài đặt chung) | `index.html` |
@@ -219,7 +225,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Ảnh loài trong ô tròn "Mua theo thú cưng" (Petshop) | `assets/js/data/shop-data.js` | `img` trong `SHOP_PETS` |
 | Cỡ ô tròn trượt ngang | Petshop: `assets/css/style.css` (160px) · Kiến thức: `assets/css/knowledge.css` (135px) | `--circle` |
 | Bộ lọc trang danh sách | `assets/js/data/shop-data.js` | `LIST_FILTERS` |
-| Tin thất lạc | `assets/js/data/lost-data.js` | `LOST_POSTS` |
+| Tin thất lạc, thông báo thả rông, giấy tờ / các bước đơn nhận lại | `assets/js/data/lost-data.js` | `LOST_POSTS`, `STRAY_NOTICES` (`keepDays` = số ngày lưu giữ), `CLAIM_PROOFS`, `CLAIM_STEPS` |
 | Tích hợp tra cứu PetID | `assets/js/data/petid-lookup.js` | `lookupPetId` và hướng dẫn bên dưới |
 | Danh sách đại sứ, các vai trò | `assets/js/data/ambassador-data.js` | `AMBASSADORS`, `AMB_ROLES` |
 | 4 bài viết thật (trang chủ + Kiến thức) | `assets/js/data/data.js` | `POSTS` |
@@ -380,8 +386,14 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   (5 mục + mũi tên kéo ra phần còn lại; bấm để lọc, bấm lại để bỏ; ghi lên link), bộ lọc bên trái
   (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá). Bản demo mới có sản phẩm mẫu cho Chó; loài khác báo "chưa có sản phẩm mẫu".
   Trang sản phẩm: chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
-- **Thất lạc:** lọc theo trạng thái và loài, chuyển Danh sách/Bản đồ, form báo mất 4 bước có kiểm tra ô bắt buộc
-  và bản xem trước cập nhật khi gõ, báo "Tôi đã thấy bé", sao chép link, in tờ rơi, đánh dấu "Đã tìm thấy bé".
+- **Thất lạc:** 3 tab (chuẩn ARIA, phím ←/→, ghi `?tab=` lên link): **Thất lạc** lọc theo loài, chuyển Lưới/Hàng/Bản đồ;
+  **Thả rông** là thông báo của đơn vị tiếp nhận (UBND phường, xã) có nhãn "Thông báo chính quyền", hạn nhận lại, trạng thái
+  Đang chờ chủ nhận / Chủ đã nhận lại / Hết hạn (dữ liệu mẫu, ghi rõ "đơn vị mẫu", không phải thông báo thật);
+  **Tin của tôi** (cần đăng nhập) gom tin bạn đăng + đơn nhận lại, dùng chung với Tài khoản › Tin thất lạc của tôi.
+  Form báo mất / nhặt được 4 bước có kiểm tra ô bắt buộc, bản xem trước cập nhật khi gõ; gửi xong tin được lưu (`mypet_lost_mine`)
+  và hiện đầu danh sách với nhãn "Tin của bạn". Trang tin: báo "Tôi đã thấy bé", sao chép link, in tờ rơi; nút "Đã tìm thấy bé"
+  chỉ hiện với tin của chính bạn. Trang thông báo thả rông: đơn nhận lại (chọn bé từ hồ sơ, giấy tờ chứng minh, ngày đến nhận
+  trong hạn, cam kết), mỗi thông báo 1 đơn còn hiệu lực; đơn đi qua Chờ xác minh → Đã hẹn nhận → Đã nhận lại bé ("Demo: sang bước tiếp").
 - **Kiến thức:** bấm "Kiến thức" trên menu → trang chính (không banner): 1 khối (không khung viền) gồm
   "Khám phá theo loài" (ô tròn ảnh 135×135, chỉ ghi tên, trượt ngang; thiếu chỗ thì hiện nút ‹ ›, điện thoại vuốt tay)
   + Bài viết mới; "Dành cho bé nhà bạn" chỉ hiện khi đã đăng nhập, chọn bé → gợi ý bài đúng loài, độ tuổi
