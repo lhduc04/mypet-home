@@ -106,7 +106,7 @@
       </div>
       <a class="link-strong" href="#dang-ky">Bạn cũng muốn làm đại sứ? →</a>
     </div>
-    <div class="chips" id="amb-chips" role="group" aria-label="Lọc theo vai trò"></div>
+    <div class="chips" id="amb-chips" role="group" aria-label="Lọc theo nhóm đại sứ"></div>
     <div class="card-grid amb-grid" id="amb-list"></div>
     <div class="amb-more"><button type="button" class="btn btn--outline" id="amb-more">Xem thêm đại sứ</button></div>
   </section>
@@ -140,7 +140,7 @@
         </div>
         <p>Sau khi hoàn thành buổi tập huấn, mỗi đại sứ nhận một giấy chứng nhận như mẫu này.</p>
         <ul class="amb-cert__list">
-          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Ghi họ tên, vai trò và khu vực của bạn</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Ghi họ tên, nhóm đại sứ và khu vực của bạn</li>
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Có số chứng nhận riêng, đại diện MyPet ký tên</li>
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>[Bản điện tử / bản in: MyPet quyết định]</li>
         </ul>
@@ -149,7 +149,7 @@
       <figure class="amb-cert__figure">
         <!-- Bấm (hoặc Tab tới rồi nhấn Enter) vào tờ giấy để mở cỡ lớn -->
         <div class="cert-frame amb-cert__sample" id="cert-sample" role="button" tabindex="0" aria-label="Xem cỡ lớn mẫu giấy chứng nhận Đại sứ MyPet">
-          <div class="cert" role="img" aria-label="Mẫu giấy chứng nhận Đại sứ MyPet: Ông/Bà (để trống) là Đại sứ MyPet với vai trò (để trống), khu vực (để trống), đại diện MyPet ký tên, ngày tháng để trống, có chữ BẢN MẪU in chéo.">
+          <div class="cert" role="img" aria-label="Mẫu giấy chứng nhận Đại sứ MyPet: Ông/Bà (để trống) là Đại sứ MyPet thuộc nhóm (để trống), khu vực (để trống), đại diện MyPet ký tên, ngày tháng để trống, có chữ BẢN MẪU in chéo.">
             <div class="cert__inner">
               <svg class="cert__corner cert__corner--tl"><use href="#i-paw"/></svg>
               <svg class="cert__corner cert__corner--tr"><use href="#i-paw"/></svg>
@@ -171,7 +171,7 @@
               <div class="cert__body">
                 <p class="cert__lead">MyPet trân trọng chứng nhận</p>
                 <p class="cert__name">Ông/Bà <span class="cert__blank cert__blank--lg"></span></p>
-                <p>là <strong>ĐẠI SỨ MYPET</strong> với vai trò <span class="cert__blank cert__blank--md"></span></p>
+                <p>là <strong>ĐẠI SỨ MYPET</strong> thuộc nhóm <span class="cert__blank cert__blank--md"></span></p>
                 <p>khu vực <span class="cert__blank cert__blank--md"></span></p>
                 <p class="cert__reason">vì những đóng góp trong việc lan tỏa yêu thương và nuôi thú cưng có trách nhiệm tại cộng đồng.</p>
               </div>
@@ -218,21 +218,13 @@
         </div>
 
         <fieldset class="amb-form__group">
-          <legend>Bạn là</legend>
-          <div class="amb-form__options" id="f-role"></div>  <!-- JS tạo từ AMB_ROLES -->
+          <legend>Nhóm đại sứ</legend>
+          <div class="amb-groups" id="f-role"></div>  <!-- JS tạo từ AMB_ROLES (ambassador-data.js) -->
         </fieldset>
+        <!-- Chỉ hiện (và bắt buộc) khi nhóm có askJob, VD Đại sứ chuyên môn -->
+        <label class="field" id="f-job" hidden>Nghề nghiệp / chuyên môn<input name="job" placeholder="VD: Bác sĩ thú y, Phòng khám An Bình · 6 năm kinh nghiệm"></label>
 
         <label class="field">Link mạng xã hội (không bắt buộc)<input name="social" inputmode="url" placeholder="VD: facebook.com/ten-cua-ban"></label>
-
-        <fieldset class="amb-form__group">
-          <legend>Bạn muốn đóng góp gì? <span class="muted">(chọn ít nhất 1)</span></legend>
-          <div class="amb-form__options">
-            <label class="check"><input type="checkbox" name="help" value="kien-thuc">Lan tỏa kiến thức</label>
-            <label class="check"><input type="checkbox" name="help" value="that-lac">Tìm bé thất lạc</label>
-            <label class="check"><input type="checkbox" name="help" value="chien-dich">Đồng hành chiến dịch</label>
-            <label class="check"><input type="checkbox" name="help" value="nhan-nuoi">Kết nối nhận nuôi</label>
-          </div>
-        </fieldset>
 
         <label class="field">Vì sao bạn muốn làm đại sứ?<textarea name="reason" rows="4" required placeholder="Chia sẻ ngắn về bạn và thú cưng của bạn"></textarea></label>
         <label class="check"><input type="checkbox" name="agree" required>Tôi đồng ý để MyPet liên hệ với tôi qua số điện thoại và email ở trên.</label>

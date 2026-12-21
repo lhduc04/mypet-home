@@ -59,7 +59,7 @@ mypet-home/
 │   │   │   ├── data.js       Menu, mega menu, cơ sở thú y, bài viết, 3 bé mẫu của tài khoản (ACCOUNT_PETS: Milo, Mochi, Bông + phần đã sửa ở trang Hồ sơ)
 │   │   │   ├── shop-data.js  Sản phẩm, banner, danh mục Petshop
 │   │   │   ├── lost-data.js  Tin thất lạc, thông báo thả rông, "Tin của tôi" (LostMine) + thẻ tin dùng chung
-│   │   │   ├── ambassador-data.js  Đại sứ, vai trò đại sứ
+│   │   │   ├── ambassador-data.js  Đại sứ, 4 nhóm đại sứ (như app)
 │   │   │   ├── adopt-data.js Nhận nuôi: các bé (tin mẫu), điều kiện bắt buộc, trạng thái đơn, đơn của tài khoản (AdoptApps), tin bạn tự đăng (AdoptPosts)
 │   │   │   ├── petid-lookup.js     Tra cứu PetID: lookupPetId (bản demo tìm trong ACCOUNT_PETS; sau này thay bằng API)
 │   │   ├── breed-data.js       Danh sách giống theo loài (chó, mèo, chim, thỏ, cá) cho ô Giống ở add-pet.html
@@ -227,7 +227,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Bộ lọc trang danh sách | `assets/js/data/shop-data.js` | `LIST_FILTERS` |
 | Tin thất lạc, thông báo thả rông, giấy tờ / các bước đơn nhận lại | `assets/js/data/lost-data.js` | `LOST_POSTS`, `STRAY_NOTICES` (`keepDays` = số ngày lưu giữ), `CLAIM_PROOFS`, `CLAIM_STEPS` |
 | Tích hợp tra cứu PetID | `assets/js/data/petid-lookup.js` | `lookupPetId` và hướng dẫn bên dưới |
-| Danh sách đại sứ, các vai trò | `assets/js/data/ambassador-data.js` | `AMBASSADORS`, `AMB_ROLES` |
+| Danh sách đại sứ, 4 nhóm đại sứ (chip lọc, nhãn thẻ, câu hỏi trong form) | `assets/js/data/ambassador-data.js` | `AMBASSADORS`, `AMB_ROLES` (`askJob` = bắt buộc ghi nghề nghiệp khi chọn nhóm) |
 | 4 bài viết thật (trang chủ + Kiến thức) | `assets/js/data/data.js` | `POSTS` |
 | Bài mẫu, loài, chủ đề, độ tuổi, hỏi đáp | `assets/js/data/knowledge-data.js` | `ARTICLES`, `KT_TOPICS`, `KT_FAQ` |
 | Ảnh loài trong ô tròn Chó / Mèo / Chim… (trang Kiến thức) | `assets/js/data/knowledge-data.js` | `img` trong `KT_SPECIES`, `KT_GROUPS` |

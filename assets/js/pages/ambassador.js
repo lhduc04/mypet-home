@@ -1,14 +1,14 @@
 /* =========================================================
    TRANG ĐẠI SỨ MYPET (ambassadors.html)
    Cần chạy sau: data.js → layout.js → ambassador-data.js
-   1. Gặp các đại sứ: chip lọc theo vai trò + Xem thêm
+   1. Gặp các đại sứ: chip lọc theo nhóm đại sứ + Xem thêm
    2. Giấy chứng nhận: bấm vào giấy mẫu → mở hộp nổi xem cỡ lớn
    3. Form đăng ký: điền sẵn, kiểm tra, gửi
    ========================================================= */
 
 /* ---------- 1. GẶP CÁC ĐẠI SỨ ---------- */
 const PAGE_SIZE = 5;            // mỗi lần hiện thêm 5 thẻ (1 hàng trên máy tính)
-let ambRole = 'all';            // vai trò đang lọc
+let ambRole = 'all';            // nhóm đại sứ đang lọc
 let ambShown = PAGE_SIZE;       // số thẻ đang hiện
 
 const ambChips = $('#amb-chips');
@@ -80,10 +80,18 @@ certDialog.addEventListener('click', (e) => { if (e.target === certDialog) certD
 const ambForm = $('#amb-form');
 const fields = ambForm.elements;
 
-// Câu hỏi "Bạn là": tạo nút chọn từ AMB_ROLES (sửa vai trò 1 chỗ, chip lọc và form cùng đổi)
+// "Nhóm đại sứ": thẻ chọn tạo từ AMB_ROLES (sửa nhóm 1 chỗ, chip lọc, nhãn thẻ đại sứ và form cùng đổi)
 $('#f-role').innerHTML = AMB_ROLES
-  .map((r) => `<label class="check"><input type="radio" name="role" value="${r.id}" required>${esc(r.label)}</label>`)
+  .map((r) => `<label class="amb-group"><input type="radio" name="role" value="${r.id}" required><span><strong>${esc(r.label)}</strong><em>${esc(r.desc)}</em></span></label>`)
   .join('');
+// Nhóm có askJob (Đại sứ chuyên môn) → hiện + bắt buộc ô "Nghề nghiệp / chuyên môn"
+function syncJob() {
+  const role = AMB_ROLES.find((r) => r.id === ($('input[name="role"]:checked', ambForm) || {}).value);
+  const ask = !!(role && role.askJob);
+  $('#f-job').hidden = !ask;
+  fields.job.required = ask;
+}
+$('#f-role').addEventListener('change', syncJob);
 
 // Điền sẵn từ thông tin người nuôi đã nhập ở trang tạo hồ sơ thú cưng (add-pet.html, bước 1)
 const PREFILL = { fullName: 'ownerName', phone: 'ownerPhone', email: 'ownerEmail', province: 'ownerProvince' };
@@ -104,14 +112,6 @@ fields.photo.addEventListener('change', () => {
   photoUp.style.backgroundImage = photoUrl ? `url("${photoUrl}")` : '';
   photoUp.classList.toggle('has-img', !!photoUrl);
 });
-
-// "Bạn muốn đóng góp gì": phải chọn ít nhất 1 ô → gắn lỗi vào ô đầu tiên khi chưa chọn ô nào
-const helpBoxes = $$('input[name="help"]', ambForm);
-function syncHelp() {
-  helpBoxes[0].setCustomValidity(helpBoxes.some((b) => b.checked) ? '' : 'Vui lòng chọn ít nhất 1 việc bạn muốn đóng góp.');
-}
-helpBoxes.forEach((b) => b.addEventListener('change', syncHelp));
-syncHelp();
 
 ambForm.addEventListener('submit', (e) => {
   e.preventDefault();
