@@ -1,7 +1,9 @@
 /* =========================================================
-   NHẬN NUÔI – DỮ LIỆU MẪU (adopt.html, adopt-detail.html, adopt-apply.html, account.html › Đơn nhận nuôi)
+   NHẬN NUÔI – DỮ LIỆU MẪU (adopt.html, adopt-detail.html, adopt-apply.html, adopt-post.html, account.html › Đơn nhận nuôi)
    Toàn bộ tin dưới đây là TIN MẪU để xem thử giao diện; tên bên cho nuôi để dạng [ … ].
-   BACKEND: ADOPT_PETS → GET /api/adoptions; AdoptApps → API đơn nhận nuôi của tài khoản.
+   Tin do chính bạn đăng (adopt-post.html) lưu trong trình duyệt, xem AdoptPosts ở cuối file.
+   BACKEND: ADOPT_PETS → GET /api/adoptions; AdoptApps → API đơn nhận nuôi của tài khoản;
+            AdoptPosts → POST / DELETE /api/adoptions (tin của tài khoản).
    ========================================================= */
 
 // Trạng thái của bé trên tin đăng. short = chữ trên nhãn ảnh; cls = màu nhãn (adopt.css .ast--…)
@@ -160,6 +162,32 @@ const AdoptApps = {
   // Đơn còn hiệu lực (chưa đóng) cho 1 bé → không cho nộp trùng
   activeFor(petId) { return this.all().find((a) => a.petId === petId && a.status !== ADOPT_APP_CLOSED.id); }
 };
+
+// Tin cho nuôi do chính tài khoản đăng (adopt-post.html) – bản demo lưu trong trình duyệt (localStorage).
+// Cùng dạng với 1 bé trong ADOPT_PETS, thêm: fromPet (id bé trong ACCOUNT_PETS), customReqs [{ key, text }], createdAt.
+// Khi nạp file này: tin của bạn được thêm vào ĐẦU danh sách (mine: true), người đăng = ADOPT_POSTERS.toi.
+const ADOPT_AREA_REQ = { 'Hà Nội': 'hn', 'TP. Hồ Chí Minh': 'hcm', 'Đà Nẵng': 'dn' };   // tỉnh → điều kiện "Chỉ giao trong …"
+const AdoptPosts = {
+  KEY: 'mypet_adopt_my_posts',
+  // Bỏ qua bản ghi hỏng / thiếu ô (VD dữ liệu cũ) để trang không lỗi
+  valid: (p) => !!p && typeof p.id === 'string' && typeof p.name === 'string' && ['cho', 'meo', 'khac'].includes(p.species)
+    && Array.isArray(p.monthly) && Array.isArray(p.medical) && Array.isArray(p.reqs) && !!p.care && !!p.temper,
+  all() {
+    try { const v = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(v) ? v.filter(this.valid) : []; } catch (e) { return []; }
+  },
+  save(list) { try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
+  add(post) { this.save([post, ...this.all().filter((p) => p.id !== post.id)]); },
+  remove(id) { this.save(this.all().filter((p) => p.id !== id)); },
+  byPet(petId) { return this.all().find((p) => p.fromPet === petId); }
+};
+(function addMyPosts() {
+  const me = typeof Account !== 'undefined' ? Account.get() : {};
+  ADOPT_POSTERS.toi = { name: me.ownerName || 'Bạn', kind: 'Cá nhân', verified: false, rehomed: '' };
+  AdoptPosts.all().reverse().forEach((p) => {
+    (p.customReqs || []).forEach((r) => { REQ[r.key] = { text: r.text, self: `Tôi đáp ứng được: ${r.text}` }; });
+    ADOPT_PETS.unshift({ ...p, poster: 'toi', mine: true, applicants: 0 });
+  });
+}());
 
 const adoptPet = (id) => ADOPT_PETS.find((p) => p.id === id);
 const adoptMoney = (n) => `${n.toLocaleString('vi-VN')}đ`;   // 300000 → 300.000đ
