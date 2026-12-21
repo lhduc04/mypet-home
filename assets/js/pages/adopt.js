@@ -16,7 +16,6 @@ const aBadge = (p, extra = '') => `<span class="ast ast--${aStatus(p).cls} ${ext
 const aArea = (p) => `${p.ward.replace(/^Phường /, '')}, ${p.province}`;   // "Phường Cầu Giấy" + "Hà Nội" → "Cầu Giấy, Hà Nội"
 const detailUrl = (p) => `adopt-detail.html?id=${p.id}`;
 const applyUrl = (p) => `adopt-apply.html?id=${p.id}`;
-const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;   // đăng nhập xong quay lại đúng trang
 const vnDay = (iso) => new Date(iso).toLocaleDateString('vi-VN');           // → 17/12/2026
 
 // Thẻ 1 bé trong danh sách. still = true: thẻ xem trước (không phải link), dùng ở form Đăng tin.

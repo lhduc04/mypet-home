@@ -20,6 +20,8 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
+// Link Đăng nhập rồi quay lại đúng trang (auth.js chỉ nhận next dạng "ten-trang.html?…")
+const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
 
 let toastTimer;

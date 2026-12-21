@@ -93,10 +93,9 @@ function syncJob() {
 }
 $('#f-role').addEventListener('change', syncJob);
 
-// Điền sẵn từ thông tin người nuôi đã nhập ở trang tạo hồ sơ thú cưng (add-pet.html, bước 1)
+// Điền sẵn từ thông tin người nuôi (Account trong layout.js, sửa ở Tài khoản › Thông tin cá nhân)
 const PREFILL = { fullName: 'ownerName', phone: 'ownerPhone', email: 'ownerEmail', province: 'ownerProvince' };
-let owner = {};
-try { owner = JSON.parse(localStorage.getItem('mypet_owner')) || {}; } catch (e) { /* chưa có hoặc bị chặn: bỏ qua */ }
+const owner = Account.get();
 Object.entries(PREFILL).forEach(([field, key]) => { if (owner[key]) fields[field].value = owner[key]; });
 
 // Ảnh chân dung: chọn xong thì hiện ảnh xem trước trong ô tròn (cách làm giống ô ảnh ở add-pet.html)

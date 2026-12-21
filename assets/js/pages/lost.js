@@ -7,7 +7,6 @@
    2. Trang danh sách      4. Trang chi tiết                      6. Thông báo thả rông + đơn nhận lại
    3. Form báo mất         5. Form người nhặt được
    ========================================================= */
-const lostLoginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;   // đăng nhập xong quay lại đúng trang
 const LOST_COLORS = ['#F4E9D8', '#E6EEF8', '#EEF3E6', '#FBE7E1', '#EDE6F5'];
 const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // ô ngày + giờ của form → ISO
 
@@ -30,7 +29,7 @@ if ($('#lost-page')) {
       <div class="empty-state">
         <strong>Đăng nhập để xem tin của bạn</strong>
         <p class="muted">Tin báo mất, tin nhặt được và đơn nhận lại bé bị thả rông được lưu theo tài khoản.</p>
-        <a class="btn btn--primary btn--sm" href="${lostLoginUrl('lost.html?tab=cua-toi')}">Đăng nhập</a>
+        <a class="btn btn--primary btn--sm" href="${loginUrl('lost.html?tab=cua-toi')}">Đăng nhập</a>
       </div>`;
   }
 
@@ -443,7 +442,7 @@ if ($('#stray-detail')) {
     } else if (st === 'het-han') {
       showState(`<h2>Đã hết hạn nhận lại</h2><p class="muted">Hạn nhận lại là ngày ${lostDmy(deadline)}. Nếu đây là bé của bạn, hãy liên hệ trực tiếp ${esc(unit)} để hỏi tình trạng của bé.</p>`);
     } else if (!Account.loggedIn()) {
-      showState(`<h2>Đây là bé của bạn?</h2><p class="muted">Đăng nhập để gửi đơn nhận lại. Thông tin liên hệ và hồ sơ thú cưng của bạn sẽ được điền sẵn.</p><a class="btn btn--primary full" href="${lostLoginUrl(here)}">Đăng nhập để làm đơn</a>`);
+      showState(`<h2>Đây là bé của bạn?</h2><p class="muted">Đăng nhập để gửi đơn nhận lại. Thông tin liên hệ và hồ sơ thú cưng của bạn sẽ được điền sẵn.</p><a class="btn btn--primary full" href="${loginUrl(here)}">Đăng nhập để làm đơn</a>`);
     } else {
       stateBox.hidden = true;
       form.hidden = false;

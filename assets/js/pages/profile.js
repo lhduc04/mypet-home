@@ -1314,7 +1314,7 @@ if ($('[data-profile="transfer"]')) {
   if (!Account.loggedIn()) {
     $('#tr-layout').hidden = true;
     $('#tr-gate').hidden = false;
-    $('a', $('#tr-gate')).href = `login.html?next=${encodeURIComponent('pet-transfer.html' + location.search)}`;   // đăng nhập xong quay lại đúng bé
+    $('a', $('#tr-gate')).href = loginUrl('pet-transfer.html' + location.search);   // đăng nhập xong quay lại đúng bé
   }
 
   const loadTransfers = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
