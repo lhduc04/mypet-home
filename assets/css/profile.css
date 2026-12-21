@@ -459,6 +459,19 @@ html[data-theme="dark"] {
 .sp-card:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
 .sp-card__dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--text-2); }
 .legal-box { padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
+/* Ô chọn giống .bp (combobox): ô nhập + nút mũi tên + danh sách xổ xuống, nhóm "Phổ biến / Giống khác / Không rõ" */
+.bp { position: relative; }
+.bp input { width: 100%; padding-right: 44px; }
+.bp__toggle { position: absolute; top: 1px; right: 1px; width: 42px; height: 44px; border: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.bp input[aria-expanded="true"] + .bp__toggle .icon { transform: rotate(180deg); }
+.bp__list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); font-weight: 400; }
+.bp__group { padding: 10px 10px 4px; font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bp__opt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 9px; cursor: pointer; font-size: calc(15px * var(--fs)); color: var(--text); }
+.bp__opt em { flex: none; max-width: 55%; font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--muted); text-align: right; }
+.bp__opt.is-active { background: var(--mint); }
+.bp__opt[aria-selected="true"] span { font-weight: 700; color: var(--green-dark); }
+.bp__opt[aria-selected="true"] span::after { content: " ✓"; }
+.bp__none { margin: 0; padding: 12px 10px; font-size: calc(14px * var(--fs)); color: var(--muted); }
 /* Ô tải ảnh tròn .avatar-up: đã chuyển sang style.css (dùng chung với trang Đại sứ) */
 .vac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
 .vac-row:has(input:checked) { border-color: var(--green-dark); background: var(--mint-soft); }

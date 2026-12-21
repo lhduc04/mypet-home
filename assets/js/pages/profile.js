@@ -1027,6 +1027,108 @@ if ($('[data-profile="detail"]')) {
   paintPet();
 }
 
+/* ---------- Ô chọn giống (combobox có tìm kiếm) ----------
+   Ô nhập role="combobox" + danh sách role="listbox" (mẫu ARIA "editable combobox with list autocomplete").
+   Gõ để lọc (không cần dấu: "phoc soc" → Phốc sóc, tìm cả tên gọi khác "pomeranian"); ↓ ↑ chọn, Enter lấy, Esc đóng.
+   Vẫn gõ được giống không có trong danh sách (giá trị ô = tên giống lưu vào hồ sơ).
+   speciesOf() trả về mã loài đang chọn ('cho', 'meo'…). Danh sách: BREEDS + BREED_EXTRA ở breed-data.js. */
+function breedPicker(input, speciesOf) {
+  const box = input.closest('.bp');
+  const list = $('[role="listbox"]', box);
+  const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  let shown = [];   // các lựa chọn đang hiện, đúng thứ tự trên màn hình
+  let active = -1;
+
+  const optionsFor = (sp) => (BREEDS[sp] || []).concat(BREED_EXTRA.map((b) => [b[0], b[1], b[2], null]));
+  function render(query) {
+    const q = fold(query);
+    const all = optionsFor(speciesOf());
+    const hit = q ? all.filter(([name, , alias]) => fold(name).includes(q) || fold(alias || '').includes(q)) : all;
+    const groups = q
+      ? [['Kết quả', hit]]
+      : [['Phổ biến ở Việt Nam', hit.filter((b) => b[3] === true)],
+        ['Giống khác (A–Z)', hit.filter((b) => b[3] === false).sort((a, b) => a[0].localeCompare(b[0], 'vi'))],
+        ['Không rõ giống', hit.filter((b) => b[3] === null)]];
+    shown = [];
+    list.innerHTML = groups.filter((g) => g[1].length).map(([label, items], gi) => `
+      <div role="group" aria-labelledby="bp-g${gi}"><div class="bp__group" id="bp-g${gi}">${label}</div>${items.map(([name, note]) => {
+        const i = shown.push(name) - 1;
+        return `<div class="bp__opt" role="option" id="bp-o${i}" data-i="${i}" aria-selected="${fold(name) === fold(input.value)}"><span>${esc(name)}</span><em>${esc(note)}</em></div>`;
+      }).join('')}</div>`).join('') ||
+      `<p class="bp__none">Không có "${esc(query.trim())}" trong danh sách. Cứ để nguyên, hồ sơ sẽ ghi đúng tên bạn gõ.</p>`;
+    setActive(-1);
+  }
+  function setActive(i) {
+    active = i;
+    $$('.bp__opt', list).forEach((o) => o.classList.toggle('is-active', Number(o.dataset.i) === i));
+    if (i < 0) { input.removeAttribute('aria-activedescendant'); return; }
+    input.setAttribute('aria-activedescendant', `bp-o${i}`);
+    $(`#bp-o${i}`).scrollIntoView({ block: 'nearest' });
+  }
+  function open(query = input.value) {
+    if (!BREEDS[speciesOf()]) return;
+    render(query);
+    list.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function close() {
+    list.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    setActive(-1);
+  }
+  function pick(i) {
+    input.value = shown[i];
+    close();
+    input.dispatchEvent(new Event('input', { bubbles: true }));   // cập nhật ô xem trước
+  }
+
+  input.addEventListener('input', (e) => { if (e.isTrusted) open(); });
+  input.addEventListener('click', () => { if (list.hidden) open(''); });
+  input.addEventListener('keydown', (e) => {
+    const isOpen = !list.hidden;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen) { open(e.altKey ? '' : input.value); if (e.altKey) return; }
+      if (!shown.length) return;
+      const step = e.key === 'ArrowDown' ? 1 : -1;
+      setActive(active < 0 ? (step > 0 ? 0 : shown.length - 1) : (active + step + shown.length) % shown.length);
+    } else if (e.key === 'Enter' && isOpen) {
+      e.preventDefault();   // không gửi form
+      if (active >= 0) pick(active); else close();
+    } else if (e.key === 'Escape') {
+      if (isOpen) { e.preventDefault(); close(); } else if (input.value) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }
+    } else if (e.key === 'Tab' && isOpen) {
+      close();
+    }
+  });
+  $('[data-bp-toggle]', box).addEventListener('click', () => {
+    if (list.hidden) { open(''); input.focus(); } else close();
+  });
+  list.addEventListener('mousedown', (e) => e.preventDefault());   // bấm chọn / bấm mũi tên không làm ô nhập mất focus (blur sẽ đóng danh sách)
+  $('[data-bp-toggle]', box).addEventListener('mousedown', (e) => e.preventDefault());
+  list.addEventListener('click', (e) => {
+    const o = e.target.closest('.bp__opt');
+    if (o) pick(Number(o.dataset.i));
+  });
+  list.addEventListener('mousemove', (e) => {
+    const o = e.target.closest('.bp__opt');
+    if (o && Number(o.dataset.i) !== active) setActive(Number(o.dataset.i));
+  });
+  input.addEventListener('blur', close);
+
+  // Đổi loài: giống đang chọn từ danh sách loài cũ không còn đúng → xóa
+  let lastSp = speciesOf();
+  return function speciesChanged() {
+    const sp = speciesOf();
+    if (sp === lastSp) return;
+    const old = optionsFor(lastSp).some((b) => fold(b[0]) === fold(input.value));
+    const keep = BREED_EXTRA.some((b) => fold(b[0]) === fold(input.value));
+    if (old && !keep) input.value = '';
+    lastSp = sp;
+    close();
+  };
+}
+
 /* ---------- 5. TRANG TẠO HỒ SƠ (3 bước: Thông tin → Sức khỏe → PetID) ---------- */
 if ($('[data-profile="add"]')) {
   const form = $('#pet-form');
@@ -1088,6 +1190,9 @@ if ($('[data-profile="add"]')) {
     if (cb.checked) date.focus();
   }));
 
+  // Ô Giống: danh sách theo loài đang chọn
+  const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);
+
   // Cập nhật giao diện theo lựa chọn + ô xem trước
   function paint() {
     const sp = $('input[name="species"]:checked');
@@ -1095,14 +1200,16 @@ if ($('[data-profile="add"]')) {
     $('#wild-box').hidden = !wild;
     $('#breed-field').hidden = wild;
     $('#breed-input').placeholder = sp.dataset.hint || '';
+    breedSpeciesChanged();
     const now = form.petid.value === 'now';
     $('#tag-box').hidden = !now;
     $('#btn-submit').disabled = !form.agree.checked;
 
     const name = form.petName.value.trim();
     const label = sp.closest('label').textContent.replace(sp.closest('label').querySelector('.sp-card__dot').textContent, '').trim();
-    $('#pv-name').textContent = name || '[Tên bé]';
-    $('#pv-info').textContent = `${label} · ${form.gender.value || 'Chưa chọn giới tính'}`;
+    $('#pv-name').textContent = name || 'Chưa đặt tên';
+    const breed = wild ? '' : form.breed.value.trim();
+    $('#pv-info').textContent = [label, breed, form.gender.value || 'Chưa chọn giới tính'].filter(Boolean).join(' · ');
     $('#pv-img').style.backgroundColor = sp.dataset.bg;
     $('#pv-img').style.backgroundImage = avatarUrl ? `url("${avatarUrl}")` : '';
     $('#pv-img').textContent = avatarUrl ? '' : 'Ảnh';
@@ -1121,7 +1228,7 @@ if ($('[data-profile="add"]')) {
     // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → nhận mã PetID
     const now = form.petid.value === 'now';
     if (now && form.tag.checked) Cart.add(1);   // thẻ QR vào giỏ Petshop (demo)
-    $('#done-name').textContent = form.petName.value.trim() || '[Tên bé]';
+    $('#done-name').textContent = form.petName.value.trim();   // ô Tên bé bắt buộc nên không bao giờ trống ở đây
     $('#done-text').textContent = now
       ? `Mã PetID và thẻ QR đã sẵn sàng trong hồ sơ.${form.tag.checked ? ' Thẻ đeo QR đã được thêm vào giỏ hàng Petshop.' : ''} Bạn có thể bổ sung sổ tiêm và giấy tờ bất cứ lúc nào.`
       : 'Hồ sơ đã lưu. Khi cần, đăng ký PetID ngay trong trang hồ sơ của bé.';
