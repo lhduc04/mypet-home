@@ -65,8 +65,8 @@ const CARE_SAMPLE = {
       { id: 's-d2', at: daysAgo(6, '09:15'), title: 'Lần đầu tắm ở nhà', body: 'Dùng sữa tắm mới, bé hơi sợ máy sấy. Lần sau sấy ở mức nhỏ và cho ăn thưởng.' }
     ],
     health: [
-      { id: 's-h1', type: 'thuoc', title: '[Tên thuốc] trị viêm da', date: daysAgo(20).slice(0, 10), end: daysAgo(6).slice(0, 10), dose: '1 viên × 2 lần / ngày, sau ăn', note: 'Theo đơn sau lần khám da' },
-      { id: 's-h2', type: 'xet-nghiem', title: 'Xét nghiệm máu tổng quát', date: daysAgo(20).slice(0, 10), place: '[Cơ sở thú y]', note: '[Kết quả xét nghiệm]' }
+      { id: 's-h1', type: 'thuoc', title: 'Thuốc chống ngứa, kháng viêm da (theo đơn)', date: daysAgo(20).slice(0, 10), end: daysAgo(6).slice(0, 10), dose: '1 viên × 2 lần / ngày, sau ăn', note: 'Theo đơn sau lần khám da' },
+      { id: 's-h2', type: 'xet-nghiem', title: 'Xét nghiệm máu tổng quát', date: daysAgo(20).slice(0, 10), place: 'Phòng khám Thú y An Bình (mẫu)', note: 'Các chỉ số trong giới hạn bình thường, bạch cầu ái toan hơi cao (hay gặp khi dị ứng)' }
     ]
   },
   mochi: {

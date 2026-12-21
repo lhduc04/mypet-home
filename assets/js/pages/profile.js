@@ -14,62 +14,71 @@
 const KIND = { TIÊM: ['var(--orange-bg)', 'var(--orange-text)'], GIUN: ['var(--warn-bg)', 'var(--warn-text)'], MUA: ['var(--mint)', 'var(--green-darker)'], KHÁM: ['var(--tint)', 'var(--navy)'],
   NHẮC: ['var(--info-bg)', 'var(--info-text)'], THUỐC: ['var(--amber-bg)', 'var(--amber-text)'], XN: ['var(--surface-2)', 'var(--text-2)'] };
 const DUE = { urgent: ['var(--orange-bg)', 'var(--orange-text)'], soon: ['var(--warn-bg)', 'var(--warn-text)'], ok: ['var(--ok-bg)', 'var(--ok-darker)'], later: ['var(--surface-2)', 'var(--text-2)'] };
-// href = link của nút · vac = nút "Ghi lại": mở hộp "Thêm mũi" điền sẵn loại, ghi xong thì việc này tự tick xong
+// Ngày mẫu tính lùi / tới từ hôm nay (giờ máy) để trạng thái "còn N ngày", "quá hạn" luôn khớp nhau.
+// Tên cơ sở thú y, bác sĩ dưới đây là TÊN GIẢ ĐỊNH cho bản demo, không phải cơ sở có thật.
+const relDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const SAMPLE_CLINIC = 'Phòng khám Thú y An Bình (mẫu)';
+const SAMPLE_VET = 'BS. Trần Minh Khoa';
+// dueIn = còn mấy ngày tới hạn (tự ra "Hạn dd/mm" + "Còn N ngày" + mức gấp) · lastBuy = mua lần trước cách đây mấy ngày
+// href = link của nút · vac = nút "Ghi lại": mở hộp "Thêm vào sổ sức khỏe" (Tiêm chủng) điền sẵn, ghi xong thì việc này tự tick xong
 const TODOS = [
-  { id: 1, pet: 'milo', kind: 'TIÊM', title: 'Tiêm nhắc lại vắc xin dại', when: 'Hạn [ngày]', due: 'Còn 6 ngày', level: 'urgent', action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
-  { id: 2, pet: 'mochi', kind: 'GIUN', title: 'Tẩy giun định kỳ', when: 'Hạn [ngày]', due: 'Còn 12 ngày', level: 'soon', action: 'Ghi lại', vac: 'Tẩy giun' },
-  { id: 3, pet: 'milo', kind: 'MUA', title: 'Hạt khô sắp hết (túi 8 kg)', when: 'Mua lần trước [ngày]', due: 'Khoảng 1 tuần', level: 'ok', action: 'Mua lại', href: 'product.html?id=22', done: true },
-  { id: 4, pet: 'mochi', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=mochi' },
-  { id: 5, pet: 'milo', kind: 'GIUN', title: 'Tẩy giun định kỳ', when: 'Hạn [ngày]', due: 'Còn 20 ngày', level: 'soon', action: 'Ghi lại', vac: 'Tẩy giun' },
-  { id: 6, pet: 'milo', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
-  { id: 7, pet: 'bong', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', when: 'Gợi ý theo hồ sơ', due: 'Tháng sau', level: 'later', action: 'Đặt lịch', href: 'vet-booking.html?pet=bong' }
+  { id: 1, pet: 'milo', kind: 'TIÊM', title: 'Tiêm nhắc lại vắc xin dại', dueIn: 6, action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
+  { id: 2, pet: 'mochi', kind: 'GIUN', title: 'Tẩy giun định kỳ', dueIn: 12, action: 'Ghi lại', vac: 'Tẩy giun' },
+  { id: 3, pet: 'milo', kind: 'MUA', title: 'Hạt khô sắp hết (túi 8 kg)', lastBuy: 23, due: 'Còn khoảng 1 tuần', level: 'ok', action: 'Mua lại', href: 'product.html?id=22', done: true },
+  { id: 4, pet: 'mochi', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', dueIn: 165, action: 'Đặt lịch', href: 'vet-booking.html?pet=mochi' },
+  { id: 5, pet: 'milo', kind: 'GIUN', title: 'Tẩy giun định kỳ', dueIn: 20, action: 'Ghi lại', vac: 'Tẩy giun' },
+  { id: 6, pet: 'milo', kind: 'KHÁM', title: 'Khám sức khỏe định kỳ', dueIn: 245, action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
+  { id: 7, pet: 'bong', kind: 'KHÁM', title: 'Khám sức khỏe lần đầu', dueIn: 14, action: 'Đặt lịch', href: 'vet-booking.html?pet=bong' }
 ];
 const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
-// Mỗi bé: mũi tiêm mẫu, lần khám, cân nặng 6 tháng (số liệu mẫu), giấy tờ, lịch sử hồ sơ mẫu, cách nhắc lịch mặc định
+// Mỗi bé: mũi tiêm mẫu (date / next = ngày 'yyyy-mm-dd', next rỗng = không nhắc lại), lần khám, cân nặng 6 tháng gần nhất,
+// giấy tờ, lịch sử hồ sơ mẫu ([ngày, nội dung]), cách nhắc lịch mặc định
 const PET_SAMPLE = {
   milo: {
     vaccines: [
-      { name: 'Vắc xin dại', date: '[ngày]', next: '[ngày] · còn 6 ngày', place: '[Cơ sở thú y]', status: 'soon', verified: true },
-      { name: 'Vắc xin phòng nhiều bệnh (mũi nhắc lại)', date: '[ngày]', next: '[ngày]', place: '[Cơ sở thú y]', status: 'ok', verified: true },
-      { name: 'Tẩy giun', date: '[ngày]', next: '[ngày]', place: 'Tự làm tại nhà', status: 'ok' },
-      { name: 'Phòng ve, rận', date: '[ngày]', next: '—', place: 'Tự làm tại nhà', status: 'done' }
+      { name: 'Vắc xin dại', date: relDay(-359), next: relDay(6), place: SAMPLE_CLINIC, verified: true },
+      { name: 'Vắc xin phòng nhiều bệnh (mũi nhắc lại)', date: relDay(-120), next: relDay(245), place: SAMPLE_CLINIC, verified: true },
+      { name: 'Tẩy giun', date: relDay(-70), next: relDay(20), place: 'Tự làm tại nhà' },
+      { name: 'Phòng ve, rận', date: relDay(-25), next: '', place: 'Tự làm tại nhà' }
     ],
     visits: [
-      { date: '[ngày]', title: 'Khám tổng quát', place: '[Cơ sở thú y] · BS [Tên]', note: '[Kết luận của bác sĩ]', file: 'Xem phiếu khám' },
-      { date: '[ngày]', title: 'Tiêm vắc xin dại', place: '[Cơ sở thú y]', note: 'Hẹn tiêm nhắc lại sau 12 tháng', file: 'Xem sổ tiêm' },
-      { date: '[ngày]', title: 'Khám da', place: '[Cơ sở thú y] · BS [Tên]', note: '[Chẩn đoán, đơn thuốc]', file: 'Xem đơn thuốc' }
+      { date: relDay(-20), title: 'Khám da', place: `${SAMPLE_CLINIC} · ${SAMPLE_VET}`, note: 'Viêm da do dị ứng, ngứa vùng bụng. Kê thuốc 14 ngày, tái khám nếu còn ngứa.', file: 'Xem đơn thuốc' },
+      { date: relDay(-120), title: 'Khám tổng quát', place: `${SAMPLE_CLINIC} · ${SAMPLE_VET}`, note: 'Sức khỏe tốt, cân nặng phù hợp. Tiêm nhắc vắc xin phòng nhiều bệnh.', file: 'Xem phiếu khám' },
+      { date: relDay(-359), title: 'Tiêm vắc xin dại', place: SAMPLE_CLINIC, note: 'Hẹn tiêm nhắc lại sau 12 tháng', file: 'Xem sổ tiêm' }
     ],
-    weights: [['T7', 24.5], ['T8', 25.6], ['T9', 26.4], ['T10', 27.1], ['T11', 27.6], ['T12', 28]],
+    weights: [24.5, 25.6, 26.4, 27.1, 27.6, 28],
     docs: [
-      { name: 'Sổ tiêm phòng', meta: 'Ảnh · cập nhật [ngày]', type: 'ẢNH', bg: '#F6EFD9' },
-      { name: 'Giấy chứng nhận PetID', meta: 'PDF · cấp [ngày]', type: 'PDF', bg: '#ECFAF4' },
-      { name: 'Giấy tờ nguồn gốc', meta: '[Hóa đơn / giấy nhận nuôi]', type: 'ẢNH', bg: '#E6EEF8' }
+      { name: 'Sổ tiêm phòng', meta: 'Ảnh · cập nhật', at: relDay(-120), type: 'ẢNH', bg: '#F6EFD9' },
+      { name: 'Giấy chứng nhận PetID', meta: 'PDF · cấp', at: relDay(-400), type: 'PDF', bg: '#ECFAF4' },
+      { name: 'Giấy tờ nguồn gốc', meta: 'Ảnh · giấy nhận nuôi', type: 'ẢNH', bg: '#E6EEF8' }
     ],
-    log: [['[ngày]', 'Cơ sở thú y xác nhận mũi vắc xin dại'], ['[ngày]', 'Kích hoạt PetID, đặt thẻ QR'], ['[ngày]', 'Tạo hồ sơ']],
+    log: [[relDay(-20), 'Thêm lần khám da và đơn thuốc'], [relDay(-359), 'Cơ sở thú y xác nhận mũi vắc xin dại'], [relDay(-400), 'Kích hoạt PetID, đặt thẻ QR'], [relDay(-420), 'Tạo hồ sơ']],
     remind: { sms: true, email: false, app: true }
   },
   mochi: {
     vaccines: [
-      { name: 'Vắc xin phòng nhiều bệnh', date: '[ngày]', next: '[ngày]', place: '[Cơ sở thú y]', status: 'ok', verified: true },
-      { name: 'Tẩy giun', date: '[ngày]', next: '[ngày] · còn 12 ngày', place: 'Tự làm tại nhà', status: 'soon' }
+      { name: 'Vắc xin phòng nhiều bệnh', date: relDay(-200), next: relDay(165), place: SAMPLE_CLINIC, verified: true },
+      { name: 'Tẩy giun', date: relDay(-78), next: relDay(12), place: 'Tự làm tại nhà' }
     ],
     visits: [
-      { date: '[ngày]', title: 'Khám tổng quát', place: '[Cơ sở thú y] · BS [Tên]', note: '[Kết luận của bác sĩ]', file: 'Xem phiếu khám' }
+      { date: relDay(-200), title: 'Khám tổng quát', place: `${SAMPLE_CLINIC} · ${SAMPLE_VET}`, note: 'Khỏe mạnh, răng miệng tốt. Tư vấn chế độ ăn hạt + pate.', file: 'Xem phiếu khám' }
     ],
-    weights: [['T7', 3.4], ['T8', 3.6], ['T9', 3.8], ['T10', 3.9], ['T11', 4.1], ['T12', 4.2]],
-    docs: [{ name: 'Sổ tiêm phòng', meta: 'Ảnh · cập nhật [ngày]', type: 'ẢNH', bg: '#F6EFD9' }],
-    log: [['[ngày]', 'Tạo hồ sơ']],
+    weights: [3.4, 3.6, 3.8, 3.9, 4.1, 4.2],
+    docs: [{ name: 'Sổ tiêm phòng', meta: 'Ảnh · cập nhật', at: relDay(-200), type: 'ẢNH', bg: '#F6EFD9' }],
+    log: [[relDay(-200), 'Ghi mũi vắc xin phòng nhiều bệnh'], [relDay(-330), 'Tạo hồ sơ']],
     remind: { sms: true, email: false, app: true }
   },
   bong: {
     vaccines: [],
     visits: [],
-    weights: [['T7', 0.9], ['T8', 1.1], ['T9', 1.2], ['T10', 1.4], ['T11', 1.5], ['T12', 1.6]],
+    weights: [0.9, 1.1, 1.2, 1.4, 1.5, 1.6],
     docs: [],
-    log: [['[ngày]', 'Tạo hồ sơ']],
+    log: [[relDay(-230), 'Tạo hồ sơ']],
     remind: { sms: false, email: false, app: true }
   }
 };
+// Nhãn 6 tháng gần nhất cho biểu đồ cân nặng mẫu (T7 … T12 nếu tháng này là tháng 12)
+const lastMonths = (n) => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (n - 1 - i)); return `T${d.getMonth() + 1}`; });
 const SHOP_FOR = { cho: 'cho', meo: 'meo', khac: 'thu-nho' };   // loài → trang Petshop (petshop-list.html?loai=…)
 
 /* ---------- 2. LƯU TRONG TRÌNH DUYỆT (bản demo, chưa có máy chủ) ----------
@@ -97,21 +106,38 @@ function petRecord(id) {
 function savePetRecord(id, rec) { const all = readStore(PET_REC_KEY); all[id] = rec; writeStore(PET_REC_KEY, all); }
 function savePetEdit(id, fields) { const all = readStore(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeStore(PET_EDITS_KEY, all); }
 
-/* ---------- 3. VIỆC SẮP TỚI (của bé đang chọn) ---------- */
+/* ---------- 3. VIỆC SẮP TỚI (của bé đang chọn) ----------
+   Mỗi việc 1 hàng gọn: [ô tick] [nhãn loại] tên việc / "Hạn dd/mm · Còn N ngày" (chữ màu theo mức gấp) [nút].
+   Dùng chung cho Việc sắp tới (Tổng quan), nhắc nhở tự tạo và Lịch chăm sóc sắp tới (Sổ sức khỏe). */
+const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+function dueText(days) {   // số ngày tới hạn → [chữ, mức gấp]
+  if (days < 0) return [`Quá hạn ${-days} ngày`, 'urgent'];
+  if (days === 0) return ['Hôm nay', 'urgent'];
+  const text = days > 60 ? `Còn ${Math.round(days / 30)} tháng` : `Còn ${days} ngày`;
+  return [text, days <= 7 ? 'urgent' : days <= 30 ? 'soon' : days <= 90 ? 'ok' : 'later'];
+}
+function todoTiming(t) {
+  if (typeof t.dueIn === 'number') { const [due, level] = dueText(t.dueIn); return { meta: `Hạn ${ddmm(relDay(t.dueIn))}`, due, level }; }
+  return { meta: t.lastBuy ? `Mua lần trước ${ddmm(relDay(-t.lastBuy))}` : '', due: t.due || '', level: t.level || 'later' };
+}
+function todoRow(o) {
+  const [kBg, kColor] = KIND[o.kind];
+  return `
+    <li class="todo-item${o.done ? ' is-done' : ''}">
+      ${o.check || ''}
+      <span class="todo-item__kind" style="background:${kBg};color:${kColor}" aria-hidden="true">${o.kind}</span>
+      <span class="todo-item__text"><strong>${esc(o.title)}</strong><span class="todo-item__meta">${o.meta ? `${esc(o.meta)} · ` : ''}<b class="todo-item__due" style="color:${DUE[o.level][1]}">${esc(o.due)}</b></span></span>
+      ${o.act || ''}
+    </li>`;
+}
 function todoHTML(t) {
-  const [kBg, kColor] = KIND[t.kind];
-  const [dBg, dColor] = DUE[t.level];
   const act = t.vac
     ? `<button type="button" class="todo-item__act" data-todo-vac="${t.id}">${t.action}</button>`
     : `<a class="todo-item__act" href="${t.href}">${t.action}</a>`;
-  return `
-    <li class="todo-item ${t.done ? 'is-done' : ''}">
-      <input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} aria-label="Đánh dấu xong: ${esc(t.title)}">
-      <span class="todo-item__kind" style="background:${kBg};color:${kColor}">${t.kind}</span>
-      <span class="todo-item__text"><strong>${esc(t.title)}</strong>${esc(t.when)}</span>
-      <span class="todo-item__due" style="background:${dBg};color:${dColor}">${esc(t.due)}</span>
-      ${act}
-    </li>`;
+  return todoRow(Object.assign({
+    kind: t.kind, title: t.title, done: t.done, act,
+    check: `<input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} aria-label="Đánh dấu xong: ${esc(t.title)}">`
+  }, todoTiming(t)));
 }
 
 /* ---------- 4. TRANG HỒ SƠ THÚ CƯNG (pet-profile.html?pet=…) ---------- */
@@ -184,12 +210,13 @@ if ($('[data-profile="detail"]')) {
     photo.textContent = firstChar(pet.name);
     $('#pp-name').textContent = pet.name;
     $('#pp-kind').textContent = [pet.speciesLabel, pet.breed, pet.age].join(' · ');
-    const last = rec.log[0];
-    const lastDay = last ? isoLocal(new Date(last.at)) : '';
+    // Lần cập nhật gần nhất: thay đổi tự ghi, không có thì mục mới nhất của lịch sử mẫu
+    const lastDay = rec.log[0] ? isoLocal(new Date(rec.log[0].at)) : (sample().log[0] || [''])[0];
+    const ago = lastDay ? Math.round((new Date(today()) - new Date(lastDay)) / 864e5) : 0;
     const tr = pendingTransfer();
     $('#pp-badges').innerHTML =
       (pet.petId ? '<span class="tag tag--mint">✓ PetID đã kích hoạt</span>' : '<span class="tag tag--orange">Chưa có PetID</span>') +
-      `<span class="tag tag--grey">${last ? `Cập nhật ${lastDay === today() ? 'hôm nay' : vnDate(lastDay)}` : 'Cập nhật [X] ngày trước'}</span>` +
+      (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '') +
       (tr ? `<span class="tag tag--orange">Đang chờ chủ mới xác nhận · ${esc(String(tr.code))}</span>` : '');
     $('#pp-id').innerHTML = pet.petId
       ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><span class="tag tag--sample">Mã mẫu</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
@@ -225,7 +252,8 @@ if ($('[data-profile="detail"]')) {
   });
 
   // 4d. Tab Tổng quan: 4 ô số, thông tin của bé, việc sắp tới, làm nhanh
-  function ownVacView(v) {   // mũi chủ nuôi tự ghi → cùng dạng với mũi mẫu
+  // Mũi tiêm (mẫu hoặc chủ nuôi tự ghi, cùng dạng ISO) → dạng hiển thị: ngày, hạn nhắc lại, mức gấp
+  function vacView(v, own) {
     let status = 'done';
     let next = '—';
     if (v.next) {
@@ -233,13 +261,14 @@ if ($('[data-profile="detail"]')) {
       next = `${vnDate(v.next)} · ${days >= 0 ? `còn ${days} ngày` : 'đã quá hạn'}`;
       status = days < 0 ? 'late' : days <= 30 ? 'soon' : 'ok';
     }
-    return { id: v.id, name: v.name, date: vnDate(v.date), iso: v.date, next, place: v.place || 'Chủ nuôi tự ghi', status, own: true };
+    return { id: v.id, name: v.name, date: vnDate(v.date), iso: v.date, nextIso: v.next || '', next, place: v.place || 'Chủ nuôi tự ghi', status, own, verified: !!v.verified };
   }
   // Mũi tự ghi (mới nhất) lên đầu. Đã ghi mũi cùng loại thì mũi mẫu đang "Sắp đến hạn / Quá hạn" tính là đã xong.
   const vacList = () => {
     const done = new Set(rec.vaccines.map((v) => v.name.trim().toLowerCase()));
-    const old = sample().vaccines.map((v) => (done.has(v.name.toLowerCase()) && (v.status === 'soon' || v.status === 'late') ? Object.assign({}, v, { status: 'done' }) : v));
-    return rec.vaccines.map(ownVacView).concat(old);
+    const old = sample().vaccines.map((v) => vacView(v, false))
+      .map((v) => (done.has(v.name.toLowerCase()) && (v.status === 'soon' || v.status === 'late') ? Object.assign(v, { status: 'done' }) : v));
+    return rec.vaccines.map((v) => vacView(v, true)).concat(old);
   };
   const todoList = () => TODOS.filter((t) => t.pet === pet.id)
     .map((t) => Object.assign({}, t, { done: typeof rec.done[t.id] === 'boolean' ? rec.done[t.id] : !!t.done }));
@@ -258,16 +287,12 @@ if ($('[data-profile="detail"]')) {
   const remindersSorted = () => care.reminders.slice().sort((a, b) => (a.done - b.done) || a.at.localeCompare(b.at));
   function remindHTML(r) {
     const [due, level] = r.done ? ['Đã xong', 'later'] : remindDue(r.at);
-    const [kBg, kColor] = KIND.NHẮC;
-    const [dBg, dColor] = DUE[level];
-    return `
-    <li class="todo-item ${r.done ? 'is-done' : ''}">
-      <input type="checkbox" data-rid="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Đánh dấu xong: ${esc(r.title)}">
-      <span class="todo-item__kind" style="background:${kBg};color:${kColor}">NHẮC</span>
-      <span class="todo-item__text"><strong>${esc(r.title)}</strong>${careStamp(r.at)}${r.note ? ` · ${esc(r.note)}` : ''}</span>
-      <span class="todo-item__due" style="background:${dBg};color:${dColor}">${due}</span>
-      <button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>
-    </li>`;
+    return todoRow({
+      kind: 'NHẮC', title: r.title, done: r.done, due, level,
+      meta: careStamp(r.at) + (r.note ? ` · ${r.note}` : ''),
+      check: `<input type="checkbox" data-rid="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Đánh dấu xong: ${esc(r.title)}">`,
+      act: `<button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>`
+    });
   }
   const leftCount = () => todoList().filter((t) => !t.done).length + care.reminders.filter((r) => !r.done).length;
 
@@ -293,6 +318,25 @@ if ($('[data-profile="detail"]')) {
         <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><strong>${vnd(c.total)}</strong></li>`).join('')}</ul>`;
   }
 
+  // Việc chưa xong: nhắc nhở tự tạo (theo giờ) rồi việc gợi ý (gần hạn trước). Việc đã xong gom vào nút "Đã xong (N)".
+  let showDone = false;
+  function paintTodos() {
+    const todos = todoList().sort((a, b) => (a.dueIn ?? 1e9) - (b.dueIn ?? 1e9));
+    const reminders = remindersSorted();
+    const open = reminders.filter((r) => !r.done).map(remindHTML).concat(todos.filter((t) => !t.done).map(todoHTML));
+    const done = reminders.filter((r) => r.done).map(remindHTML).concat(todos.filter((t) => t.done).map(todoHTML));
+    $('#todo-list').innerHTML = (open.join('') || (done.length ? '<li class="pp-empty">Đã xong hết việc sắp tới.</li>'
+      : '<li class="pp-empty">Chưa có việc nào sắp tới. Bấm <strong>+ Tạo nhắc nhở</strong> để thêm.</li>')) +
+      (done.length ? `<li class="todo-more"><button type="button" class="btn-link" data-todo-more aria-expanded="${showDone}">${showDone ? 'Ẩn' : 'Xem'} việc đã xong (${done.length})</button></li>` +
+        (showDone ? done.join('') : '') : '');
+  }
+  $('#todo-list').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-todo-more]')) return;
+    showDone = !showDone;
+    paintTodos();
+    $('#todo-list [data-todo-more]').focus();
+  });
+
   function paintOverview() {
     const vacs = vacList();
     const late = vacs.filter((v) => v.status === 'late').length;
@@ -304,16 +348,12 @@ if ($('[data-profile="detail"]')) {
       row('Loài', esc(pet.speciesLabel)) +
       row('Giống', esc(pet.breed)) +
       row('Giới tính', esc(pet.sex)) +
-      row('Ngày sinh', `${pet.birth ? vnDate(pet.birth) : '[ngày/tháng/năm]'} · ${esc(pet.age)}`) +
+      row('Ngày sinh', pet.birth ? `${vnDate(pet.birth)} · ${esc(pet.age)}` : `Chưa ghi · khoảng ${esc(pet.age)}`) +
       row('Cân nặng', esc(pet.weight)) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
       row('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : NONE);
-    const items = todoList();
-    const reminders = remindersSorted();
-    $('#todo-list').innerHTML = items.length || reminders.length
-      ? reminders.map(remindHTML).join('') + items.map(todoHTML).join('')
-      : '<li class="pp-empty">Chưa có việc nào sắp tới. Bấm <strong>+ Tạo nhắc nhở</strong> để thêm.</li>';
+    paintTodos();
     $('#todo-left').textContent = leftCount();
     paintCost();
     $('#pp-quick').innerHTML = [
@@ -334,7 +374,7 @@ if ($('[data-profile="detail"]')) {
       const due = e.target.closest('.todo-item').querySelector('.todo-item__due');
       const [text, level] = r.done ? ['Đã xong', 'later'] : remindDue(r.at);
       due.textContent = text;
-      [due.style.background, due.style.color] = DUE[level];
+      due.style.color = DUE[level][1];
       paintUpcoming();
     } else {
       const id = Number(e.target.dataset.id);
@@ -357,24 +397,24 @@ if ($('[data-profile="detail"]')) {
   });
 
   // 4e. Tab Sổ sức khỏe: lịch chăm sóc sắp tới · lịch sử sức khỏe (4 loại, lọc theo loại) · cân nặng
-  // Mọi bản ghi về cùng 1 dạng: { type, title, date (hiển thị), iso (để xếp, '' = mẫu), lines[], status?, verified?, del? }
+  // Mọi bản ghi về cùng 1 dạng: { type, title, date (hiển thị), iso (để xếp), sample, lines[], status?, verified?, del? }
   const medOn = (h) => !h.end || h.end >= today();
   function healthItems() {
     const vac = vacList().map((v) => ({
-      type: 'tiem', title: v.name, date: v.date, iso: v.iso || '', verified: v.verified,
+      type: 'tiem', title: v.name, date: v.date, iso: v.iso, sample: !v.own, verified: v.verified,
       lines: [v.place, v.next !== '—' ? `Nhắc lại: ${v.next}` : ''], status: VAC_STATUS[v.status],
       del: v.own ? `data-del-vac="${esc(v.id)}"` : ''
     }));
-    const visits = sample().visits.map((v) => ({ type: 'kham', title: v.title, date: v.date, iso: '', lines: [v.place, v.note], file: v.file }));
+    const visits = sample().visits.map((v) => ({ type: 'kham', title: v.title, date: vnDate(v.date), iso: v.date, sample: true, lines: [v.place, v.note], file: v.file }));
     const others = care.health.concat(careSample(pet.id).health).map((h) => ({
-      type: h.type, title: h.title, iso: h.id.startsWith('s-') ? '' : h.date,
+      type: h.type, title: h.title, iso: h.date, sample: h.id.startsWith('s-'),
       date: h.type === 'thuoc' ? `${vnDate(h.date)} → ${h.end ? vnDate(h.end) : 'chưa đặt ngày kết thúc'}` : vnDate(h.date),
       lines: h.type === 'thuoc' ? [h.dose, h.note] : [h.place, h.type === 'xet-nghiem' && h.note ? `Kết quả: ${h.note}` : h.note],
       status: h.type === 'thuoc' ? (medOn(h) ? ['Đang dùng', 'tag--mint'] : ['Đã xong', 'tag--grey']) : null,
       del: h.id.startsWith('s-') ? '' : `data-del-hb="${esc(h.id)}"`
     }));
-    // Tự ghi (có ngày thật) mới nhất lên đầu, sau đó tới dữ liệu mẫu
-    return vac.concat(visits, others).sort((a, b) => (b.iso || '').localeCompare(a.iso || ''));
+    // Mới nhất lên đầu (tự ghi và mẫu xếp chung theo ngày; cùng ngày thì tự ghi trước)
+    return vac.concat(visits, others).sort((a, b) => b.iso.localeCompare(a.iso) || (a.sample - b.sample));
   }
   let hbFilter = 'all';
   function paintHealthBook() {
@@ -391,7 +431,7 @@ if ($('[data-profile="detail"]')) {
         <span class="todo-item__kind" style="background:${bg};color:${color}" aria-hidden="true">${HEALTH_TYPES[x.type].tag}</span>
         <div class="hb-item__text">
           <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận">✓</span>' : ''}</strong>
-          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
+          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}${x.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</span>
           ${x.lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}
         </div>
         <div class="hb-item__side">
@@ -414,31 +454,22 @@ if ($('[data-profile="detail"]')) {
   function paintUpcoming() {
     const rows = remindersSorted().filter((r) => !r.done).map((r) => {
       const [due, level] = remindDue(r.at);
-      return { kind: 'NHẮC', title: r.title, when: careStamp(r.at), due, level, act: `<button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>` };
-    }).concat(vacList().filter((v) => v.status === 'late' || v.status === 'soon').map((v) => ({
-      kind: 'TIÊM', title: v.name, when: `Hạn ${v.next}`, due: VAC_STATUS[v.status][0], level: v.status === 'late' ? 'urgent' : 'soon',
-      act: `<a class="todo-item__act" href="vet-booking.html?pet=${pet.id}">Đặt lịch</a>`
-    })), care.health.concat(careSample(pet.id).health).filter((h) => h.type === 'thuoc' && medOn(h)).map((h) => ({
-      kind: 'THUỐC', title: h.title, when: [h.dose, h.end ? `đến ${vnDate(h.end)}` : ''].filter(Boolean).join(' · ') || 'Đang dùng', due: 'Đang dùng', level: 'ok', act: ''
+      return { kind: 'NHẮC', title: r.title, meta: careStamp(r.at), due, level, act: `<button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>` };
+    }).concat(vacList().filter((v) => v.status === 'late' || v.status === 'soon').map((v) => {
+      const [due, level] = dueText(Math.round((new Date(v.nextIso) - new Date(today())) / 864e5));
+      return { kind: 'TIÊM', title: v.name, meta: `Hạn ${ddmm(v.nextIso)}`, due, level, act: `<a class="todo-item__act" href="vet-booking.html?pet=${pet.id}">Đặt lịch</a>` };
+    }), care.health.concat(careSample(pet.id).health).filter((h) => h.type === 'thuoc' && medOn(h)).map((h) => ({
+      kind: 'THUỐC', title: h.title, meta: [h.dose, h.end ? `đến ${ddmm(h.end)}` : ''].filter(Boolean).join(' · '), due: 'Đang dùng', level: 'ok'
     })));
-    $('#hb-next').innerHTML = rows.length ? rows.map((t) => {
-      const [kBg, kColor] = KIND[t.kind];
-      const [dBg, dColor] = DUE[t.level];
-      return `
-      <li class="todo-item">
-        <span class="todo-item__kind" style="background:${kBg};color:${kColor}" aria-hidden="true">${t.kind}</span>
-        <span class="todo-item__text"><strong>${esc(t.title)}</strong>${esc(t.when)}</span>
-        <span class="todo-item__due" style="background:${dBg};color:${dColor}">${esc(t.due)}</span>
-        ${t.act}
-      </li>`;
-    }).join('') : '<li class="pp-empty">Chưa có lịch nhắc sắp tới.</li>';
+    $('#hb-next').innerHTML = rows.length ? rows.map(todoRow).join('') : '<li class="pp-empty">Chưa có lịch nhắc sắp tới.</li>';
   }
   $('#hb-next').addEventListener('click', (e) => {
     const r = e.target.closest('[data-remind-edit]');
     if (r) openRemind(r.dataset.remindEdit);
   });
   function paintWeights() {
-    const ws = sample().weights.concat(rec.weights).slice(-6);
+    const months = lastMonths(sample().weights.length);   // cân mẫu: 1 số / tháng, tháng cuối = tháng này
+    const ws = sample().weights.map((kg, i) => [months[i], kg]).concat(rec.weights).slice(-6);
     const max = Math.max(...ws.map((w) => w[1]), 0.1) * 1.15;
     $('#weight-bars').innerHTML = ws.map(([m, kg], i) => `
       <div class="bar ${i === ws.length - 1 ? 'is-last' : ''}" title="${esc(m)}: ${vnNum(kg)} kg">
@@ -486,7 +517,7 @@ if ($('[data-profile="detail"]')) {
     $$('#doc-grid .doc').forEach((d) => d.remove());
     $('#doc-grid').insertAdjacentHTML('afterbegin', sample().docs.map((d) => `
       <a class="doc" href="#" data-demo="Xem giấy tờ cần backend lưu trữ."><span class="doc__thumb" style="background:${d.bg}">${d.type}</span>
-      <span class="doc__body"><strong>${esc(d.name)}</strong><span>${esc(d.meta)}</span></span></a>`).join('') +
+      <span class="doc__body"><strong>${esc(d.name)}</strong><span>${esc(d.meta)}${d.at ? ` ${vnDate(d.at)}` : ''}</span></span></a>`).join('') +
       (uploads[pet.id] || []).map((f) => `
       <div class="doc"><span class="doc__thumb" style="background:#F2F6F9">${f.pdf ? 'PDF' : 'ẢNH'}</span>
       <span class="doc__body"><strong>${esc(f.name)}</strong><span>Vừa tải lên (demo, chưa lưu)</span></span></div>`).join(''));
@@ -508,7 +539,7 @@ if ($('[data-profile="detail"]')) {
   // 4g. Tab Lịch sử: thay đổi do bạn ghi (mới nhất ở trên) + lịch sử mẫu
   function paintLog() {
     const own = rec.log.map((l) => `<li><time datetime="${esc(l.at)}">${stamp(l.at)}</time><span>${esc(l.text)}</span></li>`);
-    const old = sample().log.map(([at, text]) => `<li><time>${at}</time><span>${esc(text)} <span class="tag tag--sample">Mẫu</span></span></li>`);
+    const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)} <span class="tag tag--sample">Mẫu</span></span></li>`);
     $('#pp-log').innerHTML = own.concat(old).join('') || '<li class="pp-empty">Chưa có thay đổi nào.</li>';
   }
 
@@ -973,7 +1004,7 @@ if ($('[data-profile="detail"]')) {
   $('#share-toggle').addEventListener('click', () => setShare($('#share-box').hidden));
   $('#share-copy').addEventListener('click', () => {
     // BACKEND: POST /api/pets/{id}/share → link có hạn 24 giờ
-    copyText(`${location.origin}${location.pathname}?share=[mã-chia-sẻ]`, `Đã sao chép link xem hồ sơ của ${pet.name} (24 giờ).`);
+    copyText(`${location.origin}${location.pathname}?share=${Math.random().toString(36).slice(2, 10)}`, `Đã sao chép link xem hồ sơ của ${pet.name} (24 giờ).`);
   });
   const moreBtn = $('#pp-more-btn');
   const moreMenu = $('#pp-more-menu');

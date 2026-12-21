@@ -230,7 +230,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Câu hỏi trong form nộp đơn | `adopt-apply.html` | khối `.q` (`data-msg` = bắt buộc + câu báo lỗi) |
 | Thêm 1 mục vào trang Tài khoản | `account.html` + `assets/js/pages/account.js` | khối `data-muc="…"` + `MUC` |
 | 3 bé mẫu của tài khoản (dùng ở Hồ sơ thú cưng, Chuyển chủ, Đăng tin cho nuôi, Thành viên & quyền, Tra cứu PetID) | `assets/js/data/data.js` | `ACCOUNT_PETS` (chỉ Milo có `petId`) |
-| Mũi tiêm, lần khám, cân nặng, giấy tờ, lịch sử mẫu của từng bé · việc sắp tới | `assets/js/pages/profile.js` (mục 1) | `PET_SAMPLE` · `TODOS` (`vac` = nút "Ghi lại" mở hộp Thêm vào sổ sức khỏe, loại Tiêm chủng) |
+| Mũi tiêm, lần khám, cân nặng, giấy tờ, lịch sử mẫu của từng bé · việc sắp tới | `assets/js/pages/profile.js` (mục 1) | `PET_SAMPLE` · `TODOS` (`vac` = nút "Ghi lại" mở hộp Thêm vào sổ sức khỏe, loại Tiêm chủng). Ngày mẫu ghi bằng `relDay(±N)` (tính từ hôm nay) và `dueIn` (còn N ngày) nên "Còn N ngày / Quá hạn" luôn khớp; tên phòng khám, bác sĩ là tên giả định (`SAMPLE_CLINIC`, `SAMPLE_VET`) |
 | Loại bản ghi sổ sức khỏe (nhãn, ô hiện theo loại) | `assets/js/data/pet-care-data.js` · `assets/js/pages/profile.js` (mục 4j) | `HEALTH_TYPES` · `REC_FORM` |
 | Bài nhật ký, bản ghi thuốc / xét nghiệm mẫu từng bé | `assets/js/data/pet-care-data.js` | `CARE_SAMPLE` (ngày tính lùi từ hôm nay) |
 | Hạng mục chi phí (thứ tự = màu `--cat-1…6` ở `profile.css`) · khoản chi mẫu 6 tháng | `assets/js/data/pet-care-data.js` | `EXPENSE_CATS` · `EXPENSE_PLAN` |
@@ -303,6 +303,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
     (nút "Ghi lại" ở Việc sắp tới mở hộp này, loại Tiêm chủng). Biểu đồ cân nặng giữ nguyên ở cuối tab.
   - **Nhắc nhở:** "+ Tạo nhắc nhở" (thẻ Việc sắp tới, Sổ sức khỏe): giờ nhắc phải sau bây giờ, việc cần nhắc (có gợi ý), ghi chú;
     hiện đầu Việc sắp tới với nhãn hạn (Hôm nay / Ngày mai / Còn N ngày / Quá hạn), tick xong, Sửa / Xóa.
+    Mỗi việc là 1 hàng gọn (tên việc, "Hạn dd/mm · Còn N ngày" tô màu theo mức gấp); việc đã xong gom vào nút "Xem việc đã xong (N)".
     Hộp ghi rõ đang nhắc qua kênh nào (theo công tắc "Nhắc lịch qua", nút "Đổi cách nhắc"). Bản demo không gửi SMS / Email thật.
   - **Nhật ký:** "+ Viết nhật ký": ngày giờ (không sau bây giờ), tiêu đề, ảnh (cắt vuông 520 × 520, nén JPEG, lưu cùng bài), nội dung.
     Mới nhất ở trên, bài tự viết có Sửa / Xóa; bài mẫu có nhãn "Mẫu". Bộ nhớ trình duyệt đầy → báo và không mất bài.

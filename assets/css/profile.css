@@ -32,15 +32,20 @@
 .todo__head .muted { font-weight: 600; }
 .todo__head .seg__btn { height: 36px; font-size: calc(13px * var(--fs)); padding: 0 14px; }
 .todo__list { list-style: none; margin: 0; padding: 0; }
-.todo-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line-soft); }
-.todo-item input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--green-dark); cursor: pointer; }
+/* Việc sắp tới: mỗi việc 1 hàng gọn – [tick] [nhãn loại nhỏ] tên / "Hạn dd/mm · Còn N ngày" [nút] */
+.todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.todo-item input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green-dark); cursor: pointer; }
+.todo-item .todo-item__kind { width: 40px; height: 26px; border-radius: 8px; font-size: calc(10px * var(--fs)); }
+.todo-item__meta { overflow-wrap: anywhere; }
+.todo-more { padding: 8px 0 2px; border-top: 1px solid var(--line-soft); }
+.todo-more .btn-link { font-size: calc(13px * var(--fs)); }
 .todo-item__kind { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; }
-.todo-item__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: calc(13px * var(--fs)); color: var(--muted); }
-.todo-item__text strong { font-size: calc(15px * var(--fs)); color: var(--navy); }
+.todo-item__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
+.todo-item__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
 .todo-item.is-done { opacity: .55; }
 .todo-item.is-done strong { text-decoration: line-through; }
-.todo-item__due { flex: none; padding: 4px 10px; border-radius: 999px; font-size: calc(12px * var(--fs)); font-weight: 800; }
-.todo-item__act { flex: none; height: 36px; padding: 0 14px; border-radius: 10px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--navy); display: flex; align-items: center; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; text-decoration: none; cursor: pointer; }   /* dùng cho cả <a> và <button> ("Ghi lại") */
+.todo-item__due { font-weight: 800; }   /* chữ màu theo mức gấp (inline style), không nền */
+.todo-item__act { flex: none; height: 32px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--navy); display: flex; align-items: center; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; text-decoration: none; cursor: pointer; }   /* dùng cho cả <a> và <button> ("Ghi lại") */
 
 /* ---------- Phần dùng chung của hồ sơ (ô số, nhãn, tab, bảng tiêm, cân nặng, giấy tờ) ---------- */
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -144,13 +149,10 @@
 .pp-card .info-dl { grid-template-columns: 150px minmax(0, 1fr); }
 .pp-card.todo { gap: 6px; }
 .pp-card.todo .todo__head h2 { font-size: calc(17px * var(--fs)); }
-/* Việc sắp tới đổi cách xếp theo bề ngang của CHÍNH thẻ (container query: giống @media nhưng đo bề ngang thẻ, không đo màn hình).
-   Thẻ hẹp hơn 520px → nhãn hạn + nút xuống dòng, thẳng hàng với chữ. 94px = ô tích 22 + khoảng cách 14 + nhãn 44 + khoảng cách 14 */
+/* Thẻ Việc sắp tới hẹp (container query: đo bề ngang CHÍNH thẻ) → ẩn nhãn loại để dành chỗ cho tên việc */
 .pp-todo { container-type: inline-size; }
-@container (max-width: 520px) {
-  .pp-todo .todo-item { flex-wrap: wrap; row-gap: 8px; }
-  .pp-todo .todo-item__text { flex: 1 1 calc(100% - 110px); }   /* nhỏ hơn chỗ trống một chút để chữ luôn nằm cùng hàng ô tick */
-  .pp-todo .todo-item__due { margin-left: 94px; }
+@container (max-width: 400px) {
+  .pp-todo .todo-item .todo-item__kind { display: none; }
 }
 .pp-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pp-empty { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); list-style: none; font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text-2); }
@@ -483,8 +485,7 @@ html[data-theme="dark"] {
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .todo-item { flex-wrap: wrap; }
-  .todo-item__text { flex-basis: calc(100% - 100px); }
+
 }
 .field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
 
