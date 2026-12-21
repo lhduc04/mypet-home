@@ -111,8 +111,19 @@ if ($('#lost-page')) {
   selectTab(state.tab);
 }
 
-/* ---------- 3. FORM BÁO MẤT (4 bước) ---------- */
-if ($('#report-form')) {
+/* ---------- 3. FORM BÁO MẤT (4 bước) ----------
+   Cần đăng nhập: tin gắn với tài khoản (Tin của tôi) và hồ sơ bé. Chưa đăng nhập → khung #report-gate, không gắn form. */
+if ($('#report-form') && !Account.loggedIn()) {
+  $('.report-layout').hidden = true;
+  const gate = $('#report-gate');
+  gate.innerHTML = `<h1 class="report__title">Đăng nhập để báo mất thú cưng</h1>
+    <p class="muted">Tin báo mất gắn với tài khoản và hồ sơ của bé: ảnh, giống, mã PetID được điền sẵn, và bạn theo dõi
+      người báo đã thấy bé ở mục Tin của tôi.</p>
+    <a class="btn btn--primary" href="${loginUrl('lost-report.html' + location.search)}">Đăng nhập</a>
+    <p class="muted">Chưa có tài khoản? <a href="register.html">Đăng ký miễn phí</a> · Nhặt được bé? <a href="found-report.html">Báo nhặt được</a> không cần đăng nhập.</p>`;
+  gate.hidden = false;
+}
+if ($('#report-form') && Account.loggedIn()) {
   const form = $('#report-form');
   const steps = $$('.rstep', form);
   let current = 0;

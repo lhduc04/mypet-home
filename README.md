@@ -12,7 +12,7 @@ mypet-home/
 ├── petshop-list.html     Petshop – danh sách "Thức ăn cho chó" + bộ lọc
 ├── product.html          Petshop – chi tiết sản phẩm
 ├── lost.html             Thất lạc – 3 tab (Thất lạc · Thả rông · Tin của tôi, ?tab=tha-rong|cua-toi) + bản đồ + tra cứu PetID
-├── lost-report.html      Thất lạc – form báo mất 4 bước
+├── lost-report.html      Thất lạc – form báo mất 4 bước, cần đăng nhập
 ├── lost-detail.html      Thất lạc – chi tiết 1 tin
 ├── found-report.html     Thất lạc – người nhặt được khai báo (4 bước)
 ├── stray-detail.html     Thất lạc – thông báo thả rông (đơn vị tiếp nhận đăng) + đơn nhận lại vật nuôi (?id=tb-…)
@@ -134,7 +134,7 @@ mypet-home/
 | "Xem thêm" và các link Petshop khác không ghi loài | `petshop-list.html` (mặc định trang Chó) |
 | Thẻ sản phẩm | `product.html?id=…` |
 | Nút **Báo mất thú cưng** trên header, lối tắt "Tìm thú cưng thất lạc", mega menu Cộng đồng › Thất lạc | `lost.html` |
-| Nút "Báo mất thú cưng" (trang chủ, trang Thất lạc) | `lost-report.html` |
+| Nút "Báo mất thú cưng" (trang chủ, trang Thất lạc) | `lost-report.html`; chưa đăng nhập → `login.html?next=…` rồi quay lại form |
 | Thẻ tin thất lạc, nút "Tôi đã thấy bé" | `lost-detail.html?id=…` |
 | "Mua thẻ đeo QR PetID" (trang Thất lạc) | `petshop.html` |
 | "Xin chào / Đăng nhập" trên header (mọi trang, chưa đăng nhập) | `login.html` |
