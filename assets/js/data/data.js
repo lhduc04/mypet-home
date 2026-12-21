@@ -229,13 +229,6 @@ const SERVICE_GUIDE = {
   }
 };
 
-/* ---------- Thú cưng thất lạc (chưa có dữ liệu thật) ---------- */
-const LOST_PETS = [
-  { name: null, kind: null, place: null, time: null },
-  { name: null, kind: null, place: null, time: null },
-  { name: null, kind: null, place: null, time: null }
-];
-
 /* ---------- Bài viết (lấy từ trang chủ mypet.com.vn) ----------
    Trang chủ hiện 4 bài này; trang Kiến thức dùng chung (knowledge-data.js nối thêm bài mẫu).
    id        số trên link: article.html?id=1

@@ -207,13 +207,15 @@ document.addEventListener('click', (e) => {
 renderClinics();
 
 /* ---------- 6. THẤT LẠC, BÀI VIẾT, HỒ SƠ MẪU ---------- */
-$('#lost-list').innerHTML = LOST_PETS.map((p) => `
+// 3 tin "Bé bị mất" gần nhất, cùng nguồn với trang Thất lạc (allLostPosts() trong lost-data.js: tin của bạn + tin mẫu)
+$('#lost-list').innerHTML = allLostPosts().filter((p) => p.status === 'lost')
+  .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3).map((p) => `
   <article class="lost-card">
-    <div class="lost-card__img">Ảnh bé</div>
+    <div class="lost-card__img" style="background:${p.bg}">Ảnh bé</div>
     <div class="lost-card__body">
-      <div class="lost-card__name">${esc(orTodo(p.name, '[Tên bé]'))} · ${esc(orTodo(p.kind, '[Loài, giống]'))}</div>
-      <div class="muted">Mất tại ${esc(orTodo(p.place, '[Phường, quận]'))} · ${esc(orTodo(p.time, '[Thời gian]'))}</div>
-      <a class="btn btn--sm" href="lost-detail.html">Tôi đã thấy bé</a>
+      <div class="lost-card__name">${esc(p.name)} · ${esc(p.desc)}</div>
+      <div class="muted">Mất tại ${esc(p.area)} · ${lostAgo(p.at)}</div>
+      <a class="btn btn--sm" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Tôi đã thấy bé</a>
     </div>
   </article>`).join('');
 
