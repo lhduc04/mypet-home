@@ -106,6 +106,10 @@ mypet-home/
      hoặc thêm `?dangnhap=1` vào link bất kỳ (`?dangnhap=0` = đăng xuất).
    - Đã đăng nhập: nút "Xin chào" trên header có ảnh / chữ cái đầu + tên gọi, bấm mở menu (Hồ sơ của tôi, Thú cưng của tôi,
      Lịch hẹn, Đơn hàng, Cài đặt chung, Đăng xuất); mục "Dành cho bé nhà bạn" ở Kiến thức hiện ra.
+   - Đã đăng nhập: chuông **Thông báo** cạnh nút tài khoản, số chưa đọc ở góc. Bảng thông báo (mẫu, ngày tính từ hôm nay): nhóm
+     "Lịch chăm sóc sắp tới" (khớp `TODOS` ở `profile.js`, bấm mở `pet-calendar.html` đúng ngày, đúng bé) và "Cập nhật MyPet"
+     (lời mời cùng chăm, bé thất lạc gần bạn, sổ sức khỏe, PetID). Bấm 1 thông báo = đã đọc; "Đánh dấu đã đọc hết".
+     Đã đọc lưu trong `mypet_notif_read`. Màn ≤ 600px: bảng rộng gần hết màn hình, mở ngay dưới chuông.
    - Thông tin người nuôi (`mypet_owner`) **dùng chung**: sửa ở `account.html` thì form Đại sứ, form Đặt lịch khám tự điền theo,
      form tạo hồ sơ thú cưng hiện dòng "Chủ nuôi: tên · SĐT" (form này cần đăng nhập, không hỏi lại thông tin người nuôi).
 6. **Cài đặt giao diện:** `assets/js/core/prefs.js` nạp **đầu tiên** trong `<head>` của cả 30 trang (trước file CSS),
@@ -223,6 +227,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Ảnh loài trong ô tròn Chó / Mèo / Chim… (trang Kiến thức) | `assets/js/data/knowledge-data.js` | `img` trong `KT_SPECIES`, `KT_GROUPS` |
 | Mục nào trên menu là link thẳng (không mở mega menu) | `assets/js/data/data.js` | `NAV_ITEMS`: thêm `href` |
 | Menu tài khoản trên header (khi đã đăng nhập) | `assets/js/core/layout.js` | `accountHeaderHTML` |
+| Thông báo mẫu trên chuông header | `assets/js/core/layout.js` (mục 1b) | `notifList` · `NOTIF_READ_SEED` (thông báo coi như đã đọc lúc đầu) |
 | Các ô thông tin cá nhân: dòng hiện, báo lỗi | `assets/js/pages/account.js` | `CARDS` |
 | Mặc định quét QR (ẩn SĐT, hiện khu vực, ẩn họ tên đầy đủ) | `assets/js/pages/account.js` | `QR_DEFAULT` |
 | Các bé nhận nuôi (tin mẫu), bên cho nuôi | `assets/js/data/adopt-data.js` | `ADOPT_PETS`, `ADOPT_POSTERS` |
