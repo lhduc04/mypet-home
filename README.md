@@ -19,7 +19,7 @@ mypet-home/
 ├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 5 tab: Tổng quan · Sổ sức khỏe · Nhật ký · Hồ sơ & giấy tờ · Lịch sử; hộp Sửa hồ sơ, Thêm vào sổ sức khỏe, Nhắc nhở, Nhật ký, Thẻ PetID & mã QR)
 ├── pet-calendar.html     Hồ sơ – Lịch chăm sóc của mọi bé: xem tuần / tháng, lọc theo bé, bấm ngày xem chi tiết (?xem=tuan|thang, ?ngay=yyyy-mm-dd, ?pet=…) của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
 ├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
-├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
+├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; 9 loài gồm cả Hamster, Bọ ú; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
 ├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
 ├── petid-lookup.html     PetID – tra cứu mã (gõ, dán link, quét QR / mã vạch bằng camera hoặc ảnh; ?code=… tra luôn)
 ├── pet-declaration-guide.html  PetID – hướng dẫn khai báo với phường / xã (3 bước + danh sách giấy tờ đánh dấu được, in được)
@@ -62,7 +62,7 @@ mypet-home/
 │   │   │   ├── ambassador-data.js  Đại sứ, 4 nhóm đại sứ (như app)
 │   │   │   ├── adopt-data.js Nhận nuôi: các bé (tin mẫu), điều kiện bắt buộc, trạng thái đơn, đơn của tài khoản (AdoptApps), tin bạn tự đăng (AdoptPosts)
 │   │   │   ├── petid-lookup.js     Tra cứu PetID: lookupPetId (bản demo tìm trong ACCOUNT_PETS; sau này thay bằng API)
-│   │   ├── breed-data.js       Danh sách giống theo loài (chó, mèo, chim, thỏ, cá) cho ô Giống ở add-pet.html
+│   │   ├── breed-data.js       Danh sách giống theo loài (chó, mèo, chim, thỏ, cá, hamster, bọ ú) cho ô Giống ở add-pet.html
 │   │   ├── pet-care-data.js    Chăm sóc: nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm từng bé (mypet_pet_care) + chi phí nuôi (mypet_expenses), dữ liệu mẫu, hàm tính tổng
 │   │   │   └── knowledge-data.js   Kiến thức: loài, chủ đề, bài viết (POSTS + bài mẫu), hỏi đáp
 │   │   └── pages/            Tương tác riêng của từng khu

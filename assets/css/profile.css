@@ -516,7 +516,7 @@ html[data-theme="dark"] {
 .pet-gate h1 { font-size: calc(24px * var(--fs)); }
 #pet-form .choice:has(input:checked), #tr-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sp-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 loài 1 hàng; màn hẹp 3 × 3 (mục @media 760px) */
 .sp-card { position: relative; height: 96px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; text-align: center; }
 .sp-card input { position: absolute; opacity: 0; }
 .sp-card:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
@@ -553,7 +553,6 @@ html[data-theme="dark"] {
 .pv-id strong { display: block; font-size: calc(12px * var(--fs)); letter-spacing: .08em; color: #8FE3BE; }
 
 @media (max-width: 1100px) {
-  .sp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
