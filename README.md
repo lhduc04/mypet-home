@@ -15,10 +15,13 @@ mypet-home/
 ├── lost-report.html      Thất lạc – form báo mất 4 bước
 ├── lost-detail.html      Thất lạc – chi tiết 1 tin
 ├── found-report.html     Thất lạc – người nhặt được khai báo (4 bước)
-├── my-pets.html          Hồ sơ – danh sách thú cưng + việc sắp tới
-├── pet-profile.html      Hồ sơ – hồ sơ 1 bé (5 tab + việc sắp tới)
+├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 4 tab, hộp Sửa hồ sơ / Thêm mũi)
+├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
 ├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; chủ nuôi lấy từ tài khoản)
-├── account.html          Tài khoản – hồ sơ người dùng: mục "Thông tin cá nhân", mục "Đơn nhận nuôi" (?muc=don-nhan-nuoi), mục "Cài đặt chung" (?muc=cai-dat-chung); mục khác: Sắp có
+├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
+├── petid-lookup.html     PetID – tra cứu mã (gõ, dán link, quét QR / mã vạch bằng camera hoặc ảnh; ?code=… tra luôn)
+├── pet-declaration-guide.html  PetID – hướng dẫn khai báo với phường / xã (3 bước + danh sách giấy tờ đánh dấu được, in được)
+├── account.html          Tài khoản – hồ sơ người dùng: mục "Thông tin cá nhân", "Thành viên & quyền" (?muc=thanh-vien), "Đơn nhận nuôi" (?muc=don-nhan-nuoi), "Cài đặt chung" (?muc=cai-dat-chung); mục khác: Sắp có
 ├── login.html            Tài khoản – đăng nhập (Người nuôi / Đối tác)
 ├── register.html         Tài khoản – đăng ký người nuôi (SĐT → OTP → thông tin)
 ├── register-partner.html Tài khoản – đăng ký đối tác (phòng khám, spa, hotel)
@@ -27,6 +30,7 @@ mypet-home/
 ├── adopt.html            Cộng đồng – Nhận nuôi: danh sách bé cần chủ mới + bộ lọc
 ├── adopt-detail.html     Cộng đồng – Nhận nuôi: chi tiết 1 bé (?id=…): chi phí, điều kiện bắt buộc, nút nộp đơn
 ├── adopt-apply.html      Cộng đồng – Nhận nuôi: form nộp đơn 3 bước (?id=…), cần đăng nhập
+├── adopt-post.html       Cộng đồng – Nhận nuôi: form đăng tin cho nuôi 3 bước (Bé & khu vực → Chăm sóc & tính cách → Điều kiện & phí; ?pet=… chọn sẵn bé), cần đăng nhập
 ├── knowledge.html        Kiến thức – trang chính (loài, dành cho bé, bài mới, hỏi đáp)
 ├── knowledge-list.html   Kiến thức – trang 1 loài / danh sách bài: thanh chủ đề (5 + nút mở thêm 3), lưới bài viết
 ├── article.html          Kiến thức – chi tiết 1 bài (?id=…): mục lục, sản phẩm liên quan, bài liên quan
@@ -36,11 +40,12 @@ mypet-home/
 │   │   ├── petshop.css       Chỉ cho 3 trang Petshop
 │   │   ├── lost.css          Trang Thất lạc (+ thanh bước, thẻ chọn dùng lại ở Hồ sơ, Thú y)
 │   │   ├── vets.css          Chỉ cho 3 trang Dịch vụ thú y
-│   │   ├── profile.css       Chỉ cho 3 trang Hồ sơ thú cưng
+│   │   ├── profile.css       3 trang Hồ sơ thú cưng (hồ sơ, tạo hồ sơ, chuyển chủ) + trang Hướng dẫn khai báo
+│   │   ├── petid-lookup.css  Chỉ cho trang Tra cứu PetID
 │   │   ├── ambassador.css    Chỉ cho trang Đại sứ MyPet
 │   │   ├── knowledge.css     Chỉ cho 3 trang Kiến thức
 │   │   ├── account.css       Chỉ cho trang hồ sơ người dùng (account.html)
-│   │   ├── adopt.css         Chỉ cho 3 trang Nhận nuôi (nạp sau lost.css)
+│   │   ├── adopt.css         Chỉ cho 4 trang Nhận nuôi, kể cả form đăng tin (nạp sau lost.css)
 │   │   └── auth.css          Chỉ cho 4 trang đăng nhập / đăng ký / quên mật khẩu
 │   ├── js/
 │   │   ├── core/             Dùng chung cho mọi trang
@@ -48,11 +53,12 @@ mypet-home/
 │   │   │   ├── layout.js     Header, footer, icon, mega menu, giỏ hàng, tìm kiếm, đăng nhập giả lập (Account)
 │   │   │   └── clinic.js     Thẻ cơ sở thú y, giờ mở cửa, sắp xếp (trang chủ + 3 trang Thú y)
 │   │   ├── data/             Dữ liệu mẫu (sau này thay bằng API backend)
-│   │   │   ├── data.js       Menu, mega menu, cơ sở thú y, bài viết
+│   │   │   ├── data.js       Menu, mega menu, cơ sở thú y, bài viết, 3 bé mẫu của tài khoản (ACCOUNT_PETS: Milo, Mochi, Bông + phần đã sửa ở trang Hồ sơ)
 │   │   │   ├── shop-data.js  Sản phẩm, banner, danh mục Petshop
 │   │   │   ├── lost-data.js  Tin thất lạc
 │   │   │   ├── ambassador-data.js  Đại sứ, vai trò đại sứ
-│   │   │   ├── adopt-data.js Nhận nuôi: các bé (tin mẫu), điều kiện bắt buộc, trạng thái đơn, đơn của tài khoản (AdoptApps)
+│   │   │   ├── adopt-data.js Nhận nuôi: các bé (tin mẫu), điều kiện bắt buộc, trạng thái đơn, đơn của tài khoản (AdoptApps), tin bạn tự đăng (AdoptPosts)
+│   │   │   ├── petid-lookup.js     Tra cứu PetID: lookupPetId (bản demo tìm trong ACCOUNT_PETS; sau này thay bằng API)
 │   │   │   └── knowledge-data.js   Kiến thức: loài, chủ đề, bài viết (POSTS + bài mẫu), hỏi đáp
 │   │   └── pages/            Tương tác riêng của từng khu
 │   │       ├── home.js       Trang chủ: bố cục theo Cài đặt chung (thứ tự / ẩn khối, lối tắt), banner, bộ lọc thú y, tab hồ sơ
@@ -60,11 +66,13 @@ mypet-home/
 │   │       ├── petshop.js    3 trang Petshop
 │   │       ├── lost.js       4 trang Thất lạc
 │   │       ├── vets.js       3 trang Dịch vụ thú y (danh sách, chi tiết, đặt lịch)
-│   │       ├── profile.js    3 trang Hồ sơ (kèm dữ liệu mẫu)
+│   │       ├── profile.js    3 trang Hồ sơ: hồ sơ thú cưng (danh sách bé + 4 tab), tạo hồ sơ, chuyển chủ / tặng (kèm dữ liệu mẫu từng bé)
+│   │       ├── petid-lookup.js     Trang Tra cứu PetID: nhập / quét mã, hiện kết quả
+│   │       ├── pet-declaration-guide.js  Trang Hướng dẫn khai báo: danh sách giấy tờ (đánh dấu, lưu lại, in)
 │   │       ├── ambassador.js Trang Đại sứ: lọc đại sứ, xem giấy chứng nhận cỡ lớn, form đăng ký
 │   │       ├── knowledge.js  3 trang Kiến thức (trang chính, danh sách, chi tiết bài)
-│   │       ├── adopt.js      3 trang Nhận nuôi (danh sách, chi tiết, form nộp đơn)
-│   │       ├── account.js    Trang hồ sơ người dùng: các ô có nút Sửa, đổi SĐT bằng OTP, ảnh đại diện, quét QR, Đơn nhận nuôi, Cài đặt chung (kéo thả khối trang chủ)
+│   │       ├── adopt.js      4 trang Nhận nuôi (danh sách, chi tiết, form nộp đơn, form đăng tin)
+│   │       ├── account.js    Trang hồ sơ người dùng: các ô có nút Sửa, đổi SĐT bằng OTP, ảnh đại diện, quét QR, Thành viên & quyền, Đơn nhận nuôi, Cài đặt chung (kéo thả khối trang chủ)
 │   │       └── auth.js       4 trang đăng nhập / đăng ký (chạy riêng, không cần layout.js)
 │   └── images/
 │       └── banners/          3 ảnh banner trang chủ
@@ -84,7 +92,7 @@ mypet-home/
    `layoutToggle` = nút Lưới / Hàng ở 5 trang danh sách, nhớ lựa chọn riêng cho từng trang,
    `Account` = đăng nhập giả lập + thông tin người nuôi dùng chung, xem mục 5).
 3. **`<body data-page="...">`** cho biết đang ở khu nào:
-   `home` (trang chủ), `petshop` (hiện nút Giỏ hàng, tô sáng mục Petshop), `lost` (tô sáng nút Báo mất), `profile` (tô sáng nút Hồ sơ thú cưng), `congdong` (tô sáng mục Cộng đồng), `thuy` (tô sáng mục Thú y), `kienthuc` (tô sáng mục Kiến thức).
+   `home` (trang chủ), `petshop` (hiện nút Giỏ hàng, tô sáng mục Petshop), `lost` (tô sáng nút Báo mất), `profile` (tô sáng nút Hồ sơ thú cưng), `congdong` (tô sáng mục Cộng đồng), `thuy` (tô sáng mục Thú y), `kienthuc` (tô sáng mục Kiến thức), `petid` (2 trang Tra cứu PetID + Hướng dẫn khai báo, chưa tô sáng mục nào).
    Trang Thú y nạp thêm `clinic.js` sau `layout.js`: `data.js` → `layout.js` → `clinic.js` → `vets.js`.
 4. **Giỏ hàng** lưu số lượng trong `localStorage` của trình duyệt → bấm "Thêm vào giỏ" ở trang sản phẩm,
    chuyển sang trang Petshop khác số vẫn giữ. Bản thật thay bằng API giỏ hàng.
@@ -96,7 +104,7 @@ mypet-home/
      Lịch hẹn, Đơn hàng, Cài đặt chung, Đăng xuất); mục "Dành cho bé nhà bạn" ở Kiến thức hiện ra.
    - Thông tin người nuôi (`mypet_owner`) **dùng chung**: sửa ở `account.html` thì form Đại sứ, form Đặt lịch khám tự điền theo,
      form tạo hồ sơ thú cưng hiện dòng "Chủ nuôi: tên · SĐT" (form này cần đăng nhập, không hỏi lại thông tin người nuôi).
-6. **Cài đặt giao diện:** `assets/js/core/prefs.js` nạp **đầu tiên** trong `<head>` của cả 26 trang (trước file CSS),
+6. **Cài đặt giao diện:** `assets/js/core/prefs.js` nạp **đầu tiên** trong `<head>` của cả 30 trang (trước file CSS),
    đọc `localStorage` `mypet_ui` rồi gắn `data-theme` / `data-font` / `data-motion` / `data-accent` lên thẻ `<html>` trước khi vẽ trang
    → mở trang ở chế độ Tối không bị nháy trắng. Trang mới nhớ thêm dòng `<script src="assets/js/core/prefs.js"></script>`
    ngay trước `style.css`. **Quy ước khi viết CSS mới** (để chế độ Tối và cỡ chữ tự đúng):
@@ -123,8 +131,12 @@ mypet-home/
 | Đăng nhập xong (tab Người nuôi, bản demo) · "Hồ sơ của tôi" trong menu tài khoản | `account.html` |
 | Nút **Đăng ký PetID** (header, mega menu, trang chủ), "Tạo hồ sơ thú cưng" | `add-pet.html` |
 | Tra cứu PetID (banner, mega menu, trang thất lạc hoặc biểu mẫu tìm chủ) | `petid-lookup.html` (`?code=…` điền và tra mã) |
-| Nút **Hồ sơ thú cưng** trên header | `my-pets.html` |
-| "Xem hồ sơ" trên thẻ bé | `pet-profile.html` |
+| Mega menu PetID › Hướng dẫn khai báo, footer "Hướng dẫn khai báo" | `pet-declaration-guide.html` |
+| Mega menu PetID › Chuyển chủ / Tặng, link "chuyển chủ / tặng bé" trong trang Hướng dẫn khai báo | `pet-transfer.html` (chưa đăng nhập → `login.html?next=…` rồi quay lại) |
+| Nút **Hồ sơ thú cưng** trên header, "Thú cưng của tôi" (menu "Xin chào", menu trái trang Tài khoản, lối tắt trang chủ) | `pet-profile.html` (mặc định bé đầu tiên; `?pet=mochi` = mở sẵn bé đó) |
+| Bấm 1 bé ở cột trái trang Hồ sơ | đổi hồ sơ ngay, link thành `pet-profile.html?pet=…` (nút Back quay lại bé trước) |
+| Nút "Thêm ▾" › Chuyển chủ / tặng · Đăng tin cho nuôi (trang Hồ sơ) | `pet-transfer.html?pet=…` · `adopt-post.html?pet=…` (chọn sẵn bé đang xem) |
+| "Về hồ sơ của bé" (sau khi gửi yêu cầu chuyển chủ) | `pet-profile.html?pet=…` |
 | "Tôi nhặt được thú cưng" (trang chủ, trang Thất lạc) | `found-report.html` |
 | Banner Thú y "Đặt lịch khám", lối tắt "Đặt lịch khám thú y", mega menu Thú y › Đặt lịch | `vet-booking.html` (bước 1 có ô chọn cơ sở) |
 | Banner Thú y "Cấp cứu 24/7 gần bạn", mega menu Thú y › Cấp cứu 24/7 | `vets.html?emergency=1` |
@@ -139,7 +151,10 @@ mypet-home/
 | "Xem các bé →" (trang chủ), mega menu Cộng đồng › Nhận nuôi | `adopt.html` (`?loai=cho` / `meo` / `khac`, `&khu-vuc=…` = chọn sẵn bộ lọc) |
 | Thẻ 1 bé (trang Nhận nuôi) | `adopt-detail.html?id=…` |
 | "Nộp đơn nhận nuôi" (trang chi tiết) | `adopt-apply.html?id=…`; chưa đăng nhập → `login.html?next=…` rồi quay lại form |
+| "Đăng tin cho nuôi" (trang Nhận nuôi) | `adopt-post.html` (`?pet=mochi` = chọn sẵn bé); chưa đăng nhập → `login.html?next=…` |
+| "Xem tin" (sau khi đăng), thẻ có nhãn "Tin của bạn" | `adopt-detail.html?id=toi-…` (có nút "Gỡ tin" → về `adopt.html?go-tin=1`) |
 | "Xem đơn của tôi" (sau khi gửi đơn), menu trái trang Tài khoản › Đơn nhận nuôi | `account.html?muc=don-nhan-nuoi` |
+| Menu trái trang Tài khoản › Thành viên & quyền | `account.html?muc=thanh-vien` |
 | "Cài đặt chung" (menu "Xin chào", menu trái trang Tài khoản) | `account.html?muc=cai-dat-chung` |
 | "Tùy chỉnh trang chủ" (cuối trang chủ, chỉ hiện khi đã đăng nhập) | `account.html?muc=cai-dat-chung#trang-chu` |
 | "Xem trang chủ →" (thẻ Trang chủ trong Cài đặt chung) | `index.html` |
@@ -152,18 +167,18 @@ mypet-home/
 
 ## Tích hợp tra cứu PetID
 
-Trang tra cứu chưa kết nối backend; nút xem minh họa không tìm kiếm dữ liệu thật và không thông báo cho chủ nuôi. `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã chữ/số với dấu gạch, microchip 15 chữ số và mã EAN/UPC gồm 8, 12 hoặc 13 chữ số; cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
+Trang tra cứu chưa kết nối backend. Bản demo: `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` tìm mã (không phân biệt hoa / thường) trong 3 bé mẫu `ACCOUNT_PETS` của `data.js`; hiện chỉ Milo có mã (`MP-6FB9E274928FF98F670CFF6AA342BBB8`), nút **"Thử mã mẫu của Milo"** điền sẵn mã đó. Kết quả có nhãn "Dữ liệu mẫu, không phải hồ sơ thật"; phần chủ nuôi lọc theo 3 công tắc "Khi ai đó quét QR PetID" ở trang Tài khoản (mặc định: chỉ tên gọi + khu vực, ẩn SĐT); không bao giờ hiện số microchip. Nút "Báo cho chủ nuôi" chỉ hiện thông báo, chưa gửi gì. `lookupPetId` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã chữ/số với dấu gạch, microchip 15 chữ số và mã EAN/UPC gồm 8, 12 hoặc 13 chữ số; cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
 
 Trang tải thư viện `html5-qrcode` phiên bản 2.3.8 từ unpkg; QR, Code 128, EAN và UPC được đọc trên trình duyệt, không gửi ảnh hoặc video lên server. Có thể chọn, dán hoặc kéo thả ảnh JPG, PNG, WebP. Camera cần HTTPS (hoặc localhost), quyền truy cập và thiết bị tương thích; nếu thư viện không tải được hoặc camera không khả dụng, người dùng có thể nhập mã thủ công. Đầu đọc USB HID có thể nhập mã rồi gửi Enter vào ô đang focus. Điện thoại không thể trực tiếp đọc microchip thú cưng 134,2 kHz; trang chưa hỗ trợ Web NFC.
 
 Adapter trả Promise với một trong các kết quả:
 
-- `{ status: 'found', pet: { name, species?, verified?, lost? } }`: thông tin công khai; `name` là bắt buộc, `verified` và `lost` là boolean nếu biết.
+- `{ status: 'found', pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, verified?, lost?, sample?, owner?: { name, phone, area } } }`: thông tin công khai; `name` là bắt buộc, `verified` / `lost` / `sample` là boolean nếu biết; ô nào trong `owner` rỗng = chủ nuôi chọn không hiện.
 - `{ status: 'not-found' }`: backend xác nhận không tìm thấy.
 - `{ status: 'unavailable' }`: dịch vụ chưa được cấu hình hoặc chưa khả dụng.
 - Lỗi kết nối hoặc phản hồi không hợp lệ: throw/reject; giao diện báo lỗi và cho phép thử lại.
 
-Chỉ gửi về các trường chủ nuôi cho phép công khai; không trả số điện thoại, địa chỉ, hồ sơ sức khỏe hay dữ liệu nhạy cảm khác cho trang này. Backend phải tự thực thi quyền riêng tư. Biểu mẫu tìm thấy hiện chỉ là minh họa; hành động liên hệ hoặc báo chủ cần thiết kế và tích hợp riêng, không suy ra từ việc tra cứu. Khi kết nối thật, cập nhật thông báo chưa kết nối trên trang và thống nhất chính sách xử lý mã trong URL/log, giới hạn truy vấn và cách xác thực với nhóm backend.
+Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi chủ bật "hiện SĐT"; khu vực chỉ ở mức phường / xã + tỉnh); không trả số nhà, email, số microchip, hồ sơ sức khỏe hay dữ liệu nhạy cảm khác cho trang này. Backend phải tự thực thi quyền riêng tư. Biểu mẫu tìm thấy hiện chỉ là minh họa; hành động liên hệ hoặc báo chủ cần thiết kế và tích hợp riêng, không suy ra từ việc tra cứu. Khi kết nối thật, cập nhật thông báo chưa kết nối trên trang và thống nhất chính sách xử lý mã trong URL/log, giới hạn truy vấn và cách xác thực với nhóm backend.
 
 ## Muốn sửa gì thì mở file nào
 
@@ -209,6 +224,14 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai; không trả s
 | Các bước của đơn nhận nuôi + dòng "Tiếp theo" | `assets/js/data/adopt-data.js` | `ADOPT_APP_STEPS` |
 | Câu hỏi trong form nộp đơn | `adopt-apply.html` | khối `.q` (`data-msg` = bắt buộc + câu báo lỗi) |
 | Thêm 1 mục vào trang Tài khoản | `account.html` + `assets/js/pages/account.js` | khối `data-muc="…"` + `MUC` |
+| 3 bé mẫu của tài khoản (dùng ở Hồ sơ thú cưng, Chuyển chủ, Đăng tin cho nuôi, Thành viên & quyền, Tra cứu PetID) | `assets/js/data/data.js` | `ACCOUNT_PETS` (chỉ Milo có `petId`) |
+| Mũi tiêm, lần khám, cân nặng, giấy tờ, lịch sử mẫu của từng bé · việc sắp tới | `assets/js/pages/profile.js` (mục 1) | `PET_SAMPLE` · `TODOS` (`vac` = nút "Ghi lại" mở hộp Thêm mũi) |
+| Các ô trong hộp "Sửa hồ sơ" và điều kiện kiểm tra | `pet-profile.html` (thẻ `<dialog id="pp-edit">`) + `assets/js/pages/profile.js` (mục 4i) | `PET_EDIT_FIELDS` ở `data.js` = các ô được lưu |
+| Điều kiện kiểm tra form Chuyển chủ (tên, SĐT, email, ngày bàn giao trong 1 năm…) | `assets/js/pages/profile.js` (mục 6) | `RULES`, `STEP_FIELDS` |
+| Câu hỏi trong form đăng tin cho nuôi | `adopt-post.html` | khối `.q` (`data-msg` = bắt buộc, `data-check` = kiểm tra định dạng, `data-min` = số ký tự tối thiểu) |
+| Điều kiện có sẵn khi đăng tin · điều kiện "Chỉ giao trong …" theo tỉnh | `assets/js/pages/adopt.js` (mục 5) · `assets/js/data/adopt-data.js` | `BASE_REQS` · `ADOPT_AREA_REQ` |
+| Các quyền của thành viên, 3 nút chọn nhanh, thành viên mẫu | `assets/js/pages/account.js` (mục 9) | `PERMS`, `PRESETS`, `SEED` |
+| Nội dung 3 bước khai báo, danh sách giấy tờ cần chuẩn bị | `pet-declaration-guide.html` | khối `.gd-step`, ô `data-key` |
 
 ## Những gì đã chạy được (frontend)
 
@@ -251,7 +274,17 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai; không trả s
   các bước); bỏ tích là đóng. Ô **Tạm tính** cộng giá các dịch vụ đã tích (hiện cả ở cột xem trước và màn hình đã gửi).
   Phẫu thuật luôn ghi "Báo giá sau khi khám". Chưa chọn cơ sở → "Chọn cơ sở để xem giá"; cơ sở chưa gửi bảng giá
   (4 cơ sở PetHealth hiện tại) → "Cơ sở chưa cập nhật giá". Chỉ 2 cơ sở mẫu có giá, kèm nhãn "Giá mẫu".
-- **Hồ sơ mẫu:** bấm tab Tổng quan / Sức khỏe / Lịch sử (dùng được cả phím mũi tên).
+- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn;
+  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh, nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
+  + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; nút Sửa hồ sơ, Chia sẻ với bác sĩ, Báo mất,
+  "Thêm ▾" (Chuyển chủ / tặng, Đăng tin cho nuôi). 4 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
+  Việc sắp tới, Làm nhanh) · **Sức khỏe & tiêm phòng** (bảng mũi tiêm + "Thêm mũi", biểu đồ cân nặng + ô ghi cân hôm nay,
+  lịch sử khám) · **Hồ sơ & giấy tờ** (định danh, nhắc lịch qua SMS / Email / App, giấy tờ) · **Lịch sử** (mỗi lần sửa thêm 1 dòng).
+  Hộp **Sửa hồ sơ**: tên, giống, giới tính, ngày sinh (tự tính tuổi), cân nặng, màu lông, microchip (15 số), đặc điểm, dị ứng;
+  báo lỗi đỏ dưới ô. Sửa xong mọi trang dùng `ACCOUNT_PETS` thấy tên / cân nặng mới (Chuyển chủ, Đăng tin, Tra cứu PetID…).
+  Nút "Ghi lại" (tẩy giun) mở hộp Thêm mũi điền sẵn, ghi xong việc tự tick. Mọi thay đổi lưu trong trình duyệt
+  (`mypet_pet_edits`, `mypet_pet_records`), tải lại vẫn còn; giấy tờ tải lên chỉ giữ trong lần mở trang (cần backend).
+  Màn hình ≤ 900px: các bé thành hàng vuốt ngang ở trên. `my-pets.html` cũ tự chuyển sang trang này.
 - **Tài khoản (`account.html`, mục Thông tin cá nhân):** menu trái (ảnh, tên, SĐT + các mục; mục chưa làm ghi "Sắp có";
   màn hình ≤ 900px thành hàng tab vuốt ngang). 5 ô: Thông tin cơ bản (ảnh đại diện, họ tên, ngày sinh, giới tính),
   Liên hệ (SĐT đã xác minh, email), Địa chỉ (tỉnh + phường / xã, không có quận / huyện), Người liên hệ khẩn cấp,
@@ -276,6 +309,29 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai; không trả s
   Gửi xong có mã đơn `NN-…`; trang Tài khoản › Đơn nhận nuôi có thanh 4 bước (Chờ xem xét → Đang trao đổi →
   Được chấp nhận → Đã hoàn tất), Rút đơn, và nút "Demo: sang bước tiếp" (vì chưa làm phía bên cho nuôi).
   Mỗi bé chỉ nộp 1 đơn (rút rồi thì nộp lại được). Tin và tên bên cho nuôi `[ … ]` là dữ liệu mẫu.
+- **Nhận nuôi – đăng tin cho nuôi (`adopt-post.html`, cần đăng nhập):** form 3 bước (Bé & khu vực → Chăm sóc & tính cách →
+  Điều kiện & phí) chọn 1 trong 3 bé của tài khoản; bé đang có tin thì bị khóa, kèm link "Tin bạn đang đăng".
+  Tỉnh / phường điền sẵn từ hồ sơ người dùng. Cột phải là **thẻ xem trước** đổi ngay khi gõ. Câu bắt buộc chặn cứng như form nộp đơn
+  (tính cách, câu chuyện ≥ 20 ký tự…); phí hỗ trợ không bắt buộc, tối đa 5.000.000 đ, gõ phí thì hiện ô ghi chú phí.
+  Điều kiện: 5 câu có sẵn + "Chỉ giao trong [tỉnh]" + tự thêm câu riêng. Đăng xong tin hiện **đầu tiên** ở `adopt.html` với nhãn
+  "Tin của bạn"; trang chi tiết có nút "Gỡ tin" (hỏi lại trước khi gỡ) và không cho tự nộp đơn vào tin của mình.
+  Lưu trong `localStorage` `mypet_adopt_my_posts`.
+- **Chuyển chủ / tặng (`pet-transfer.html`, cần đăng nhập):** 3 bước Chọn bé → Chủ mới → Xem lại & gửi, cột phải xem trước bé.
+  Kiểm tra: SĐT 10 số bắt đầu bằng 0 và không trùng SĐT của bạn; email không bắt buộc, không trùng email của bạn;
+  ngày bàn giao từ hôm nay tới 1 năm sau (theo giờ máy, không lệch múi giờ); phải tick ô đồng ý. Nhấn Enter giữa form = sang bước sau
+  (không gửi luôn). Gửi xong có mã `TR-…` (nút sao chép), nút "Hủy yêu cầu"; bé đang chờ hiện dòng nhắc ở bước 1, gửi lại cho
+  cùng bé thì thay yêu cầu cũ. Bản demo chỉ lưu yêu cầu (`mypet_transfers`), chưa chuyển hồ sơ thật.
+- **Thành viên & quyền (`account.html?muc=thanh-vien`):** mời người cùng chăm bé bằng email (+ tên gọi; báo lỗi khi trống,
+  sai định dạng, trùng email của bạn hoặc đã mời). Danh sách có dòng Chủ nuôi + từng thành viên (Chờ nhận lời / Đã nhận lời,
+  nút "Demo: đã nhận lời"). "Sửa quyền" mở bảng từng bé × Xem / Thêm / Sửa / Xóa (tick Thêm / Sửa / Xóa tự tick Xem; bỏ Xem
+  thì bỏ hết), 3 nút chọn nhanh, Lưu / Hoàn tác, Xóa thành viên. Đổi mà chưa lưu → hỏi lại khi chuyển người hoặc rời trang.
+  1 thành viên mẫu `[Người cùng chăm]`; xóa hết thì không tự tạo lại. Lưu trong `mypet_members`.
+- **Tra cứu PetID (`petid-lookup.html`):** gõ / dán mã hoặc link, quét QR / mã vạch (xem mục "Tích hợp tra cứu PetID").
+  Nút "Thử mã mẫu của Milo" → hiện ảnh, loài, giống, màu, đặc điểm, nhãn "Dữ liệu mẫu" và phần Chủ nuôi theo cài đặt quét QR
+  (bật hiện SĐT thì có nút Gọi). Mã sai → "Không tìm thấy".
+- **Hướng dẫn khai báo với phường / xã (`pet-declaration-guide.html`):** 3 bước bấm để mở / đóng, link sang hồ sơ thú cưng,
+  chuyển chủ và Cổng Dịch vụ công. Cột phải: 7 giấy tờ cần chuẩn bị, tick là lưu (`mypet_declare_checklist`), thanh tiến độ,
+  nút "In danh sách" (chỉ in khung danh sách) và "Làm lại". Nội dung là hướng dẫn chung, cần kiểm tra lại với phường / xã.
 - **Form nhận tin:** kiểm tra định dạng email và ô đồng ý.
 - **Petshop:** banner đổi slide, "Mua theo thú cưng" là hàng ô tròn ảnh to trượt ngang (giống Kiến thức), đồng hồ Flash sale,
   tab "Gợi ý hôm nay" + Xem thêm. Bấm 1 loài → trang của loài đó ("Mua sắm cho chó"): thanh Danh mục riêng của loài

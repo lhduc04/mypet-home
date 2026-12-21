@@ -199,8 +199,7 @@ function accountHeaderHTML() {
           <div class="account-who">${accountWhoHTML(me)}</div>
           <hr>
           <a href="account.html">Hồ sơ của tôi</a>
-          <a href="pet-profile-experimental.html">Thú cưng của tôi</a>
-          <a href="account-members.html">Thành viên & quyền</a>
+          <a href="pet-profile.html">Thú cưng của tôi</a>
           <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau trong trang Tài khoản.">Lịch hẹn thú y</a>
           <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau trong trang Tài khoản.">Đơn hàng Petshop</a>
           <a href="account.html?muc=cai-dat-chung">Cài đặt chung</a>
@@ -313,7 +312,7 @@ const HEADER_HTML = `
     <div class="container main-nav__inner">
       <div class="main-nav__list" id="nav-list"></div>
       <div class="main-nav__quick">
-        <a class="pill pill--green" href="pet-profile-experimental.html" data-nav="profile">
+        <a class="pill pill--green" href="pet-profile.html" data-nav="profile">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>
           Hồ sơ thú cưng
         </a>

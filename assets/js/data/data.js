@@ -253,3 +253,63 @@ const POSTS = [
   { id: 4, tag: 'Mèo', title: 'Mèo mới về nhà: giúp bé làm quen nhẹ nhàng', desc: 'Một căn phòng yên tĩnh và quyền tự khám phá là điểm khởi đầu tốt.',
     species: ['meo'], topic: 'moi-nuoi', ages: [], sections: ['Một căn phòng yên tĩnh', 'Để bé tự khám phá'], products: [3, 10] }
 ];
+
+/* ---------- Thú cưng của tài khoản demo ----------
+   Một nguồn duy nhất cho: Hồ sơ thú cưng (pet-profile.html), Chuyển chủ (pet-transfer.html),
+   Đăng tin cho nuôi (adopt-post.html), Tài khoản › Thành viên & quyền (account.html?muc=thanh-vien),
+   Tra cứu PetID (petid-lookup.html). BACKEND: GET /api/me/pets
+   species   'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
+   petId     null = chưa đăng ký PetID. Mã của Milo là MÃ MẪU để thử trang Tra cứu PetID.
+   birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
+   color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
+   microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID) */
+const ACCOUNT_PETS = [
+  { id: 'milo', name: 'Milo', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
+    weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '', microchip: '', health: '',
+    bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
+  { id: 'mochi', name: 'Mochi', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
+    weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '', microchip: '', health: '',
+    bg: '#E6EEF8', petId: null },
+  { id: 'bong', name: 'Bông', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
+    weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '', microchip: '', health: '',
+    bg: '#FBE7E1', petId: null }
+];
+const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
+
+// Tuổi tính từ ngày sinh 'yyyy-mm-dd' theo giờ máy → { text: '2 tuổi 3 tháng', months: 27 }
+function petAge(birth) {
+  const [y, m, d] = String(birth).split('-').map(Number);
+  const now = new Date();
+  let months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m) - (now.getDate() < d ? 1 : 0);
+  months = Math.max(0, months);
+  const yrs = Math.floor(months / 12);
+  const mo = months % 12;
+  const text = months < 1 ? 'Dưới 1 tháng' : [yrs ? `${yrs} tuổi` : '', mo ? `${mo} tháng` : ''].filter(Boolean).join(' ');
+  return { text, months };
+}
+
+// Chỗ sửa ở trang Hồ sơ thú cưng (nút "Sửa hồ sơ", ô ghi cân nặng) lưu tạm trong trình duyệt:
+// mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health } }
+// Gộp vào ACCOUNT_PETS ngay khi nạp → mọi trang dùng ACCOUNT_PETS thấy tên, cân nặng… mới.
+// BACKEND: PATCH /api/pets/{id}
+const PET_EDITS_KEY = 'mypet_pet_edits';
+const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health'];
+function applyPetEdit(p, ed) {
+  PET_EDIT_FIELDS.forEach((k) => {
+    const v = ed[k];
+    if (k === 'weightKg') { if (typeof v === 'number' && v > 0 && v < 200) p.weightKg = v; return; }
+    if (typeof v !== 'string') return;
+    if ((k === 'name' || k === 'breed') && !v.trim()) return;   // tên, giống không được rỗng
+    if (k === 'birth' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    p[k] = v;
+  });
+  p.weight = `${String(p.weightKg).replace('.', ',')} kg`;
+  if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; } else [p.age, p.ageMonths] = p.ageSample;   // xóa ngày sinh → về tuổi mẫu
+}
+ACCOUNT_PETS.forEach((p) => { p.ageSample = [p.age, p.ageMonths]; });
+(function loadPetEdits() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(PET_EDITS_KEY)); } catch (e) { saved = null; }
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;   // dữ liệu hỏng: bỏ qua, dùng dữ liệu mẫu
+  ACCOUNT_PETS.forEach((p) => { if (saved[p.id] && typeof saved[p.id] === 'object') applyPetEdit(p, saved[p.id]); });
+})();

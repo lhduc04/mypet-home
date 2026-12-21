@@ -9,90 +9,131 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/pet-process.css">
+  <link rel="stylesheet" href="assets/css/lost.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
 </head>
 <body data-page="profile">
-  <div id="site-header"></div>
-  <main id="main" class="page-main pet-process">
-    <nav class="container breadcrumb" aria-label="Đường dẫn">
-      <a href="index.html">Trang chủ</a> › <a href="pet-profile-experimental.html">Hồ sơ thú cưng</a> › <span aria-current="page">Chuyển chủ / tặng</span>
-    </nav>
 
-    <section class="container pet-process__hero">
-      <div><span class="eyebrow">CHUYỂN HỒ SƠ PETID</span><h1>Chuyển chủ hoặc tặng thú cưng</h1><p>Giữ nguyên hồ sơ sức khỏe và PetID. Chủ mới xác nhận trước khi quyền quản lý thay đổi.</p></div>
-      <div class="pet-process__steps" aria-label="Tiến trình"><span class="is-active">1 <b>Chọn bé</b></span><i></i><span>2 <b>Chủ mới</b></span><i></i><span>3 <b>Xác nhận</b></span></div>
-    </section>
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
 
-    <div class="container pet-transfer-layout">
-      <form class="panel pet-process__form" id="transfer-form" novalidate>
-        <section class="pet-process-step" data-transfer-step="0">
-          <span class="eyebrow">BƯỚC 1</span><h2>Chọn thú cưng</h2><p class="muted">Chỉ hồ sơ đang hoạt động mới có thể chuyển.</p>
-          <div class="pet-choice-grid" id="transfer-pets"></div>
-          <p class="f-error" id="transfer-pet-error" role="alert"></p>
-        </section>
+<!-- Chuyển chủ / tặng: 3 bước (Chọn bé → Chủ mới → Xem lại & gửi) + cột "Xem trước yêu cầu" bên phải.
+     Bố cục giống trang Thêm thú cưng. JS: profile.js mục 6 · CSS: profile.css mục "Chuyển chủ / tặng"
+     ?pet=milo → chọn sẵn bé (nút "Chuyển nhượng, tặng" trong hồ sơ bé) -->
+<main id="main" class="container page-main" data-profile="transfer">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Chuyển chủ / tặng</span></nav>
 
-        <section class="pet-process-step" data-transfer-step="1" hidden>
-          <span class="eyebrow">BƯỚC 2</span><h2>Thông tin chủ mới</h2><p class="muted">MyPet gửi yêu cầu xác nhận qua số điện thoại hoặc email.</p>
-          <div class="receiver-account">
-            <strong>Chủ mới đã có tài khoản MyPet?</strong>
-            <div class="receiver-account__options">
-              <label><input type="radio" name="receiverAccount" value="existing" checked><span>Có tài khoản</span><small>Liên kết trực tiếp sau khi chủ mới xác nhận.</small></label>
-              <label><input type="radio" name="receiverAccount" value="new"><span>Chưa có tài khoản</span><small>Gửi lời mời để tạo tài khoản và nhận hồ sơ.</small></label>
-            </div>
-          </div>
-          <div class="form-grid">
-            <label class="field">Họ và tên<input name="receiverName" autocomplete="name" required placeholder="VD: Nguyễn Minh Châu"></label>
-            <label class="field">Số điện thoại<input name="receiverPhone" type="tel" inputmode="tel" autocomplete="tel" required pattern="[0-9 +]{9,14}" placeholder="09xx xxx xxx"></label>
-            <label class="field">Email<input name="receiverEmail" type="email" autocomplete="email" placeholder="ten@email.com"><span class="muted">Không bắt buộc nếu chủ mới nhận lời mời qua điện thoại.</span></label>
-            <label class="field">Ngày bàn giao<input name="handoverDate" type="date" required></label>
-          </div>
-          <div class="process-notice" id="receiver-account-note"><strong>Đã có MyPet</strong><span>Hệ thống sẽ đối chiếu số điện thoại hoặc email. Nếu chưa tìm thấy tài khoản, yêu cầu sẽ tự chuyển sang lời mời.</span></div>
-          <p class="f-error" id="transfer-contact-error" role="alert"></p>
-          <label class="field">Ghi chú cho chủ mới<textarea name="note" rows="4" placeholder="Thói quen, khẩu phần, thuốc đang dùng hoặc điều cần lưu ý"></textarea></label>
-          <label class="check"><input name="ownerConsent" type="checkbox" required> Tôi xác nhận đã trao đổi với chủ mới và cho phép gửi yêu cầu chuyển hồ sơ.</label>
-        </section>
+  <!-- Chưa đăng nhập: chỉ chủ nuôi mới chuyển được hồ sơ của bé -->
+  <section class="panel pet-gate" id="tr-gate" hidden>
+    <h1>Đăng nhập để chuyển hồ sơ thú cưng</h1>
+    <p class="muted">Chỉ chủ nuôi đang giữ hồ sơ mới gửi được yêu cầu chuyển cho người khác.</p>
+    <a class="btn btn--primary" href="login.html?next=pet-transfer.html">Đăng nhập</a>
+  </section>
 
-        <section class="pet-process-step" data-transfer-step="2" hidden>
-          <span class="eyebrow">BƯỚC 3</span><h2>Kiểm tra trước khi gửi</h2>
-          <div id="transfer-review" class="transfer-review"></div>
-          <div class="process-notice"><strong>Điều gì sẽ xảy ra?</strong><span>Chủ mới xác nhận yêu cầu. Nếu họ chưa có tài khoản, MyPet hướng dẫn tạo tài khoản rồi nhận hồ sơ. Trong thời gian chờ, quyền quản lý vẫn thuộc bạn.</span></div>
-        </section>
+  <div class="report-layout" id="tr-layout">
+    <form class="panel report" id="tr-form" novalidate>
+      <h1 class="report__title">Chuyển chủ / tặng thú cưng</h1>
+      <ol class="stepper stepper--green stepper--3" id="tr-stepper">
+        <li><span>1</span>Chọn bé</li><li><span>2</span>Chủ mới</li><li><span>3</span>Xem lại &amp; gửi</li>
+      </ol>
+      <p class="muted">Hồ sơ sức khỏe và PetID đi theo bé. Quyền quản lý hồ sơ chỉ chuyển khi chủ mới xác nhận.</p>
 
-        <div class="pet-process__actions">
-          <button type="button" class="btn btn--outline" id="transfer-back">Quay lại</button>
-          <button type="button" class="btn btn--primary" id="transfer-next">Tiếp tục</button>
-          <button type="submit" class="btn btn--primary" id="transfer-submit" hidden>Gửi yêu cầu xác nhận</button>
+      <!-- Bước 1: chọn bé (JS vẽ thẻ từ ACCOUNT_PETS trong data.js) -->
+      <fieldset class="rstep">
+        <legend>Chọn bé cần chuyển</legend>
+        <div class="choice-grid" id="tr-pets" role="radiogroup" aria-labelledby="tr-pets-label" aria-describedby="tr-err-pet"></div>
+        <span class="visually-hidden" id="tr-pets-label">Bé cần chuyển</span>
+        <p class="f-err" id="tr-err-pet"></p>
+      </fieldset>
+
+      <!-- Bước 2: thông tin chủ mới -->
+      <fieldset class="rstep" hidden>
+        <legend>Thông tin chủ mới</legend>
+        <div class="field"><span id="tr-acc-label">Chủ mới đã có tài khoản MyPet chưa?</span></div>
+        <div class="choice-grid choice-grid--2" role="radiogroup" aria-labelledby="tr-acc-label">
+          <label class="choice choice--text"><input type="radio" name="account" value="co" checked><span><strong>Đã có tài khoản</strong><em>MyPet gửi yêu cầu vào tài khoản của chủ mới.</em></span></label>
+          <label class="choice choice--text"><input type="radio" name="account" value="chua"><span><strong>Chưa có tài khoản</strong><em>MyPet nhắn lời mời tạo tài khoản bằng số điện thoại bên dưới.</em></span></label>
         </div>
-      </form>
+        <div class="grid-2">
+          <div class="field">
+            <label for="tr-name">Họ và tên chủ mới <span class="req">*</span></label>
+            <input id="tr-name" name="name" autocomplete="off" placeholder="VD: Trần Minh Châu" aria-describedby="tr-err-name">
+            <p class="f-err" id="tr-err-name"></p>
+          </div>
+          <div class="field">
+            <label for="tr-phone">Số điện thoại <span class="req">*</span></label>
+            <input id="tr-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="VD: 0987 654 321" aria-describedby="tr-err-phone">
+            <p class="f-err" id="tr-err-phone"></p>
+          </div>
+          <div class="field">
+            <label for="tr-email">Email <span class="muted">(không bắt buộc)</span></label>
+            <input id="tr-email" name="email" type="email" autocomplete="off" placeholder="ten@email.com" aria-describedby="tr-err-email">
+            <p class="f-err" id="tr-err-email"></p>
+          </div>
+          <div class="field">
+            <label for="tr-date">Ngày bàn giao <span class="req">*</span></label>
+            <input id="tr-date" name="date" type="date" aria-describedby="tr-err-date">
+            <p class="f-err" id="tr-err-date"></p>
+          </div>
+        </div>
+        <label class="field"><span>Ghi chú cho chủ mới <span class="muted">(không bắt buộc)</span></span>
+          <textarea name="note" rows="3" placeholder="Thói quen ăn uống, thuốc đang dùng, điều cần lưu ý…"></textarea></label>
+        <div class="field">
+          <label class="check"><input type="checkbox" name="agree" aria-describedby="tr-err-agree">Tôi đã trao đổi với chủ mới và đồng ý chuyển hồ sơ của bé cho người này.</label>
+          <p class="f-err" id="tr-err-agree"></p>
+        </div>
+      </fieldset>
 
-      <aside class="panel pet-process__aside">
-        <span class="eyebrow">AN TOÀN HỒ SƠ</span><h2>Quy trình bàn giao</h2>
-        <ol class="transfer-flow-list">
-          <li><b>1. Bạn gửi yêu cầu</b><span>Chọn bé và nhập thông tin chủ mới.</span></li>
-          <li><b>2. Chủ mới nhận</b><span>Đăng nhập MyPet hoặc tạo tài khoản nếu chưa có.</span></li>
-          <li><b>3. Xác nhận bàn giao</b><span>Hai bên xác nhận đúng thú cưng và ngày nhận.</span></li>
-          <li><b>4. Hoàn tất</b><span>Quyền quản lý PetID chuyển sang chủ mới, lịch sử vẫn được giữ.</span></li>
-        </ol>
-        <ul class="process-list">
-          <li>PetID và lịch sử tiêm phòng.</li>
-          <li>Hồ sơ sức khỏe, giấy tờ và ngày sinh.</li>
-          <li>Số microchip cùng trạng thái xác minh.</li>
-        </ul>
-        <div class="process-note">Thông tin liên hệ cá nhân không được công khai khi tra cứu PetID.</div>
-      </aside>
-    </div>
+      <!-- Bước 3: xem lại rồi gửi -->
+      <fieldset class="rstep" hidden>
+        <legend>Xem lại &amp; gửi</legend>
+        <dl class="info-dl" id="tr-summary"></dl>
+        <div class="note">
+          <strong>Sau khi gửi</strong>
+          <ol class="tr-next">
+            <li>Chủ mới nhận yêu cầu qua tài khoản MyPet hoặc tin nhắn.</li>
+            <li>Chủ mới xác nhận đúng bé và ngày nhận.</li>
+            <li>Hồ sơ và PetID chuyển sang chủ mới; sổ tiêm, lịch sử khám giữ nguyên.</li>
+          </ol>
+          Trong lúc chờ, bạn vẫn là chủ nuôi và hủy được yêu cầu.
+        </div>
+      </fieldset>
 
-    <section class="container panel transfer-success" id="transfer-success" hidden aria-live="polite">
-      <div class="success-mark">✓</div><span class="eyebrow">ĐÃ TẠO YÊU CẦU</span><h2>Đang chờ chủ mới xác nhận</h2>
-      <p id="transfer-success-text"></p>
-      <div class="btn-row"><a class="btn btn--primary" href="pet-profile-experimental.html">Về hồ sơ thú cưng</a><button type="button" class="btn btn--outline" id="transfer-copy">Sao chép mã yêu cầu</button></div>
-      <div class="process-notice transfer-invite-note" id="transfer-invite-note" hidden><strong>Dành cho chủ mới chưa có MyPet</strong><span>Mã yêu cầu đồng thời là mã mời. Chủ mới chỉ cần dùng số điện thoại đã khai báo để đăng ký, sau đó mở mục nhận hồ sơ và xác nhận.</span></div>
+      <div class="report__nav">
+        <button type="button" class="btn btn--outline" id="tr-back">← Quay lại</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--primary" id="tr-next">Tiếp tục →</button>
+        <button type="submit" class="btn btn--primary" id="tr-submit">Gửi yêu cầu</button>
+      </div>
+    </form>
+
+    <!-- Màn hình sau khi gửi -->
+    <section class="panel report-done" id="tr-done" hidden tabindex="-1" aria-labelledby="tr-done-title">
+      <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
+      <h1 id="tr-done-title">Đã gửi yêu cầu chuyển <span id="tr-done-name"></span></h1>
+      <p id="tr-done-text"></p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="pet-profile.html" id="tr-done-back">Về hồ sơ của bé</a>
+        <button type="button" class="btn btn--outline" id="tr-copy">Sao chép mã yêu cầu</button>
+        <button type="button" class="btn-link" id="tr-cancel">Hủy yêu cầu</button>
+      </div>
     </section>
-  </main>
-  <div id="site-footer"></div>
-  <script src="assets/js/data/data.js"></script>
-  <script src="assets/js/core/layout.js"></script>
-  <script src="assets/js/data/pet-data.js"></script>
-  <script src="assets/js/pages/pet-transfer.js"></script>
+
+    <aside class="report-aside" id="tr-aside" aria-label="Xem trước yêu cầu">
+      <div class="panel preview">
+        <span class="muted"><strong>XEM TRƯỚC YÊU CẦU</strong></span>
+        <div class="pv-pet"><span class="pv-pet__img ph" id="tr-pv-img">Ảnh</span><span><strong id="tr-pv-name">[Chọn bé]</strong><span id="tr-pv-info"></span></span></div>
+        <dl id="tr-pv-list"></dl>
+      </div>
+      <p class="privacy-note"><strong>Bạn vẫn là chủ nuôi</strong> cho tới khi chủ mới xác nhận. Số điện thoại, email của chủ mới chỉ dùng để gửi yêu cầu, không hiện công khai.</p>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/profile.js"></script>
 </body>
 </html>

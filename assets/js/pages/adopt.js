@@ -1,9 +1,10 @@
 /* =========================================================
-   NHẬN NUÔI – phía người xin nhận nuôi
-   adopt.html (danh sách) · adopt-detail.html (chi tiết 1 bé) · adopt-apply.html (form 3 bước)
+   NHẬN NUÔI – phía người xin nhận nuôi + đăng tin cho nuôi
+   adopt.html (danh sách) · adopt-detail.html (chi tiết 1 bé) · adopt-apply.html (form nộp đơn 3 bước)
+   · adopt-post.html (form đăng tin 3 bước)
    Nạp sau: data.js → layout.js (Account, $, $$, esc, icon, showToast) → adopt-data.js
-   Mỗi phần chỉ chạy khi trang có <main data-adopt="list | detail | apply">.
-   1. Dùng chung   2. Danh sách   3. Chi tiết   4. Form nộp đơn
+   Mỗi phần chỉ chạy khi trang có <main data-adopt="list | detail | apply | post">.
+   1. Dùng chung   2. Danh sách   3. Chi tiết   4. Form nộp đơn   5. Form đăng tin
    ========================================================= */
 
 /* ---------- 1. DÙNG CHUNG ---------- */
@@ -18,20 +19,75 @@ const applyUrl = (p) => `adopt-apply.html?id=${p.id}`;
 const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;   // đăng nhập xong quay lại đúng trang
 const vnDay = (iso) => new Date(iso).toLocaleDateString('vi-VN');           // → 17/12/2026
 
-// Thẻ 1 bé trong danh sách
-function aCard(p) {
+// Thẻ 1 bé trong danh sách. still = true: thẻ xem trước (không phải link), dùng ở form Đăng tin.
+function aCard(p, still = false) {
   const ticks = [p.vaccinated && 'Đã tiêm', p.neutered && 'Đã triệt sản', p.petid && 'Có PetID'].filter(Boolean);
+  const tag = still ? 'div' : 'a';
   return `
-    <a class="acard" href="${detailUrl(p)}">
-      <span class="acard__img ph" style="background:${p.bg}">Ảnh ${esc(p.name)}${aBadge(p)}</span>
+    <${tag} class="acard${still ? ' acard--still' : ''}"${still ? '' : ` href="${detailUrl(p)}"`}>
+      <span class="acard__img ph" style="background:${p.bg}">Ảnh ${esc(p.name)}${aBadge(p)}${p.mine ? '<span class="ast ast--mine">Tin của bạn</span>' : ''}</span>
       <span class="acard__body">
         <strong class="acard__name">${esc(p.name)}</strong>
         <span class="acard__meta">${esc(p.kind)} · ${p.sex} · ${p.age}</span>
         <span class="acard__meta">${icon('i-pin', 'icon icon--xs')}${esc(aArea(p))}</span>
         ${ticks.length ? `<span class="acard__ticks">${ticks.map((t) => `<span>✓ ${t}</span>`).join('')}</span>` : ''}
-        <span class="acard__cost">≈ ${p.monthlyTotal}/tháng · ${p.fee ? `Phí hỗ trợ ${adoptMoney(p.fee)}` : 'Không phí hỗ trợ'}</span>
+        <span class="acard__cost">≈ ${esc(p.monthlyTotal)}/tháng · ${p.fee ? `Phí hỗ trợ ${adoptMoney(p.fee)}` : 'Không phí hỗ trợ'}</span>
       </span>
-    </a>`;
+    </${tag}>`;
+}
+
+// Kiểm tra câu hỏi .q – dùng chung form Nộp đơn (mục 4) và form Đăng tin (mục 5).
+//   Câu có data-msg là bắt buộc: radio → chọn 1 · checkbox → tick HẾT · ô chữ / ô chọn → không trống.
+//   data-check (+ data-bad): kiểm tra định dạng, cả với câu không bắt buộc (chỉ khi đã điền) · data-min: số ký tự tối thiểu.
+//   Câu đang ẩn (hoặc nằm trong khối ẩn) thì bỏ qua.
+const Q_CHECKS = {
+  phone: (v) => /^0\d{9}$/.test(v.replace(/[\s.-]/g, '').replace(/^\+84/, '0')),
+  year: (v) => /^\d{4}$/.test(v) && Number(v) >= 1920 && Number(v) <= new Date().getFullYear(),
+  money: (v) => /^\d+$/.test(v.replace(/[.,\s]/g, '')) && Number(v.replace(/[.,\s]/g, '')) <= 5000000
+};
+function qSetup(form, prefix) {
+  $$('.q', form).forEach((q, i) => {
+    const err = $(':scope > .f-err', q);
+    if (!err) return;
+    err.id = `${prefix}-err-${i}`;
+    $$('input, textarea, select', q).forEach((el) => el.setAttribute('aria-describedby', err.id));
+  });
+  function qError(q) {
+    const need = q.dataset.msg;
+    if ((!need && !q.dataset.check) || q.closest('[hidden]')) return '';
+    const fields = $$('input, textarea, select', q);
+    const radios = fields.filter((f) => f.type === 'radio');
+    const boxes = fields.filter((f) => f.type === 'checkbox');
+    if (radios.length) return radios.some((r) => r.checked) ? '' : need;
+    if (boxes.length) return boxes.every((b) => b.checked) ? '' : need;
+    const v = fields[0].value.trim();
+    if (!v) return need || '';
+    if (q.dataset.check && !Q_CHECKS[q.dataset.check](v)) return q.dataset.bad;
+    if (q.dataset.min && v.length < Number(q.dataset.min)) return q.dataset.bad;
+    return '';
+  }
+  function showQ(q, msg) {
+    const err = $(':scope > .f-err', q);
+    if (err) err.textContent = msg;
+    q.classList.toggle('has-err', !!msg);
+    $$('input, textarea, select', q).forEach((el) => el.setAttribute('aria-invalid', msg ? 'true' : 'false'));
+  }
+  // Kiểm tra cả 1 bước; sai thì đưa con trỏ tới câu sai đầu tiên
+  function stepOk(step) {
+    let first = null;
+    $$('.q', step).forEach((q) => {
+      const msg = qError(q);
+      showQ(q, msg);
+      if (msg && !first) first = q;
+    });
+    if (first) ($('input:not(:checked):not(:disabled), textarea, select', first) || $('input', first)).focus();
+    return !first;
+  }
+  // Sửa xong ô đang báo lỗi → lỗi tự biến mất
+  const recheck = (e) => { const q = e.target.closest('.q'); if (q && q.classList.contains('has-err')) showQ(q, qError(q)); };
+  form.addEventListener('input', recheck);
+  form.addEventListener('change', recheck);
+  return { qError, stepOk };
 }
 
 /* ---------- 2. DANH SÁCH (adopt.html) ----------
@@ -105,6 +161,7 @@ if (ADOPT_PAGE === 'list') {
   $('#f-clear').addEventListener('click', clearAll);
   $('#a-grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearAll(); });
   layoutToggle($('#a-view'), $('#a-grid'), 'nhan-nuoi');   // nút Lưới / Hàng dọc cạnh số kết quả (layout.js)
+  if (AQS.get('go-tin')) showToast('Đã gỡ tin của bạn.');   // vừa bấm "Gỡ tin" ở trang chi tiết (paint() xóa ?go-tin khỏi link)
   paint();
 }
 
@@ -122,8 +179,12 @@ if (ADOPT_PAGE === 'detail') {
     $('#d-crumb').textContent = p.name;
     $('#d-page').hidden = false;
 
-    // Nút nộp đơn – 4 trường hợp: bé chưa sẵn sàng · đã nộp rồi · chưa đăng nhập · nộp được
+    // Nút nộp đơn – 5 trường hợp: tin của chính bạn · bé chưa sẵn sàng · đã nộp rồi · chưa đăng nhập · nộp được
     const cta = (() => {
+      if (p.mine) return {
+        btn: '<button type="button" class="btn btn--outline btn--block" data-unpost>Gỡ tin</button>',
+        note: `Đây là tin bạn đăng ngày ${vnDay(p.createdAt)}. Đơn của người xin sẽ hiện ở đây khi có máy chủ (bản demo chưa có).`
+      };
       if (p.status !== 'san-sang') return {
         btn: '<button type="button" class="btn btn--primary btn--block" disabled>Nộp đơn nhận nuôi</button>',
         note: `${esc(p.name)} ${p.status === 'da-co-chu' ? 'đã có chủ mới.' : 'đang điều trị, bên cho nuôi chưa nhận đơn.'} <a href="adopt.html">Xem các bé khác →</a>`
@@ -170,8 +231,8 @@ if (ADOPT_PAGE === 'detail') {
         </div>`,
       'chi-phi': `
         <table class="cost">
-          <tbody>${p.monthly.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v}</td></tr>`).join('')}</tbody>
-          <tfoot><tr><th scope="row">Tổng khoảng</th><td>${p.monthlyTotal} / tháng</td></tr></tfoot>
+          <tbody>${p.monthly.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody>
+          <tfoot><tr><th scope="row">Tổng khoảng</th><td>${esc(p.monthlyTotal)} / tháng</td></tr></tfoot>
         </table>
         <p class="know__note">Chưa gồm chi phí khám chữa khi bé ốm.</p>`,
       'y-te': `
@@ -270,6 +331,15 @@ if (ADOPT_PAGE === 'detail') {
         .then(() => showToast('Đã sao chép link tin này.'))
         .catch(() => showToast('Không sao chép được, bạn copy link trên thanh địa chỉ nhé.'));
     });
+
+    // Tin của bạn: nút "Gỡ tin" (ở khối dưới tab và thanh dính đáy trên điện thoại)
+    // BACKEND: DELETE /api/adoptions/{id}
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-unpost]')) return;
+      if (!confirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`)) return;
+      AdoptPosts.remove(p.id);
+      location.href = 'adopt.html?go-tin=1';
+    });
   }
 }
 
@@ -295,6 +365,9 @@ if (ADOPT_PAGE === 'apply') {
       <p>Bên cho nuôi cần liên hệ được với bạn, nên MyPet chỉ nhận đơn từ tài khoản có số điện thoại đã xác minh.</p>
       <a class="btn btn--primary btn--sm" href="${loginUrl(applyUrl(p))}">Đăng nhập</a>
       <p class="muted">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`);
+  } else if (p.mine) {
+    showGate(`<h1 class="a-h2">Đây là tin bạn đăng</h1><p>Bạn không cần nộp đơn nhận nuôi ${esc(p.name)}. Người xin sẽ nộp đơn vào tin này.</p>
+      <a class="btn btn--primary btn--sm" href="${detailUrl(p)}">Xem tin của ${esc(p.name)}</a>`);
   } else if (p.status !== 'san-sang') {
     showGate(`<h1 class="a-h2">${esc(p.name)} chưa nhận đơn</h1><p>Trạng thái hiện tại: <strong>${aStatus(p).label}</strong>.</p>
       <a class="btn btn--primary btn--sm" href="adopt.html">Xem các bé khác</a>`);
@@ -323,7 +396,7 @@ function setupApply(p) {
     <p class="muted">${esc(p.kind)} · ${p.sex} · ${p.age} · ${esc(aArea(p))}</p>
     <div class="req-mini"><strong>Điều kiện bắt buộc</strong><ul>${p.reqs.map((r) => `<li>${esc(REQ[r].text)}</li>`).join('')}</ul></div>
     <dl>
-      <dt>Chi phí</dt><dd>≈ ${p.monthlyTotal} / tháng</dd>
+      <dt>Chi phí</dt><dd>≈ ${esc(p.monthlyTotal)} / tháng</dd>
       <dt>Phí hỗ trợ</dt><dd>${p.fee ? `${adoptMoney(p.fee)} (hai bên thỏa thuận)` : 'Không có'}</dd>
       <dt>Đăng bởi</dt><dd>${esc(poster.name)}</dd>
     </dl>
@@ -366,51 +439,9 @@ function setupApply(p) {
     $('#ap-media-list').innerHTML = media.map((n) => `<li>${esc(n)}</li>`).join('');
   });
 
-  /* 4c. Kiểm tra từng câu hỏi (.q). Câu có data-msg là bắt buộc:
-     radio → chọn 1 · checkbox → tick HẾT (điều kiện bắt buộc, cam kết) · ô chữ → không trống + data-check / data-min */
-  $$('.q', form).forEach((q, i) => {
-    const err = $(':scope > .f-err', q);
-    if (!err) return;
-    err.id = `ap-err-${i}`;
-    $$('input, textarea, select', q).forEach((el) => el.setAttribute('aria-describedby', err.id));
-  });
-  const CHECKS = {
-    phone: (v) => /^0\d{9}$/.test(v.replace(/[\s.-]/g, '').replace(/^\+84/, '0')),
-    year: (v) => /^\d{4}$/.test(v) && Number(v) >= 1920 && Number(v) <= new Date().getFullYear()
-  };
-  function qError(q) {
-    if (!q.dataset.msg || q.closest('[hidden]')) return '';   // câu không bắt buộc / đang ẩn
-    const fields = $$('input, textarea, select', q);
-    const radios = fields.filter((f) => f.type === 'radio');
-    const boxes = fields.filter((f) => f.type === 'checkbox');
-    if (radios.length) return radios.some((r) => r.checked) ? '' : q.dataset.msg;
-    if (boxes.length) return boxes.every((b) => b.checked) ? '' : q.dataset.msg;
-    const v = fields[0].value.trim();
-    if (!v) return q.dataset.msg;
-    if (q.dataset.check && !CHECKS[q.dataset.check](v)) return q.dataset.bad;
-    if (q.dataset.min && v.length < Number(q.dataset.min)) return q.dataset.bad;
-    return '';
-  }
-  function showQ(q, msg) {
-    const err = $(':scope > .f-err', q);
-    if (err) err.textContent = msg;
-    q.classList.toggle('has-err', !!msg);
-    $$('input, textarea, select', q).forEach((el) => el.setAttribute('aria-invalid', msg ? 'true' : 'false'));
-  }
-  function stepOk() {
-    let first = null;
-    $$('.q', steps[current]).forEach((q) => {
-      const msg = qError(q);
-      showQ(q, msg);
-      if (msg && !first) first = q;
-    });
-    if (first) ($('input:not(:checked), textarea', first) || $('input', first)).focus();
-    return !first;
-  }
-  // Sửa xong ô đang báo lỗi → lỗi tự biến mất
-  const recheck = (e) => { const q = e.target.closest('.q'); if (q && q.classList.contains('has-err')) showQ(q, qError(q)); };
-  form.addEventListener('input', recheck);
-  form.addEventListener('change', recheck);
+  /* 4c. Kiểm tra từng câu hỏi (.q): qSetup() ở mục 1, dùng chung với form Đăng tin */
+  const Q = qSetup(form, 'ap');
+  const stepOk = () => Q.stepOk(steps[current]);
 
   /* 4d. Chuyển bước */
   function showStep(i, focus = true) {
@@ -487,5 +518,170 @@ function setupApply(p) {
     done.focus();
   });
 
+  showStep(0, false);
+}
+
+/* ---------- 5. FORM ĐĂNG TIN CHO NUÔI (adopt-post.html, 3 bước: Bé & khu vực → Chăm sóc & tính cách → Điều kiện & phí) ----------
+   Chọn bé từ ACCOUNT_PETS (data.js): loài, giống, tuổi, cân nặng, PetID lấy từ hồ sơ bé, không hỏi lại.
+   Đăng xong: lưu vào AdoptPosts (adopt-data.js) → tin hiện đầu danh sách Nhận nuôi, nhãn "Tin của bạn".
+   ?pet=milo → chọn sẵn bé. BACKEND: POST /api/adoptions (kèm ảnh) → kiểm duyệt rồi mới hiện công khai. */
+if (ADOPT_PAGE === 'post') {
+  if (!Account.loggedIn()) {
+    const gate = $('#po-gate');
+    gate.innerHTML = `<h1 class="a-h2">Đăng nhập để đăng tin cho nuôi</h1>
+      <p>Tin cho nuôi gắn với hồ sơ thú cưng trong tài khoản của bạn, nên cần đăng nhập trước.</p>
+      <a class="btn btn--primary btn--sm" href="${loginUrl('adopt-post.html' + location.search)}">Đăng nhập</a>
+      <p class="muted">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`;
+    gate.hidden = false;
+  } else {
+    setupPost();
+  }
+}
+
+function setupPost() {
+  const form = $('#po-form');
+  const F = form.elements;
+  const steps = $$('.rstep', form);
+  const me = Account.get();
+  let current = 0;
+  $('#po-page').hidden = false;
+
+  /* 5a. Thẻ chọn bé. Bé đang có tin thì khóa lại (mỗi bé 1 tin), kèm link xem tin bên dưới. */
+  const posted = ACCOUNT_PETS.map((x) => AdoptPosts.byPet(x.id)).filter(Boolean);
+  $('#po-pets').innerHTML = ACCOUNT_PETS.map((x) => {
+    const has = AdoptPosts.byPet(x.id);
+    return `
+      <label class="choice choice--text po-pet">
+        <input type="radio" name="pet" value="${x.id}"${has ? ' disabled' : ''}>
+        <span class="po-pet__img" style="background:${x.bg}" aria-hidden="true">${esc(x.name[0])}</span>
+        <span><strong>${esc(x.name)}</strong><em>${esc(x.speciesLabel)} · ${esc(x.breed)} · ${esc(x.age)}</em>
+          ${has ? '<em class="po-pet__note">Đang có tin đăng</em>' : ''}</span>
+      </label>`;
+  }).join('');
+  if (posted.length) {
+    $('#po-pets').insertAdjacentHTML('afterend', `<p class="muted">Tin bạn đang đăng: ${posted.map((p) => `<a href="${detailUrl(p)}">${esc(p.name)}</a>`).join(', ')}.
+      ${posted.length === ACCOUNT_PETS.length ? 'Tất cả các bé đều đã có tin; gỡ tin cũ ở trang chi tiết nếu muốn đăng lại.' : ''}</p>`);
+  }
+  const want = accountPet(AQS.get('pet'));
+  if (want && !AdoptPosts.byPet(want.id)) $(`#po-pets input[value="${want.id}"]`).checked = true;
+
+  // Điền sẵn khu vực từ hồ sơ người dùng (account.html)
+  if ([...F.province.options].some((o) => o.value && o.value === me.ownerProvince)) F.province.value = me.ownerProvince;
+  if (me.ownerWard) F.ward.value = me.ownerWard;
+
+  /* 5b. Điều kiện bắt buộc: tick chọn trong danh sách chung (REQ) + "Chỉ giao trong <tỉnh>" theo tỉnh đã chọn + tối đa 3 điều tự viết */
+  const BASE_REQS = ['dongY', 'luoi', 'rao', 'tiemNha', 'oNha'];
+  $('#po-reqs').innerHTML = BASE_REQS.map((k) => `<label class="check check--a"><input type="checkbox" name="reqs" value="${k}"${k === 'dongY' ? ' checked' : ''}><span>${esc(REQ[k].text)}</span></label>`).join('')
+    + '<label class="check check--a"><input type="checkbox" name="areaReq" checked><span id="po-area-text"></span></label>';
+  const lines = (v, max) => v.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, max);
+  const feeValue = () => { const v = F.fee.value.replace(/[.,\s]/g, ''); return /^\d+$/.test(v) ? Math.min(Number(v), 5000000) : 0; };
+  function reqTexts() {
+    const area = ADOPT_AREA_REQ[F.province.value];
+    return [
+      ...$$('input[name="reqs"]:checked', form).map((i) => REQ[i.value].text),
+      ...(area && F.areaReq.checked ? [REQ[area].text] : []),
+      ...lines(F.otherReqs.value, 3)
+    ];
+  }
+
+  // Gợi ý theo loài: ô Đi vệ sinh / Vận động
+  const HINTS = {
+    meo: ['VD: Đã dùng khay cát', 'VD: Chủ yếu trong nhà'],
+    cho: ['VD: Đi vệ sinh khi được dắt ra ngoài', 'VD: Cần dắt đi dạo 2 lần mỗi ngày'],
+    khac: ['VD: Đã dùng khay trong chuồng', 'VD: Thả chơi ngoài chuồng 2–3 giờ mỗi ngày']
+  };
+
+  /* 5c. Gom các ô thành 1 tin – cùng dạng với 1 bé trong ADOPT_PETS (adopt-data.js) */
+  function build() {
+    const x = accountPet(F.pet.value);
+    if (!x) return null;
+    const id = `toi-${x.id}`;
+    const area = ADOPT_AREA_REQ[F.province.value];
+    const custom = lines(F.otherReqs.value, 3).map((text, i) => ({ key: `${id}-${i}`, text: text.slice(0, 120) }));
+    const vacc = F.vaccinated.value === 'co';
+    const neut = F.neutered.value === 'co';
+    const fee = feeValue();
+    return {
+      id, fromPet: x.id, name: x.name, species: x.species, kind: `${x.speciesLabel} ${x.breed}`,
+      sex: x.sex, age: x.age, ageMonths: x.ageMonths, weight: x.weight,
+      status: 'san-sang', province: F.province.value || '[Tỉnh / thành]', ward: F.ward.value.trim() || '[Phường / xã]', bg: x.bg,
+      vaccinated: vacc, neutered: neut, petid: !!x.petId,
+      medical: [F.vaccinated.value ? (vacc ? 'Đã tiêm phòng đủ theo tuổi' : 'Chưa tiêm phòng đủ') : '', F.neutered.value ? (neut ? 'Đã triệt sản' : 'Chưa triệt sản') : '', ...lines(F.medical.value, 6)].filter(Boolean),
+      // "Thức ăn hạt – 200–250k" → ['Thức ăn hạt', '200–250k'] (tách ở dấu gạch có cách 2 bên, hoặc dấu hai chấm)
+      monthly: lines(F.monthly.value, 6).map((l) => { const [k, ...v] = l.split(/\s+[–-]\s+|:\s*/); return [k, v.join(' – ') || '—']; }),
+      monthlyTotal: F.monthlyTotal.value.trim() || '…',
+      fee, feeNote: fee ? F.feeNote.value.trim() : '',
+      care: { shed: Number(F.shed.value) || 2, groom: F.groom.value.trim() || 'Chưa ghi', toilet: F.toilet.value.trim() || 'Chưa ghi', move: F.move.value.trim() || 'Chưa ghi' },
+      temper: { note: F.temper.value.trim(), kids: F.kids.value, cats: F.cats.value, dogs: F.dogs.value, diet: F.diet.value.trim() || 'Không' },
+      reqs: [...$$('input[name="reqs"]:checked', form).map((i) => i.value), ...(area && F.areaReq.checked ? [area] : []), ...custom.map((r) => r.key)],
+      customReqs: custom,
+      story: F.story.value.trim(),
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  /* 5d. Cột phải: thẻ tin xem trước (giống thẻ trong danh sách) + điều kiện bắt buộc */
+  function paint() {
+    const area = ADOPT_AREA_REQ[F.province.value];
+    $('#po-area-text').textContent = area ? REQ[area].text : 'Chỉ giao trong tỉnh / thành đã chọn ở bước 1';
+    $('#po-fee-note').hidden = !feeValue();
+    const p = build();
+    if (p) {
+      F.toilet.placeholder = HINTS[p.species][0];
+      F.move.placeholder = HINTS[p.species][1];
+    }
+    $('#po-card').innerHTML = p ? aCard({ ...p, mine: true }, true) : '<div class="po-empty ph">Chọn bé ở bước 1 để xem trước tin</div>';
+    const texts = reqTexts();
+    $('#po-req-mini').innerHTML = `<strong>Điều kiện bắt buộc</strong>${texts.length ? `<ul>${texts.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p>Chưa chọn điều kiện nào.</p>'}`;
+  }
+  form.addEventListener('input', paint);
+  form.addEventListener('change', paint);
+
+  /* 5e. Kiểm tra (qSetup ở mục 1) + chuyển bước */
+  const Q = qSetup(form, 'po');
+  function showStep(i, focus = true) {
+    current = i;
+    steps.forEach((s, n) => { s.hidden = n !== i; });
+    $$('#po-stepper li').forEach((li, n) => {
+      li.classList.toggle('is-done', n < i);
+      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    $('#po-back').hidden = i === 0;
+    $('#po-next').hidden = i === steps.length - 1;
+    $('#po-submit').hidden = i !== steps.length - 1;
+    if (focus) {
+      const legend = $(':scope > legend', steps[i]);
+      legend.tabIndex = -1;
+      legend.focus();   // trình đọc màn hình đọc tên bước mới; trang cuộn tới đầu bước
+    }
+  }
+  const next = () => { if (Q.stepOk(steps[current])) showStep(current + 1); };
+  $('#po-next').addEventListener('click', next);
+  $('#po-back').addEventListener('click', () => showStep(current - 1));
+
+  /* 5f. Đăng tin */
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (current !== steps.length - 1) { next(); return; }   // nhấn Enter ở bước 1–2 = bấm Tiếp tục
+    if (!Q.stepOk(steps[current])) return;
+    const post = build();
+    AdoptPosts.add(post);   // BACKEND: POST /api/adoptions
+    form.hidden = true;
+    $('#po-aside').hidden = true;
+    const done = $('#po-done');
+    done.innerHTML = `
+      <span class="done-icon">${icon('i-check', 'icon icon--lg')}</span>
+      <h1 id="po-done-title">Đã đăng tin cho ${esc(post.name)}</h1>
+      <p>Tin hiện ở đầu danh sách Nhận nuôi với nhãn <strong>Tin của bạn</strong>. Người xin đọc điều kiện, tự kiểm tra rồi mới nộp đơn; bạn đọc đơn và trao đổi trước khi bàn giao.</p>
+      <p class="muted">Bản demo: tin chỉ lưu trong trình duyệt này. Bản thật sẽ qua bước kiểm duyệt trước khi hiện công khai.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="${detailUrl(post)}">Xem tin</a>
+        <a class="btn btn--outline" href="adopt.html">Về trang Nhận nuôi</a>
+      </div>`;
+    done.hidden = false;
+    done.focus();
+  });
+
+  paint();
   showStep(0, false);
 }

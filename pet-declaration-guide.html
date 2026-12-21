@@ -3,63 +3,118 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hướng dẫn khai báo thú cưng – MyPet</title>
+  <title>Hướng dẫn khai báo thú cưng với phường / xã – MyPet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/pet-process.css">
+  <link rel="stylesheet" href="assets/css/profile.css">
 </head>
 <body data-page="petid">
-  <div id="site-header"></div>
-  <main id="main" class="page-main pet-process">
-    <nav class="container breadcrumb" aria-label="Đường dẫn">
-      <a href="index.html">Trang chủ</a> › <span aria-current="page">Hướng dẫn khai báo thú cưng</span>
-    </nav>
-    <section class="container declaration-hero">
-      <div><span class="eyebrow">HƯỚNG DẪN HÀNH CHÍNH</span><h1>Khai báo thú cưng dễ chuẩn bị hơn</h1><p>MyPet giúp bạn kiểm tra giấy tờ và lập danh mục cần mang theo. Quy trình cụ thể có thể khác theo địa phương.</p></div>
-      <div class="declaration-location">
-        <label class="field">Tỉnh / thành phố<select id="guide-province"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option><option>Tỉnh / thành khác</option></select></label>
-        <a class="btn btn--primary" href="https://dichvucong.gov.vn/" target="_blank" rel="noopener">Tìm cổng dịch vụ công</a>
-      </div>
-    </section>
 
-    <div class="container declaration-layout">
-      <section>
-        <div class="guide-card panel">
-          <div class="guide-card__heading"><span class="guide-number">1</span><div><h2>Xác nhận quy định tại địa phương</h2><p>Hỏi UBND phường/xã hoặc đơn vị thú y về loài bắt buộc khai báo, thời hạn và biểu mẫu hiện hành.</p></div></div>
-          <details open><summary>Thông tin cần hỏi</summary><ul><li>Loại vật nuôi thuộc diện phải khai báo.</li><li>Thời hạn sau khi nhận nuôi, chuyển chủ hoặc chuyển nơi ở.</li><li>Nơi tiếp nhận, phí (nếu có) và cách nộp online/trực tiếp.</li></ul></details>
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Hướng dẫn khai báo với phường / xã: 3 bước (bên trái) + danh sách giấy tờ tick được, in được (bên phải).
+     Khác khối "Khai báo thông tin" ở trang chủ (khai báo hồ sơ trên MyPet): trang này là thủ tục với chính quyền địa phương.
+     JS: assets/js/pages/pet-declaration-guide.js · CSS: profile.css mục "Hướng dẫn khai báo" -->
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>PetID</span> › <span aria-current="page">Hướng dẫn khai báo với phường / xã</span></nav>
+
+  <div class="gd-intro">
+    <span class="eyebrow">HƯỚNG DẪN THỦ TỤC</span>
+    <h1 class="page-title">Khai báo thú cưng với phường / xã</h1>
+    <p class="muted">Một số địa phương yêu cầu chủ nuôi khai báo chó, mèo với UBND phường / xã. Trang này giúp bạn biết cần hỏi gì và chuẩn bị giấy tờ trước khi đi.</p>
+    <p class="legal-box"><strong>Cần xác nhận với địa phương.</strong> Đây là hướng dẫn chuẩn bị chung, không phải văn bản pháp lý. Loài phải khai báo, thời hạn, biểu mẫu và phí (nếu có) mỗi nơi một khác. Mã PetID của MyPet không thay thế việc khai báo với cơ quan có thẩm quyền.</p>
+  </div>
+
+  <div class="layout-2col">
+    <div class="layout-2col__main stack">
+      <section class="panel gd-step" aria-labelledby="gd-h1">
+        <div class="gd-step__head">
+          <span class="gd-num" aria-hidden="true">1</span>
+          <div><h2 id="gd-h1">Hỏi quy định tại địa phương</h2>
+            <p>Gọi hoặc đến bộ phận một cửa của UBND phường / xã nơi bạn đang nuôi bé (từ 1/7/2025 không còn cấp quận / huyện).</p></div>
         </div>
-        <div class="guide-card panel">
-          <div class="guide-card__heading"><span class="guide-number">2</span><div><h2>Chuẩn bị hồ sơ</h2><p>Dùng checklist bên cạnh để đánh dấu các giấy tờ đã đủ.</p></div></div>
-          <details><summary>Thông tin thường cần</summary><ul><li>Thông tin chủ nuôi và nơi nuôi nhốt.</li><li>Tên, loài, giống, ngày sinh, màu lông và đặc điểm nhận dạng.</li><li>Mã microchip hoặc PetID nếu cơ sở yêu cầu nhận diện.</li><li>Sổ tiêm, giấy nguồn gốc hoặc giấy nhận nuôi nếu có.</li></ul></details>
-        </div>
-        <div class="guide-card panel">
-          <div class="guide-card__heading"><span class="guide-number">3</span><div><h2>Nộp hồ sơ và nhận xác nhận</h2><p>Kiểm tra kỹ thông tin, theo dõi hồ sơ và giữ bản xác nhận.</p></div></div>
-          <details><summary>Sau khi nộp</summary><ul><li>Lưu mã hồ sơ, ngày nộp và thông tin người tiếp nhận.</li><li>Cập nhật khi thay đổi chủ, địa chỉ hoặc thông tin nhận dạng.</li><li>PetID MyPet không thay thế việc khai báo với cơ quan có thẩm quyền.</li></ul></details>
-        </div>
+        <details open>
+          <summary>Nên hỏi những gì</summary>
+          <ul>
+            <li>Loài nào phải khai báo (chó, mèo…) và bé của bạn có thuộc diện đó không.</li>
+            <li>Thời hạn khai báo sau khi nhận nuôi, mua, chuyển chủ hoặc chuyển nơi ở.</li>
+            <li>Nộp trực tiếp hay trực tuyến, dùng biểu mẫu nào, có mất phí không.</li>
+            <li>Có cần giấy tiêm phòng dại còn hiệu lực hay gắn chip không.</li>
+          </ul>
+        </details>
       </section>
 
-      <aside class="panel checklist-card">
-        <div class="checklist-card__head"><span class="eyebrow">CHECKLIST</span><h2>Giấy tờ cần chuẩn bị</h2><p id="guide-progress">0/7 đã sẵn sàng</p></div>
-        <div class="guide-checklist" id="guide-checklist">
-          <label><input type="checkbox" data-check><span>Thông tin chủ nuôi</span></label>
-          <label><input type="checkbox" data-check><span>Địa chỉ nuôi dưỡng</span></label>
-          <label><input type="checkbox" data-check><span>Ảnh rõ mặt thú cưng</span></label>
-          <label><input type="checkbox" data-check><span>Thông tin loài, giống, màu lông</span></label>
-          <label><input type="checkbox" data-check><span>Số microchip hoặc PetID</span></label>
-          <label><input type="checkbox" data-check><span>Sổ tiêm / giấy chứng nhận</span></label>
-          <label><input type="checkbox" data-check><span>Nguồn gốc / giấy nhận nuôi</span></label>
+      <section class="panel gd-step" aria-labelledby="gd-h2">
+        <div class="gd-step__head">
+          <span class="gd-num" aria-hidden="true">2</span>
+          <div><h2 id="gd-h2">Chuẩn bị giấy tờ</h2>
+            <p>Tick vào danh sách bên cạnh khi đã có đủ từng mục. Thông tin của bé (loài, giống, màu lông, PetID, sổ tiêm) có sẵn trong <a href="pet-profile.html">Hồ sơ thú cưng</a>.</p></div>
         </div>
-        <button type="button" class="btn btn--outline" id="guide-print">In checklist</button>
-        <div class="process-note">Thông tin trên là hướng dẫn chuẩn bị. Hãy xác nhận lại yêu cầu với chính quyền địa phương.</div>
-      </aside>
+        <details>
+          <summary>Thường được hỏi</summary>
+          <ul>
+            <li>Thông tin chủ nuôi: họ tên, giấy tờ tùy thân, số điện thoại, địa chỉ nơi nuôi.</li>
+            <li>Thông tin bé: tên, loài, giống, giới tính, tuổi, màu lông, đặc điểm nhận dạng, ảnh.</li>
+            <li>Số microchip hoặc mã định danh (nếu có).</li>
+            <li>Sổ tiêm / giấy chứng nhận tiêm phòng dại.</li>
+            <li>Giấy tờ nguồn gốc: hóa đơn mua, giấy nhận nuôi, giấy chuyển chủ (nếu có).</li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="panel gd-step" aria-labelledby="gd-h3">
+        <div class="gd-step__head">
+          <span class="gd-num" aria-hidden="true">3</span>
+          <div><h2 id="gd-h3">Nộp hồ sơ và giữ xác nhận</h2>
+            <p>Nộp tại bộ phận một cửa của phường / xã, hoặc trực tuyến nếu địa phương có dịch vụ này.</p></div>
+        </div>
+        <details>
+          <summary>Sau khi nộp</summary>
+          <ul>
+            <li>Giữ mã hồ sơ, ngày nộp và giấy xác nhận (chụp ảnh lưu vào mục Giấy tờ trong hồ sơ của bé).</li>
+            <li>Khai báo lại khi <a href="pet-transfer.html">chuyển chủ / tặng bé</a>, chuyển nơi ở, hoặc khi bé mất.</li>
+            <li>Tiêm nhắc phòng dại đúng hạn: MyPet nhắc lịch trong mục Việc sắp tới.</li>
+          </ul>
+        </details>
+        <p class="gd-link"><a href="https://dichvucong.gov.vn/" target="_blank" rel="noopener">Cổng Dịch vụ công quốc gia (mở trang mới) ↗</a>: tra thủ tục trực tuyến của địa phương.</p>
+      </section>
     </div>
-  </main>
-  <div id="site-footer"></div>
-  <script src="assets/js/data/data.js"></script>
-  <script src="assets/js/core/layout.js"></script>
-  <script src="assets/js/pages/pet-declaration-guide.js"></script>
+
+    <!-- Danh sách giấy tờ: tick được, nhớ trong trình duyệt, nút In chỉ in khung này -->
+    <aside class="layout-2col__side gd-side">
+      <section class="panel side-card gd-print" aria-labelledby="gd-check-title">
+        <h2 id="gd-check-title">Giấy tờ cần chuẩn bị</h2>
+        <div class="progress">
+          <span id="gd-progress" aria-live="polite">0/7 đã sẵn sàng</span>
+          <span class="progress__bar"><span id="gd-bar" style="width:0%"></span></span>
+        </div>
+        <div class="gd-list" id="gd-list">
+          <label class="check gd-item"><input type="checkbox" data-key="chu"><span>Giấy tờ tùy thân và số điện thoại của chủ nuôi</span></label>
+          <label class="check gd-item"><input type="checkbox" data-key="diachi"><span>Địa chỉ nơi nuôi (phường / xã, tỉnh)</span></label>
+          <label class="check gd-item"><input type="checkbox" data-key="anh"><span>Ảnh rõ mặt và toàn thân của bé</span></label>
+          <label class="check gd-item"><input type="checkbox" data-key="loai"><span>Loài, giống, giới tính, màu lông, đặc điểm nhận dạng</span></label>
+          <label class="check gd-item"><input type="checkbox" data-key="ma"><span>Số microchip hoặc mã PetID (nếu có)</span></label>
+          <label class="check gd-item"><input type="checkbox" data-key="tiem"><span>Sổ tiêm / giấy chứng nhận tiêm phòng dại</span></label>
+          <label class="check gd-item"><input type="checkbox" data-key="nguon"><span>Giấy tờ nguồn gốc (hóa đơn, giấy nhận nuôi, giấy chuyển chủ)</span></label>
+        </div>
+        <div class="row-between gd-btns">
+          <button type="button" class="btn btn--outline btn--sm" id="gd-print">In danh sách</button>
+          <button type="button" class="btn-link" id="gd-reset">Bỏ tick hết</button>
+        </div>
+        <p class="muted">Danh sách chỉ nhớ trên trình duyệt này. Hỏi lại phường / xã vì mỗi nơi có thể cần thêm giấy tờ khác.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/pet-declaration-guide.js"></script>
 </body>
 </html>

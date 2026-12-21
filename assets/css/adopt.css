@@ -1,7 +1,7 @@
 /* =========================================================
    NHẬN NUÔI – giao diện riêng (nạp sau style.css + lost.css)
-   adopt.html · adopt-detail.html · adopt-apply.html
-   1. Dùng chung   2. Danh sách   3. Chi tiết 1 bé   4. Form nộp đơn   5. Màn hình nhỏ
+   adopt.html · adopt-detail.html · adopt-apply.html · adopt-post.html
+   1. Dùng chung   2. Danh sách   3. Chi tiết 1 bé   4. Form nộp đơn   4b. Form đăng tin   5. Màn hình nhỏ
    ========================================================= */
 
 /* ---------- 1. DÙNG CHUNG ---------- */
@@ -227,6 +227,25 @@
 /* Cột phải: thẻ bé */
 .req-mini { background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 12px; padding: 10px 12px; font-size: calc(13.5px * var(--fs)); color: var(--amber-text); }
 .req-mini ul { margin: 4px 0 0; padding-left: 18px; color: var(--text); }
+.req-mini p { margin-top: 4px; color: var(--text-2); }
+
+/* ---------- 4b. FORM ĐĂNG TIN CHO NUÔI (adopt-post.html) ----------
+   Dùng lại toàn bộ kiểu của form Nộp đơn ở trên (.q, .opt, .check--a, thanh bước xanh). */
+#po-done:focus { outline: none; }
+#po-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
+#po-form .choice:has(input:disabled) { opacity: .6; cursor: not-allowed; }
+.q.has-err .choice { border-color: var(--orange); }
+.po-pet { align-items: flex-start; }
+/* Ảnh tạm của bé: nền là màu riêng của từng bé (luôn sáng, cả ở chế độ tối) → chữ tối cố định cho đủ tương phản */
+.po-pet__img { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(20px * var(--fs)); font-weight: 800; }
+.po-pet .po-pet__note { margin-top: 4px; color: var(--amber-text); font-weight: 600; }
+.po-fit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.po-reqs { display: flex; flex-direction: column; gap: 10px; }
+.po-empty { aspect-ratio: 4 / 3; border-radius: 14px; background: var(--ph); padding: 16px; text-align: center; }
+/* Thẻ xem trước: giống thẻ trong danh sách nhưng không bấm được */
+.acard--still:hover { border-color: var(--line); box-shadow: none; }
+.ast--mine { background: var(--navy-bg); color: var(--white); }
+.acard__img .ast--mine { left: auto; right: 10px; }
 
 /* ---------- 5. MÀN HÌNH NHỎ ---------- */
 @media (max-width: 1100px) {
@@ -242,6 +261,7 @@
   .flow li { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
   .flow em { flex-basis: 100%; padding-left: 38px; }
   .know__dl { grid-template-columns: 120px minmax(0, 1fr); }
+  .po-fit { grid-template-columns: 1fr; }
   .cta-bar { display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(14,46,92,.08); }
   .cta-bar .btn { width: auto; flex: none; height: 46px; margin-left: auto; }
   body.has-cta-bar { padding-bottom: 76px; }

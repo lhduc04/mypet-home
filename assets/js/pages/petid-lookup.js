@@ -203,22 +203,48 @@ function resetLookup() {
   lookupResult.hidden = true;
 }
 
+// Vẽ kết quả. Chỉ đọc các ô dạng chữ (ô thiếu / sai kiểu thì bỏ qua), ghi bằng textContent nên không chèn được mã HTML.
+// pet.owner đã được lọc theo cài đặt quét QR của chủ nuôi (data/petid-lookup.js): ô rỗng = chủ chọn không hiện.
+const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 function showPet(pet) {
-  if (!pet || typeof pet.name !== 'string' || !pet.name.trim()) throw new Error('Dữ liệu PetID không hợp lệ');
+  if (!pet || !txt(pet.name)) throw new Error('Dữ liệu PetID không hợp lệ');
+  document.querySelector('#result-photo').textContent = txt(pet.name)[0];
   document.querySelector('#result-name').textContent = pet.name;
-  document.querySelector('#result-details').textContent = [pet.species, pet.breed]
-    .filter((value) => typeof value === 'string' && value.trim()).join(' · ');
-  document.querySelector('#result-marks').textContent = typeof pet.distinguishingMarks === 'string'
-    ? pet.distinguishingMarks : '';
+  document.querySelector('#result-details').textContent = [pet.species, pet.breed, pet.sex, pet.age].map(txt).filter(Boolean).join(' · ');
   document.querySelector('#result-flags').textContent = [
-    typeof pet.verified === 'boolean' ? (pet.verified ? 'Đã xác minh' : 'Chưa xác minh') : '',
+    typeof pet.verified === 'boolean' ? (pet.verified ? '✓ Đã xác minh' : 'Chưa xác minh') : '',
     typeof pet.lost === 'boolean' ? (pet.lost ? 'Đang báo mất' : 'Không có báo mất') : ''
   ].filter(Boolean).join(' · ');
-  const microchip = document.querySelector('#result-microchip');
-  microchip.hidden = !(pet.publicVisibility && pet.publicVisibility.microchipNumber && pet.microchipNumber);
-  microchip.textContent = microchip.hidden ? '' : `Số microchip: ${pet.microchipNumber}`;
+  const dl = document.querySelector('#result-info');
+  dl.replaceChildren();
+  [['Mã PetID', pet.petId], ['Màu lông', pet.color], ['Đặc điểm nhận dạng', pet.marks]].forEach(([k, v]) => {
+    if (!txt(v)) return;
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = k;
+    dd.textContent = txt(v);
+    dl.append(dt, dd);
+  });
+  const owner = pet.owner && typeof pet.owner === 'object' ? pet.owner : null;
+  document.querySelector('#result-owner').hidden = !owner;
+  if (owner) {
+    document.querySelector('#result-owner-text').textContent = [
+      txt(owner.name) || 'Chủ nuôi chưa cập nhật tên',
+      txt(owner.area) ? `Khu vực: ${txt(owner.area)}` : '',
+      txt(owner.phone) ? `Điện thoại: ${txt(owner.phone)}` : 'Chủ nuôi chọn ẩn số điện thoại: bấm "Báo cho chủ nuôi", MyPet sẽ nhắn cho họ.'
+    ].filter(Boolean).join(' · ');
+    const call = document.querySelector('#call-owner');
+    call.hidden = !txt(owner.phone);
+    call.href = txt(owner.phone) ? `tel:${txt(owner.phone).replace(/[^\d+]/g, '')}` : '#';
+  }
+  document.querySelector('#result-badge').hidden = pet.sample !== true;
   lookupResult.hidden = false;
 }
+
+// Bản demo: chưa có máy chủ nên chỉ báo lại. BACKEND: POST /api/petid/{code}/notify → SMS + thông báo cho chủ nuôi.
+document.querySelector('#notify-owner').addEventListener('click', () => {
+  showToast('Bản demo: bản thật sẽ gửi SMS và thông báo cho chủ nuôi, kèm số điện thoại / vị trí bạn chọn chia sẻ.');
+});
 
 lookupCode.addEventListener('input', () => {
   scanRequest += 1;
@@ -272,6 +298,15 @@ lookupForm.addEventListener('submit', async (event) => {
       if (focusResult) document.querySelector('#result-title').focus();
     }
   }
+});
+
+// "Thử mã mẫu của Milo": điền mã PetID mẫu (ACCOUNT_PETS trong data.js) rồi tra cứu như thật, xong đưa con trỏ tới kết quả
+document.querySelector('#show-example').addEventListener('click', () => {
+  const sample = typeof ACCOUNT_PETS !== 'undefined' && ACCOUNT_PETS.find((p) => p.petId);
+  if (!sample) return;
+  lookupCode.value = sample.petId;
+  scannedLookup = true;
+  lookupForm.requestSubmit();
 });
 
 const initialCode = new URLSearchParams(location.search).get('code');

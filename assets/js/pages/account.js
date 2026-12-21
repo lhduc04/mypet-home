@@ -1,13 +1,14 @@
 /* =========================================================
-   TÀI KHOẢN – account.html: mục "Thông tin cá nhân" + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Cài đặt chung" (?muc=cai-dat-chung)
-   Nạp sau: data.js → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
+   TÀI KHOẢN – account.html: mục "Thông tin cá nhân" + "Thành viên & quyền" (?muc=thanh-vien)
+   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Cài đặt chung" (?muc=cai-dat-chung)
+   Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
    → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi).
    Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
    form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
    Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
    1. Tiện ích          4. Các ô có nút Sửa             7. Chọn mục (?muc=…) + Đơn nhận nuôi
    2. Chưa đăng nhập    5. Đổi số điện thoại (mã OTP)   8. Cài đặt chung (giao diện)
-   3. Ảnh đại diện      6. Quét QR PetID
+   3. Ảnh đại diện      6. Quét QR PetID                9. Thành viên & quyền
    ========================================================= */
 
 /* ---------- 1. TIỆN ÍCH ---------- */
@@ -312,7 +313,7 @@ if (!Account.loggedIn()) {
      account.html → Thông tin cá nhân · account.html?muc=don-nhan-nuoi → Đơn nhận nuôi.
      Mỗi mục là 1 khối <div class="acc-main" data-muc="…"> trong account.html; muốn thêm mục: thêm khối + 1 dòng vào MUC.
      Đơn được nộp ở adopt-apply.html, lưu bằng AdoptApps (adopt-data.js). BACKEND: GET /api/me/adoption-applications */
-  const MUC = { 'don-nhan-nuoi': 'Đơn nhận nuôi', 'cai-dat-chung': 'Cài đặt chung' };
+  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'cai-dat-chung': 'Cài đặt chung' };
   const mucQS = new URLSearchParams(location.search).get('muc');
   const muc = MUC[mucQS] ? mucQS : '';
   $$('[data-muc]').forEach((box) => { box.hidden = box.dataset.muc !== muc; });
@@ -553,4 +554,198 @@ if (!Account.loggedIn()) {
     showToast('Đã khôi phục cài đặt mặc định.');
   });
   window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // đổi ở tab khác
+
+  /* ---------- 9. THÀNH VIÊN & QUYỀN (?muc=thanh-vien) ----------
+     Mời người nhà / người trông hộ qua email, chọn quyền riêng cho từng bé (ACCOUNT_PETS trong data.js).
+     Quyền: view (Xem) · add (Thêm) · edit (Sửa) · del (Xóa). Thêm / Sửa / Xóa cần có Xem: tick Thêm thì Xem tự bật, bỏ Xem thì 3 quyền kia tự tắt.
+     Bản demo lưu trong trình duyệt: mypet_members = [{ id, name, email, status: 'cho' | 'da-nhan', sample, invitedAt,
+       perms: { milo: { view, add, edit, del }, … } }]. Lần đầu mở có sẵn 1 thành viên MẪU để xem thử.
+     BACKEND: GET / POST /api/me/members · PATCH /api/me/members/{id}/permissions · DELETE /api/me/members/{id} */
+  const MB_KEY = 'mypet_members';
+  const PERMS = [['view', 'Xem'], ['add', 'Thêm'], ['edit', 'Sửa'], ['del', 'Xóa']];
+  const PRESETS = {
+    xem: { view: true, add: false, edit: false, del: false },
+    sua: { view: true, add: true, edit: true, del: false },
+    bo: { view: false, add: false, edit: false, del: false }
+  };
+  const permsFor = (fn) => Object.fromEntries(ACCOUNT_PETS.map((p) => [p.id, fn(p)]));
+  // Quyền của 1 bé (thiếu thì coi như không có) + quy tắc "không Xem thì không có quyền nào khác"
+  const fixPerm = (x) => { const v = { ...PRESETS.bo, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
+  const savedPerms = (m) => permsFor((p) => fixPerm(m.perms && m.perms[p.id]));
+  const SEED = [{
+    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'da-nhan', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
+    perms: { milo: { view: true, add: true }, mochi: { view: true } }
+  }];
+  function loadMembers() {
+    try {
+      const raw = localStorage.getItem(MB_KEY);
+      if (raw === null) return JSON.parse(JSON.stringify(SEED));   // chưa từng lưu → hiện thành viên mẫu
+      const v = JSON.parse(raw);
+      return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
+    } catch (e) { return []; }
+  }
+  const saveMembers = () => { try { localStorage.setItem(MB_KEY, JSON.stringify(members)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
+  let members = loadMembers();
+  let editing = null;   // id thành viên đang mở bảng quyền
+  let draft = null;     // quyền đang sửa, chưa lưu
+  const memberById = (id) => members.find((m) => m.id === id);
+  const label = (m) => m.name || m.email;
+  const isDirty = () => !!editing && JSON.stringify(draft) !== JSON.stringify(savedPerms(memberById(editing)));
+
+  // "Milo: Xem, Thêm · Mochi: Xem"
+  function permSummary(m) {
+    const parts = ACCOUNT_PETS.map((p) => {
+      const v = fixPerm(m.perms && m.perms[p.id]);
+      return v.view ? `${p.name}: ${PERMS.filter(([k]) => v[k]).map(([, l]) => l).join(', ')}` : '';
+    }).filter(Boolean);
+    return parts.length ? parts.join(' · ') : 'Chưa được chia sẻ bé nào';
+  }
+
+  /* 9a. Danh sách: bạn (chủ nuôi) + các thành viên */
+  const mbList = $('#mb-list');
+  function paintMembers() {
+    const me = Account.get();
+    $('#h-mb-list').textContent = `Thành viên (${members.length + 1})`;
+    mbList.innerHTML = `
+      <li class="mb-row mb-row--owner">
+        ${avatarHTML(me, 'avatar-me mb-av')}
+        <span class="mb-row__text"><strong>${esc(me.ownerName || 'Bạn')} <span class="muted">(bạn)</span></strong><span>Toàn quyền với tất cả các bé</span></span>
+        <span class="mb-pill mb-pill--owner">Chủ nuôi</span>
+      </li>${members.map((m) => `
+      <li class="mb-row${editing === m.id ? ' is-open' : ''}">
+        <span class="avatar-me mb-av" aria-hidden="true">${esc(Account.initial(label(m).replace(/[[\]]/g, '')) || '?')}</span>
+        <span class="mb-row__text">
+          <strong id="mb-n-${esc(m.id)}">${esc(label(m))}${m.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</strong>
+          ${m.name ? `<span>${esc(m.email)}</span>` : ''}
+          <span class="mb-row__perm">${esc(permSummary(m))}</span>
+        </span>
+        <span class="mb-pill mb-pill--${m.status === 'da-nhan' ? 'ok' : 'wait'}">${m.status === 'da-nhan' ? 'Đã nhận lời' : 'Chờ nhận lời'}</span>
+        <span class="mb-row__btns">
+          ${m.status === 'da-nhan' ? '' : `<button type="button" class="acc-link app-demo" data-mb-accept="${esc(m.id)}">Demo: đã nhận lời</button>`}
+          <button type="button" class="btn-edit" data-mb-edit="${esc(m.id)}" aria-expanded="${editing === m.id}" aria-controls="mb-perm" aria-describedby="mb-n-${esc(m.id)}">Sửa quyền</button>
+        </span>
+      </li>`).join('')}
+      ${members.length ? '' : '<li class="mb-empty">Chưa mời ai. Bấm "+ Mời thành viên" để chia sẻ hồ sơ các bé với người nhà.</li>'}`;
+  }
+
+  /* 9b. Bảng quyền của 1 thành viên (vẽ 1 lần khi mở; tick / bỏ tick chỉ cập nhật ô, không vẽ lại → con trỏ không nhảy) */
+  const permBox = $('#mb-perm');
+  const permBody = $('#mb-perm-body');
+  function syncPerm() {
+    $$('input', permBody).forEach((i) => { i.checked = draft[i.dataset.pet][i.dataset.perm]; });
+    $('#mb-dirty').textContent = isDirty() ? 'Có thay đổi chưa lưu.' : '';
+  }
+  // Mở / đóng bảng quyền. Đang có thay đổi chưa lưu → hỏi trước khi bỏ.
+  function openPerm(id) {
+    if (isDirty() && !confirm(`Quyền của ${label(memberById(editing))} chưa lưu. Bỏ thay đổi?`)) return;
+    editing = editing === id ? null : id;   // bấm lại "Sửa quyền" của người đang mở = đóng
+    const m = editing && memberById(editing);
+    permBox.hidden = !m;
+    paintMembers();
+    if (!m) { $(`[data-mb-edit="${id}"]`).focus(); return; }
+    draft = savedPerms(m);
+    $('#h-mb-perm').textContent = `Quyền của ${label(m)}`;
+    permBody.innerHTML = ACCOUNT_PETS.map((p) => `
+      <tr>
+        <th scope="row"><span class="mb-pet-name"><span class="mb-pet" style="background:${p.bg}" aria-hidden="true">${esc(p.name[0])}</span>${esc(p.name)}</span></th>
+        ${PERMS.map(([k, l]) => `<td><input type="checkbox" data-pet="${p.id}" data-perm="${k}" aria-label="${esc(p.name)}: ${l}"></td>`).join('')}
+      </tr>`).join('');
+    syncPerm();
+    $('#h-mb-perm').focus();
+  }
+  permBody.addEventListener('change', (e) => {
+    const box = e.target;
+    const v = draft[box.dataset.pet];
+    v[box.dataset.perm] = box.checked;
+    if (box.dataset.perm === 'view' && !box.checked) { v.add = false; v.edit = false; v.del = false; }
+    if (box.dataset.perm !== 'view' && box.checked) v.view = true;
+    syncPerm();
+  });
+  $$('[data-preset]', permBox).forEach((b) => b.addEventListener('click', () => {
+    draft = permsFor(() => ({ ...PRESETS[b.dataset.preset] }));
+    syncPerm();
+  }));
+  $('#mb-save').addEventListener('click', () => {
+    const m = memberById(editing);
+    if (!isDirty()) { showToast('Chưa có thay đổi nào.'); return; }
+    m.perms = JSON.parse(JSON.stringify(draft));   // BACKEND: PATCH /api/me/members/{id}/permissions
+    saveMembers();
+    paintMembers();
+    syncPerm();
+    showToast(`Đã lưu quyền của ${label(m)}.`);
+  });
+  $('#mb-undo').addEventListener('click', () => {
+    draft = savedPerms(memberById(editing));
+    syncPerm();
+    showToast('Đã trả về quyền đã lưu.');
+  });
+  $('#mb-remove').addEventListener('click', () => {
+    const m = memberById(editing);
+    if (!confirm(`Xóa ${label(m)} khỏi danh sách thành viên? Người này sẽ không xem được hồ sơ các bé nữa.`)) return;
+    members = members.filter((x) => x.id !== m.id);   // BACKEND: DELETE /api/me/members/{id}
+    saveMembers();
+    editing = null;
+    permBox.hidden = true;
+    paintMembers();
+    $('#h-mb-list').focus();   // nút vừa bấm đã ẩn → đưa con trỏ về tiêu đề danh sách
+    showToast(`Đã xóa ${label(m)}.`);
+  });
+  mbList.addEventListener('click', (e) => {
+    const edit = e.target.closest('[data-mb-edit]');
+    const accept = e.target.closest('[data-mb-accept]');
+    if (edit) openPerm(edit.dataset.mbEdit);
+    if (accept) {   // chỉ có ở bản demo: giả làm người được mời đã nhận lời
+      const m = memberById(accept.dataset.mbAccept);
+      m.status = 'da-nhan';
+      saveMembers();
+      paintMembers();
+      $(`[data-mb-edit="${m.id}"]`).focus();
+      showToast(`Demo: ${label(m)} đã nhận lời mời.`);
+    }
+  });
+
+  /* 9c. Mời thành viên: email bắt buộc (đúng dạng, chưa có trong danh sách, không phải email của bạn), tên gọi không bắt buộc */
+  const inviteBox = $('#mb-invite');
+  const inviteBtn = $('#mb-invite-open');
+  const inviteForm = $('#mb-invite-form');
+  const emailIn = $('#mb-email');
+  const nameIn = $('#mb-name');
+  function showInvite(open) {
+    inviteBox.hidden = !open;
+    inviteBtn.setAttribute('aria-expanded', String(open));
+    if (open) { emailIn.focus(); return; }
+    inviteForm.reset();
+    setErr(emailIn, '');
+    setErr(nameIn, '');
+  }
+  inviteBtn.addEventListener('click', () => showInvite(inviteBox.hidden));
+  $('#mb-invite-cancel').addEventListener('click', () => { showInvite(false); inviteBtn.focus(); });
+  inviteForm.addEventListener('input', (e) => { if (e.target.getAttribute('aria-invalid') === 'true') setErr(e.target, ''); });
+  inviteForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const email = emailIn.value.trim().toLowerCase();
+    const name = nameIn.value.trim();
+    const mine = (Account.get().ownerEmail || '').trim().toLowerCase();
+    let msg = '';
+    if (!email) msg = 'Nhập email của người bạn muốn mời.';
+    else if (!isEmail(email)) msg = 'Email chưa đúng dạng. VD: ten@gmail.com';
+    else if (email === mine) msg = 'Đây là email của bạn. Nhập email của người muốn mời.';
+    else if (members.some((m) => m.email.toLowerCase() === email)) msg = 'Email này đã có trong danh sách thành viên.';
+    const nameMsg = name.length > 40 ? 'Tên gọi tối đa 40 ký tự.' : '';
+    setErr(emailIn, msg);
+    setErr(nameIn, nameMsg);
+    if (msg || nameMsg) { (msg ? emailIn : nameIn).focus(); return; }
+    // BACKEND: POST /api/me/members → gửi email mời. Quyền ban đầu: chỉ xem tất cả các bé.
+    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'cho', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.xem })) };
+    members.push(m);
+    saveMembers();
+    showInvite(false);
+    paintMembers();
+    $(`[data-mb-edit="${m.id}"]`).focus();
+    showToast(`Đã gửi lời mời tới ${email} (demo).`);
+  });
+
+  // Rời trang khi quyền chưa lưu → trình duyệt hỏi lại
+  window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+  if (muc === 'thanh-vien') paintMembers();
 }
