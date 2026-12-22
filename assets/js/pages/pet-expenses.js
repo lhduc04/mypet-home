@@ -143,29 +143,60 @@ if ($('[data-profile="expenses"]')) {
     $(`#ex-pets [data-pet="${state.pet}"]`).focus();
   });
 
-  // Danh sách khoản chi: gom theo ngày, mới nhất trước
+  // Danh sách khoản chi: mới nhất trước, mỗi khoản 1 dòng, EX_PAGE khoản / trang.
+  // Đổi tháng / bé / "Toàn bộ" → về trang 1; thêm / sửa / xóa thì giữ trang (lùi lại nếu trang đó hết khoản).
+  const EX_PAGE = 10;
+  let page = 0;
+  let pageKey = '';
+  function pageNums(n, cur) {   // 1 … 4 5 6 … 12  (đủ ≤ 7 trang thì hiện hết)
+    if (n <= 7) return Array.from({ length: n }, (_, i) => i);
+    const set = [...new Set([0, n - 1, cur - 1, cur, cur + 1].filter((i) => i >= 0 && i < n))].sort((a, b) => a - b);
+    return set.flatMap((i, k) => (k && i - set[k - 1] > 1 ? ['…', i] : [i]));
+  }
   function paintList(period) {
     const list = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
+    const key = `${state.pet}|${state.all ? 'all' : state.month}`;
+    if (key !== pageKey) { pageKey = key; page = 0; }
+    const pages = Math.max(1, Math.ceil(list.length / EX_PAGE));
+    page = Math.min(page, pages - 1);
     $('#ex-count').textContent = `${list.length} khoản`;
+    $('#ex-pager').hidden = pages < 2;
     if (!list.length) {
       $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. Bấm <strong>+ Thêm khoản chi</strong> để ghi lại.</p>`;
       return;
     }
-    const days = [];
-    list.forEach((x) => { const last = days[days.length - 1]; if (last && last.date === x.date) last.items.push(x); else days.push({ date: x.date, items: [x] }); });
-    $('#ex-items').innerHTML = days.map((d) => `
-      <h3 class="ex-day"><span>${careDate(d.date)}</span>${d.items.length > 1 ? `<span>Cả ngày ${vnd(sumOf(d.items))}</span>` : ''}</h3>
-      <ul class="ex-rows">${d.items.map((x) => `
+    const shown = list.slice(page * EX_PAGE, (page + 1) * EX_PAGE);
+    // Ngày ghi ở mỗi dòng; dòng cùng ngày với dòng trên thì ghi mờ đi để mắt dễ gom nhóm
+    $('#ex-items').innerHTML = `<ul class="ex-rows">${shown.map((x, i) => `
         <li class="ex-row">
+          <time class="ex-row__date${i && shown[i - 1].date === x.date ? ' is-same' : ''}" datetime="${esc(x.date)}">${state.all ? careDate(x.date) : careDate(x.date).replace(/\/\d{4}$/, '')}</time>
           <i class="ex-row__sw" style="background:var(--cat-${catSlot(x.cat)})" aria-hidden="true"></i>
           <span class="ex-row__text">
-            <strong>${esc(x.title)}${x.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</strong>
-            <span>${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
+            <span class="ex-row__title"><strong>${esc(x.title)}</strong>${x.sample ? '<span class="tag tag--sample">Mẫu</span>' : ''}</span>
+            <span class="ex-row__meta">${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
           </span>
           <strong class="ex-row__amount">${vnd(x.amount)}</strong>
           <button type="button" class="btn-link" data-edit="${esc(x.id)}" aria-label="Sửa khoản: ${esc(x.title)}">Sửa</button>
-        </li>`).join('')}</ul>`).join('');
+        </li>`).join('')}</ul>`;
+    if (pages < 2) return;
+    const from = page * EX_PAGE + 1;
+    const to = from + shown.length - 1;
+    $('#ex-pager').innerHTML = `
+      <span class="ex-pager__info">${from}–${to} / ${list.length}</span>
+      <button type="button" class="ex-pager__btn" data-page="${page - 1}" aria-label="Trang trước"${page ? '' : ' disabled'}>‹</button>
+      ${pageNums(pages, page).map((i) => (i === '…' ? '<span class="ex-pager__gap" aria-hidden="true">…</span>'
+        : `<button type="button" class="ex-pager__btn" data-page="${i}" aria-label="Trang ${i + 1}"${i === page ? ' aria-current="page"' : ''}>${i + 1}</button>`)).join('')}
+      <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
   }
+  $('#ex-pager').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-page]');
+    if (!b || b.disabled) return;
+    page = Number(b.dataset.page);
+    paintList(ofPeriod(ofPet(data.all)));
+    ($('#ex-pager [aria-current="page"]') || $('#ex-pager')).focus();
+    const head = $('#h-ex-list');
+    if (head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: 'start' });
+  });
 
   function update() {
     data = readExpenses();

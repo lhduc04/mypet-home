@@ -329,7 +329,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 - **Lịch chăm sóc (`pet-calendar.html`):** chung cho mọi bé, chỉ để xem (thêm / sửa ở hồ sơ từng bé). Xem Tuần / Tháng, ‹ ›, "Hôm nay", lọc Tất cả bé / từng bé. (khác app: app xem từng tháng, web có thêm tổng quan nhiều tháng).
   Thanh chọn tháng (‹ 3 tháng ›, không đi quá tháng này, lùi tối đa 2 năm) hoặc "Toàn bộ thời gian" (có trung bình / tháng); lọc Tất cả bé / từng bé.
   Thẻ **Tổng chi** (so với tháng trước) + **Theo hạng mục** (thanh chia phần + tên, %, số tiền), **6 tháng gần nhất** (cột 1 màu,
-  tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi gom theo ngày.
+  tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi mới nhất trước, mỗi khoản 1 dòng
+  (ngày · tên · hạng mục · bé · số tiền), 10 khoản / trang; đổi tháng / bé thì về trang 1.
   Hộp Thêm / Sửa: số tiền tự thêm dấu chấm (1.000 – 100.000.000 đ), nội dung, hạng mục, bé, ngày (không sau hôm nay), ghi chú;
   thêm khoản thuộc tháng khác thì tự chuyển sang tháng đó. Khoản mẫu (6 tháng gần nhất, tính lùi từ hôm nay) có nhãn "Mẫu";
   sửa khoản mẫu = tạo khoản của bạn thay thế. Bộ lọc ghi lên link. Lưu trong `mypet_expenses`.
