@@ -323,3 +323,18 @@ ACCOUNT_PETS.forEach((p) => {
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;   // dữ liệu hỏng: bỏ qua, dùng dữ liệu mẫu
   ACCOUNT_PETS.forEach((p) => { if (saved[p.id] && typeof saved[p.id] === 'object') applyPetEdit(p, saved[p.id]); });
 })();
+
+// Thứ tự các bé do chủ nuôi sắp ở trang Hồ sơ thú cưng: mypet_pet_order = ['mochi', 'milo', …].
+// Áp ngay khi nạp → mọi trang (lịch, chi phí, tài khoản, form báo mất…) cùng thứ tự. Bé không có trong danh sách giữ thứ tự gốc, xếp sau.
+// BACKEND: PUT /api/me/pets/order
+const PET_ORDER_KEY = 'mypet_pet_order';
+function applyPetOrder(ids) {
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  const at = (p) => (rank.has(p.id) ? rank.get(p.id) : ids.length);
+  ACCOUNT_PETS.sort((a, b) => at(a) - at(b));   // sort ổn định: bé ngoài danh sách giữ nguyên thứ tự gốc
+}
+(function loadPetOrder() {
+  let ids;
+  try { ids = JSON.parse(localStorage.getItem(PET_ORDER_KEY)); } catch (e) { ids = null; }
+  if (Array.isArray(ids)) applyPetOrder(ids.filter((x) => typeof x === 'string'));
+})();

@@ -25,7 +25,7 @@
 
   <div class="pp">
     <aside class="panel pp-list" aria-labelledby="h-pp-list">
-      <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span></div>
+      <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span><button type="button" class="btn-link pp-sort-btn" id="pp-sort" data-sort-open hidden>Sắp xếp</button></div>
       <!-- Ô tìm bé: profile.js chỉ hiện khi có từ 6 bé (PP_FIND_MIN) -->
       <div class="pp-find" id="pp-find-wrap" hidden>
         <input type="search" id="pp-find" data-shortcut="search" aria-keyshortcuts="/" placeholder="Tìm bé theo tên, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
@@ -58,6 +58,7 @@
               <button type="button" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
               <a href="pet-transfer.html" id="pp-transfer">Chuyển chủ / tặng</a>
               <a href="adopt-post.html" id="pp-adopt">Đăng tin cho nuôi</a>
+              <button type="button" id="pp-sort-item" data-sort-open hidden>Sắp xếp thứ tự các bé</button>
               <a href="lost-report.html" class="is-danger" id="pp-lost">Báo mất</a>
             </div>
           </div>
@@ -304,6 +305,22 @@
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
       <button type="submit" class="btn btn--primary btn--sm">Lưu ảnh</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Hộp "Sắp xếp thú cưng": kéo ⠿ (chuột / cảm ứng) hoặc bấm ↑ ↓; lưu mypet_pet_order, data.js áp cho mọi trang -->
+<dialog class="pp-dialog pp-dialog--sm" id="pp-sort-dlg" aria-labelledby="pp-sort-title">
+  <form id="pp-sort-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="pp-sort-title">Sắp xếp thú cưng</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+    <div class="pp-dialog__body">
+      <p class="muted pp-small pp-f--wide" id="pp-sort-hint">Kéo biểu tượng ⠿ hoặc bấm ↑ ↓ để đổi chỗ. Thứ tự này dùng ở mọi trang: lịch, chi phí, tài khoản…</p>
+      <ol class="sort-list pp-f--wide" id="pp-sort-list" aria-describedby="pp-sort-hint"></ol>
+      <p class="visually-hidden" id="pp-sort-live" aria-live="polite"></p>
+    </div>
+    <div class="pp-dialog__foot">
+      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
+      <button type="submit" class="btn btn--primary btn--sm">Lưu thứ tự</button>
     </div>
   </form>
 </dialog>

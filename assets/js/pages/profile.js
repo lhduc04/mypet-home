@@ -282,6 +282,7 @@ if ($('[data-profile="detail"]')) {
       </a></li>`;
     }).join('');
     $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
+    $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
     const cur = $('#pp-pets [aria-current="page"]');
     if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // bé đang chọn nằm dưới khung cuộn → kéo vào tầm nhìn
   }
@@ -291,6 +292,86 @@ if ($('[data-profile="detail"]')) {
     $$('#pp-pets li').forEach((li) => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) shown++; });
     $('#pp-find-none').hidden = shown > 0;
   });
+
+  // 4a'. Sắp xếp thứ tự các bé (hộp thoại, dùng được cả khi danh sách là hàng ngang trên điện thoại):
+  // kéo ⠿ bằng chuột / ngón tay, hoặc nút ↑ ↓ cho bàn phím. Lưu mypet_pet_order; data.js áp thứ tự cho mọi trang.
+  const sortDlg = $('#pp-sort-dlg');
+  const sortList = $('#pp-sort-list');
+  let sortIds = [];
+  let drag = null;
+  function paintSort(focusId, dir) {
+    sortList.innerHTML = sortIds.map((id, i) => {
+      const p = accountPet(id);
+      return `
+      <li class="sort-item" data-id="${esc(id)}">
+        <span class="sort-item__grip" aria-hidden="true" title="Kéo để đổi chỗ">⠿</span>
+        ${petPic(p, 'sort-item__img')}
+        <span class="sort-item__name"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span></span>
+        <button type="button" class="sort-item__btn" data-move="-1" aria-label="Đưa ${esc(p.name)} lên"${i === 0 ? ' disabled' : ''}>↑</button>
+        <button type="button" class="sort-item__btn" data-move="1" aria-label="Đưa ${esc(p.name)} xuống"${i === sortIds.length - 1 ? ' disabled' : ''}>↓</button>
+      </li>`;
+    }).join('');
+    if (!focusId) return;
+    const li = sortList.querySelector(`[data-id="${focusId}"]`);   // id đã qua accountPet() → là id bé thật
+    (li.querySelector(`[data-move="${dir}"]:not([disabled])`) || li.querySelector('[data-move]:not([disabled])')).focus();
+  }
+  const sayPlace = (id) => { $('#pp-sort-live').textContent = `${accountPet(id).name}: vị trí ${sortIds.indexOf(id) + 1} / ${sortIds.length}.`; };
+  $$('[data-sort-open]').forEach((b) => b.addEventListener('click', () => {
+    setMenu(false);
+    sortIds = ACCOUNT_PETS.map((p) => p.id);
+    $('#pp-sort-live').textContent = '';
+    paintSort();
+    sortDlg.showModal();
+  }));
+  sortList.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-move]');
+    if (!b) return;
+    const id = b.closest('li').dataset.id;
+    const i = sortIds.indexOf(id);
+    const j = i + Number(b.dataset.move);
+    if (j < 0 || j >= sortIds.length) return;
+    [sortIds[i], sortIds[j]] = [sortIds[j], sortIds[i]];
+    paintSort(id, b.dataset.move);
+    sayPlace(id);
+  });
+  sortList.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('.sort-item__grip');
+    if (!grip || e.button > 0) return;
+    e.preventDefault();
+    drag = grip.closest('li');
+    drag.classList.add('is-dragging');
+  });
+  // Nghe trên document: dòng đang kéo bị chuyển chỗ trong DOM, thả chuột ngoài danh sách vẫn kết thúc kéo.
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const over = [...sortList.children].find((li) => {
+      const r = li.getBoundingClientRect();
+      return li !== drag && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    if (!over) return;
+    const r = over.getBoundingClientRect();
+    sortList.insertBefore(drag, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const id = drag.dataset.id;
+    drag = null;
+    sortIds = [...sortList.children].map((li) => li.dataset.id);
+    paintSort();
+    sayPlace(id);
+  };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  $('#pp-sort-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    try { localStorage.setItem(PET_ORDER_KEY, JSON.stringify(sortIds)); }   // BACKEND: PUT /api/me/pets/order
+    catch (err) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }
+    applyPetOrder(sortIds);
+    paintList();
+    sortDlg.close();
+    showToast('Đã lưu thứ tự các bé.');
+  });
+
   function selectPet(id) {
     pet = accountPet(id) || ACCOUNT_PETS[0];
     rememberPet(pet.id);
