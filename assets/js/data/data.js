@@ -252,7 +252,7 @@ const POSTS = [
    Đăng tin cho nuôi (adopt-post.html), Tài khoản › Thành viên & quyền (account.html?muc=thanh-vien),
    Tra cứu PetID (petid-lookup.html). BACKEND: GET /api/me/pets
    species   'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
-   petId     null = chưa đăng ký PetID. Mã của Milo là MÃ MẪU để thử trang Tra cứu PetID.
+   petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU (trùng pet-data.js) để thử trang Tra cứu PetID.
    birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
    color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID) */
@@ -262,10 +262,10 @@ const ACCOUNT_PETS = [
     bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
   { id: 'mochi', name: 'Mochi', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
     weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '2025-11-28', microchip: '', health: '',
-    bg: '#E6EEF8', petId: null },
+    bg: '#E6EEF8', petId: 'MP-2553A3E542D098B28E4C818FEA25CA21' },
   { id: 'bong', name: 'Bông', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
     weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '2026-04-12', microchip: '', health: '',
-    bg: '#FBE7E1', petId: null }
+    bg: '#FBE7E1', petId: 'MP-675BB5B75047379FF9113E89394F60C1' }
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 

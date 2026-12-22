@@ -1,6 +1,6 @@
 /* =========================================================
    HỒ SƠ THÚ CƯNG – TƯƠNG TÁC (dùng cho 4 trang)
-   pet-profile.html (danh sách bé bên trái + hồ sơ bé đang chọn, 5 tab) · add-pet.html (tạo hồ sơ 3 bước)
+   pet-profile.html (danh sách bé bên trái + hồ sơ bé đang chọn, 5 tab) · add-pet.html (tạo hồ sơ 2 bước, luôn cấp PetID)
    · pet-transfer.html (chuyển chủ / tặng, 3 bước) · pet-calendar.html (lịch chăm sóc). my-pets.html cũ chỉ còn tự chuyển sang pet-profile.html.
    Header/footer, $, esc, showToast… lấy từ assets/js/core/layout.js. Bé lấy từ ACCOUNT_PETS (data.js).
    Dữ liệu dưới đây là mẫu: [placeholder] là chỗ chờ dữ liệu thật từ backend.
@@ -267,18 +267,16 @@ if ($('[data-profile="detail"]')) {
   const putBack = (list, item, at) => { if (!list.some((x) => x.id === item.id)) list.splice(Math.min(Math.max(at, 0), list.length), 0, item); return list; };
 
   // 4a. Danh sách bé (cột trái). Bấm bé khác: đổi hồ sơ ngay, không tải lại trang; link đổi thành ?pet=…
-  // Mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / ! bên phải, chữ đầy đủ cho trình đọc màn hình + title khi rê chuột).
+  // Mỗi bé 1 dòng gọn (ảnh, tên, loài · giống). Mọi bé đều có PetID nên không cần huy hiệu.
   // Nhiều bé: danh sách cuộn trong khung (profile.css), từ PP_FIND_MIN bé hiện ô tìm theo tên / loài / giống.
   const PP_FIND_MIN = 6;
   function paintList() {
     $('#pp-count').textContent = `${ACCOUNT_PETS.length} bé`;
     $('#pp-pets').innerHTML = ACCOUNT_PETS.map((p) => {
-      const idText = p.petId ? 'Có PetID' : 'Chưa có PetID';
       return `
       <li data-find="${esc(`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase())}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
         ${petPic(p, 'pp-pet__img')}
         <span class="pp-pet__text"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span></span>
-        <span class="pp-pet__id${p.petId ? '' : ' is-none'}" title="${idText}"><span aria-hidden="true">${p.petId ? '✓' : '!'}</span><span class="visually-hidden">${idText}</span></span>
       </a></li>`;
     }).join('');
     $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
@@ -409,16 +407,13 @@ if ($('[data-profile="detail"]')) {
     const ago = lastDay ? Math.round((new Date(today()) - new Date(lastDay)) / 864e5) : 0;
     const tr = pendingTransfer();
     $('#pp-badges').innerHTML =
-      (pet.petId ? '<span class="tag tag--mint">✓ PetID đã kích hoạt</span>' : '<span class="tag tag--orange">Chưa có PetID</span>') +
+      '<span class="tag tag--mint">✓ PetID đã kích hoạt</span>' +   // mọi bé đều có PetID (cấp khi tạo hồ sơ)
       (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '') +
       (tr ? `<span class="tag tag--orange">Đang chờ chủ mới xác nhận · ${esc(String(tr.code))}</span>` : '');
-    $('#pp-id').innerHTML = pet.petId
-      ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
-      : '<span>Chưa đăng ký PetID</span><a href="add-pet.html">Đăng ký PetID</a>';
+    $('#pp-id').innerHTML = `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`;
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
-    $('#pp-card-open').hidden = !pet.petId;   // chưa có PetID: không có thẻ / mã QR (dòng mã đã có link "Đăng ký PetID")
     $('#pp-cost-link').href = `pet-expenses.html?pet=${pet.id}`;
     $('#pp-cal-link').href = `pet-calendar.html?pet=${pet.id}`;
   }
@@ -763,11 +758,10 @@ if ($('[data-profile="detail"]')) {
   // 4f. Tab Hồ sơ & giấy tờ: định danh, nhắc lịch, giấy tờ
   function paintDocs() {
     $('#pp-ident').innerHTML =
-      row('Mã PetID', pet.petId ? `<span class="pp-code">${esc(pet.petId)}</span>` : 'Chưa có · <a href="add-pet.html">Đăng ký PetID</a>') +
+      row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE);
-    $('[data-card-open]').hidden = !pet.petId;
     const remind = rec.remind || sample().remind;
     $$('[data-remind]').forEach((cb) => { cb.checked = !!remind[cb.dataset.remind]; });
     $$('#doc-grid .doc').forEach((d) => d.remove());
@@ -1294,7 +1288,6 @@ if ($('[data-profile="detail"]')) {
     btn.textContent = back ? 'Mặt trước' : 'Mặt sau';
   }
   function openCard() {
-    if (!pet.petId) return;
     if (!cardDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp xem thẻ.'); return; }
     const born = pet.birth ? vnDate(pet.birth) : `${esc(pet.age)} (ước tính)`;
     $('#pp-petcard-title').textContent = `Thẻ PetID · ${pet.name}`;
@@ -1485,7 +1478,8 @@ function breedPicker(input, speciesOf) {
   };
 }
 
-/* ---------- 5. TRANG TẠO HỒ SƠ (3 bước: Thông tin → Sức khỏe → PetID) ---------- */
+/* ---------- 5. TRANG TẠO HỒ SƠ (2 bước: Thông tin → Sức khỏe & PetID) ----------
+   Mọi bé đều có PetID: mã được cấp ngay khi tạo hồ sơ, không có lựa chọn "Để sau". */
 if ($('[data-profile="add"]')) {
   const form = $('#pet-form');
   const steps = $$('.rstep', form);
@@ -1504,7 +1498,6 @@ if ($('[data-profile="add"]')) {
   function showStep(i) {
     current = i;
     paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
-    $('#btn-skip').hidden = !steps[i].hasAttribute('data-skippable');   // bước có data-skippable (Sức khỏe) bỏ qua được
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
     paint();
   }
@@ -1518,7 +1511,6 @@ if ($('[data-profile="add"]')) {
     if (!stepValid()) return;
     showStep(current + 1);
   });
-  $('#btn-skip').addEventListener('click', () => showStep(current + 1));
   $('#btn-back').addEventListener('click', () => showStep(current - 1));
 
   // Ảnh đại diện: xem trước trong vòng tròn + ô xem trước bên phải
@@ -1550,8 +1542,6 @@ if ($('[data-profile="add"]')) {
     $('#breed-field').hidden = wild;
     $('#breed-input').placeholder = sp.dataset.hint || '';
     breedSpeciesChanged();
-    const now = form.petid.value === 'now';
-    $('#tag-box').hidden = !now;
     $('#btn-submit').disabled = !form.agree.checked;
 
     const name = form.petName.value.trim();
@@ -1562,9 +1552,9 @@ if ($('[data-profile="add"]')) {
     $('#pv-img').style.backgroundColor = sp.dataset.bg;
     $('#pv-img').style.backgroundImage = avatarUrl ? `url("${avatarUrl}")` : '';
     $('#pv-img').textContent = avatarUrl ? '' : 'Ảnh';
-    $('#pv-id').textContent = now ? 'Mã được cấp khi hoàn tất' : 'Chưa đăng ký';
-    const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim(), current === steps.length - 1 && now].filter(Boolean).length;
-    const pct = Math.round((filled / 4) * 100);
+    $('#pv-id').textContent = 'Mã được cấp khi tạo hồ sơ';
+    const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim()].filter(Boolean).length;
+    const pct = Math.round((filled / 3) * 100);
     $('#pv-progress').textContent = `${pct}%`;
     $('#pv-bar').style.width = `${pct}%`;
   }
@@ -1574,13 +1564,12 @@ if ($('[data-profile="add"]')) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → nhận mã PetID
-    const now = form.petid.value === 'now';
-    if (now && form.tag.checked) Cart.add(1);   // thẻ QR vào giỏ Petshop (demo)
+    // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → trả về mã PetID (dạng MP- + 32 ký tự hex). Bản demo tự sinh mã.
+    const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    if (form.tag.checked) Cart.add(1);   // thẻ QR vào giỏ Petshop (demo)
     $('#done-name').textContent = form.petName.value.trim();   // ô Tên bé bắt buộc nên không bao giờ trống ở đây
-    $('#done-text').textContent = now
-      ? `Mã PetID và thẻ QR đã sẵn sàng trong hồ sơ.${form.tag.checked ? ' Thẻ đeo QR đã được thêm vào giỏ hàng Petshop.' : ''} Bạn có thể bổ sung sổ tiêm và giấy tờ bất cứ lúc nào.`
-      : 'Hồ sơ đã lưu. Khi cần, đăng ký PetID ngay trong trang hồ sơ của bé.';
+    $('#done-id').textContent = `MP-${hex}`;
+    $('#done-text').textContent = `Mã QR đã sẵn sàng trong hồ sơ.${form.tag.checked ? ' Thẻ đeo QR đã được thêm vào giỏ hàng Petshop.' : ''} Bạn có thể bổ sung sổ tiêm và giấy tờ bất cứ lúc nào.`;
     form.hidden = true;
     $('#report-aside').hidden = true;
     $('#report-done').hidden = false;
@@ -1629,7 +1618,6 @@ if ($('[data-profile="transfer"]')) {
       <input type="radio" name="pet" value="${p.id}">
       ${petPic(p, 'tr-pet__img')}
       <span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)}</em>
-        <em>${p.petId ? 'Đã có PetID' : 'Chưa có PetID'}</em>
         ${waiting[p.id] ? `<em class="tr-pet__wait">Đang chờ chủ mới xác nhận (${esc(waiting[p.id].code)}). Gửi lại sẽ thay yêu cầu cũ.</em>` : ''}</span>
     </label>`).join('');
   const want = accountPet(new URLSearchParams(location.search).get('pet'));
@@ -1759,7 +1747,7 @@ if ($('[data-profile="transfer"]')) {
     if (!d.pet) return;
     $('#tr-summary').innerHTML =
       row('Bé', `<strong>${esc(d.pet.name)}</strong> · ${esc(d.pet.speciesLabel)} · ${esc(d.pet.breed)}`) +
-      row('Mã PetID', d.pet.petId ? esc(d.pet.petId) : 'Chưa có') +
+      row('Mã PetID', esc(d.pet.petId)) +
       row('Chủ mới', esc(d.name)) +
       row('Số điện thoại', prettyPhone(d.phone)) +
       (d.email ? row('Email', esc(d.email)) : '') +

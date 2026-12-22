@@ -157,7 +157,7 @@ if ($('#report-form') && Account.loggedIn()) {
   // Bước 1: chọn bé – các bé trong tài khoản (ACCOUNT_PETS, có ảnh + đặc điểm từ hồ sơ) hoặc nhập mới.
   // Link "Báo mất" ở trang Hồ sơ gửi kèm ?pet=<id> → chọn sẵn bé đó.
   const ownPet = () => accountPet(form.pet.value);
-  const traitsOf = (p) => [p.speciesLabel, p.breed, p.color, p.weight, p.marks, p.petId ? 'Đã gắn thẻ PetID' : ''].filter(Boolean);
+  const traitsOf = (p) => [p.speciesLabel, p.breed, p.color, p.weight, p.marks, 'Có PetID'].filter(Boolean);
   $('#pet-choices').insertAdjacentHTML('afterbegin', ACCOUNT_PETS.map((p) => `
     <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph')}<span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)} · ${esc(p.age)}</em></span></label>`).join(''));
   const askedPet = new URLSearchParams(location.search).get('pet');
@@ -243,7 +243,7 @@ if ($('#report-form') && Account.loggedIn()) {
       name: isOwn ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
       desc: isOwn ? `${LOST_SPECIES[species]} ${pet.breed}${pet.color ? `, ${pet.color.toLowerCase()}` : ''}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
       area: form.place.value.trim(), at: lostAt(form.lostDate.value, form.lostTime.value), createdAt: new Date().toISOString(),
-      petid: (isOwn && !!pet.petId) || wear.includes('Thẻ PetID'),
+      petid: isOwn || wear.includes('Thẻ PetID'),   // bé trong hồ sơ luôn có PetID
       breed: isOwn ? pet.breed : 'Chưa rõ', color: isOwn ? (pet.color || 'Chưa rõ') : 'Chưa rõ',
       marks: marks || (isOwn && pet.marks) || 'Chủ nuôi chưa nhập thêm', wear: wear.join(', ') || 'Không đeo gì',
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],

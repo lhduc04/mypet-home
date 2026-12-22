@@ -19,7 +19,7 @@ mypet-home/
 ├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 5 tab: Tổng quan · Sổ sức khỏe · Nhật ký · Hồ sơ & giấy tờ · Lịch sử; hộp Sửa hồ sơ, Thêm vào sổ sức khỏe, Nhắc nhở, Nhật ký, Thẻ PetID & mã QR)
 ├── pet-calendar.html     Hồ sơ – Lịch chăm sóc của mọi bé: xem tuần / tháng, lọc theo bé, bấm ngày xem chi tiết (?xem=tuan|thang, ?ngay=yyyy-mm-dd, ?pet=…) của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
 ├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
-├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; 9 loài gồm cả Hamster, Bọ ú; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
+├── add-pet.html          Hồ sơ – tạo hồ sơ, luôn cấp mã PetID (2 bước: Thông tin → Sức khỏe & PetID; màn hình xong hiện mã vừa cấp; 9 loài gồm cả Hamster, Bọ ú; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
 ├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
 ├── petid-lookup.html     PetID – tra cứu mã (gõ, dán link, quét QR / mã vạch bằng camera hoặc ảnh; ?code=… tra luôn)
 ├── pet-declaration-guide.html  PetID – hướng dẫn khai báo với phường / xã (3 bước + danh sách giấy tờ đánh dấu được, in được)
@@ -311,8 +311,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   các bước); bỏ tích là đóng. Ô **Tạm tính** cộng giá các dịch vụ đã tích (hiện cả ở cột xem trước và màn hình đã gửi).
   Phẫu thuật luôn ghi "Báo giá sau khi khám". Chưa chọn cơ sở → "Chọn cơ sở để xem giá"; cơ sở chưa gửi bảng giá
   (4 cơ sở PetHealth hiện tại) → "Cơ sở chưa cập nhật giá". Chỉ 2 cơ sở mẫu có giá, kèm nhãn "Giá mẫu".
-- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / !), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
-  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh (bấm để mở hộp **Ảnh của bé**: tải ảnh lên – cắt vuông 320 × 320, nén JPEG, lưu trong trình duyệt – hoặc chọn 1 trong 12 ảnh có sẵn, cùng loài lên trước; "Bỏ ảnh" về ô màu + chữ cái đầu; ảnh hiện ở mọi chỗ có ảnh bé qua `petPic()` ở `layout.js`), nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
+- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (mọi bé đều có PetID), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
+  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh (bấm để mở hộp **Ảnh của bé**: tải ảnh lên – cắt vuông 320 × 320, nén JPEG, lưu trong trình duyệt – hoặc chọn 1 trong 12 ảnh có sẵn, cùng loài lên trước; "Bỏ ảnh" về ô màu + chữ cái đầu; ảnh hiện ở mọi chỗ có ảnh bé qua `petPic()` ở `layout.js`), nhãn "PetID đã kích hoạt", mã PetID
   + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; 3 nút gọn (desktop: góc phải; điện thoại: 1 hàng)
   Sửa hồ sơ · Thẻ PetID (mã QR) · "Thêm ▾" (Chia sẻ với bác sĩ, Chuyển chủ / tặng, Đăng tin cho nuôi, Báo mất). 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
   Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (2 cột: lịch sử sức khỏe 4 loại + lọc | Sắp tới + Cân nặng;
@@ -338,7 +338,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
     Hộp ghi rõ đang nhắc qua kênh nào (theo công tắc "Nhắc lịch qua", nút "Đổi cách nhắc"). Bản demo không gửi SMS / Email thật.
   - **Nhật ký:** "+ Viết nhật ký": ngày giờ (không sau bây giờ), tiêu đề, ảnh (cắt vuông 520 × 520, nén JPEG, lưu cùng bài), nội dung.
     Mới nhất ở trên, bài tự viết có Sửa / Xóa. Bộ nhớ trình duyệt đầy → báo và không mất bài.
-  - **Thẻ PetID & mã QR** (nút ở phần đầu hồ sơ + thẻ Định danh; chỉ bé đã có PetID): mặt trước giống thẻ trong app
+  - **Thẻ PetID & mã QR** (nút ở phần đầu hồ sơ + thẻ Định danh; 3 nút gọn: Mặt sau / Tải QR / Sao chép link): mặt trước giống thẻ trong app
     (tên, giới tính, ngày sinh, giống / loài, mã PetID), "Xem mặt sau" lật thẻ ra mã QR mở `petid-lookup.html?code=…`
     (quét ra đúng hồ sơ Milo). Tải mã QR (PNG), Sao chép link tra cứu. QR tạo trên trình duyệt bằng `qrcode-generator` 1.4.4 (unpkg, có SRI);
     không tải được thì mặt sau báo lỗi và khóa nút tải. QR luôn màu tối trên nền trắng (cả chế độ Tối).

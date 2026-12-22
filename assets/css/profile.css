@@ -157,8 +157,6 @@
 .pp-pet__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
 .pp-pet__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* giống dài: cắt "…" thay vì xuống dòng */
 /* PetID: huy hiệu tròn ✓ (có) / ! (chưa có) */
-.pp-pet__id { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; background: var(--mint); color: var(--ok-darker); }
-.pp-pet__id.is-none { background: var(--orange-bg); color: var(--orange-text); }
 .pp-find input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: calc(13.5px * var(--fs)); }
 .pp-find p { margin: 8px 2px 0; font-size: calc(13px * var(--fs)); }
 .pp-add { min-height: 44px; padding: 8px 12px; border: 2px dashed var(--disabled); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; text-decoration: none; }
@@ -265,7 +263,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-list { position: static; padding: 10px; flex-direction: row; align-items: center; gap: 8px; }
   .pp-list__head { display: none; }
   .pp-pets { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; max-height: none; overflow-y: hidden; }
-  .pp-pet__id, .pp-find { display: none; }   /* hàng chip vuốt ngang: không huy hiệu, không ô tìm */
+  .pp-find { display: none; }   /* hàng chip vuốt ngang: không ô tìm */
   .pp-pets::-webkit-scrollbar { display: none; }
   .pp-pets li { flex: none; }
   .pp-pet { padding: 6px 14px 6px 6px; border-radius: 999px; gap: 8px; }
@@ -717,3 +715,9 @@ html[data-theme="dark"] {
   .gd-print .gd-btns { display: none; }
   .gd-item { break-inside: avoid; }
 }
+
+/* Tạo hồ sơ thú cưng: khối PetID ở bước cuối (luôn cấp mã) + mã vừa cấp ở màn hình hoàn tất */
+.petid-box { padding-top: 14px; border-top: 1px solid var(--line); }
+.petid-box__title { margin: 0; font-size: calc(16px * var(--fs)); color: var(--navy); }
+.done-id { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px; color: var(--muted); }
+.done-id code { overflow-wrap: anywhere; color: var(--navy); font-weight: 700; }
