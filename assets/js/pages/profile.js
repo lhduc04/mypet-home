@@ -78,27 +78,40 @@ const PET_SAMPLE = {
     remind: { sms: false, email: false, app: true }
   }
 };
-// Nhãn 6 tháng gần nhất cho biểu đồ cân nặng mẫu (T7 … T12 nếu tháng này là tháng 12)
-const lastMonths = (n) => Array.from({ length: n }, (_, i) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - (n - 1 - i)); return `T${d.getMonth() + 1}`; });
 const SHOP_FOR = { cho: 'cho', meo: 'meo', khac: 'thu-nho' };   // loài → trang Petshop (petshop-list.html?loai=…)
 
 /* ---------- 2. LƯU TRONG TRÌNH DUYỆT (bản demo, chưa có máy chủ) ----------
    mypet_pet_edits    thông tin bé đã sửa (tên, giống, cân nặng…): đọc và gộp vào ACCOUNT_PETS ở data.js
-   mypet_pet_records  = { milo: { vaccines: [mũi tự ghi], weights: [['21/12', 28.2]], log: [{ at, text }],
-                                 done: { idViệc: true|false }, remind: { sms, email, app } } }
+   mypet_pet_records  = { milo: { vaccines: [mũi tự ghi], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [id lần cân mẫu đã sửa / xóa],
+                                 log: [{ at, text }], done: { idViệc: true|false }, remind: { sms, email, app } } }
+   (weights dạng cũ ['21/12', 28.2] được đổi sang dạng mới khi đọc)
    BACKEND: PATCH /api/pets/{id} · POST /api/pets/{id}/vaccines · POST /api/pets/{id}/weights · GET /api/pets/{id}/history */
 const PET_REC_KEY = 'mypet_pet_records';
 const readStore = (key) => {
   try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
 };
 const writeStore = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
+// 1 lần cân → { id, date, kg }. Dạng cũ ['dd/mm', kg] (không có năm): lấy năm nay, nếu thành ngày tương lai thì năm trước.
+function normWeight(w, i) {
+  const okKg = (kg) => typeof kg === 'number' && kg > 0 && kg < 200;
+  if (w && !Array.isArray(w) && typeof w.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && okKg(w.kg)) return w;
+  if (Array.isArray(w) && /^\d{2}\/\d{2}$/.test(w[0]) && okKg(w[1])) {
+    const t = new Date();
+    const now = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    let date = `${t.getFullYear()}-${w[0].slice(3)}-${w[0].slice(0, 2)}`;
+    if (date > now) date = `${t.getFullYear() - 1}${date.slice(4)}`;
+    return { id: `w-old-${i}`, date, kg: w[1] };
+  }
+  return null;
+}
 function petRecord(id) {
   const r = readStore(PET_REC_KEY)[id];
   const ok = r && typeof r === 'object';
   const isoDay = /^\d{4}-\d{2}-\d{2}$/;
   return {   // dữ liệu hỏng thì bỏ phần hỏng, không làm vỡ trang
     vaccines: ok && Array.isArray(r.vaccines) ? r.vaccines.filter((v) => v && typeof v.id === 'string' && typeof v.name === 'string' && isoDay.test(v.date)) : [],
-    weights: ok && Array.isArray(r.weights) ? r.weights.filter((w) => Array.isArray(w) && typeof w[0] === 'string' && typeof w[1] === 'number') : [],
+    weights: ok && Array.isArray(r.weights) ? r.weights.map(normWeight).filter(Boolean) : [],
+    weightHidden: ok && Array.isArray(r.weightHidden) ? r.weightHidden.filter((x) => typeof x === 'string') : [],
     log: ok && Array.isArray(r.log) ? r.log.filter((l) => l && typeof l.at === 'string' && typeof l.text === 'string') : [],
     done: ok && r.done && typeof r.done === 'object' ? r.done : {},
     remind: ok && r.remind && typeof r.remind === 'object' ? r.remind : null
@@ -523,41 +536,111 @@ if ($('[data-profile="detail"]')) {
     const r = e.target.closest('[data-remind-edit]');
     if (r) openRemind(r.dataset.remindEdit);
   });
-  function paintWeights() {
-    const months = lastMonths(sample().weights.length);   // cân mẫu: 1 số / tháng, tháng cuối = tháng này
-    const ws = sample().weights.map((kg, i) => [months[i], kg]).concat(rec.weights).slice(-6);
-    const max = Math.max(...ws.map((w) => w[1]), 0.1) * 1.15;
-    $('#weight-bars').innerHTML = ws.map(([m, kg], i) => `
-      <div class="bar ${i === ws.length - 1 ? 'is-last' : ''}" title="${esc(m)}: ${vnNum(kg)} kg">
-        <b>${vnNum(kg)}</b><i style="height:${Math.round((kg / max) * 85)}%"></i></div>`).join('');
-    $('#weight-labels').innerHTML = ws.map(([m]) => `<span>${esc(m)}</span>`).join('');
+  /* Cân nặng (cột phải Sổ sức khỏe): số mới nhất + chênh lệch, biểu đồ 6 lần gần nhất, nhật ký cân có ngày.
+     Lần cân mẫu (PET_SAMPLE: 1 số / tháng, ngày 15, không quá hôm nay) sửa / xóa được: sửa = ẩn bản mẫu + thêm bản
+     của bạn; xóa = ẩn (rec.weightHidden). Cân nặng trên hồ sơ luôn theo lần cân có ngày mới nhất. */
+  const WT_SHOW = 5;
+  let wtEdit = null;   // id lần cân đang sửa; null = ghi mới
+  let wtAll = false;   // đã bấm "Xem tất cả"
+  const kgText = (kg) => `${vnNum(kg)} kg`;
+  function allWeights() {
+    const n = sample().weights.length;
+    const samples = sample().weights.map((kg, i) => {
+      const d = new Date(); d.setDate(15); d.setMonth(d.getMonth() - (n - 1 - i));
+      const iso = isoLocal(d);
+      return { id: `s-${pet.id}-${i}`, date: iso > today() ? today() : iso, kg, sample: true };
+    }).filter((w) => !rec.weightHidden.includes(w.id));
+    return samples.concat(rec.weights).sort((a, b) => a.date.localeCompare(b.date));
   }
-  function paintHealth() { paintUpcoming(); paintHealthBook(); paintWeights(); }
+  function syncPetWeight() {
+    const last = allWeights().at(-1);
+    if (!last || last.kg === pet.weightKg) return;
+    applyPetEdit(pet, { weightKg: last.kg });
+    savePetEdit(pet.id, { weightKg: last.kg });
+  }
+  function paintWeights() {
+    const ws = allWeights();
+    const last = ws.at(-1);
+    const prev = ws.at(-2);
+    const diff = last && prev ? Math.round((last.kg - prev.kg) * 100) / 100 : 0;
+    $('#wt-now').innerHTML = last
+      ? `<strong>${kgText(last.kg)}</strong> <span>· cân ngày ${vnDate(last.date)}</span>` +
+        (prev ? `<span class="wt-diff${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}">${diff > 0 ? '+' : ''}${diff ? kgText(diff) : 'Không đổi'} so với lần trước</span>` : '')
+      : '<span>Chưa có lần cân nào. Bấm <strong>+ Ghi cân</strong> để thêm.</span>';
+    const recent = ws.slice(-6);
+    const max = Math.max(...recent.map((w) => w.kg), 0.1) * 1.15;
+    $('#weight-bars').innerHTML = recent.map((w, i) => `
+      <div class="bar ${i === recent.length - 1 ? 'is-last' : ''}" title="${vnDate(w.date)}: ${kgText(w.kg)}">
+        <b>${vnNum(w.kg)}</b><i style="height:${Math.round((w.kg / max) * 85)}%"></i></div>`).join('');
+    $('#weight-labels').innerHTML = recent.map((w) => `<span>${ddmm(w.date)}</span>`).join('');
+    const rows = ws.slice().reverse();   // mới nhất ở trên
+    $('#wt-log').innerHTML = (wtAll ? rows : rows.slice(0, WT_SHOW)).map((w) => `
+      <li${w.id === wtEdit ? ' class="is-editing"' : ''}><span>${vnDate(w.date)}</span>${w.sample ? '<span class="tag tag--sample">Mẫu</span>' : ''}
+        <strong>${kgText(w.kg)}</strong><button type="button" data-wt-edit="${w.id}" aria-label="Sửa lần cân ngày ${vnDate(w.date)}">Sửa</button></li>`).join('');
+    const more = $('#wt-more');
+    more.hidden = rows.length <= WT_SHOW;
+    more.textContent = wtAll ? 'Thu gọn' : `Xem tất cả ${rows.length} lần cân`;
+  }
+  function closeWeightForm() { wtEdit = null; $('#weight-form').hidden = true; $('#wt-add').hidden = false; }
+  function openWeightForm(id) {
+    const w = id ? allWeights().find((x) => x.id === id) : null;
+    wtEdit = w ? w.id : null;
+    const f = $('#weight-form');
+    f.hidden = false;
+    $('#wt-add').hidden = true;
+    $('#wt-date').max = today();
+    if (pet.birth) $('#wt-date').min = pet.birth;
+    $('#wt-date').value = w ? w.date : today();
+    $('#weight-input').value = w ? vnNum(w.kg) : '';
+    $('#wt-save').textContent = w ? 'Cập nhật' : 'Lưu';
+    $('#wt-del').hidden = !w;
+    $('#weight-msg').textContent = '';
+    ['wt-date', 'weight-input'].forEach((x) => $(`#${x}`).removeAttribute('aria-invalid'));
+    paintWeights();   // tô dòng đang sửa
+    $('#weight-input').focus();
+  }
+  function weightChanged(text) {
+    rec.weights = rec.weights.slice(-60);
+    addLog(text);
+    saveRec();
+    syncPetWeight();
+    closeWeightForm();
+    paintWeights(); paintOverview(); paintHead(); paintLog();
+    $('#weight-msg').classList.remove('is-error');
+    $('#weight-msg').textContent = text + '.';
+    $('#wt-add').focus();
+  }
+  function paintHealth() { closeWeightForm(); wtAll = false; $('#weight-msg').textContent = ''; paintUpcoming(); paintHealthBook(); paintWeights(); }
 
+  $('#wt-add').addEventListener('click', () => openWeightForm(null));
+  $('#wt-cancel').addEventListener('click', () => { closeWeightForm(); paintWeights(); $('#wt-add').focus(); });
+  $('#wt-more').addEventListener('click', () => { wtAll = !wtAll; paintWeights(); });
+  $('#wt-log').addEventListener('click', (e) => { const b = e.target.closest('[data-wt-edit]'); if (b) openWeightForm(b.dataset.wtEdit); });
   $('#weight-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const input = $('#weight-input');
     const msg = $('#weight-msg');
-    const kg = parseKg(input.value);
-    if (!kg) {
-      msg.textContent = 'Nhập cân nặng hợp lệ (kg), VD: 28,2';
-      msg.classList.add('is-error');
-      input.setAttribute('aria-invalid', 'true');
-      input.focus();
-      return;
+    const date = $('#wt-date').value;
+    const kg = parseKg($('#weight-input').value);
+    const bad = !date ? ['wt-date', 'Chọn ngày cân.'] : date > today() ? ['wt-date', 'Ngày cân không được sau hôm nay.']
+      : pet.birth && date < pet.birth ? ['wt-date', `Ngày cân không được trước ngày sinh của ${pet.name}.`]
+      : !kg ? ['weight-input', 'Nhập cân nặng hợp lệ (kg), VD: 28,2'] : null;
+    ['wt-date', 'weight-input'].forEach((x) => $(`#${x}`).setAttribute('aria-invalid', bad && bad[0] === x ? 'true' : 'false'));
+    if (bad) { msg.textContent = bad[1]; msg.classList.add('is-error'); $(`#${bad[0]}`).focus(); return; }
+    const old = wtEdit ? allWeights().find((x) => x.id === wtEdit) : null;
+    if (old) {
+      if (old.sample) { rec.weightHidden.push(old.id); rec.weights.push({ id: `w-${Date.now().toString(36)}`, date, kg }); }
+      else rec.weights = rec.weights.map((x) => (x.id === old.id ? { id: x.id, date, kg } : x));
+      weightChanged(`Sửa lần cân ${vnDate(old.date)}: ${kgText(old.kg)} → ${kgText(kg)}${date !== old.date ? `, ngày ${vnDate(date)}` : ''}`);
+    } else {
+      rec.weights.push({ id: `w-${Date.now().toString(36)}`, date, kg });
+      weightChanged(`Ghi cân nặng ngày ${vnDate(date)}: ${kgText(kg)}`);
     }
-    const old = pet.weight;
-    rec.weights.push([vnDate(today()).slice(0, 5), kg]);   // nhãn cột: dd/mm
-    rec.weights = rec.weights.slice(-12);
-    addLog(`Ghi cân nặng: ${old} → ${vnNum(kg)} kg`);
-    saveRec();
-    applyPetEdit(pet, { weightKg: kg });
-    savePetEdit(pet.id, { weightKg: kg });
-    paintWeights(); paintOverview(); paintHead(); paintLog();
-    msg.classList.remove('is-error');
-    input.removeAttribute('aria-invalid');
-    msg.textContent = `Đã lưu ${vnNum(kg)} kg cho ${pet.name}.`;
-    e.target.reset();
+  });
+  $('#wt-del').addEventListener('click', () => {
+    const old = allWeights().find((x) => x.id === wtEdit);
+    if (!old) return;
+    if (old.sample) rec.weightHidden.push(old.id); else rec.weights = rec.weights.filter((x) => x.id !== old.id);
+    weightChanged(`Xóa lần cân ${vnDate(old.date)} (${kgText(old.kg)})`);
   });
 
   // 4f. Tab Hồ sơ & giấy tờ: định danh, nhắc lịch, giấy tờ
