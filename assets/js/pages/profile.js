@@ -227,7 +227,12 @@ function careEvents(petId) {
 
 /* ---------- 4. TRANG HỒ SƠ THÚ CƯNG (pet-profile.html?pet=…) ---------- */
 if ($('[data-profile="detail"]')) {
-  let pet = accountPet(new URLSearchParams(location.search).get('pet')) || ACCOUNT_PETS[0];
+  // Bé đang xem: ?pet=… trên link, không có thì bé xem lần trước (mypet_last_pet), rồi mới tới bé đầu tiên
+  const LAST_PET_KEY = 'mypet_last_pet';
+  const lastPet = () => { try { return localStorage.getItem(LAST_PET_KEY); } catch (e) { return null; } };
+  const rememberPet = (id) => { try { localStorage.setItem(LAST_PET_KEY, id); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
+  let pet = accountPet(new URLSearchParams(location.search).get('pet')) || accountPet(lastPet()) || ACCOUNT_PETS[0];
+  rememberPet(pet.id);
   let rec = petRecord(pet.id);
   let care = petCare(pet.id);   // nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm (pet-care-data.js)
   const uploads = {};   // giấy tờ vừa tải lên trong lần mở trang này (demo, chưa lưu)
@@ -282,6 +287,7 @@ if ($('[data-profile="detail"]')) {
   });
   function selectPet(id) {
     pet = accountPet(id) || ACCOUNT_PETS[0];
+    rememberPet(pet.id);
     rec = petRecord(pet.id);
     care = petCare(pet.id);
     $$('#pp-pets [data-pet]').forEach((a) => {   // đổi tại chỗ (không vẽ lại) để con trỏ bàn phím vẫn ở bé vừa bấm
