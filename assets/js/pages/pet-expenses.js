@@ -279,11 +279,11 @@ if ($('[data-profile="expenses"]')) {
     dlg.showModal();
     F.amount.focus();
   }
-  function persist(own, hidden, msg) {
+  function persist(own, hidden, msg, toastOpts) {
     if (!saveExpenses(own, hidden)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return false; }
     dlg.close();
     update();
-    showToast(msg);
+    showToast(msg, toastOpts);
     return true;
   }
   $('#ex-add').addEventListener('click', () => openForm());
@@ -322,11 +322,23 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-add').focus();
   });
   $('#ex-delete').addEventListener('click', () => {
-    if (!editing || !confirm(`Xóa khoản "${editing.title}" (${vnd(editing.amount)})?`)) return;
+    if (!editing) return;
+    const gone = editing;
+    const at = data.own.findIndex((x) => x.id === gone.id);
+    const raw = data.own[at];   // bản lưu gốc (data sẽ được đọc lại sau khi xóa)
     const hidden = new Set(data.hidden);
-    const own = data.own.filter((x) => x.id !== editing.id);
-    if (editing.sample) hidden.add(editing.id);
-    if (persist(own, hidden, 'Đã xóa khoản chi.')) $('#ex-add').focus();
+    const own = data.own.filter((x) => x.id !== gone.id);
+    if (gone.sample) hidden.add(gone.id);
+    // Xóa ngay, không hỏi lại; Hoàn tác đọc lại dữ liệu mới nhất rồi trả khoản về đúng chỗ (không ghi đè khoản thêm sau đó).
+    const undo = () => {
+      const now = readExpenses();
+      const back = new Set(now.hidden);
+      const mine = now.own.slice();
+      if (gone.sample) back.delete(gone.id);
+      else if (raw && !mine.some((x) => x.id === gone.id)) mine.splice(Math.min(at, mine.length), 0, raw);
+      if (persist(mine, back, `Đã khôi phục "${gone.title}".`)) $('#ex-add').focus();
+    };
+    if (persist(own, hidden, `Đã xóa "${gone.title}" (${vnd(gone.amount)}).`, { undo })) $('#ex-add').focus();
   });
 
   update();

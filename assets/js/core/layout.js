@@ -33,13 +33,36 @@ const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
 
 let toastTimer;
-function showToast(message) {
+// showToast(msg, { undo }): có undo → thêm nút "Hoàn tác" (bấm hoặc Ctrl/⌘ + Z), toast ở lâu hơn và dừng đếm khi rê chuột / đặt con trỏ vào.
+// Dùng cho xóa đồ người dùng tự ghi: xóa ngay, không hỏi lại; undo() tự ghi lại và báo kết quả.
+function showToast(message, { undo } = {}) {
   const toast = $('#toast');
-  toast.textContent = message;
+  const ms = undo ? 7000 : 3200;
+  const hide = () => { toast.hidden = true; toast.replaceChildren(); };
+  const arm = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hide, ms); };
+  toast.replaceChildren(message);
+  if (undo) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toast__undo';
+    b.textContent = 'Hoàn tác';
+    b.setAttribute('aria-keyshortcuts', 'Control+Z');
+    b.addEventListener('click', () => { clearTimeout(toastTimer); hide(); undo(); }, { once: true });
+    toast.append(' ', b);
+  }
+  toast.onmouseenter = toast.onfocusin = () => clearTimeout(toastTimer);
+  toast.onmouseleave = toast.onfocusout = arm;
   toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  arm();
 }
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  const b = document.querySelector('#toast:not([hidden]) .toast__undo');
+  const t = e.target;
+  if (!b || t.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  b.click();
+});
 
 // Hộp xác nhận cùng kiểu trang, thay window.confirm (dùng cho việc ảnh hưởng người khác: rút đơn, gỡ tin, xóa thành viên…).
 // Trả Promise<boolean>: true = bấm nút đồng ý; Hủy / Esc / bấm ra ngoài = false. Chữ ghi bằng textContent (\n = xuống dòng).

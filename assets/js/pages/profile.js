@@ -259,6 +259,12 @@ if ($('[data-profile="detail"]')) {
   }
   const saveRec = () => savePetRecord(pet.id, rec);
   const saveCare = () => savePetCare(pet.id, care);   // false = trình duyệt không cho lưu (đầy bộ nhớ…)
+  // Xóa đồ tự ghi: xóa ngay, toast có nút Hoàn tác (không hỏi lại). Đã đổi sang bé khác thì rec / care là của bé đó → không hoàn tác.
+  function undoToast(msg, restore) {
+    const id = pet.id;
+    showToast(msg, { undo: () => (pet.id === id ? restore() : showToast('Đã chuyển sang bé khác nên không hoàn tác được.')) });
+  }
+  const putBack = (list, item, at) => { if (!list.some((x) => x.id === item.id)) list.splice(Math.min(Math.max(at, 0), list.length), 0, item); return list; };
 
   // 4a. Danh sách bé (cột trái). Bấm bé khác: đổi hồ sơ ngay, không tải lại trang; link đổi thành ?pet=…
   // Mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / ! bên phải, chữ đầy đủ cho trình đọc màn hình + title khi rê chuột).
@@ -662,8 +668,15 @@ if ($('[data-profile="detail"]')) {
   $('#wt-del').addEventListener('click', () => {
     const old = allWeights().find((x) => x.id === wtEdit);
     if (!old) return;
+    const at = rec.weights.findIndex((x) => x.id === old.id);
+    const raw = rec.weights[at];
     if (old.sample) rec.weightHidden.push(old.id); else rec.weights = rec.weights.filter((x) => x.id !== old.id);
     weightChanged(`Xóa lần cân ${vnDate(old.date)} (${kgText(old.kg)})`);
+    undoToast(`Đã xóa lần cân ${vnDate(old.date)}.`, () => {
+      if (old.sample) rec.weightHidden = rec.weightHidden.filter((x) => x !== old.id);
+      else if (raw) putBack(rec.weights, raw, at);
+      weightChanged(`Khôi phục lần cân ${vnDate(old.date)} (${kgText(old.kg)})`);
+    });
   });
 
   // 4f. Tab Hồ sơ & giấy tờ: định danh, nhắc lịch, giấy tờ
@@ -939,22 +952,36 @@ if ($('[data-profile="detail"]')) {
   $('#hb-list').addEventListener('click', (e) => {
     const bv = e.target.closest('[data-del-vac]');
     const bh = e.target.closest('[data-del-hb]');
+    const repaint = () => { saveRec(); paintHealth(); paintOverview(); paintHead(); paintLog(); $('#hb-add').focus(); };
     if (bv) {
       const v = rec.vaccines.find((x) => x.id === bv.dataset.delVac);
-      if (!v || !confirm(`Xóa "${v.name}" ngày ${vnDate(v.date)}?`)) return;
+      if (!v) return;
+      const at = rec.vaccines.indexOf(v);
       rec.vaccines = rec.vaccines.filter((x) => x !== v);
       addLog(`Xóa mũi: ${v.name} (${vnDate(v.date)})`);
+      repaint();
+      undoToast(`Đã xóa "${v.name}".`, () => {
+        putBack(rec.vaccines, v, at);
+        addLog(`Khôi phục mũi: ${v.name} (${vnDate(v.date)})`);
+        repaint();
+        showToast(`Đã khôi phục "${v.name}".`);
+      });
     } else if (bh) {
       const h = care.health.find((x) => x.id === bh.dataset.delHb);
-      if (!h || !confirm(`Xóa "${h.title}" ngày ${vnDate(h.date)}?`)) return;
+      if (!h) return;
+      const at = care.health.indexOf(h);
       care.health = care.health.filter((x) => x !== h);
       saveCare();
       addLog(`Xóa khỏi sổ sức khỏe: ${h.title} (${vnDate(h.date)})`);
-    } else return;
-    saveRec();
-    paintHealth(); paintOverview(); paintHead(); paintLog();
-    $('#hb-add').focus();
-    showToast('Đã xóa.');
+      repaint();
+      undoToast(`Đã xóa "${h.title}".`, () => {
+        putBack(care.health, h, at);
+        saveCare();
+        addLog(`Khôi phục vào sổ sức khỏe: ${h.title} (${vnDate(h.date)})`);
+        repaint();
+        showToast(`Đã khôi phục "${h.title}".`);
+      });
+    }
   });
 
   // 4l. Nhắc nhở (chủ nuôi tự tạo): hiện ở Việc sắp tới (Tổng quan) + Lịch chăm sóc sắp tới (Sổ sức khỏe)
@@ -1022,14 +1049,20 @@ if ($('[data-profile="detail"]')) {
     showToast(remEditing ? 'Đã lưu nhắc nhở.' : `Đã tạo nhắc nhở lúc ${careStamp(data.at)}.`);
   });
   $('#pm-delete').addEventListener('click', () => {
-    if (!remEditing || !confirm(`Xóa nhắc nhở "${remEditing.title}"?`)) return;
-    care.reminders = care.reminders.filter((r) => r !== remEditing);
-    saveCare();
-    addLog(`Xóa nhắc nhở: ${remEditing.title}`);
-    saveRec();
+    if (!remEditing) return;
+    const r = remEditing;
+    const at = care.reminders.indexOf(r);
+    const repaint = () => { saveCare(); saveRec(); paintOverview(); paintUpcoming(); paintLog(); };
+    care.reminders = care.reminders.filter((x) => x !== r);
+    addLog(`Xóa nhắc nhở: ${r.title}`);
     remDlg.close();
-    paintOverview(); paintUpcoming(); paintLog();
-    showToast('Đã xóa nhắc nhở.');
+    repaint();
+    undoToast(`Đã xóa nhắc nhở "${r.title}".`, () => {
+      putBack(care.reminders, r, at);
+      addLog(`Khôi phục nhắc nhở: ${r.title}`);
+      repaint();
+      showToast(`Đã khôi phục nhắc nhở "${r.title}".`);
+    });
   });
 
   // 4m. Nhật ký: bài tự viết (sửa / xóa được) + bài mẫu, mới nhất ở trên. Ảnh cắt vuông 520 × 520 JPEG, lưu cùng bài.
@@ -1137,15 +1170,20 @@ if ($('[data-profile="detail"]')) {
     showToast(diaryEditing ? 'Đã lưu bài nhật ký.' : 'Đã thêm vào nhật ký.');
   });
   $('#pd-delete').addEventListener('click', () => {
-    if (!diaryEditing || !confirm(`Xóa bài "${diaryEditing.title}"?`)) return;
-    care.diary = care.diary.filter((d) => d !== diaryEditing);
-    saveCare();
-    addLog(`Xóa nhật ký: ${diaryEditing.title}`);
-    saveRec();
+    if (!diaryEditing) return;
+    const d = diaryEditing;
+    const at = care.diary.indexOf(d);
+    const repaint = () => { saveCare(); saveRec(); paintDiary(); paintLog(); $('#diary-add').focus(); };
+    care.diary = care.diary.filter((x) => x !== d);
+    addLog(`Xóa nhật ký: ${d.title}`);
     diaryDlg.close();
-    paintDiary(); paintLog();
-    $('#diary-add').focus();
-    showToast('Đã xóa bài nhật ký.');
+    repaint();
+    undoToast(`Đã xóa bài "${d.title}".`, () => {
+      putBack(care.diary, d, at);
+      addLog(`Khôi phục nhật ký: ${d.title}`);
+      repaint();
+      showToast(`Đã khôi phục bài "${d.title}".`);
+    });
   });
 
   // 4n. Thẻ PetID: mặt trước = thông tin công khai, mặt sau = mã QR mở trang Tra cứu PetID (petid-lookup.html?code=…)
