@@ -49,11 +49,7 @@
       <!-- Bước 2: thông tin chủ mới -->
       <fieldset class="rstep" hidden>
         <legend>Thông tin chủ mới</legend>
-        <div class="field"><span id="tr-acc-label">Chủ mới đã có tài khoản MyPet chưa?</span></div>
-        <div class="choice-grid choice-grid--2" role="radiogroup" aria-labelledby="tr-acc-label">
-          <label class="choice choice--text"><input type="radio" name="account" value="co" checked><span><strong>Đã có tài khoản</strong><em>MyPet gửi yêu cầu vào tài khoản của chủ mới.</em></span></label>
-          <label class="choice choice--text"><input type="radio" name="account" value="chua"><span><strong>Chưa có tài khoản</strong><em>MyPet nhắn lời mời tạo tài khoản bằng số điện thoại bên dưới.</em></span></label>
-        </div>
+        <!-- Không hỏi "chủ mới đã có tài khoản chưa": MyPet tự tra theo số điện thoại (profile.js 6b, kết quả ở #tr-lookup) -->
         <div class="grid-2">
           <div class="field">
             <label for="tr-name">Họ và tên chủ mới <span class="req">*</span></label>
@@ -62,8 +58,9 @@
           </div>
           <div class="field">
             <label for="tr-phone">Số điện thoại <span class="req">*</span></label>
-            <input id="tr-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="VD: 0987 654 321" aria-describedby="tr-err-phone">
+            <input id="tr-phone" name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="VD: 0987 654 321" aria-describedby="tr-err-phone tr-lookup">
             <p class="f-err" id="tr-err-phone"></p>
+            <p class="tr-lookup" id="tr-lookup" aria-live="polite" hidden></p>
           </div>
           <div class="field">
             <label for="tr-email">Email <span class="muted">(không bắt buộc)</span></label>

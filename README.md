@@ -364,7 +364,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Điều kiện: 5 câu có sẵn + "Chỉ giao trong [tỉnh]" + tự thêm câu riêng. Đăng xong tin hiện **đầu tiên** ở `adopt.html` với nhãn
   "Tin của bạn"; trang chi tiết có nút "Gỡ tin" (hỏi lại trước khi gỡ) và không cho tự nộp đơn vào tin của mình.
   Lưu trong `localStorage` `mypet_adopt_my_posts`.
-- **Chuyển chủ / tặng (`pet-transfer.html`, cần đăng nhập):** 3 bước Chọn bé → Chủ mới → Xem lại & gửi, cột phải xem trước bé.
+- **Chuyển chủ / tặng (`pet-transfer.html`, cần đăng nhập):** 3 bước Chọn bé → Chủ mới → Xem lại & gửi, cột phải xem trước bé. Không hỏi "chủ mới đã có tài khoản chưa": MyPet tự tra theo số điện thoại (có tài khoản → gửi vào tài khoản, hiện tên đã che "Trần Minh C***"; chưa có → tin nhắn mời). Số mẫu có tài khoản: 0987 654 321, 0912 345 678.
   Kiểm tra: SĐT 10 số bắt đầu bằng 0 và không trùng SĐT của bạn; email không bắt buộc, không trùng email của bạn;
   ngày bàn giao từ hôm nay tới 1 năm sau (theo giờ máy, không lệch múi giờ); phải tick ô đồng ý. Nhấn Enter giữa form = sang bước sau
   (không gửi luôn). Gửi xong có mã `TR-…` (nút sao chép), nút "Hủy yêu cầu"; bé đang chờ hiện dòng nhắc ở bước 1, gửi lại cho
