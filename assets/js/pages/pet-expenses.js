@@ -154,13 +154,20 @@ if ($('[data-profile="expenses"]')) {
     return set.flatMap((i, k) => (k && i - set[k - 1] > 1 ? ['…', i] : [i]));
   }
   function paintList(period) {
-    const list = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
-    const key = `${state.pet}|${state.all ? 'all' : state.month}`;
+    const q = $('#ex-q').value.trim().toLowerCase();
+    const all = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
+    // Ô tìm: nội dung, ghi chú, hạng mục, tên bé (không phân biệt hoa / thường)
+    const list = q ? all.filter((x) => [x.title, x.note, expenseCat(x.cat).label, petName(x.pet)].join(' ').toLowerCase().includes(q)) : all;
+    const key = `${state.pet}|${state.all ? 'all' : state.month}|${q}`;
     if (key !== pageKey) { pageKey = key; page = 0; }
     const pages = Math.max(1, Math.ceil(list.length / EX_PAGE));
     page = Math.min(page, pages - 1);
-    $('#ex-count').textContent = `${list.length} khoản`;
+    $('#ex-count').textContent = q ? `${list.length} / ${all.length} khoản` : `${list.length} khoản`;
     $('#ex-pager').hidden = pages < 2;
+    if (q && !list.length) {
+      $('#ex-items').innerHTML = `<p class="pp-empty">Không có khoản nào khớp "${esc(q)}".</p>`;
+      return;
+    }
     if (!list.length) {
       $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. Bấm <strong>+ Thêm khoản chi</strong> để ghi lại.</p>`;
       return;
@@ -188,6 +195,7 @@ if ($('[data-profile="expenses"]')) {
         : `<button type="button" class="ex-pager__btn" data-page="${i}" aria-label="Trang ${i + 1}"${i === page ? ' aria-current="page"' : ''}>${i + 1}</button>`)).join('')}
       <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
   }
+  $('#ex-q').addEventListener('input', () => paintList(ofPeriod(ofPet(data.all))));
   $('#ex-pager').addEventListener('click', (e) => {
     const b = e.target.closest('[data-page]');
     if (!b || b.disabled) return;
