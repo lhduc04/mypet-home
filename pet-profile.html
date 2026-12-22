@@ -189,7 +189,13 @@
     <div class="pp-dialog__head"><h2 id="pp-edit-title">Sửa hồ sơ</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
     <div class="pp-dialog__body">
       <div><label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="name" maxlength="30" autocomplete="off" aria-describedby="pe-err-name"></label><p class="f-err" id="pe-err-name"></p></div>
-      <div><label class="field"><span>Giống <span class="req" aria-hidden="true">*</span></span><input name="breed" maxlength="40" autocomplete="off" aria-describedby="pe-err-breed"></label><p class="f-err" id="pe-err-breed"></p></div>
+      <!-- Ô Giống: bộ chọn giống dùng chung với trang tạo hồ sơ (breedPicker ở profile.js, BREEDS ở breed-data.js) -->
+      <div><div class="field"><label for="pe-breed">Giống <span class="req" aria-hidden="true">*</span></label>
+        <div class="bp">
+          <input name="breed" id="pe-breed" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pe-breed-list" autocomplete="off" aria-describedby="pe-err-breed">
+          <button type="button" class="bp__toggle" tabindex="-1" aria-label="Mở danh sách giống" data-bp-toggle><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <div class="bp__list" id="pe-breed-list" role="listbox" aria-label="Giống" hidden></div>
+        </div></div><p class="f-err" id="pe-err-breed"></p></div>
       <div><label class="field">Giới tính<select name="sex"><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select></label></div>
       <div><label class="field"><span>Ngày sinh <span class="muted">(không bắt buộc)</span></span><input name="birth" type="date" aria-describedby="pe-err-birth"></label><p class="f-err" id="pe-err-birth"></p></div>
       <div><label class="field"><span>Cân nặng (kg) <span class="req" aria-hidden="true">*</span></span><input name="weightKg" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="pe-err-weightKg"></label><p class="f-err" id="pe-err-weightKg"></p></div>
@@ -325,6 +331,7 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
 <script src="assets/js/data/pet-care-data.js"></script>
+<script src="assets/js/data/breed-data.js"></script>
 <!-- Tạo mã QR cho Thẻ PetID (chạy trên trình duyệt). Không tải được thì thẻ chỉ hiện mã chữ. -->
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script src="assets/js/pages/profile.js"></script>

@@ -754,6 +754,9 @@ if ($('[data-profile="detail"]')) {
     weightKg: () => (parseKg(EF.weightKg.value) ? '' : 'Nhập cân nặng hợp lệ (kg), VD: 28,2'),
     microchip: () => (/^(\d{15})?$/.test(EF.microchip.value.replace(/\s/g, '')) ? '' : 'Số microchip gồm đúng 15 chữ số.')
   });
+  // Ô Giống: danh sách theo loài của bé (mã loài ở hồ sơ là cho / meo / khac → loài "khac" dò theo tên loài: Thỏ → tho…)
+  const BREED_SP = { 'Thỏ': 'tho', 'Hamster': 'hamster', 'Bọ ú': 'bou', 'Chim': 'chim', 'Vẹt': 'chim', 'Cá': 'ca' };
+  if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.species] ? pet.species : BREED_SP[pet.speciesLabel] || ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
   $('#pp-edit-open').addEventListener('click', () => {
     if (!editDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp sửa nhanh.'); return; }
@@ -1285,9 +1288,9 @@ function breedPicker(input, speciesOf) {
         ['Không rõ giống', hit.filter((b) => b[3] === null)]];
     shown = [];
     list.innerHTML = groups.filter((g) => g[1].length).map(([label, items], gi) => `
-      <div role="group" aria-labelledby="bp-g${gi}"><div class="bp__group" id="bp-g${gi}">${label}</div>${items.map(([name, note]) => {
+      <div role="group" aria-labelledby="${list.id}-g${gi}"><div class="bp__group" id="${list.id}-g${gi}">${label}</div>${items.map(([name, note]) => {
         const i = shown.push(name) - 1;
-        return `<div class="bp__opt" role="option" id="bp-o${i}" data-i="${i}" aria-selected="${fold(name) === fold(input.value)}"><span>${esc(name)}</span><em>${esc(note)}</em></div>`;
+        return `<div class="bp__opt" role="option" id="${list.id}-o${i}" data-i="${i}" aria-selected="${fold(name) === fold(input.value)}"><span>${esc(name)}</span><em>${esc(note)}</em></div>`;
       }).join('')}</div>`).join('') ||
       `<p class="bp__none">Không có "${esc(query.trim())}" trong danh sách. Cứ để nguyên, hồ sơ sẽ ghi đúng tên bạn gõ.</p>`;
     setActive(-1);
@@ -1296,8 +1299,8 @@ function breedPicker(input, speciesOf) {
     active = i;
     $$('.bp__opt', list).forEach((o) => o.classList.toggle('is-active', Number(o.dataset.i) === i));
     if (i < 0) { input.removeAttribute('aria-activedescendant'); return; }
-    input.setAttribute('aria-activedescendant', `bp-o${i}`);
-    $(`#bp-o${i}`).scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', `${list.id}-o${i}`);
+    $(`#${list.id}-o${i}`).scrollIntoView({ block: 'nearest' });
   }
   function open(query = input.value) {
     if (!BREEDS[speciesOf()]) return;
