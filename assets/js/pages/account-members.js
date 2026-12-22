@@ -176,17 +176,19 @@ function bindDetail() {
   document.querySelector('#member-reset').addEventListener('click', () => { draft = null; renderDetail(); });
   document.querySelector('#member-save').addEventListener('click', saveMember);
   document.querySelector('[data-delete-member]').addEventListener('click', () => {
-    if (!window.confirm(`Xóa ${draft.name || draft.email} khỏi quyền quản lý tất cả thú cưng?`)) return;
-    try {
-      PetMembers.removeEverywhere(draft.originalEmail);
-      selectedEmail = '';
-      draft = null;
-      render();
-      showToast('Đã xóa thành viên.');
-    } catch (error) {
-      console.error('[MyPet] Không thể xóa thành viên.', error);
-      showToast('Không thể xóa thành viên. Hãy kiểm tra lưu trữ trình duyệt.');
-    }
+    askConfirm(`Xóa ${draft.name || draft.email} khỏi quyền quản lý tất cả thú cưng?`, { ok: 'Xóa thành viên', danger: true }).then((ok) => {
+      if (!ok) return;
+      try {
+        PetMembers.removeEverywhere(draft.originalEmail);
+        selectedEmail = '';
+        draft = null;
+        render();
+        showToast('Đã xóa thành viên.');
+      } catch (error) {
+        console.error('[MyPet] Không thể xóa thành viên.', error);
+        showToast('Không thể xóa thành viên. Hãy kiểm tra lưu trữ trình duyệt.');
+      }
+    });
   });
 }
 

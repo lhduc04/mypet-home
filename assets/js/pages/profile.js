@@ -1697,13 +1697,15 @@ if ($('[data-profile="transfer"]')) {
     (navigator.clipboard ? navigator.clipboard.writeText(sentCode) : Promise.reject()).then(ok).catch(() => showToast(`Mã yêu cầu: ${sentCode}`));
   });
   $('#tr-cancel').addEventListener('click', () => {
-    if (!confirm('Hủy yêu cầu chuyển này? Bé vẫn ở trong hồ sơ của bạn.')) return;
-    saveTransfers(loadTransfers().filter((t) => t.code !== sentCode));
-    $('#tr-done-title').textContent = 'Đã hủy yêu cầu chuyển';
-    $('#tr-done-text').textContent = `Yêu cầu ${sentCode} đã hủy. Hồ sơ của bé vẫn thuộc tài khoản của bạn.`;
-    $('#tr-cancel').hidden = true;
-    $('#tr-copy').hidden = true;
-    $('#tr-done').focus();
+    askConfirm('Hủy yêu cầu chuyển này? Bé vẫn ở trong hồ sơ của bạn.', { ok: 'Hủy yêu cầu', cancel: 'Giữ yêu cầu', danger: true }).then((ok) => {
+      if (!ok) return;
+      saveTransfers(loadTransfers().filter((t) => t.code !== sentCode));
+      $('#tr-done-title').textContent = 'Đã hủy yêu cầu chuyển';
+      $('#tr-done-text').textContent = `Yêu cầu ${sentCode} đã hủy. Hồ sơ của bé vẫn thuộc tài khoản của bạn.`;
+      $('#tr-cancel').hidden = true;
+      $('#tr-copy').hidden = true;
+      $('#tr-done').focus();
+    });
   });
 
   paint();

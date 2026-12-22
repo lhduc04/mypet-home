@@ -265,16 +265,20 @@ function bindMyLost(box, afterChange) {
       showToast('Chúc mừng bé đã về nhà! Tin chuyển sang "Đã đoàn tụ".');
     }
     if (remove) {
-      if (!confirm('Gỡ tin này? Tin sẽ không hiện trên MyPet nữa.')) return;
-      LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: DELETE /api/me/lost-posts/{id}
-      afterChange('#ml-posts');
-      showToast('Đã gỡ tin.');
+      askConfirm('Gỡ tin này? Tin sẽ không hiện trên MyPet nữa.', { ok: 'Gỡ tin', danger: true }).then((ok) => {
+        if (!ok) return;
+        LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: DELETE /api/me/lost-posts/{id}
+        afterChange('#ml-posts');
+        showToast('Đã gỡ tin.');
+      });
     }
     if (withdraw) {
-      if (!confirm('Rút đơn nhận lại này? Đơn vị tiếp nhận sẽ được báo. Bạn vẫn nộp lại được nếu bé chưa hết hạn nhận.')) return;
-      LostMine.updateClaim(withdraw.dataset.mlWithdraw, { status: CLAIM_CLOSED.id, closedReason: 'Bạn đã rút đơn.' });
-      afterChange(`#mlc-${withdraw.dataset.mlWithdraw} a`);
-      showToast('Đã rút đơn.');
+      askConfirm('Rút đơn nhận lại này? Đơn vị tiếp nhận sẽ được báo. Bạn vẫn nộp lại được nếu bé chưa hết hạn nhận.', { ok: 'Rút đơn', danger: true }).then((ok) => {
+        if (!ok) return;
+        LostMine.updateClaim(withdraw.dataset.mlWithdraw, { status: CLAIM_CLOSED.id, closedReason: 'Bạn đã rút đơn.' });
+        afterChange(`#mlc-${withdraw.dataset.mlWithdraw} a`);
+        showToast('Đã rút đơn.');
+      });
     }
     if (next) {   // chỉ có ở bản demo: giả làm đơn vị tiếp nhận chuyển đơn sang bước sau
       const id = next.dataset.mlNext;

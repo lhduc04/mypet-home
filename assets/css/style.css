@@ -224,6 +224,10 @@ p { margin: 0; }
 [hidden] { display: none !important; }
 /* Ảnh bé (petPic ở layout.js): ảnh lấp kín khung tròn / vuông của từng trang */
 .pet-pic.has-photo { overflow: hidden; padding: 0; }
+.ask-dlg { width: min(420px, calc(100% - 32px)); padding: 22px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(14, 46, 92, .25); }
+.ask-dlg::backdrop { background: rgba(14, 30, 60, .45); }
+.ask-dlg__msg { white-space: pre-line; font-size: calc(15px * var(--fs)); line-height: 1.5; color: var(--navy); }
+.ask-dlg__acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .pet-pic > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 

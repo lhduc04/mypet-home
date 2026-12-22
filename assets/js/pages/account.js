@@ -378,12 +378,14 @@ if (!Account.loggedIn()) {
     const next = e.target.closest('[data-app-next]');
     if (e.target.closest('[data-app-chat]')) showToast('Nhắn tin với bên cho nuôi sẽ làm ở giai đoạn sau.');
     if (withdraw) {
-      if (!confirm('Rút đơn nhận nuôi này? Bên cho nuôi sẽ được báo là bạn đã rút đơn. Sau này bạn vẫn nộp lại được.')) return;
-      // BACKEND: POST /api/adoption-applications/{id}/withdraw
-      AdoptApps.update(withdraw.dataset.appWithdraw, { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() });
-      paintApps();
-      $('#apps-title').focus();   // nút vừa bấm đã mất → đưa con trỏ về tiêu đề mục
-      showToast('Đã rút đơn.');
+      askConfirm('Rút đơn nhận nuôi này? Bên cho nuôi sẽ được báo là bạn đã rút đơn. Sau này bạn vẫn nộp lại được.', { ok: 'Rút đơn', danger: true }).then((ok) => {
+        if (!ok) return;
+        // BACKEND: POST /api/adoption-applications/{id}/withdraw
+        AdoptApps.update(withdraw.dataset.appWithdraw, { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() });
+        paintApps();
+        $('#apps-title').focus();   // nút vừa bấm đã mất → đưa con trỏ về tiêu đề mục
+        showToast('Đã rút đơn.');
+      });
     }
     if (next) {   // chỉ có ở bản demo: giả làm bên cho nuôi chuyển đơn sang bước sau
       const id = next.dataset.appNext;
@@ -552,12 +554,14 @@ if (!Account.loggedIn()) {
 
   /* 8c. Khôi phục mặc định: xóa hết cài đặt giao diện + trang chủ + kiểu xem danh sách (hỏi lại trước) */
   $('#ui-reset').addEventListener('click', () => {
-    if (!confirm('Khôi phục cài đặt mặc định?\nChế độ màu, màu chủ đạo, cỡ chữ, chuyển động, bố cục trang chủ và kiểu xem danh sách sẽ về như ban đầu.')) return;
-    UIPrefs.reset();
-    paintUIPrefs();
-    paintHome();
-    scMsg.textContent = '';
-    showToast('Đã khôi phục cài đặt mặc định.');
+    askConfirm('Khôi phục cài đặt mặc định?\nChế độ màu, màu chủ đạo, cỡ chữ, chuyển động, bố cục trang chủ và kiểu xem danh sách sẽ về như ban đầu.', { ok: 'Khôi phục' }).then((ok) => {
+      if (!ok) return;
+      UIPrefs.reset();
+      paintUIPrefs();
+      paintHome();
+      scMsg.textContent = '';
+      showToast('Đã khôi phục cài đặt mặc định.');
+    });
   });
   window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // đổi ở tab khác
 
@@ -643,7 +647,10 @@ if (!Account.loggedIn()) {
   }
   // Mở / đóng bảng quyền. Đang có thay đổi chưa lưu → hỏi trước khi bỏ.
   function openPerm(id) {
-    if (isDirty() && !confirm(`Quyền của ${label(memberById(editing))} chưa lưu. Bỏ thay đổi?`)) return;
+    if (!isDirty()) { switchPerm(id); return; }
+    askConfirm(`Quyền của ${label(memberById(editing))} chưa lưu. Bỏ thay đổi?`, { ok: 'Bỏ thay đổi', danger: true }).then((ok) => { if (ok) switchPerm(id); });
+  }
+  function switchPerm(id) {
     editing = editing === id ? null : id;   // bấm lại "Sửa quyền" của người đang mở = đóng
     const m = editing && memberById(editing);
     permBox.hidden = !m;
@@ -687,14 +694,16 @@ if (!Account.loggedIn()) {
   });
   $('#mb-remove').addEventListener('click', () => {
     const m = memberById(editing);
-    if (!confirm(`Xóa ${label(m)} khỏi danh sách thành viên? Người này sẽ không xem được hồ sơ các bé nữa.`)) return;
-    members = members.filter((x) => x.id !== m.id);   // BACKEND: DELETE /api/me/members/{id}
-    saveMembers();
-    editing = null;
-    permBox.hidden = true;
-    paintMembers();
-    $('#h-mb-list').focus();   // nút vừa bấm đã ẩn → đưa con trỏ về tiêu đề danh sách
-    showToast(`Đã xóa ${label(m)}.`);
+    askConfirm(`Xóa ${label(m)} khỏi danh sách thành viên? Người này sẽ không xem được hồ sơ các bé nữa.`, { ok: 'Xóa thành viên', danger: true }).then((ok) => {
+      if (!ok) return;
+      members = members.filter((x) => x.id !== m.id);   // BACKEND: DELETE /api/me/members/{id}
+      saveMembers();
+      editing = null;
+      permBox.hidden = true;
+      paintMembers();
+      $('#h-mb-list').focus();   // nút vừa bấm đã ẩn → đưa con trỏ về tiêu đề danh sách
+      showToast(`Đã xóa ${label(m)}.`);
+    });
   });
   mbList.addEventListener('click', (e) => {
     const edit = e.target.closest('[data-mb-edit]');

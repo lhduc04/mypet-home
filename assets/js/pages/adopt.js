@@ -335,9 +335,11 @@ if (ADOPT_PAGE === 'detail') {
     // BACKEND: DELETE /api/adoptions/{id}
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-unpost]')) return;
-      if (!confirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`)) return;
-      AdoptPosts.remove(p.id);
-      location.href = 'adopt.html?go-tin=1';
+      askConfirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`, { ok: 'Gỡ tin', danger: true }).then((ok) => {
+        if (!ok) return;
+        AdoptPosts.remove(p.id);
+        location.href = 'adopt.html?go-tin=1';
+      });
     });
   }
 }

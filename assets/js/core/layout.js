@@ -41,6 +41,48 @@ function showToast(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
 }
 
+// Hộp xác nhận cùng kiểu trang, thay window.confirm (dùng cho việc ảnh hưởng người khác: rút đơn, gỡ tin, xóa thành viên…).
+// Trả Promise<boolean>: true = bấm nút đồng ý; Hủy / Esc / bấm ra ngoài = false. Chữ ghi bằng textContent (\n = xuống dòng).
+// Nút đang chọn sẵn là Hủy để lỡ bấm Enter không làm việc nguy hiểm. Xóa đồ tự ghi thì dùng showToast(…, { undo }) thay vì hỏi.
+function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = false } = {}) {
+  let dlg = document.getElementById('ask-dlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'ask-dlg';
+    dlg.className = 'ask-dlg';
+    dlg.setAttribute('aria-describedby', 'ask-msg');
+    dlg.innerHTML = '<p class="ask-dlg__msg" id="ask-msg"></p><div class="ask-dlg__acts"><button type="button" class="btn btn--outline btn--sm" data-ask="no"></button><button type="button" class="btn btn--sm" data-ask="yes"></button></div>';
+    document.body.append(dlg);
+  }
+  if (!dlg.showModal) return Promise.resolve(window.confirm(message));
+  const yes = dlg.querySelector('[data-ask="yes"]');
+  const no = dlg.querySelector('[data-ask="no"]');
+  dlg.querySelector('#ask-msg').textContent = message;
+  yes.textContent = ok;
+  no.textContent = cancel;
+  yes.className = `btn btn--sm ${danger ? 'btn--danger' : 'btn--primary'}`;
+  return new Promise((resolve) => {
+    const done = (v) => {
+      dlg.removeEventListener('click', onClick);
+      dlg.removeEventListener('close', onClose);
+      if (dlg.open) dlg.close();
+      resolve(v);
+    };
+    const onClick = (e) => {
+      const b = e.target.closest('[data-ask]');
+      if (b) { done(b.dataset.ask === 'yes'); return; }
+      if (e.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();   // bấm vào lề trong hộp cũng có target = dialog → chỉ tính khi nằm ngoài khung
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) done(false);
+    };
+    const onClose = () => done(false);   // Esc
+    dlg.addEventListener('click', onClick);
+    dlg.addEventListener('close', onClose);
+    dlg.showModal();
+    no.focus();
+  });
+}
+
 // Chia sẻ link trang đang xem: copyLink() sao chép; shareLink() mở bảng chia sẻ của máy (điện thoại), máy không có thì sao chép.
 // Nút data-share="native" chỉ nên hiện khi canNativeShare (gọi trước khi vẽ).
 const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
