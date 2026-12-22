@@ -969,7 +969,8 @@ if ($('[data-profile="detail"]')) {
     title: () => (MF.title.value.trim() ? '' : 'Nhập việc cần nhắc, VD: Cho uống thuốc.')
   });
   const CHANNEL = { sms: 'SMS', email: 'Email', app: 'Thông báo trong app' };
-  function openRemind(id = null) {
+  // day = 'yyyy-mm-dd' (từ Lịch chăm sóc): nhắc nhở mới đặt sẵn 9:00 ngày đó (hôm nay thì 1 giờ nữa)
+  function openRemind(id = null, day = '') {
     if (!remDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp tạo nhắc nhở.'); return; }
     remEditing = id ? care.reminders.find((r) => r.id === id) || null : null;
     $('#pp-remind-form').reset();
@@ -977,7 +978,7 @@ if ($('[data-profile="detail"]')) {
     $('#pm-submit').textContent = remEditing ? 'Lưu thay đổi' : 'Tạo nhắc nhở';
     $('#pm-delete').hidden = !remEditing;
     const soon = new Date(Date.now() + 36e5);   // mặc định: 1 giờ nữa, tròn phút
-    MF.at.value = remEditing ? remEditing.at : careNow(soon);
+    MF.at.value = remEditing ? remEditing.at : (day && day > today() ? `${day}T09:00` : careNow(soon));
     MF.at.min = careNow();
     MF.title.value = remEditing ? remEditing.title : '';
     MF.note.value = remEditing ? remEditing.note : '';
@@ -992,6 +993,12 @@ if ($('[data-profile="detail"]')) {
     MF.title.focus();
   }
   $$('[data-remind-new]').forEach((b) => b.addEventListener('click', () => openRemind()));
+  // pet-profile.html?pet=…&nhac=yyyy-mm-dd (nút "+ Nhắc nhở ngày này" ở Lịch chăm sóc) → mở hộp tạo nhắc nhở cho ngày đó, rồi bỏ ?nhac khỏi link
+  const askDay = new URLSearchParams(location.search).get('nhac');
+  if (ISO_DAY.test(askDay || '') && askDay >= today()) {
+    setTimeout(() => openRemind(null, askDay));
+    try { history.replaceState(null, '', `?pet=${pet.id}`); } catch (e) { /* file:// có trình duyệt chặn: bỏ qua */ }
+  }
   $('#pm-channels').addEventListener('click', (e) => {
     if (!e.target.closest('[data-goto-docs]')) return;
     remDlg.close();
@@ -1807,6 +1814,11 @@ if ($('[data-profile="calendar"]')) {
     const day = evs.filter((e) => e.date === st.day);
     $('#cal-day-h').textContent = `${DOW[dt.getDay()]}, ${dmy(st.day)}${st.day === TODAY ? ' · Hôm nay' : ''}`;
     $('#cal-day-n').textContent = day.length ? `${day.length} mục` : '';
+    // Tạo nhắc nhở cho ngày đang chọn (không cho ngày đã qua): mở Hồ sơ của bé đang lọc, "Tất cả bé" thì bé đầu tiên
+    const remindPet = st.pet !== 'all' ? st.pet : ACCOUNT_PETS[0].id;
+    $('#cal-remind').hidden = st.day < TODAY;
+    $('#cal-remind').href = `pet-profile.html?pet=${remindPet}&nhac=${st.day}`;
+    $('#cal-remind').textContent = st.pet !== 'all' ? `+ Nhắc nhở cho ${petOf(st.pet).name}` : '+ Nhắc nhở ngày này';
     $('#cal-day').innerHTML = day.length ? day.map((e) => row(e, false)).join('')
       : '<li class="pp-empty">Không có việc nào trong ngày này.</li>';
     const [s, e] = range();
