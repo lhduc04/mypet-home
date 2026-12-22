@@ -55,6 +55,21 @@ function showToast(message, { undo } = {}) {
   toast.hidden = false;
   arm();
 }
+// Form nhiều bước (báo mất, báo nhặt được, thêm thú cưng, chuyển chủ, đặt lịch, nộp đơn / đăng tin nhận nuôi):
+// hiện bước i, tô thanh bước (is-done + aria-current="step"), ẩn / hiện nút Quay lại · Tiếp · Gửi.
+// Phần riêng của từng form (đặt con trỏ, tóm tắt, nút Bỏ qua, kiểm tra ô) để trang tự làm sau khi gọi.
+function paintSteps(i, { steps, stepper, back, next, submit }) {
+  const last = i === steps.length - 1;
+  steps.forEach((s, n) => { s.hidden = n !== i; });
+  $$(`${stepper} li`).forEach((li, n) => {
+    li.classList.toggle('is-done', n < i);
+    if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  $(back).hidden = i === 0;
+  $(next).hidden = last;
+  $(submit).hidden = !last;
+}
+
 // Nút trong ô "chưa có gì" bấm hộ nút chính của trang: <button data-proxy="#hb-add"> → cùng luồng với nút "+ Thêm bản ghi".
 // Bộ chọn chỉ lấy từ markup của chính trang (không từ dữ liệu người dùng).
 document.addEventListener('click', (e) => {

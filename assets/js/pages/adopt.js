@@ -458,14 +458,7 @@ function setupApply(p) {
   /* 4d. Chuyển bước */
   function showStep(i, focus = true) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#ap-stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#ap-back').hidden = i === 0;
-    $('#ap-next').hidden = i === steps.length - 1;
-    $('#ap-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#ap-stepper', back: '#ap-back', next: '#ap-next', submit: '#ap-submit' });
     if (i === steps.length - 1) paintSummary();
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
@@ -653,14 +646,7 @@ function setupPost() {
   const Q = qSetup(form, 'po');
   function showStep(i, focus = true) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#po-stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#po-back').hidden = i === 0;
-    $('#po-next').hidden = i === steps.length - 1;
-    $('#po-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#po-stepper', back: '#po-back', next: '#po-next', submit: '#po-submit' });
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
       legend.tabIndex = -1;

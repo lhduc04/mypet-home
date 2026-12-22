@@ -173,14 +173,7 @@ if ($('#report-form') && Account.loggedIn()) {
 
   function showStep(i) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#btn-back').hidden = i === 0;
-    $('#btn-next').hidden = i === steps.length - 1;
-    $('#btn-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
     const firstField = $('input, select, textarea', steps[i]);
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
     if (firstField) firstField.focus({ preventScroll: true });
@@ -363,14 +356,7 @@ if ($('#found-form')) {
 
   function showStep(i) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#btn-back').hidden = i === 0;
-    $('#btn-next').hidden = i === steps.length - 1;
-    $('#btn-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
   }
   function stepValid() {

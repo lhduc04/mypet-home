@@ -646,14 +646,7 @@ if ($('[data-vets="booking"]')) {
   /* 4f. Chuyển bước */
   function showStep(i) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#btn-back').hidden = i === 0;
-    $('#btn-next').hidden = i === steps.length - 1;
-    $('#btn-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
   }
   function goTo(i) {
     showStep(i);

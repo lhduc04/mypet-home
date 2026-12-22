@@ -1503,14 +1503,7 @@ if ($('[data-profile="add"]')) {
 
   function showStep(i) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#btn-back').hidden = i === 0;
-    $('#btn-next').hidden = i === steps.length - 1;
-    $('#btn-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
     $('#btn-skip').hidden = !steps[i].hasAttribute('data-skippable');   // bước có data-skippable (Sức khỏe) bỏ qua được
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
     paint();
@@ -1707,14 +1700,7 @@ if ($('[data-profile="transfer"]')) {
   // 6c. Chuyển bước (giống form Nộp đơn nhận nuôi)
   function showStep(i, focus = true) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#tr-stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#tr-back').hidden = i === 0;
-    $('#tr-next').hidden = i === steps.length - 1;
-    $('#tr-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#tr-stepper', back: '#tr-back', next: '#tr-next', submit: '#tr-submit' });
     if (i === steps.length - 1) paintSummary();
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
