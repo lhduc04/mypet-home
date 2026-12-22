@@ -20,9 +20,9 @@
       <aside class="panel members-master" aria-label="Thành viên đã mời">
         <div class="members-master__head">
           <div><span class="eyebrow">CHIA SẺ HỒ SƠ</span><h1>Thành viên</h1></div>
-          <button type="button" class="btn btn--primary btn--sm" id="member-add">+ Thêm</button>
+          <button type="button" class="btn btn--primary btn--sm" id="member-add" data-shortcut="new" aria-keyshortcuts="N" title="Phím tắt: N">+ Thêm</button>
         </div>
-        <label class="members-search"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="member-search" placeholder="Tìm email, tên" aria-label="Tìm thành viên"></label>
+        <label class="members-search"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"></use></svg><input type="search" id="member-search" data-shortcut="search" aria-keyshortcuts="/" placeholder="Tìm email, tên" aria-label="Tìm thành viên"></label>
         <div class="members-list" id="members-list"></div>
       </aside>
 

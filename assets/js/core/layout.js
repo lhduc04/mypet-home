@@ -54,6 +54,23 @@ function shareLink({ title = document.title, text = '', url = location.href } = 
   return navigator.share({ title, text, url }).catch((e) => { if (e && e.name !== 'AbortError') copyLink(url); });
 }
 
+// Phím tắt (khi không gõ trong ô nhập và không có hộp thoại đang mở):
+//   "/" → ô tìm của trang (data-shortcut="search" đang hiện), không có thì ô tìm trên header
+//   "N" → nút data-shortcut="new" đang hiện (VD "+ Thêm khoản chi"). Ô / nút nên ghi aria-keyshortcuts để trình đọc màn hình biết.
+const isShown = (el) => !!(el && el.getClientRects().length);
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === '/') {
+    const box = [...document.querySelectorAll('[data-shortcut="search"]')].find(isShown) || document.getElementById('search-input');
+    if (isShown(box)) { e.preventDefault(); box.focus(); if (box.select) box.select(); }
+  } else if (e.key === 'n' || e.key === 'N') {
+    const b = [...document.querySelectorAll('[data-shortcut="new"]')].find(isShown);
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  }
+});
+
 // Thanh lối tắt có mũi tên mở rộng (trang loài ở Kiến thức, Petshop). CSS: .quick--expand trong style.css.
 // Hàng đầu hiện sẵn `shown` mục; mũi tên tròn nhỏ ở giữa mép dưới → kéo ra (có hiệu ứng) các mục còn lại.
 //   box:   khung <div class="quick quick--expand" id="…"> (cần có id)
