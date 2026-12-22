@@ -1155,7 +1155,12 @@ if ($('[data-profile="detail"]')) {
     $('#share-box').hidden = !open;
     $('#share-toggle').setAttribute('aria-expanded', String(open));
   }
-  $('#share-toggle').addEventListener('click', () => setShare($('#share-box').hidden));
+  $('#share-toggle').addEventListener('click', () => {   // nằm trong menu "Thêm": đóng menu, mở hộp chia sẻ ngay dưới phần đầu
+    const open = $('#share-box').hidden;
+    setMenu(false);
+    setShare(open);
+    (open ? $('#share-copy') : moreBtn).focus();
+  });
   $('#share-copy').addEventListener('click', () => {
     // BACKEND: POST /api/pets/{id}/share → link có hạn 24 giờ
     copyText(`${location.origin}${location.pathname}?share=${Math.random().toString(36).slice(2, 10)}`, `Đã sao chép link xem hồ sơ của ${pet.name} (24 giờ).`);
@@ -1169,7 +1174,7 @@ if ($('[data-profile="detail"]')) {
   moreBtn.addEventListener('click', () => {
     const open = moreMenu.hidden;
     setMenu(open);
-    if (open) $('a', moreMenu).focus();
+    if (open) $('a, button', moreMenu).focus();
   });
   document.addEventListener('click', (e) => { if (!moreMenu.hidden && !e.target.closest('.pp-more')) setMenu(false); });
   moreMenu.addEventListener('focusout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest('.pp-more')) setMenu(false); });
