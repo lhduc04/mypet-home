@@ -653,7 +653,7 @@ if (!Account.loggedIn()) {
     $('#h-mb-perm').textContent = `Quyền của ${label(m)}`;
     permBody.innerHTML = ACCOUNT_PETS.map((p) => `
       <tr>
-        <th scope="row"><span class="mb-pet-name"><span class="mb-pet" style="background:${p.bg}" aria-hidden="true">${esc(p.name[0])}</span>${esc(p.name)}</span></th>
+        <th scope="row"><span class="mb-pet-name">${petPic(p, 'mb-pet')}${esc(p.name)}</span></th>
         ${PERMS.map(([k, l]) => `<td><input type="checkbox" data-pet="${p.id}" data-perm="${k}" aria-label="${esc(p.name)}: ${l}"></td>`).join('')}
       </tr>`).join('');
     syncPerm();

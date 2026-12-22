@@ -81,7 +81,8 @@ mypet-home/
 │   │       ├── account.js    Trang hồ sơ người dùng: các ô có nút Sửa, đổi SĐT bằng OTP, ảnh đại diện, quét QR, Thành viên & quyền, Đơn nhận nuôi, Cài đặt chung (kéo thả khối trang chủ)
 │   │       └── auth.js       4 trang đăng nhập / đăng ký (chạy riêng, không cần layout.js)
 │   └── images/
-│       └── banners/          3 ảnh banner trang chủ
+│       ├── banners/          3 ảnh banner trang chủ
+│       └── pets/             12 ảnh bé có sẵn (320 × 320) cho hộp "Ảnh của bé" – nguồn ở cuối README
 ├── README.md
 └── .gitignore
 ```
@@ -249,6 +250,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Hạng mục chi phí (thứ tự = màu `--cat-1…6` ở `profile.css`) · khoản chi mẫu 6 tháng | `assets/js/data/pet-care-data.js` | `EXPENSE_CATS` · `EXPENSE_PLAN` |
 | Nội dung mặt trước / mặt sau Thẻ PetID, ảnh QR tải về | `assets/js/pages/profile.js` (mục 4n) | `openCard`, `qrSvg` |
 | Các ô trong hộp "Sửa hồ sơ" và điều kiện kiểm tra | `pet-profile.html` (thẻ `<dialog id="pp-edit">`) + `assets/js/pages/profile.js` (mục 4i) | `PET_EDIT_FIELDS` ở `data.js` = các ô được lưu |
+| Ảnh bé có sẵn · kiểm tra ảnh trước khi dùng · cách vẽ ảnh bé | `assets/js/data/data.js` · `assets/js/core/layout.js` | `PET_STOCK`, `petPhotoOk` · `petPic(p, class)` |
 | Điều kiện kiểm tra form Chuyển chủ (tên, SĐT, email, ngày bàn giao trong 1 năm…) | `assets/js/pages/profile.js` (mục 6) | `RULES`, `STEP_FIELDS` |
 | Câu hỏi trong form đăng tin cho nuôi | `adopt-post.html` | khối `.q` (`data-msg` = bắt buộc, `data-check` = kiểm tra định dạng, `data-min` = số ký tự tối thiểu) |
 | Điều kiện có sẵn khi đăng tin · điều kiện "Chỉ giao trong …" theo tỉnh | `assets/js/pages/adopt.js` (mục 5) · `assets/js/data/adopt-data.js` | `BASE_REQS` · `ADOPT_AREA_REQ` |
@@ -297,7 +299,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Phẫu thuật luôn ghi "Báo giá sau khi khám". Chưa chọn cơ sở → "Chọn cơ sở để xem giá"; cơ sở chưa gửi bảng giá
   (4 cơ sở PetHealth hiện tại) → "Cơ sở chưa cập nhật giá". Chỉ 2 cơ sở mẫu có giá, kèm nhãn "Giá mẫu".
 - **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / !), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
-  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh, nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
+  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh (bấm để mở hộp **Ảnh của bé**: tải ảnh lên – cắt vuông 320 × 320, nén JPEG, lưu trong trình duyệt – hoặc chọn 1 trong 12 ảnh có sẵn, cùng loài lên trước; "Bỏ ảnh" về ô màu + chữ cái đầu; ảnh hiện ở mọi chỗ có ảnh bé qua `petPic()` ở `layout.js`), nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
   + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; 3 nút gọn (desktop: góc phải; điện thoại: 1 hàng)
   Sửa hồ sơ · Thẻ PetID (mã QR) · "Thêm ▾" (Chia sẻ với bác sĩ, Chuyển chủ / tặng, Đăng tin cho nuôi, Báo mất). 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
   Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (2 cột: lịch sử sức khỏe 4 loại + lọc | Sắp tới + Cân nặng;
@@ -406,3 +408,22 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   nút "Bài này có hữu ích?". 15 bài mẫu, mọi nội dung y tế (thân bài, câu trả lời hỏi đáp) là `[placeholder]`
   chờ bác sĩ thú y MyPet cung cấp.
 - Responsive: trên điện thoại các khối tự xếp lại, menu tầng 2 vuốt ngang được.
+
+## Nguồn ảnh
+
+Ảnh trong `assets/images/pets/` lấy từ [Unsplash](https://unsplash.com), dùng theo [Unsplash License](https://unsplash.com/license) (miễn phí, không bắt buộc ghi nguồn; ghi lại để tiện tra cứu). Đã cắt vuông 320 × 320.
+
+| File | Tác giả | Ảnh gốc |
+|---|---|---|
+| `cho-golden.jpg` | Victor G | https://unsplash.com/photos/x5oPmHmY3kQ |
+| `cho-corgi.jpg` | Alvan Nee | https://unsplash.com/photos/rRhnANi1yb0 |
+| `cho-pug.jpg` | charlesdeluvio | https://unsplash.com/photos/K4mSJ7kc0As |
+| `cho-nho.jpg` | Karsten Winegeart | https://unsplash.com/photos/nwe2qgAhT4k |
+| `meo-trang-nau.jpg` | Zoë Gayah Jonker | https://unsplash.com/photos/G7kUPmzi80E |
+| `meo-cam.jpg` | Kabo | https://unsplash.com/photos/ng9yenZfeuI |
+| `meo-den-trang.jpg` | Paul Hanaoka | https://unsplash.com/photos/o6RbK3y7mK4 |
+| `tho-xam.jpg` | Janan | https://unsplash.com/photos/302xfiIGOfE |
+| `tho-trang-nau.jpg` | Sandy Millar | https://unsplash.com/photos/kKAaCeGf5wY |
+| `hamster.jpg` | Ricky Kharawala | https://unsplash.com/photos/adK3Vu70DEQ |
+| `bo-u.jpg` | Jack Catalano | https://unsplash.com/photos/6aY_0S-epZQ |
+| `vet.jpg` | Zdeněk Macháček | https://unsplash.com/photos/OlKkCmToXEs |

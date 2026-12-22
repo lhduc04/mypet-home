@@ -39,7 +39,8 @@
 
     <section class="panel pp-main" aria-labelledby="pp-name">
       <div class="pp-head">
-        <div class="pp-head__photo" id="pp-photo" aria-hidden="true">M</div>
+        <!-- Bấm ảnh để đổi: hộp #pp-pic (tải ảnh lên hoặc chọn ảnh có sẵn). Nội dung do profile.js vẽ (petPic). -->
+        <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
           <div class="badge-row" id="pp-badges"></div>
           <h1 id="pp-name" tabindex="-1">Milo</h1>
@@ -272,6 +273,31 @@
       <button type="button" class="btn btn--sm btn--soft-orange pp-foot-left" id="pd-delete" hidden>Xóa bài</button>
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
       <button type="submit" class="btn btn--primary btn--sm" id="pd-submit">Lưu nhật ký</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Hộp "Ảnh của bé": tải ảnh lên (cắt vuông 320 × 320 JPEG, lưu trong trình duyệt) hoặc chọn ảnh có sẵn (PET_STOCK ở data.js) -->
+<dialog class="pp-dialog pp-dialog--sm" id="pp-pic" aria-labelledby="pp-pic-title">
+  <form id="pp-pic-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="pp-pic-title">Ảnh của bé</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+    <div class="pp-dialog__body">
+      <div class="pp-f--wide pic-now">
+        <div id="pic-preview" aria-hidden="true"></div>
+        <div class="pic-now__acts">
+          <label class="btn btn--outline btn--sm pic-up"><input type="file" id="pic-file" class="visually-hidden" accept="image/jpeg,image/png,image/webp" aria-describedby="pic-hint"><span id="pic-up-text">Tải ảnh lên</span></label>
+          <button type="button" class="btn-link pp-del" id="pic-clear">Bỏ ảnh</button>
+          <p class="muted pp-small" id="pic-hint">JPG, PNG hoặc WebP, tối đa 15 MB · ảnh được cắt vuông ở giữa</p>
+        </div>
+      </div>
+      <fieldset class="pp-f--wide pic-stock">
+        <legend>Hoặc chọn ảnh có sẵn</legend>
+        <div class="pic-grid" id="pic-grid"></div>
+      </fieldset>
+    </div>
+    <div class="pp-dialog__foot">
+      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
+      <button type="submit" class="btn btn--primary btn--sm">Lưu ảnh</button>
     </div>
   </form>
 </dialog>

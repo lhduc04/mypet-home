@@ -19,6 +19,14 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 // Chống chèn mã độc khi đưa chữ vào HTML (dữ liệu thật sau này lấy từ API)
 const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+// Ảnh bé dùng chung mọi trang: ảnh đã chọn (p.photo, hoặc của bé cùng id trong ACCOUNT_PETS) hoặc ô màu + chữ cái đầu.
+// cls = class khung ảnh của từng trang (kích thước, bo góc); fallback = chữ khi chưa có ảnh (mặc định chữ cái đầu tên).
+function petPic(p, cls, fallback) {
+  const own = typeof accountPet === 'function' ? accountPet(p.id) : null;
+  const photo = [p.photo, own && own.photo].find((v) => typeof petPhotoOk === 'function' && petPhotoOk(v));
+  const text = fallback !== undefined ? fallback : Array.from(String(p.name || '?'))[0];
+  return `<span class="${cls} pet-pic${photo ? ' has-photo' : ''}" style="background:${p.bg || p.backgroundColor || ''}" aria-hidden="true">${photo ? `<img src="${photo}" alt="" decoding="async">` : esc(text)}</span>`;
+}
 const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
 // Link Đăng nhập rồi quay lại đúng trang (auth.js chỉ nhận next dạng "ten-trang.html?…")
 const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;

@@ -39,7 +39,7 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-all').setAttribute('aria-pressed', String(state.all));
     $('#ex-pets').innerHTML = [`<button type="button" class="chip" data-pet="all" aria-pressed="${state.pet === 'all'}">Tất cả bé</button>`]
       .concat(ACCOUNT_PETS.map((p) => `
-        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${state.pet === p.id}"><span class="ex-dot" style="background:${p.bg}" aria-hidden="true">${esc(firstChar(p.name))}</span>${esc(p.name)}</button>`)).join('');
+        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${state.pet === p.id}">${petPic(p, 'ex-dot')}${esc(p.name)}</button>`)).join('');
   }
   $('#ex-month-list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-month]');
@@ -128,7 +128,7 @@ if ($('[data-profile="expenses"]')) {
     const max = Math.max(...rows.map((r) => r.sum), 1);
     $('#ex-bypet').innerHTML = rows.map(({ p, sum }) => `
       <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${vnd(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
-        <span class="ex-dot" style="background:${p.bg}" aria-hidden="true">${esc(firstChar(p.name))}</span>
+        ${petPic(p, 'ex-dot')}
         <span class="ex-meter__name">${esc(p.name)}</span>
         <span class="ex-meter__track" aria-hidden="true"><i style="width:${sum ? Math.max(1, Math.round((sum / max) * 100)) : 0}%"></i></span>
         <span class="ex-meter__pct">${pct(sum, total)}%</span>

@@ -160,6 +160,27 @@
 .pp-head .share-box { grid-area: share; }
 @media (max-width: 1100px) { .pp-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "photo info" "photo actions" "share share"; } }
 .pp-head__photo { flex: none; width: 104px; height: 104px; border-radius: 50%; border: 4px solid var(--mint); display: grid; place-items: center; color: #6B5A2E; font-size: calc(40px * var(--fs)); font-weight: 800; }
+/* Ảnh đầu hồ sơ là nút: bấm để mở hộp "Ảnh của bé" (#pp-pic) */
+button.pp-head__photo { position: relative; padding: 0; background: var(--surface); font-family: inherit; cursor: pointer; }
+button.pp-head__photo:hover { border-color: var(--btn); }
+.pp-head__pic { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; }
+.pp-head__cam { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: #fff; border: 2px solid var(--surface); }
+/* Hộp "Ảnh của bé" */
+.pic-now { display: flex; align-items: center; gap: 16px; }
+.pic-now__img { flex: none; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(36px * var(--fs)); font-weight: 800; }
+.pic-now__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.pic-now__acts p { flex-basis: 100%; }
+.pic-up { cursor: pointer; }
+.pic-up:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pic-stock { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pic-stock legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--navy); }
+.pic-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.pic-opt { cursor: pointer; }
+.pic-opt img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; border: 3px solid transparent; }
+.pic-opt:hover img { border-color: var(--line); }
+.pic-opt input:checked + img { border-color: var(--btn); }
+.pic-opt input:focus-visible + img { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (max-width: 600px) { .pic-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pp-head__cam { width: 24px; height: 24px; right: -3px; bottom: -3px; } .pp-head__cam svg { width: 13px; height: 13px; } }
 .pp-head__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .pp-head h1 { font-size: calc(32px * var(--fs)); line-height: 1.1; color: var(--navy); }
 .pp-head h1:focus { outline: none; }
@@ -529,7 +550,7 @@ html[data-theme="dark"] {
 .cal-day.is-today .cal-day__n::after { content: "Hôm nay"; padding: 1px 6px; border-radius: 999px; background: var(--btn); color: var(--white); font-size: calc(10px * var(--fs)); font-weight: 800; }
 .cal-day__chips { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cal-chip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px 2px 3px; border-radius: 6px; background: var(--k-bg); color: var(--k-fg); font-size: calc(11.5px * var(--fs)); font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cal-chip i { flex: none; width: 15px; height: 15px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: calc(9px * var(--fs)); font-weight: 800; color: #6B5A2E; }
+.cal-chip__pet { flex: none; width: 15px; height: 15px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: calc(9px * var(--fs)); font-weight: 800; color: #6B5A2E; }
 .cal-chip--late { box-shadow: inset 3px 0 0 var(--orange-text); padding-left: 6px; }
 .cal-chip--done, .cal-chip--info { background: var(--surface-2); color: var(--text-2); font-weight: 600; }
 .cal-more { padding-left: 4px; font-size: calc(11.5px * var(--fs)); font-weight: 700; color: var(--muted); }

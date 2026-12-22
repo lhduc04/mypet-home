@@ -554,7 +554,7 @@ if ($('[data-vets="booking"]')) {
 
   /* 4b. Bước 2: thú cưng (chọn từ hồ sơ hoặc nhập nhanh) */
   $('#vb-pets').innerHTML = MY_PETS_SAMPLE.map((p) => `
-    <label class="choice"><input type="radio" name="pet" value="${p.id}"><span class="choice__img ph" style="background:${p.bg}">Ảnh</span>
+    <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph', 'Ảnh')}
       <span><strong>${esc(p.name)}</strong><em>${esc(p.info)}</em></span></label>`).join('') + `
     <label class="choice"><input type="radio" name="pet" value="new"><span class="choice__img ph">+</span>
       <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
