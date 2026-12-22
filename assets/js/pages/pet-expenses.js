@@ -196,6 +196,28 @@ if ($('[data-profile="expenses"]')) {
       <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
   }
   $('#ex-q').addEventListener('input', () => paintList(ofPeriod(ofPet(data.all))));
+
+  // Xuất CSV: đúng các khoản đang xem (tháng / toàn bộ, bé, ô tìm), mới nhất trước. Có BOM để Excel đọc đúng tiếng Việt.
+  // Ô bắt đầu bằng = + - @ được thêm dấu ' để Excel không chạy như công thức.
+  const csvCell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  $('#ex-csv').addEventListener('click', () => {
+    const q = $('#ex-q').value.trim().toLowerCase();
+    const rows = ofPeriod(ofPet(data.all)).slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount)
+      .filter((x) => !q || [x.title, x.note, expenseCat(x.cat).label, petName(x.pet)].join(' ').toLowerCase().includes(q));
+    if (!rows.length) { showToast('Không có khoản chi nào để xuất.'); return; }
+    const lines = [['Ngày', 'Nội dung', 'Hạng mục', 'Bé', 'Số tiền (đ)', 'Ghi chú']]
+      .concat(rows.map((x) => [careDate(x.date), x.title, expenseCat(x.cat).label, petName(x.pet), x.amount, x.note || '']));
+    const csv = '\ufeff' + lines.map((r) => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chi-phi-${state.all ? 'toan-bo' : state.month}${state.pet === 'all' ? '' : `-${state.pet}`}.csv`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Đã xuất ${rows.length} khoản chi.`);
+  });
   $('#ex-pager').addEventListener('click', (e) => {
     const b = e.target.closest('[data-page]');
     if (!b || b.disabled) return;
