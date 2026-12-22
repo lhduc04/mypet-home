@@ -13,8 +13,21 @@ const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOStrin
 /* ---------- 2. TRANG DANH SÁCH (3 tab: Thất lạc · Thả rông · Tin của tôi) ---------- */
 if ($('#lost-page')) {
   const TABS = ['that-lac', 'tha-rong', 'cua-toi'];
-  const qsTab = new URLSearchParams(location.search).get('tab');
-  const state = { tab: TABS.includes(qsTab) ? qsTab : 'that-lac', species: 'all', view: 'list' };
+  // Tab, loài và kiểu xem bản đồ ghi lên link (?tab=tha-rong&loai=meo&xem=ban-do) để chia sẻ / quay lại vẫn giữ nguyên.
+  const qs = new URLSearchParams(location.search);
+  const state = {
+    tab: TABS.includes(qs.get('tab')) ? qs.get('tab') : 'that-lac',
+    species: ['cho', 'meo', 'khac'].includes(qs.get('loai')) ? qs.get('loai') : 'all',
+    view: qs.get('xem') === 'ban-do' ? 'map' : 'list',
+  };
+  function syncUrl() {
+    const url = new URL(location.href);
+    const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+    set('tab', state.tab === 'that-lac' ? '' : state.tab);
+    set('loai', state.species === 'all' ? '' : state.species);
+    set('xem', state.view === 'map' ? 'ban-do' : '');
+    try { history.replaceState(null, '', url); } catch (e) { /* file:// có thể chặn: bỏ qua */ }
+  }
   const STRAY_ORDER = { 'cho-nhan': 0, 'da-nhan': 1, 'het-han': 2 };
 
   function counts() {
@@ -73,9 +86,7 @@ if ($('#lost-page')) {
       if (on && focus) t.focus();
     });
     $('#lost-panel').setAttribute('aria-labelledby', `tab-${name}`);
-    const url = new URL(location.href);
-    if (name === 'that-lac') url.searchParams.delete('tab'); else url.searchParams.set('tab', name);
-    history.replaceState(null, '', url);
+    syncUrl();
     paint();
   }
   $('#lost-tabs').addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) selectTab(t.dataset.tab); });
@@ -92,22 +103,28 @@ if ($('#lost-page')) {
     el.focus();
   });
 
-  $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; paint(); });
+  $('#f-species').value = state.species;
+  $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; syncUrl(); paint(); });
   $$('#f-area, #f-radius, #f-time').forEach((s) => s.addEventListener('change', () =>
     showToast('Lọc theo khu vực, bán kính, thời gian cần vị trí thật từ backend.')));
 
   // Kiểu xem: Lưới / Hàng dọc (layoutToggle() trong layout.js lưu + đổi kiểu thẻ) hoặc Bản đồ
   const paintLayout = layoutToggle($('#view-toggle'), $('#lost-grid'), 'that-lac');
-  $('#view-toggle').addEventListener('click', (e) => {
-    const b = e.target.closest('.seg__btn');
-    if (!b) return;
-    state.view = b.dataset.view;
+  function paintView() {
     $('#view-toggle [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
     paintLayout(state.view === 'list');   // đang xem bản đồ → bỏ đánh dấu Lưới / Hàng
     $('#lost-grid').hidden = state.view !== 'list';
     $('#lost-map').hidden = state.view !== 'map';
+  }
+  $('#view-toggle').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg__btn');
+    if (!b) return;
+    state.view = b.dataset.view;
+    paintView();
+    syncUrl();
   });
 
+  if (state.view === 'map') paintView();
   selectTab(state.tab);
 }
 
