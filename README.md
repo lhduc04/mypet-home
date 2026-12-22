@@ -255,6 +255,9 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Nội dung mặt trước / mặt sau Thẻ PetID, ảnh QR tải về | `assets/js/pages/profile.js` (mục 4n) | `openCard`, `qrSvg` |
 | Các ô trong hộp "Sửa hồ sơ" và điều kiện kiểm tra | `pet-profile.html` (thẻ `<dialog id="pp-edit">`) + `assets/js/pages/profile.js` (mục 4i) | `PET_EDIT_FIELDS` ở `data.js` = các ô được lưu |
 | Ảnh bé có sẵn · kiểm tra ảnh trước khi dùng · cách vẽ ảnh bé | `assets/js/data/data.js` · `assets/js/core/layout.js` | `PET_STOCK`, `petPhotoOk` · `petPic(p, class)` |
+| Thứ tự các bé (mọi trang) | `assets/js/data/data.js` · hộp Sắp xếp ở `profile.js` (mục 4a') | `PET_ORDER_KEY`, `applyPetOrder` |
+| Hộp xác nhận · toast Hoàn tác · phím tắt `/` `N` · nút trong ô trống · chia sẻ | `assets/js/core/layout.js` | `askConfirm`, `showToast(msg, { undo })`, `data-shortcut`, `data-proxy`, `shareLink` / `copyLink` |
+| Hiện bước / thanh bước / nút Quay lại · Tiếp · Gửi của form nhiều bước | `assets/js/core/layout.js` | `paintSteps` (focus, tóm tắt, kiểm tra ô vẫn ở script của từng form) |
 | Điều kiện kiểm tra form Chuyển chủ (tên, SĐT, email, ngày bàn giao trong 1 năm…) | `assets/js/pages/profile.js` (mục 6) | `RULES`, `STEP_FIELDS` |
 | Câu hỏi trong form đăng tin cho nuôi | `adopt-post.html` | khối `.q` (`data-msg` = bắt buộc, `data-check` = kiểm tra định dạng, `data-min` = số ký tự tối thiểu) |
 | Điều kiện có sẵn khi đăng tin · điều kiện "Chỉ giao trong …" theo tỉnh | `assets/js/pages/adopt.js` (mục 5) · `assets/js/data/adopt-data.js` | `BASE_REQS` · `ADOPT_AREA_REQ` |
@@ -264,6 +267,12 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 ## Những gì đã chạy được (frontend)
 
 - **Header:** bấm từng mục để mở mega menu, bấm ra ngoài hoặc nhấn `Esc` để đóng; menu **Hỗ trợ 24/7**.
+- **Tiện ích dùng chung (`layout.js`):**
+  - **Phím tắt:** `/` đặt con trỏ vào ô tìm của trang, `N` mở "thêm mới" (khoản chi, thành viên…). Không chạy khi đang gõ hoặc có hộp thoại mở.
+  - **Xóa đồ tự ghi** (khoản chi, mũi tiêm, bản ghi sức khỏe, nhắc nhở, nhật ký, lần cân): xóa ngay, không hỏi lại. Toast có nút **Hoàn tác** (hoặc Ctrl/⌘ + Z) trong 7 giây, dừng đếm khi rê chuột vào.
+  - **Việc ảnh hưởng người khác** (rút đơn, gỡ tin, xóa thành viên, hủy chuyển chủ, bỏ quyền chưa lưu, khôi phục cài đặt): vẫn hỏi lại, bằng hộp xác nhận cùng kiểu trang (`askConfirm`). Nút Hủy được chọn sẵn.
+  - **Chia sẻ:** trên điện thoại có nút mở bảng chia sẻ của máy, máy tính thì sao chép link (tin thất lạc, thông báo thả rông).
+  - **Ô "chưa có gì":** có hình minh họa (theo màu chủ đạo, chế độ tối) và nút làm việc tiếp theo (thêm bản ghi, xem tất cả loài, xóa ô tìm…).
 - **Cài đặt chung (`account.html?muc=cai-dat-chung`):** vào từ menu "Xin chào" › Cài đặt chung hoặc menu trái trang Tài khoản.
   Thẻ Giao diện: **Chế độ màu** Sáng / Tối / Theo máy (theo chế độ sáng tối của điện thoại, máy tính; máy đổi là trang đổi theo),
   **Cỡ chữ** Nhỏ / Vừa / Lớn (×0,9 / ×1 / ×1,125; ô nhập luôn ≥ 16px), **Giảm chuyển động** (tắt hiệu ứng trượt, mờ dần,
@@ -314,6 +323,9 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Nút "Ghi lại" (tẩy giun) mở hộp Thêm vào sổ sức khỏe (loại Tiêm chủng) điền sẵn, ghi xong việc tự tick. Mọi thay đổi lưu trong trình duyệt
   (`mypet_pet_edits`, `mypet_pet_records`, `mypet_pet_care`), tải lại vẫn còn; giấy tờ tải lên chỉ giữ trong lần mở trang (cần backend).
   Màn hình ≤ 900px: các bé thành hàng vuốt ngang ở trên. `my-pets.html` cũ tự chuyển sang trang này.
+  Mở lại trang (không có `?pet=`) thì về bé xem lần trước (`mypet_last_pet`). **Sắp xếp** (đầu danh sách, hoặc "Thêm ▾" › Sắp xếp thứ tự các bé):
+  kéo ⠿ hoặc bấm ↑ ↓, lưu `mypet_pet_order`; `data.js` áp thứ tự này cho mọi trang. Ô Giống trong Sửa hồ sơ dùng ô chọn giống như form thêm bé.
+  Sửa cân nặng trong Sửa hồ sơ thì thêm (hoặc thay) lần cân hôm nay. "Thêm ▾" › Báo mất mở form báo mất chọn sẵn bé đang xem.
   **Chăm sóc (bổ sung theo app MyPet):**
   - **Sổ sức khỏe** (thay tab "Sức khỏe & tiêm phòng"): "Lịch chăm sóc sắp tới" (nhắc nhở chưa xong, mũi sắp đến hạn / quá hạn,
     thuốc đang dùng) + "Lịch sử sức khỏe" gộp 4 loại **Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm**, chip lọc có đếm số,
@@ -333,6 +345,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   - **Ô "Chi phí tháng này"** ở Tổng quan: tổng của bé trong tháng, so với tháng trước, thanh chia theo hạng mục + danh sách, link sang trang Chi phí nuôi.
   Lưu trong `mypet_pet_care` (nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm).
 - **Lịch chăm sóc (`pet-calendar.html`):** chung cho mọi bé, chỉ để xem (thêm / sửa ở hồ sơ từng bé). Xem Tuần / Tháng, ‹ ›, "Hôm nay", lọc Tất cả bé / từng bé. (khác app: app xem từng tháng, web có thêm tổng quan nhiều tháng).
+  Chọn 1 ngày từ hôm nay trở đi → nút "+ Nhắc nhở ngày này" mở hồ sơ bé với hộp Tạo nhắc nhở điền sẵn ngày đó, 9:00 (`?nhac=yyyy-mm-dd`).
   Thanh chọn tháng (‹ 3 tháng ›, không đi quá tháng này, lùi tối đa 2 năm) hoặc "Toàn bộ thời gian" (có trung bình / tháng); lọc Tất cả bé / từng bé.
   Thẻ **Tổng chi** (so với tháng trước) + **Theo hạng mục** (thanh chia phần + tên, %, số tiền), **6 tháng gần nhất** (cột 1 màu,
   tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi mới nhất trước, mỗi khoản 1 dòng
@@ -340,6 +353,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Hộp Thêm / Sửa: số tiền tự thêm dấu chấm (1.000 – 100.000.000 đ), nội dung, hạng mục, bé, ngày (không sau hôm nay), ghi chú;
   thêm khoản thuộc tháng khác thì tự chuyển sang tháng đó. Khoản mẫu (6 tháng gần nhất, tính lùi từ hôm nay) hiện như khoản thường;
   sửa khoản mẫu = tạo khoản của bạn thay thế. Bộ lọc ghi lên link. Lưu trong `mypet_expenses`.
+  Ô tìm (nội dung, ghi chú, hạng mục, tên bé). Trong hộp Sửa có "Ghi lại hôm nay" (tạo khoản mới giống hệt, ngày hôm nay).
+  **Xuất CSV** đúng các khoản đang xem (có BOM cho Excel; ô bắt đầu bằng = + - @ được thêm `'` để Excel không chạy như công thức).
 - **Tài khoản (`account.html`, mục Thông tin cá nhân):** menu trái (ảnh, tên, SĐT + các mục; mục chưa làm ghi "Sắp có";
   màn hình ≤ 900px thành hàng tab vuốt ngang). 5 ô: Thông tin cơ bản (ảnh đại diện, họ tên, ngày sinh, giới tính),
   Liên hệ (SĐT đã xác minh, email), Địa chỉ (tỉnh + phường / xã, không có quận / huyện), Người liên hệ khẩn cấp,
@@ -348,7 +363,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Đổi SĐT phải qua mã OTP (demo: 6 số bất kỳ, "Gửi lại mã" sau 60 giây). Ảnh đại diện được cắt vuông, thu về 192px rồi lưu.
   Chưa đăng nhập → hiện khối "Bạn chưa đăng nhập" + nút Đăng nhập. Không thu số CCCD.
 - **Nhận nuôi – phía người xin (`adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `account.html?muc=don-nhan-nuoi`):**
-  danh sách lọc theo loài, khu vực (ghi lên link) + "Bộ lọc" (tuổi, giới tính, sức khỏe, hợp với trẻ / chó / mèo, không phí);
+  danh sách lọc theo loài, khu vực + "Bộ lọc" (tuổi, giới tính, sức khỏe, hợp với trẻ / chó / mèo, không phí), mọi bộ lọc ghi lên link (`?loai=meo&tuoi=non&suc-khoe=vaccinated&tat-ca=1`…);
   mặc định chỉ hiện bé "Sẵn sàng tìm chủ". Trang chi tiết: ảnh bên trái (nhãn trạng thái ở góc ảnh); bên phải là 6 tab
   **Tổng quan** (tên, loài, khu vực, tiêm / triệt sản / PetID, bên cho nuôi) · Chi phí hằng tháng · Y tế (kèm phí hỗ trợ) ·
   Vệ sinh & sinh hoạt · Sức khỏe & tính cách · Câu chuyện (phím ← → chuyển tab); dưới các tab là khối cố định
@@ -393,11 +408,11 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   (5 mục + mũi tên kéo ra phần còn lại; bấm để lọc, bấm lại để bỏ; ghi lên link), bộ lọc bên trái
   (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá). Bản demo mới có sản phẩm mẫu cho Chó; loài khác báo "chưa có sản phẩm mẫu".
   Trang sản phẩm: chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
-- **Thất lạc:** 3 tab (chuẩn ARIA, phím ←/→, ghi `?tab=` lên link): **Thất lạc** lọc theo loài, chuyển Lưới/Hàng/Bản đồ;
+- **Thất lạc:** 3 tab (chuẩn ARIA, phím ←/→); tab, loài và kiểu xem Bản đồ ghi lên link (`?tab=tha-rong&loai=meo&xem=ban-do`): **Thất lạc** lọc theo loài, chuyển Lưới/Hàng/Bản đồ;
   **Thả rông** là thông báo của đơn vị tiếp nhận (UBND phường, xã) có nhãn "Thông báo chính quyền", hạn nhận lại, trạng thái
   Đang chờ chủ nhận / Chủ đã nhận lại / Hết hạn (dữ liệu mẫu, ghi rõ "đơn vị mẫu", không phải thông báo thật);
   **Tin của tôi** (cần đăng nhập) gom tin bạn đăng + đơn nhận lại, dùng chung với Tài khoản › Tin thất lạc của tôi.
-  Form báo mất / nhặt được 4 bước có kiểm tra ô bắt buộc, bản xem trước cập nhật khi gõ; gửi xong tin được lưu (`mypet_lost_mine`)
+  Form báo mất / nhặt được 4 bước có kiểm tra ô bắt buộc, bản xem trước cập nhật khi gõ; form báo mất liệt kê mọi bé của tài khoản (có ảnh, `?pet=` chọn sẵn); gửi xong tin được lưu (`mypet_lost_mine`)
   và hiện đầu danh sách với nhãn "Tin của bạn". Trang tin: báo "Tôi đã thấy bé", sao chép link, in tờ rơi; nút "Đã tìm thấy bé"
   chỉ hiện với tin của chính bạn. Trang thông báo thả rông: đơn nhận lại (chọn bé từ hồ sơ, giấy tờ chứng minh, ngày đến nhận
   trong hạn, cam kết), mỗi thông báo 1 đơn còn hiệu lực; đơn đi qua Chờ xác minh → Đã hẹn nhận → Đã nhận lại bé ("Demo: sang bước tiếp").
