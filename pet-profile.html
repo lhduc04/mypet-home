@@ -26,6 +26,11 @@
   <div class="pp">
     <aside class="panel pp-list" aria-labelledby="h-pp-list">
       <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span></div>
+      <!-- Ô tìm bé: profile.js chỉ hiện khi có từ 6 bé (PP_FIND_MIN) -->
+      <div class="pp-find" id="pp-find-wrap" hidden>
+        <input type="search" id="pp-find" placeholder="Tìm bé theo tên, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
+        <p class="muted" id="pp-find-none" hidden>Không có bé nào khớp.</p>
+      </div>
       <ul class="pp-pets" id="pp-pets"></ul>
       <a class="pp-add" href="add-pet.html"><span aria-hidden="true">+</span> <span class="pp-add__text">Thêm thú cưng</span></a>
       <a class="pp-list__link" href="pet-calendar.html" id="pp-calendar-link"><span class="pp-list__link-tag" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="pp-list__link-text"><strong>Lịch chăm sóc</strong><em>Tất cả các bé, theo tuần / tháng</em></span></a>

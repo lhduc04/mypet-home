@@ -242,15 +242,30 @@ if ($('[data-profile="detail"]')) {
   const saveCare = () => savePetCare(pet.id, care);   // false = trình duyệt không cho lưu (đầy bộ nhớ…)
 
   // 4a. Danh sách bé (cột trái). Bấm bé khác: đổi hồ sơ ngay, không tải lại trang; link đổi thành ?pet=…
+  // Mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / ! bên phải, chữ đầy đủ cho trình đọc màn hình + title khi rê chuột).
+  // Nhiều bé: danh sách cuộn trong khung (profile.css), từ PP_FIND_MIN bé hiện ô tìm theo tên / loài / giống.
+  const PP_FIND_MIN = 6;
   function paintList() {
     $('#pp-count').textContent = `${ACCOUNT_PETS.length} bé`;
-    $('#pp-pets').innerHTML = ACCOUNT_PETS.map((p) => `
-      <li><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
+    $('#pp-pets').innerHTML = ACCOUNT_PETS.map((p) => {
+      const idText = p.petId ? 'Có PetID' : 'Chưa có PetID';
+      return `
+      <li data-find="${esc(`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase())}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
         <span class="pp-pet__img" style="background:${p.bg}" aria-hidden="true">${esc(firstChar(p.name))}</span>
-        <span class="pp-pet__text"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span>
-          <span class="pp-pet__id${p.petId ? '' : ' is-none'}">${p.petId ? '✓ Có PetID' : 'Chưa có PetID'}</span></span>
-      </a></li>`).join('');
+        <span class="pp-pet__text"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span></span>
+        <span class="pp-pet__id${p.petId ? '' : ' is-none'}" title="${idText}"><span aria-hidden="true">${p.petId ? '✓' : '!'}</span><span class="visually-hidden">${idText}</span></span>
+      </a></li>`;
+    }).join('');
+    $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
+    const cur = $('#pp-pets [aria-current="page"]');
+    if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // bé đang chọn nằm dưới khung cuộn → kéo vào tầm nhìn
   }
+  $('#pp-find').addEventListener('input', (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    let shown = 0;
+    $$('#pp-pets li').forEach((li) => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) shown++; });
+    $('#pp-find-none').hidden = shown > 0;
+  });
   function selectPet(id) {
     pet = accountPet(id) || ACCOUNT_PETS[0];
     rec = petRecord(pet.id);

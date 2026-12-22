@@ -105,16 +105,22 @@
 .pp-list__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .pp-list__head h2 { font-size: calc(17px * var(--fs)); color: var(--navy); }
 .pp-list__head .muted { font-size: calc(13px * var(--fs)); }
-.pp-pets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.pp-pet { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; color: var(--text); text-decoration: none; }
+/* Danh sách gọn: mỗi bé 1 dòng ~48px. Nhiều bé → cuộn trong khung (~7 dòng), cột trái không dài quá màn hình */
+.pp-pets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
+  max-height: 372px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.pp-pet { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; }
 .pp-pet:hover { border-color: var(--green-line-2); background: var(--bg); }
 .pp-pet[aria-current="page"] { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 4px 0 0 var(--green-dark); }
 /* Ảnh tạm của bé: nền màu riêng từng bé (luôn sáng, cả ở chế độ tối) → chữ tối cố định cho đủ tương phản */
-.pp-pet__img { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(18px * var(--fs)); font-weight: 800; }
-.pp-pet__text { min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: calc(13px * var(--fs)); color: var(--muted); }
-.pp-pet__text strong { font-size: calc(15px * var(--fs)); color: var(--navy); }
-.pp-pet__id { font-weight: 700; color: var(--ok-darker); }
-.pp-pet__id.is-none { color: var(--orange-text); }
+.pp-pet__img { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(15px * var(--fs)); font-weight: 800; }
+.pp-pet__text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: calc(12.5px * var(--fs)); color: var(--muted); line-height: 1.35; }
+.pp-pet__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
+.pp-pet__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* giống dài: cắt "…" thay vì xuống dòng */
+/* PetID: huy hiệu tròn ✓ (có) / ! (chưa có) */
+.pp-pet__id { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; background: var(--mint); color: var(--ok-darker); }
+.pp-pet__id.is-none { background: var(--orange-bg); color: var(--orange-text); }
+.pp-find input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: calc(13.5px * var(--fs)); }
+.pp-find p { margin: 8px 2px 0; font-size: calc(13px * var(--fs)); }
 .pp-add { min-height: 44px; padding: 8px 12px; border: 2px dashed var(--disabled); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; text-decoration: none; }
 .pp-add:hover { border-color: var(--green-dark); background: var(--bg); }
 
@@ -188,7 +194,8 @@
   .pp { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .pp-list { position: static; padding: 10px; flex-direction: row; align-items: center; gap: 8px; }
   .pp-list__head { display: none; }
-  .pp-pets { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .pp-pets { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; max-height: none; overflow-y: hidden; }
+  .pp-pet__id, .pp-find { display: none; }   /* hàng chip vuốt ngang: không huy hiệu, không ô tìm */
   .pp-pets::-webkit-scrollbar { display: none; }
   .pp-pets li { flex: none; }
   .pp-pet { padding: 6px 14px 6px 6px; border-radius: 999px; gap: 8px; }

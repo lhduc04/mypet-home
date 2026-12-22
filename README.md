@@ -296,7 +296,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   các bước); bỏ tích là đóng. Ô **Tạm tính** cộng giá các dịch vụ đã tích (hiện cả ở cột xem trước và màn hình đã gửi).
   Phẫu thuật luôn ghi "Báo giá sau khi khám". Chưa chọn cơ sở → "Chọn cơ sở để xem giá"; cơ sở chưa gửi bảng giá
   (4 cơ sở PetHealth hiện tại) → "Cơ sở chưa cập nhật giá". Chỉ 2 cơ sở mẫu có giá, kèm nhãn "Giá mẫu".
-- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn;
+- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / !), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
   bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh, nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
   + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; nút Sửa hồ sơ, Chia sẻ với bác sĩ, Báo mất,
   "Thêm ▾" (Chuyển chủ / tặng, Đăng tin cho nuôi), Thẻ PetID & mã QR. 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
