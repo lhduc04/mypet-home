@@ -1291,7 +1291,7 @@ if ($('[data-profile="detail"]')) {
     $('#petcard-back').setAttribute('aria-hidden', String(!back));
     const btn = $('#petcard-flip');
     btn.setAttribute('aria-pressed', String(back));
-    btn.textContent = back ? 'Xem mặt trước' : 'Xem mặt sau (mã QR)';
+    btn.textContent = back ? 'Mặt trước' : 'Mặt sau';
   }
   function openCard() {
     if (!pet.petId) return;
