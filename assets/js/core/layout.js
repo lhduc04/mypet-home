@@ -33,13 +33,129 @@ const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
 
 let toastTimer;
-function showToast(message) {
+// showToast(msg, { undo }): có undo → thêm nút "Hoàn tác" (bấm hoặc Ctrl/⌘ + Z), toast ở lâu hơn và dừng đếm khi rê chuột / đặt con trỏ vào.
+// Dùng cho xóa đồ người dùng tự ghi: xóa ngay, không hỏi lại; undo() tự ghi lại và báo kết quả.
+function showToast(message, { undo } = {}) {
   const toast = $('#toast');
-  toast.textContent = message;
+  const ms = undo ? 7000 : 3200;
+  const hide = () => { toast.hidden = true; toast.replaceChildren(); };
+  const arm = () => { clearTimeout(toastTimer); toastTimer = setTimeout(hide, ms); };
+  toast.replaceChildren(message);
+  if (undo) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'toast__undo';
+    b.textContent = 'Hoàn tác';
+    b.setAttribute('aria-keyshortcuts', 'Control+Z');
+    b.addEventListener('click', () => { clearTimeout(toastTimer); hide(); undo(); }, { once: true });
+    toast.append(' ', b);
+  }
+  toast.onmouseenter = toast.onfocusin = () => clearTimeout(toastTimer);
+  toast.onmouseleave = toast.onfocusout = arm;
   toast.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+  arm();
 }
+// Form nhiều bước (báo mất, báo nhặt được, thêm thú cưng, chuyển chủ, đặt lịch, nộp đơn / đăng tin nhận nuôi):
+// hiện bước i, tô thanh bước (is-done + aria-current="step"), ẩn / hiện nút Quay lại · Tiếp · Gửi.
+// Phần riêng của từng form (đặt con trỏ, tóm tắt, nút Bỏ qua, kiểm tra ô) để trang tự làm sau khi gọi.
+function paintSteps(i, { steps, stepper, back, next, submit }) {
+  const last = i === steps.length - 1;
+  steps.forEach((s, n) => { s.hidden = n !== i; });
+  $$(`${stepper} li`).forEach((li, n) => {
+    li.classList.toggle('is-done', n < i);
+    if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+  $(back).hidden = i === 0;
+  $(next).hidden = last;
+  $(submit).hidden = !last;
+}
+
+// Nút trong ô "chưa có gì" bấm hộ nút chính của trang: <button data-proxy="#hb-add"> → cùng luồng với nút "+ Thêm bản ghi".
+// Bộ chọn chỉ lấy từ markup của chính trang (không từ dữ liệu người dùng).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-proxy]');
+  if (b) document.querySelector(b.dataset.proxy)?.click();
+});
+document.addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+  const b = document.querySelector('#toast:not([hidden]) .toast__undo');
+  const t = e.target;
+  if (!b || t.closest?.('input, textarea, select, [contenteditable="true"]') || document.querySelector('dialog[open]')) return;
+  e.preventDefault();
+  b.click();
+});
+
+// Hộp xác nhận cùng kiểu trang, thay window.confirm (dùng cho việc ảnh hưởng người khác: rút đơn, gỡ tin, xóa thành viên…).
+// Trả Promise<boolean>: true = bấm nút đồng ý; Hủy / Esc / bấm ra ngoài = false. Chữ ghi bằng textContent (\n = xuống dòng).
+// Nút đang chọn sẵn là Hủy để lỡ bấm Enter không làm việc nguy hiểm. Xóa đồ tự ghi thì dùng showToast(…, { undo }) thay vì hỏi.
+function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = false } = {}) {
+  let dlg = document.getElementById('ask-dlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'ask-dlg';
+    dlg.className = 'ask-dlg';
+    dlg.setAttribute('aria-describedby', 'ask-msg');
+    dlg.innerHTML = '<p class="ask-dlg__msg" id="ask-msg"></p><div class="ask-dlg__acts"><button type="button" class="btn btn--outline btn--sm" data-ask="no"></button><button type="button" class="btn btn--sm" data-ask="yes"></button></div>';
+    document.body.append(dlg);
+  }
+  if (!dlg.showModal) return Promise.resolve(window.confirm(message));
+  const yes = dlg.querySelector('[data-ask="yes"]');
+  const no = dlg.querySelector('[data-ask="no"]');
+  dlg.querySelector('#ask-msg').textContent = message;
+  yes.textContent = ok;
+  no.textContent = cancel;
+  yes.className = `btn btn--sm ${danger ? 'btn--danger' : 'btn--primary'}`;
+  return new Promise((resolve) => {
+    const done = (v) => {
+      dlg.removeEventListener('click', onClick);
+      dlg.removeEventListener('close', onClose);
+      if (dlg.open) dlg.close();
+      resolve(v);
+    };
+    const onClick = (e) => {
+      const b = e.target.closest('[data-ask]');
+      if (b) { done(b.dataset.ask === 'yes'); return; }
+      if (e.target !== dlg) return;
+      const r = dlg.getBoundingClientRect();   // bấm vào lề trong hộp cũng có target = dialog → chỉ tính khi nằm ngoài khung
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) done(false);
+    };
+    const onClose = () => done(false);   // Esc
+    dlg.addEventListener('click', onClick);
+    dlg.addEventListener('close', onClose);
+    dlg.showModal();
+    no.focus();
+  });
+}
+
+// Chia sẻ link trang đang xem: copyLink() sao chép; shareLink() mở bảng chia sẻ của máy (điện thoại), máy không có thì sao chép.
+// Nút data-share="native" chỉ nên hiện khi canNativeShare (gọi trước khi vẽ).
+const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+function copyLink(url = location.href, okMsg = 'Đã sao chép link.') {
+  return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(() => showToast(okMsg))
+    .catch(() => showToast('Không sao chép được, hãy copy link trên thanh địa chỉ.'));
+}
+function shareLink({ title = document.title, text = '', url = location.href } = {}) {
+  if (!canNativeShare) return copyLink(url);
+  return navigator.share({ title, text, url }).catch((e) => { if (e && e.name !== 'AbortError') copyLink(url); });
+}
+
+// Phím tắt (khi không gõ trong ô nhập và không có hộp thoại đang mở):
+//   "/" → ô tìm của trang (data-shortcut="search" đang hiện), không có thì ô tìm trên header
+//   "N" → nút data-shortcut="new" đang hiện (VD "+ Thêm khoản chi"). Ô / nút nên ghi aria-keyshortcuts để trình đọc màn hình biết.
+const isShown = (el) => !!(el && el.getClientRects().length);
+document.addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === '/') {
+    const box = [...document.querySelectorAll('[data-shortcut="search"]')].find(isShown) || document.getElementById('search-input');
+    if (isShown(box)) { e.preventDefault(); box.focus(); if (box.select) box.select(); }
+  } else if (e.key === 'n' || e.key === 'N') {
+    const b = [...document.querySelectorAll('[data-shortcut="new"]')].find(isShown);
+    if (b && !b.disabled) { e.preventDefault(); b.click(); }
+  }
+});
 
 // Thanh lối tắt có mũi tên mở rộng (trang loài ở Kiến thức, Petshop). CSS: .quick--expand trong style.css.
 // Hàng đầu hiện sẵn `shown` mục; mũi tên tròn nhỏ ở giữa mép dưới → kéo ra (có hiệu ứng) các mục còn lại.

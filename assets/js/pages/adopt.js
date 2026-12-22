@@ -91,7 +91,7 @@ function qSetup(form, prefix) {
 
 /* ---------- 2. DANH SÁCH (adopt.html) ----------
    Mặc định chỉ hiện bé "Sẵn sàng tìm chủ"; tick ô "Hiện cả…" để xem bé đang điều trị / đã có chủ.
-   Loài + khu vực ghi lên link (?loai=meo&khu-vuc=Hà Nội) để gửi link cho người khác vẫn giữ bộ lọc. */
+   Mọi bộ lọc ghi lên link (?loai=meo&khu-vuc=Hà Nội&tuoi=non&tat-ca=1…) để gửi link cho người khác vẫn giữ bộ lọc. */
 if (ADOPT_PAGE === 'list') {
   const panel = $('#f-panel');
   const areaSel = $('#f-area');
@@ -99,6 +99,15 @@ if (ADOPT_PAGE === 'list') {
   if (['cho', 'meo', 'khac'].includes(AQS.get('loai'))) state.species = AQS.get('loai');
   if ([...areaSel.options].some((o) => o.value && o.value === AQS.get('khu-vuc'))) state.area = AQS.get('khu-vuc');
   areaSel.value = state.area;
+  // Các ô trong "Bộ lọc" cũng ghi lên link (?tuoi=non,lon&suc-khoe=vaccinated…); chỉ nhận giá trị khớp 1 ô có sẵn.
+  const PANEL_QS = { age: 'tuoi', sex: 'gioi', health: 'suc-khoe', fit: 'hop', fee: 'phi' };
+  Object.entries(PANEL_QS).forEach(([name, key]) => {
+    const want = (AQS.get(key) || '').split(',');
+    $$(`input[name="${name}"]`, panel).forEach((i) => { i.checked = want.includes(i.value); });
+  });
+  state.allStatus = AQS.get('tat-ca') === '1';
+  $('#f-all-status').checked = state.allStatus;
+  if ($$('input:checked', panel).length) { panel.hidden = false; $('#f-more').setAttribute('aria-expanded', 'true'); }
 
   const checked = (name) => $$(`input[name="${name}"]:checked`, panel).map((i) => i.value);
   const ageGroup = (months) => (months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
@@ -133,6 +142,8 @@ if (ADOPT_PAGE === 'list') {
     const qs = new URLSearchParams();
     if (state.species !== 'all') qs.set('loai', state.species);
     if (state.area) qs.set('khu-vuc', state.area);
+    Object.entries(PANEL_QS).forEach(([name, key]) => { const v = checked(name); if (v.length) qs.set(key, v.join(',')); });
+    if (state.allStatus) qs.set('tat-ca', '1');
     try { history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname); } catch (e) { /* file:// có thể chặn: bỏ qua */ }
   }
 
@@ -335,9 +346,11 @@ if (ADOPT_PAGE === 'detail') {
     // BACKEND: DELETE /api/adoptions/{id}
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-unpost]')) return;
-      if (!confirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`)) return;
-      AdoptPosts.remove(p.id);
-      location.href = 'adopt.html?go-tin=1';
+      askConfirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`, { ok: 'Gỡ tin', danger: true }).then((ok) => {
+        if (!ok) return;
+        AdoptPosts.remove(p.id);
+        location.href = 'adopt.html?go-tin=1';
+      });
     });
   }
 }
@@ -445,14 +458,7 @@ function setupApply(p) {
   /* 4d. Chuyển bước */
   function showStep(i, focus = true) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#ap-stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#ap-back').hidden = i === 0;
-    $('#ap-next').hidden = i === steps.length - 1;
-    $('#ap-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#ap-stepper', back: '#ap-back', next: '#ap-next', submit: '#ap-submit' });
     if (i === steps.length - 1) paintSummary();
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
@@ -640,14 +646,7 @@ function setupPost() {
   const Q = qSetup(form, 'po');
   function showStep(i, focus = true) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#po-stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#po-back').hidden = i === 0;
-    $('#po-next').hidden = i === steps.length - 1;
-    $('#po-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#po-stepper', back: '#po-back', next: '#po-next', submit: '#po-submit' });
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
       legend.tabIndex = -1;

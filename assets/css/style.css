@@ -224,6 +224,10 @@ p { margin: 0; }
 [hidden] { display: none !important; }
 /* Ảnh bé (petPic ở layout.js): ảnh lấp kín khung tròn / vuông của từng trang */
 .pet-pic.has-photo { overflow: hidden; padding: 0; }
+.ask-dlg { width: min(420px, calc(100% - 32px)); padding: 22px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(14, 46, 92, .25); }
+.ask-dlg::backdrop { background: rgba(14, 30, 60, .45); }
+.ask-dlg__msg { white-space: pre-line; font-size: calc(15px * var(--fs)); line-height: 1.5; color: var(--navy); }
+.ask-dlg__acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
 .pet-pic > img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 
@@ -647,6 +651,12 @@ button.quick__item { width: 100%; border: 0; background: none; text-align: left;
 .result-note { font-size: calc(14px * var(--fs)); color: var(--muted); margin-bottom: 12px; min-height: 21px; }
 .empty-state { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .empty-state strong { color: var(--navy); font-size: calc(17px * var(--fs)); }
+/* Hình minh họa chung cho mọi ô "chưa có gì": vòng tròn nền nhạt + dấu chân (mask → ăn theo màu chủ đạo, chế độ tối) */
+.empty-state { position: relative; }
+.empty-state::before { content: ''; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--mint); }
+.empty-state::after { content: ''; position: absolute; top: 49px; left: 50%; width: 30px; height: 30px; transform: translateX(-50%); background: var(--green-dark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='7' cy='12' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='19.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='25' cy='12' rx='3' ry='4'/%3E%3Cpath d='M16 14c-4.5 0-9 5.5-9 10 0 3 2.5 4.5 5 4 1.5-.3 2.6-1 4-1s2.5.7 4 1c2.5.5 5-1 5-4 0-4.5-4.5-10-9-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='7' cy='12' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='19.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='25' cy='12' rx='3' ry='4'/%3E%3Cpath d='M16 14c-4.5 0-9 5.5-9 10 0 3 2.5 4.5 5 4 1.5-.3 2.6-1 4-1s2.5.7 4 1c2.5.5 5-1 5-4 0-4.5-4.5-10-9-10z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 /* Bộ lọc */
 .filter-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
@@ -743,6 +753,8 @@ legend.filter-group__title { margin-bottom: 8px; }
   max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px;
   background: var(--navy-bg); color: var(--white); font-size: calc(14px * var(--fs)); box-shadow: var(--shadow-lg);
 }
+.toast__undo { margin-left: 10px; padding: 4px 10px; border: 1px solid currentColor; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.toast__undo:hover { background: rgba(255, 255, 255, .14); }
 
 /* ---------- 8. RESPONSIVE ---------- */
 @media (max-width: 1100px) {

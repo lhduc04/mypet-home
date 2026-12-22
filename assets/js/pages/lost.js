@@ -13,8 +13,21 @@ const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOStrin
 /* ---------- 2. TRANG DANH SÁCH (3 tab: Thất lạc · Thả rông · Tin của tôi) ---------- */
 if ($('#lost-page')) {
   const TABS = ['that-lac', 'tha-rong', 'cua-toi'];
-  const qsTab = new URLSearchParams(location.search).get('tab');
-  const state = { tab: TABS.includes(qsTab) ? qsTab : 'that-lac', species: 'all', view: 'list' };
+  // Tab, loài và kiểu xem bản đồ ghi lên link (?tab=tha-rong&loai=meo&xem=ban-do) để chia sẻ / quay lại vẫn giữ nguyên.
+  const qs = new URLSearchParams(location.search);
+  const state = {
+    tab: TABS.includes(qs.get('tab')) ? qs.get('tab') : 'that-lac',
+    species: ['cho', 'meo', 'khac'].includes(qs.get('loai')) ? qs.get('loai') : 'all',
+    view: qs.get('xem') === 'ban-do' ? 'map' : 'list',
+  };
+  function syncUrl() {
+    const url = new URL(location.href);
+    const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
+    set('tab', state.tab === 'that-lac' ? '' : state.tab);
+    set('loai', state.species === 'all' ? '' : state.species);
+    set('xem', state.view === 'map' ? 'ban-do' : '');
+    try { history.replaceState(null, '', url); } catch (e) { /* file:// có thể chặn: bỏ qua */ }
+  }
   const STRAY_ORDER = { 'cho-nhan': 0, 'da-nhan': 1, 'het-han': 2 };
 
   function counts() {
@@ -44,11 +57,12 @@ if ($('#lost-page')) {
     if (mine) { paintMine(); return; }
 
     const bySpecies = (x) => state.species === 'all' || x.species === state.species;
+    const allSpeciesBtn = state.species === 'all' ? '' : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>';
     if (state.tab === 'tha-rong') {
       const list = STRAY_NOTICES.filter(bySpecies)
         .sort((a, b) => STRAY_ORDER[strayStatus(a)] - STRAY_ORDER[strayStatus(b)] || strayDeadline(a) - strayDeadline(b));
       $('#lost-grid').innerHTML = list.length ? list.map(strayCard).join('')
-        : '<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p></div>';
+        : `<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p>${allSpeciesBtn}</div>`;
       $('#lost-pins').innerHTML = list.map((n) =>
         `<a class="pin pin--stray" href="stray-detail.html?id=${n.id}" style="left:${n.x}%;top:${n.y}%" aria-label="Thông báo thả rông: ${esc(n.title)}">${icon('i-shield', 'icon icon--xs')}</a>`).join('');
       return;
@@ -56,7 +70,7 @@ if ($('#lost-page')) {
     const list = allLostPosts().filter(bySpecies);
     $('#lost-grid').innerHTML = list.length
       ? list.map(lostCard).join('')
-      : '<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p></div>';
+      : `<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${allSpeciesBtn}</div>`;
     // Bản đồ: ghim theo vị trí gần đúng (bản thật dùng Google Maps / Leaflet)
     $('#lost-pins').innerHTML = list.map((p) =>
       `<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(LOST_STATUS[p.status].label)}: ${esc(p.desc)}">${icon('i-paw', 'icon icon--xs')}</a>`).join('');
@@ -73,9 +87,7 @@ if ($('#lost-page')) {
       if (on && focus) t.focus();
     });
     $('#lost-panel').setAttribute('aria-labelledby', `tab-${name}`);
-    const url = new URL(location.href);
-    if (name === 'that-lac') url.searchParams.delete('tab'); else url.searchParams.set('tab', name);
-    history.replaceState(null, '', url);
+    syncUrl();
     paint();
   }
   $('#lost-tabs').addEventListener('click', (e) => { const t = e.target.closest('[role="tab"]'); if (t) selectTab(t.dataset.tab); });
@@ -92,22 +104,36 @@ if ($('#lost-page')) {
     el.focus();
   });
 
-  $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; paint(); });
+  $('#f-species').value = state.species;
+  $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; syncUrl(); paint(); });
+  $('#lost-grid').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-all-species]')) return;
+    state.species = 'all';
+    $('#f-species').value = 'all';
+    syncUrl();
+    paint();
+    $('#f-species').focus();
+  });
   $$('#f-area, #f-radius, #f-time').forEach((s) => s.addEventListener('change', () =>
     showToast('Lọc theo khu vực, bán kính, thời gian cần vị trí thật từ backend.')));
 
   // Kiểu xem: Lưới / Hàng dọc (layoutToggle() trong layout.js lưu + đổi kiểu thẻ) hoặc Bản đồ
   const paintLayout = layoutToggle($('#view-toggle'), $('#lost-grid'), 'that-lac');
-  $('#view-toggle').addEventListener('click', (e) => {
-    const b = e.target.closest('.seg__btn');
-    if (!b) return;
-    state.view = b.dataset.view;
+  function paintView() {
     $('#view-toggle [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
     paintLayout(state.view === 'list');   // đang xem bản đồ → bỏ đánh dấu Lưới / Hàng
     $('#lost-grid').hidden = state.view !== 'list';
     $('#lost-map').hidden = state.view !== 'map';
+  }
+  $('#view-toggle').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg__btn');
+    if (!b) return;
+    state.view = b.dataset.view;
+    paintView();
+    syncUrl();
   });
 
+  if (state.view === 'map') paintView();
   selectTab(state.tab);
 }
 
@@ -128,26 +154,26 @@ if ($('#report-form') && Account.loggedIn()) {
   const steps = $$('.rstep', form);
   let current = 0;
 
-  // Bước 1: chọn bé (từ hồ sơ hoặc nhập mới)
-  $('#pet-choices').addEventListener('change', () => {
-    const v = form.pet.value;
-    $('#new-pet').hidden = v === 'milo';
-    $('#traits').innerHTML = v === 'milo'
-      ? MY_PETS[0].traits.map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + '<span class="muted">Lấy từ hồ sơ của Milo</span>'
+  // Bước 1: chọn bé – các bé trong tài khoản (ACCOUNT_PETS, có ảnh + đặc điểm từ hồ sơ) hoặc nhập mới.
+  // Link "Báo mất" ở trang Hồ sơ gửi kèm ?pet=<id> → chọn sẵn bé đó.
+  const ownPet = () => accountPet(form.pet.value);
+  const traitsOf = (p) => [p.speciesLabel, p.breed, p.color, p.weight, p.marks, 'Có PetID'].filter(Boolean);
+  $('#pet-choices').insertAdjacentHTML('afterbegin', ACCOUNT_PETS.map((p) => `
+    <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph')}<span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)} · ${esc(p.age)}</em></span></label>`).join(''));
+  const askedPet = new URLSearchParams(location.search).get('pet');
+  form.pet.value = accountPet(askedPet) ? askedPet : (ACCOUNT_PETS[0] ? ACCOUNT_PETS[0].id : 'none');
+  function paintPetChoice() {
+    const p = ownPet();
+    $('#new-pet').hidden = !!p;
+    $('#traits').innerHTML = p
+      ? traitsOf(p).map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + `<span class="muted">Lấy từ hồ sơ của ${esc(p.name)}</span>`
       : '<span class="muted">Nhập đặc điểm ở ô bên dưới.</span>';
-    preview();
-  });
+  }
+  $('#pet-choices').addEventListener('change', () => { paintPetChoice(); preview(); });
 
   function showStep(i) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#btn-back').hidden = i === 0;
-    $('#btn-next').hidden = i === steps.length - 1;
-    $('#btn-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
     const firstField = $('input, select, textarea', steps[i]);
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
     if (firstField) firstField.focus({ preventScroll: true });
@@ -185,13 +211,13 @@ if ($('#report-form') && Account.loggedIn()) {
 
   // Bản xem trước tin (cột phải) cập nhật khi gõ
   function preview() {
-    const isMilo = form.pet.value === 'milo';
-    const name = isMilo ? MY_PETS[0].name : (form.petName.value.trim() || 'Chưa nhập tên bé');
+    const own = ownPet();
+    const name = own ? own.name : (form.petName.value.trim() || 'Chưa nhập tên bé');
     $('#pv-name').textContent = name;
     $('#pv-place').textContent = form.place.value.trim() || 'Chưa nhập (bước 2)';
     const date = form.lostDate.value ? form.lostDate.value.split('-').reverse().join('/') : '';   // 2026-12-06 → 06/12/2026
     $('#pv-time').textContent = [form.lostTime.value, date].filter(Boolean).join(', ') || 'Chưa nhập (bước 2)';
-    $('#pv-desc').textContent = form.desc.value.trim() || (isMilo ? MY_PETS[0].traits.join(' · ') : 'Chưa nhập (bước 3)');
+    $('#pv-desc').textContent = form.desc.value.trim() || (own ? traitsOf(own).join(' · ') : 'Chưa nhập (bước 3)');
     const hide = form.hideContact.checked;
     const phone = form.phone.value.trim();
     $('#pv-contact').textContent = hide
@@ -207,19 +233,19 @@ if ($('#report-form') && Account.loggedIn()) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    const isMilo = form.pet.value === 'milo';
-    const pet = MY_PETS[0];
+    const pet = ownPet();
+    const isOwn = !!pet;
     const wear = $$('input[name="wear"]:checked', form).map((c) => c.value);
-    const species = isMilo ? pet.species : ({ 'Chó': 'cho', 'Mèo': 'meo' }[form.species.value] || 'khac');
+    const species = isOwn ? pet.species : ({ 'Chó': 'cho', 'Mèo': 'meo' }[form.species.value] || 'khac');
     const marks = form.desc.value.trim();
     const post = {
       id: LostMine.newId('m'), kind: 'lost', status: 'lost', species,
-      name: isMilo ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
-      desc: isMilo ? `${LOST_SPECIES[species]} ${pet.breed}, ${pet.color.toLowerCase()}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
+      name: isOwn ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
+      desc: isOwn ? `${LOST_SPECIES[species]} ${pet.breed}${pet.color ? `, ${pet.color.toLowerCase()}` : ''}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
       area: form.place.value.trim(), at: lostAt(form.lostDate.value, form.lostTime.value), createdAt: new Date().toISOString(),
-      petid: isMilo || wear.includes('Thẻ PetID'),
-      breed: isMilo ? pet.breed : 'Chưa rõ', color: isMilo ? pet.color : 'Chưa rõ',
-      marks: marks || 'Chủ nuôi chưa nhập thêm', wear: wear.join(', ') || 'Không đeo gì',
+      petid: isOwn || wear.includes('Thẻ PetID'),   // bé trong hồ sơ luôn có PetID
+      breed: isOwn ? pet.breed : 'Chưa rõ', color: isOwn ? (pet.color || 'Chưa rõ') : 'Chưa rõ',
+      marks: marks || (isOwn && pet.marks) || 'Chủ nuôi chưa nhập thêm', wear: wear.join(', ') || 'Không đeo gì',
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],
       x: 20 + Math.round(Math.random() * 60), y: 20 + Math.round(Math.random() * 60), sightings: []
     };
@@ -231,8 +257,7 @@ if ($('#report-form') && Account.loggedIn()) {
     $('#report-done h1').focus();
   });
 
-  $('#traits').innerHTML = MY_PETS[0].traits.map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + '<span class="muted">Lấy từ hồ sơ của Milo</span>';
-  $('#milo-info').textContent = MY_PETS[0].short;
+  paintPetChoice();
   showStep(0);
   preview();
 }
@@ -296,14 +321,15 @@ if ($('#lost-detail')) {
     $('#sight-status').textContent = 'Đã gửi. MyPet sẽ báo cho chủ nuôi (bản thật cần backend).';
   });
 
-  // Chia sẻ
+  // Chia sẻ (copyLink / shareLink ở layout.js). "Chia sẻ…" = bảng chia sẻ của điện thoại, chỉ hiện khi máy hỗ trợ.
+  $('#share [data-share="native"]').hidden = !canNativeShare;
   $('#share').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-share]');
     if (!b) return;
-    if (b.dataset.share === 'copy') {
-      (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
-        .then(() => showToast('Đã sao chép link tin.'))
-        .catch(() => showToast('Không sao chép được, hãy copy link trên thanh địa chỉ.'));
+    if (b.dataset.share === 'native') {
+      shareLink({ title: document.title, text: 'Giúp mình tìm bé đi lạc' });
+    } else if (b.dataset.share === 'copy') {
+      copyLink(location.href, 'Đã sao chép link tin.');
     } else if (b.dataset.share === 'print') {
       window.print();
     } else {
@@ -330,14 +356,7 @@ if ($('#found-form')) {
 
   function showStep(i) {
     current = i;
-    steps.forEach((s, n) => { s.hidden = n !== i; });
-    $$('#stepper li').forEach((li, n) => {
-      li.classList.toggle('is-done', n < i);
-      if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
-    });
-    $('#btn-back').hidden = i === 0;
-    $('#btn-next').hidden = i === steps.length - 1;
-    $('#btn-submit').hidden = i !== steps.length - 1;
+    paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
   }
   function stepValid() {
@@ -422,6 +441,11 @@ if ($('#stray-detail')) {
   const deadline = strayDeadline(n);
   document.title = `${n.title} – Thông báo thả rông – MyPet`;
   $('#s-main').style.background = n.bg;
+  $('#s-share [data-share="native"]').hidden = !canNativeShare;
+  $('#s-share').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-share]');
+    if (b) (b.dataset.share === 'native' ? shareLink({ title: document.title, text: `Thông báo thả rông: ${n.title}` }) : copyLink(location.href, 'Đã sao chép link thông báo.'));
+  });
   $('#s-status').innerHTML = strayBadge(n);
   $('#s-title').textContent = n.title;
   $('#s-unit').textContent = `Đăng bởi ${unit} · ${lostAgo(n.caught)}`;

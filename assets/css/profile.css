@@ -130,6 +130,21 @@
 .pp-list__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .pp-list__head h2 { font-size: calc(17px * var(--fs)); color: var(--navy); }
 .pp-list__head .muted { font-size: calc(13px * var(--fs)); }
+.pp-list__head #pp-count { margin-left: auto; }
+.pp-sort-btn { font-size: calc(13px * var(--fs)); }
+/* Hộp "Sắp xếp thú cưng": ⠿ để kéo (touch-action: none → kéo bằng ngón tay không cuộn trang), ↑ ↓ cho bàn phím */
+.sort-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sort-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sort-item.is-dragging { border-color: var(--green-dark); box-shadow: var(--shadow-lg); }
+.sort-item__grip { padding: 6px 4px; color: var(--muted); font-size: 18px; line-height: 1; cursor: grab; touch-action: none; user-select: none; }
+.sort-item.is-dragging .sort-item__grip { cursor: grabbing; }
+.sort-item__img { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(15px * var(--fs)); font-weight: 800; }
+.sort-item__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sort-item__name strong { color: var(--navy); }
+.sort-item__name span { font-size: calc(13px * var(--fs)); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sort-item__btn { width: 32px; height: 32px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.sort-item__btn:hover:not(:disabled) { border-color: var(--green-dark); color: var(--green-darker); }
+.sort-item__btn:disabled { opacity: .35; cursor: default; }
 /* Danh sách gọn: mỗi bé 1 dòng ~48px. Nhiều bé → cuộn trong khung (~7 dòng), cột trái không dài quá màn hình */
 .pp-pets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
   max-height: 372px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
@@ -142,8 +157,6 @@
 .pp-pet__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
 .pp-pet__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* giống dài: cắt "…" thay vì xuống dòng */
 /* PetID: huy hiệu tròn ✓ (có) / ! (chưa có) */
-.pp-pet__id { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; background: var(--mint); color: var(--ok-darker); }
-.pp-pet__id.is-none { background: var(--orange-bg); color: var(--orange-text); }
 .pp-find input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: calc(13.5px * var(--fs)); }
 .pp-find p { margin: 8px 2px 0; font-size: calc(13px * var(--fs)); }
 .pp-add { min-height: 44px; padding: 8px 12px; border: 2px dashed var(--disabled); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; text-decoration: none; }
@@ -250,7 +263,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-list { position: static; padding: 10px; flex-direction: row; align-items: center; gap: 8px; }
   .pp-list__head { display: none; }
   .pp-pets { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; max-height: none; overflow-y: hidden; }
-  .pp-pet__id, .pp-find { display: none; }   /* hàng chip vuốt ngang: không huy hiệu, không ô tìm */
+  .pp-find { display: none; }   /* hàng chip vuốt ngang: không ô tìm */
   .pp-pets::-webkit-scrollbar { display: none; }
   .pp-pets li { flex: none; }
   .pp-pet { padding: 6px 14px 6px 6px; border-radius: 999px; gap: 8px; }
@@ -398,7 +411,8 @@ html[data-theme="dark"] {
 .petcard__scan strong { font-size: calc(16px * var(--fs)); color: #0E2E5C; }
 .petcard__scan .petcard__label { margin-top: 6px; color: #5E6B7E; opacity: 1; }
 .petcard__scan code { color: #0E2E5C; }
-.petcard-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.petcard-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }   /* 3 nút gọn 1 hàng */
+.petcard-actions .btn { min-height: 36px; padding: 6px 8px; justify-content: center; white-space: nowrap; font-size: calc(13.5px * var(--fs)); }
 
 @media (max-width: 1100px) {
   .pp-grid--wide-left { grid-template-columns: minmax(0, 1fr); }
@@ -479,6 +493,10 @@ html[data-theme="dark"] {
 .ex-meter strong { color: var(--navy); font-variant-numeric: tabular-nums; text-align: right; }
 
 .ex-list { padding: 18px; margin-bottom: 16px; }
+.ex-list__tools { display: inline-flex; align-items: center; gap: 12px; }
+.ex-list__tools .btn-link { font-size: calc(13px * var(--fs)); }
+.ex-find { display: block; margin-top: 10px; }
+.ex-find input { width: 100%; height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: calc(14px * var(--fs)); }
 .ex-rows { list-style: none; margin: 8px 0 0; padding: 0; border-top: 1px solid var(--line); }
 .ex-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
 .ex-row__date { flex: none; min-width: 46px; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -550,6 +568,7 @@ html[data-theme="dark"] {
 .cal-day.is-today .cal-day__n::after { content: "Hôm nay"; padding: 1px 6px; border-radius: 999px; background: var(--btn); color: var(--white); font-size: calc(10px * var(--fs)); font-weight: 800; }
 .cal-day__chips { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .cal-chip { display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 6px 2px 3px; border-radius: 6px; background: var(--k-bg); color: var(--k-fg); font-size: calc(11.5px * var(--fs)); font-weight: 700; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-remind { align-self: flex-start; margin: 4px 0 6px; }
 .cal-chip__pet { flex: none; width: 15px; height: 15px; border-radius: 50%; display: inline-grid; place-items: center; font-style: normal; font-size: calc(9px * var(--fs)); font-weight: 800; color: #6B5A2E; }
 .cal-chip--late { box-shadow: inset 3px 0 0 var(--orange-text); padding-left: 6px; }
 .cal-chip--done, .cal-chip--info { background: var(--surface-2); color: var(--text-2); font-weight: 600; }
@@ -696,3 +715,9 @@ html[data-theme="dark"] {
   .gd-print .gd-btns { display: none; }
   .gd-item { break-inside: avoid; }
 }
+
+/* Tạo hồ sơ thú cưng: khối PetID ở bước cuối (luôn cấp mã) + mã vừa cấp ở màn hình hoàn tất */
+.petid-box { padding-top: 14px; border-top: 1px solid var(--line); }
+.petid-box__title { margin: 0; font-size: calc(16px * var(--fs)); color: var(--navy); }
+.done-id { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px; color: var(--muted); }
+.done-id code { overflow-wrap: anywhere; color: var(--navy); font-weight: 700; }

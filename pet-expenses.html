@@ -28,7 +28,7 @@
       <h1 class="page-title">Chi phí nuôi thú cưng</h1>
       <p class="muted">Ghi lại các khoản chi để biết mỗi tháng tốn bao nhiêu, cho bé nào và vào việc gì.</p>
     </div>
-    <button type="button" class="btn btn--primary" id="ex-add">+ Thêm khoản chi</button>
+    <button type="button" class="btn btn--primary" id="ex-add" data-shortcut="new" aria-keyshortcuts="N" title="Phím tắt: N">+ Thêm khoản chi</button>
   </div>
 
   <div class="panel ex-bar">
@@ -64,7 +64,8 @@
   </div>
 
   <section class="panel ex-list" aria-labelledby="h-ex-list">
-    <div class="ex-card__head"><h2 class="ex-card__h" id="h-ex-list">Các khoản chi</h2><span class="muted pp-small" id="ex-count"></span></div>
+    <div class="ex-card__head"><h2 class="ex-card__h" id="h-ex-list">Các khoản chi</h2><span class="ex-list__tools"><span class="muted pp-small" id="ex-count"></span><button type="button" class="btn-link" id="ex-csv">Xuất CSV</button></span></div>
+    <label class="ex-find"><span class="visually-hidden">Tìm khoản chi</span><input type="search" id="ex-q" placeholder="Tìm theo nội dung, ghi chú, hạng mục… (phím /)" autocomplete="off" data-shortcut="search" aria-keyshortcuts="/"></label>
     <div id="ex-items"></div>
     <nav class="ex-pager" id="ex-pager" aria-label="Trang danh sách khoản chi" hidden></nav>
   </section>
@@ -85,6 +86,7 @@
     </div>
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--sm btn--soft-orange pp-foot-left" id="ex-delete" hidden>Xóa khoản chi</button>
+      <button type="button" class="btn btn--outline btn--sm" id="ex-repeat" hidden title="Tạo khoản mới giống khoản này, ngày hôm nay">Ghi lại hôm nay</button>
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
       <button type="submit" class="btn btn--primary btn--sm" id="ex-submit">Lưu khoản chi</button>
     </div>

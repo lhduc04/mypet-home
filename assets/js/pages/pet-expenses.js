@@ -154,15 +154,22 @@ if ($('[data-profile="expenses"]')) {
     return set.flatMap((i, k) => (k && i - set[k - 1] > 1 ? ['…', i] : [i]));
   }
   function paintList(period) {
-    const list = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
-    const key = `${state.pet}|${state.all ? 'all' : state.month}`;
+    const q = $('#ex-q').value.trim().toLowerCase();
+    const all = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
+    // Ô tìm: nội dung, ghi chú, hạng mục, tên bé (không phân biệt hoa / thường)
+    const list = q ? all.filter((x) => [x.title, x.note, expenseCat(x.cat).label, petName(x.pet)].join(' ').toLowerCase().includes(q)) : all;
+    const key = `${state.pet}|${state.all ? 'all' : state.month}|${q}`;
     if (key !== pageKey) { pageKey = key; page = 0; }
     const pages = Math.max(1, Math.ceil(list.length / EX_PAGE));
     page = Math.min(page, pages - 1);
-    $('#ex-count').textContent = `${list.length} khoản`;
+    $('#ex-count').textContent = q ? `${list.length} / ${all.length} khoản` : `${list.length} khoản`;
     $('#ex-pager').hidden = pages < 2;
+    if (q && !list.length) {
+      $('#ex-items').innerHTML = `<p class="pp-empty">Không có khoản nào khớp "${esc(q)}". <button type="button" class="btn-link" data-ex-clear-q>Xóa ô tìm</button></p>`;
+      return;
+    }
     if (!list.length) {
-      $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. Bấm <strong>+ Thêm khoản chi</strong> để ghi lại.</p>`;
+      $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. <button type="button" class="btn-link" data-proxy="#ex-add">+ Thêm khoản chi</button></p>`;
       return;
     }
     const shown = list.slice(page * EX_PAGE, (page + 1) * EX_PAGE);
@@ -188,6 +195,35 @@ if ($('[data-profile="expenses"]')) {
         : `<button type="button" class="ex-pager__btn" data-page="${i}" aria-label="Trang ${i + 1}"${i === page ? ' aria-current="page"' : ''}>${i + 1}</button>`)).join('')}
       <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
   }
+  $('#ex-q').addEventListener('input', () => paintList(ofPeriod(ofPet(data.all))));
+  $('#ex-items').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-ex-clear-q]')) return;
+    $('#ex-q').value = '';
+    paintList(ofPeriod(ofPet(data.all)));
+    $('#ex-q').focus();
+  });
+
+  // Xuất CSV: đúng các khoản đang xem (tháng / toàn bộ, bé, ô tìm), mới nhất trước. Có BOM để Excel đọc đúng tiếng Việt.
+  // Ô bắt đầu bằng = + - @ được thêm dấu ' để Excel không chạy như công thức.
+  const csvCell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  $('#ex-csv').addEventListener('click', () => {
+    const q = $('#ex-q').value.trim().toLowerCase();
+    const rows = ofPeriod(ofPet(data.all)).slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount)
+      .filter((x) => !q || [x.title, x.note, expenseCat(x.cat).label, petName(x.pet)].join(' ').toLowerCase().includes(q));
+    if (!rows.length) { showToast('Không có khoản chi nào để xuất.'); return; }
+    const lines = [['Ngày', 'Nội dung', 'Hạng mục', 'Bé', 'Số tiền (đ)', 'Ghi chú']]
+      .concat(rows.map((x) => [careDate(x.date), x.title, expenseCat(x.cat).label, petName(x.pet), x.amount, x.note || '']));
+    const csv = '\ufeff' + lines.map((r) => r.map(csvCell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `chi-phi-${state.all ? 'toan-bo' : state.month}${state.pet === 'all' ? '' : `-${state.pet}`}.csv`;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Đã xuất ${rows.length} khoản chi.`);
+  });
   $('#ex-pager').addEventListener('click', (e) => {
     const b = e.target.closest('[data-page]');
     if (!b || b.disabled) return;
@@ -237,6 +273,7 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-form').reset();
     $('#ex-dlg-title').textContent = item ? 'Sửa khoản chi' : 'Thêm khoản chi';
     $('#ex-delete').hidden = !item;
+    $('#ex-repeat').hidden = !item;
     F.amount.value = item ? item.amount.toLocaleString('vi-VN') : '';
     F.title.value = item ? item.title : '';
     F.cat.value = item ? item.cat : EXPENSE_CATS[0].id;
@@ -248,14 +285,25 @@ if ($('[data-profile="expenses"]')) {
     dlg.showModal();
     F.amount.focus();
   }
-  function persist(own, hidden, msg) {
+  function persist(own, hidden, msg, toastOpts) {
     if (!saveExpenses(own, hidden)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return false; }
     dlg.close();
     update();
-    showToast(msg);
+    showToast(msg, toastOpts);
     return true;
   }
   $('#ex-add').addEventListener('click', () => openForm());
+  // Khoản chi định kỳ (hạt, cát, thuốc…): "Ghi lại hôm nay" biến hộp sửa thành hộp thêm mới, giữ số tiền / nội dung / hạng mục / bé
+  $('#ex-repeat').addEventListener('click', () => {
+    editing = null;
+    $('#ex-dlg-title').textContent = 'Thêm khoản chi';
+    $('#ex-delete').hidden = true;
+    $('#ex-repeat').hidden = true;
+    F.date.value = careDay();
+    setErr('date', '');
+    F.amount.focus();
+    F.amount.select();
+  });
   $('#ex-items').addEventListener('click', (e) => {
     const b = e.target.closest('[data-edit]');
     if (b) openForm(data.all.find((x) => x.id === b.dataset.edit) || null);
@@ -280,11 +328,23 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-add').focus();
   });
   $('#ex-delete').addEventListener('click', () => {
-    if (!editing || !confirm(`Xóa khoản "${editing.title}" (${vnd(editing.amount)})?`)) return;
+    if (!editing) return;
+    const gone = editing;
+    const at = data.own.findIndex((x) => x.id === gone.id);
+    const raw = data.own[at];   // bản lưu gốc (data sẽ được đọc lại sau khi xóa)
     const hidden = new Set(data.hidden);
-    const own = data.own.filter((x) => x.id !== editing.id);
-    if (editing.sample) hidden.add(editing.id);
-    if (persist(own, hidden, 'Đã xóa khoản chi.')) $('#ex-add').focus();
+    const own = data.own.filter((x) => x.id !== gone.id);
+    if (gone.sample) hidden.add(gone.id);
+    // Xóa ngay, không hỏi lại; Hoàn tác đọc lại dữ liệu mới nhất rồi trả khoản về đúng chỗ (không ghi đè khoản thêm sau đó).
+    const undo = () => {
+      const now = readExpenses();
+      const back = new Set(now.hidden);
+      const mine = now.own.slice();
+      if (gone.sample) back.delete(gone.id);
+      else if (raw && !mine.some((x) => x.id === gone.id)) mine.splice(Math.min(at, mine.length), 0, raw);
+      if (persist(mine, back, `Đã khôi phục "${gone.title}".`)) $('#ex-add').focus();
+    };
+    if (persist(own, hidden, `Đã xóa "${gone.title}" (${vnd(gone.amount)}).`, { undo })) $('#ex-add').focus();
   });
 
   update();

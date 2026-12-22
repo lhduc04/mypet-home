@@ -25,10 +25,10 @@
 
   <div class="pp">
     <aside class="panel pp-list" aria-labelledby="h-pp-list">
-      <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span></div>
+      <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span><button type="button" class="btn-link pp-sort-btn" id="pp-sort" data-sort-open hidden>Sắp xếp</button></div>
       <!-- Ô tìm bé: profile.js chỉ hiện khi có từ 6 bé (PP_FIND_MIN) -->
       <div class="pp-find" id="pp-find-wrap" hidden>
-        <input type="search" id="pp-find" placeholder="Tìm bé theo tên, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
+        <input type="search" id="pp-find" data-shortcut="search" aria-keyshortcuts="/" placeholder="Tìm bé theo tên, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
         <p class="muted" id="pp-find-none" hidden>Không có bé nào khớp.</p>
       </div>
       <ul class="pp-pets" id="pp-pets"></ul>
@@ -58,7 +58,8 @@
               <button type="button" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
               <a href="pet-transfer.html" id="pp-transfer">Chuyển chủ / tặng</a>
               <a href="adopt-post.html" id="pp-adopt">Đăng tin cho nuôi</a>
-              <a href="lost-report.html" class="is-danger">Báo mất</a>
+              <button type="button" id="pp-sort-item" data-sort-open hidden>Sắp xếp thứ tự các bé</button>
+              <a href="lost-report.html" class="is-danger" id="pp-lost">Báo mất</a>
             </div>
           </div>
         </div>
@@ -189,7 +190,13 @@
     <div class="pp-dialog__head"><h2 id="pp-edit-title">Sửa hồ sơ</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
     <div class="pp-dialog__body">
       <div><label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="name" maxlength="30" autocomplete="off" aria-describedby="pe-err-name"></label><p class="f-err" id="pe-err-name"></p></div>
-      <div><label class="field"><span>Giống <span class="req" aria-hidden="true">*</span></span><input name="breed" maxlength="40" autocomplete="off" aria-describedby="pe-err-breed"></label><p class="f-err" id="pe-err-breed"></p></div>
+      <!-- Ô Giống: bộ chọn giống dùng chung với trang tạo hồ sơ (breedPicker ở profile.js, BREEDS ở breed-data.js) -->
+      <div><div class="field"><label for="pe-breed">Giống <span class="req" aria-hidden="true">*</span></label>
+        <div class="bp">
+          <input name="breed" id="pe-breed" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pe-breed-list" autocomplete="off" aria-describedby="pe-err-breed">
+          <button type="button" class="bp__toggle" tabindex="-1" aria-label="Mở danh sách giống" data-bp-toggle><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <div class="bp__list" id="pe-breed-list" role="listbox" aria-label="Giống" hidden></div>
+        </div></div><p class="f-err" id="pe-err-breed"></p></div>
       <div><label class="field">Giới tính<select name="sex"><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select></label></div>
       <div><label class="field"><span>Ngày sinh <span class="muted">(không bắt buộc)</span></span><input name="birth" type="date" aria-describedby="pe-err-birth"></label><p class="f-err" id="pe-err-birth"></p></div>
       <div><label class="field"><span>Cân nặng (kg) <span class="req" aria-hidden="true">*</span></span><input name="weightKg" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="pe-err-weightKg"></label><p class="f-err" id="pe-err-weightKg"></p></div>
@@ -302,6 +309,22 @@
   </form>
 </dialog>
 
+<!-- Hộp "Sắp xếp thú cưng": kéo ⠿ (chuột / cảm ứng) hoặc bấm ↑ ↓; lưu mypet_pet_order, data.js áp cho mọi trang -->
+<dialog class="pp-dialog pp-dialog--sm" id="pp-sort-dlg" aria-labelledby="pp-sort-title">
+  <form id="pp-sort-form" novalidate>
+    <div class="pp-dialog__head"><h2 id="pp-sort-title">Sắp xếp thú cưng</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
+    <div class="pp-dialog__body">
+      <p class="muted pp-small pp-f--wide" id="pp-sort-hint">Kéo biểu tượng ⠿ hoặc bấm ↑ ↓ để đổi chỗ. Thứ tự này dùng ở mọi trang: lịch, chi phí, tài khoản…</p>
+      <ol class="sort-list pp-f--wide" id="pp-sort-list" aria-describedby="pp-sort-hint"></ol>
+      <p class="visually-hidden" id="pp-sort-live" aria-live="polite"></p>
+    </div>
+    <div class="pp-dialog__foot">
+      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
+      <button type="submit" class="btn btn--primary btn--sm">Lưu thứ tự</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Hộp "Thẻ PetID": mặt trước (thông tin công khai) + mặt sau (mã QR mở petid-lookup.html?code=…) -->
 <dialog class="pp-dialog pp-dialog--card" id="pp-petcard" aria-labelledby="pp-petcard-title">
   <div class="pp-dialog__head"><h2 id="pp-petcard-title">Thẻ PetID</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
@@ -311,11 +334,11 @@
       <div class="petcard__face petcard__back" id="petcard-back"></div>
     </div>
     <div class="petcard-actions">
-      <button type="button" class="btn btn--outline btn--sm" id="petcard-flip" aria-pressed="false">Xem mặt sau (mã QR)</button>
-      <button type="button" class="btn btn--outline btn--sm" id="petcard-png">Tải mã QR (PNG)</button>
-      <button type="button" class="btn btn--outline btn--sm" id="petcard-link">Sao chép link tra cứu</button>
+      <button type="button" class="btn btn--outline btn--sm" id="petcard-flip" aria-pressed="false" title="Lật thẻ">Mặt sau</button>
+      <button type="button" class="btn btn--outline btn--sm" id="petcard-png" title="Tải ảnh mã QR (PNG)" aria-label="Tải ảnh mã QR (PNG)">Tải QR</button>
+      <button type="button" class="btn btn--outline btn--sm" id="petcard-link" title="Sao chép link tra cứu PetID" aria-label="Sao chép link tra cứu PetID">Sao chép link</button>
     </div>
-    <p class="note">Người quét chỉ thấy thông tin công khai bạn cho phép (<a href="account.html">cài đặt trong Tài khoản</a>), không thấy số microchip hay hồ sơ sức khỏe. Cần thẻ đeo cổ in sẵn mã? <a href="petshop.html">Mua thẻ đeo QR PetID</a>.</p>
+    <p class="note">Người quét chỉ thấy thông tin bạn cho phép (<a href="account.html">Tài khoản</a>). <a href="petshop.html">Mua thẻ đeo QR</a></p>
   </div>
 </dialog>
 
@@ -325,6 +348,7 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
 <script src="assets/js/data/pet-care-data.js"></script>
+<script src="assets/js/data/breed-data.js"></script>
 <!-- Tạo mã QR cho Thẻ PetID (chạy trên trình duyệt). Không tải được thì thẻ chỉ hiện mã chữ. -->
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script src="assets/js/pages/profile.js"></script>

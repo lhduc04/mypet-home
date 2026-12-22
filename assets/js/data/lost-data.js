@@ -56,23 +56,6 @@ const LOST_STATUS = {
 };
 const LOST_SPECIES = { cho: 'Chó', meo: 'Mèo', khac: 'Khác' };
 
-// Hồ sơ thú cưng của người dùng (để điền sẵn khi báo mất). Bản thật lấy từ tài khoản.
-const MY_PETS = PetDemoData.all().slice(0, 1).map((pet) => ({
-  id: pet.id,
-  name: pet.name,
-  species: { dog: 'cho', cat: 'meo' }[pet.species] || 'khac',   // mã loài của hồ sơ → mã loài của tin (cho | meo | khac)
-  breed: pet.breed,
-  color: pet.coatColor,
-  info: `${PET_SPECIES_LABELS[pet.species]} · ${pet.breed} · ${petAgeAt(pet.birthDate)} · PetID ${pet.petId}`,
-  short: `${PET_SPECIES_LABELS[pet.species]} · ${pet.breed} · ${petAgeAt(pet.birthDate)}`,
-  traits: [
-    PET_SPECIES_LABELS[pet.species],
-    pet.breed,
-    pet.coatColor,
-    `${String(pet.weightKg).replace('.', ',')} kg`,
-    'Đã gắn thẻ PetID'
-  ]
-}));
 
 /* ---------- 2. THÔNG BÁO THẢ RÔNG ----------
    Thú nuôi bị thả rông nơi công cộng được đơn vị tiếp nhận (UBND phường/xã) bắt giữ, lưu giữ có thời hạn
@@ -282,16 +265,20 @@ function bindMyLost(box, afterChange) {
       showToast('Chúc mừng bé đã về nhà! Tin chuyển sang "Đã đoàn tụ".');
     }
     if (remove) {
-      if (!confirm('Gỡ tin này? Tin sẽ không hiện trên MyPet nữa.')) return;
-      LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: DELETE /api/me/lost-posts/{id}
-      afterChange('#ml-posts');
-      showToast('Đã gỡ tin.');
+      askConfirm('Gỡ tin này? Tin sẽ không hiện trên MyPet nữa.', { ok: 'Gỡ tin', danger: true }).then((ok) => {
+        if (!ok) return;
+        LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: DELETE /api/me/lost-posts/{id}
+        afterChange('#ml-posts');
+        showToast('Đã gỡ tin.');
+      });
     }
     if (withdraw) {
-      if (!confirm('Rút đơn nhận lại này? Đơn vị tiếp nhận sẽ được báo. Bạn vẫn nộp lại được nếu bé chưa hết hạn nhận.')) return;
-      LostMine.updateClaim(withdraw.dataset.mlWithdraw, { status: CLAIM_CLOSED.id, closedReason: 'Bạn đã rút đơn.' });
-      afterChange(`#mlc-${withdraw.dataset.mlWithdraw} a`);
-      showToast('Đã rút đơn.');
+      askConfirm('Rút đơn nhận lại này? Đơn vị tiếp nhận sẽ được báo. Bạn vẫn nộp lại được nếu bé chưa hết hạn nhận.', { ok: 'Rút đơn', danger: true }).then((ok) => {
+        if (!ok) return;
+        LostMine.updateClaim(withdraw.dataset.mlWithdraw, { status: CLAIM_CLOSED.id, closedReason: 'Bạn đã rút đơn.' });
+        afterChange(`#mlc-${withdraw.dataset.mlWithdraw} a`);
+        showToast('Đã rút đơn.');
+      });
     }
     if (next) {   // chỉ có ở bản demo: giả làm đơn vị tiếp nhận chuyển đơn sang bước sau
       const id = next.dataset.mlNext;

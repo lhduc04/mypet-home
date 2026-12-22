@@ -252,7 +252,7 @@ const POSTS = [
    Đăng tin cho nuôi (adopt-post.html), Tài khoản › Thành viên & quyền (account.html?muc=thanh-vien),
    Tra cứu PetID (petid-lookup.html). BACKEND: GET /api/me/pets
    species   'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
-   petId     null = chưa đăng ký PetID. Mã của Milo là MÃ MẪU để thử trang Tra cứu PetID.
+   petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU (trùng pet-data.js) để thử trang Tra cứu PetID.
    birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
    color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID) */
@@ -262,10 +262,10 @@ const ACCOUNT_PETS = [
     bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
   { id: 'mochi', name: 'Mochi', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
     weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '2025-11-28', microchip: '', health: '',
-    bg: '#E6EEF8', petId: null },
+    bg: '#E6EEF8', petId: 'MP-2553A3E542D098B28E4C818FEA25CA21' },
   { id: 'bong', name: 'Bông', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
     weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '2026-04-12', microchip: '', health: '',
-    bg: '#FBE7E1', petId: null }
+    bg: '#FBE7E1', petId: 'MP-675BB5B75047379FF9113E89394F60C1' }
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 
@@ -322,4 +322,19 @@ ACCOUNT_PETS.forEach((p) => {
   try { saved = JSON.parse(localStorage.getItem(PET_EDITS_KEY)); } catch (e) { saved = null; }
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;   // dữ liệu hỏng: bỏ qua, dùng dữ liệu mẫu
   ACCOUNT_PETS.forEach((p) => { if (saved[p.id] && typeof saved[p.id] === 'object') applyPetEdit(p, saved[p.id]); });
+})();
+
+// Thứ tự các bé do chủ nuôi sắp ở trang Hồ sơ thú cưng: mypet_pet_order = ['mochi', 'milo', …].
+// Áp ngay khi nạp → mọi trang (lịch, chi phí, tài khoản, form báo mất…) cùng thứ tự. Bé không có trong danh sách giữ thứ tự gốc, xếp sau.
+// BACKEND: PUT /api/me/pets/order
+const PET_ORDER_KEY = 'mypet_pet_order';
+function applyPetOrder(ids) {
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  const at = (p) => (rank.has(p.id) ? rank.get(p.id) : ids.length);
+  ACCOUNT_PETS.sort((a, b) => at(a) - at(b));   // sort ổn định: bé ngoài danh sách giữ nguyên thứ tự gốc
+}
+(function loadPetOrder() {
+  let ids;
+  try { ids = JSON.parse(localStorage.getItem(PET_ORDER_KEY)); } catch (e) { ids = null; }
+  if (Array.isArray(ids)) applyPetOrder(ids.filter((x) => typeof x === 'string'));
 })();

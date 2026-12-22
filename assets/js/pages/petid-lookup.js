@@ -2,6 +2,7 @@ const lookupForm = document.querySelector('#lookup-form');
 const lookupCode = document.querySelector('#lookup-code');
 const lookupStatus = document.querySelector('#lookup-status');
 const lookupResult = document.querySelector('#lookup-result');
+const chipResult = document.querySelector('#chip-result');
 const lookupButton = document.querySelector('#lookup-button');
 const lookupError = document.querySelector('#lookup-error');
 const cameraButton = document.querySelector('#camera-button');
@@ -29,10 +30,12 @@ function normalizeCode(value) {
     code = url.searchParams.get('code') || decodeURIComponent(parts[parts.length - 1] || '');
   }
   code = code.replace(/\s+/g, '');
-  if (!/^MP-[0-9A-F]{32}$/.test(code) && !/^[0-9]{15}$/.test(code)) {
-    throw new Error('Mã không hợp lệ');
-  }
-  return code;
+  if (/^MP-[0-9A-F]{32}$/.test(code)) return code;
+  // Số microchip hay được in / gõ kèm dấu phân cách (985-141-004…, 985.141…, AVID*012*345*678) → bỏ hết
+  code = code.replace(/[.\-:/*_]/g, '');
+  // 15 số (ISO, phổ biến nhất) · 9 số hoặc 10 ký tự chữ + số (chip đời cũ)
+  if (/^\d{15}$/.test(code) || /^\d{9}$/.test(code) || /^(?=.*\d)[0-9A-Z]{10}$/.test(code)) return code;
+  throw new Error('Mã không hợp lệ');
 }
 
 function scannerOptions() {
@@ -201,6 +204,7 @@ function resetLookup() {
   lookupRequest += 1;
   lookupButton.disabled = false;
   lookupResult.hidden = true;
+  chipResult.hidden = true;
 }
 
 // Vẽ kết quả. Chỉ đọc các ô dạng chữ (ô thiếu / sai kiểu thì bỏ qua), ghi bằng textContent nên không chèn được mã HTML.
@@ -208,7 +212,12 @@ function resetLookup() {
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 function showPet(pet) {
   if (!pet || !txt(pet.name)) throw new Error('Dữ liệu PetID không hợp lệ');
-  document.querySelector('#result-photo').textContent = txt(pet.name)[0];
+  // Ảnh: chỉ nhận ảnh có sẵn hoặc JPEG data URL (petPhotoOk ở data.js), không thì chữ cái đầu
+  const photo = document.querySelector('#result-photo');
+  const pic = typeof petPhotoOk === 'function' && petPhotoOk(pet.photo) ? pet.photo : '';
+  photo.replaceChildren();
+  if (pic) { const img = document.createElement('img'); img.src = pic; img.alt = ''; photo.append(img); } else photo.textContent = Array.from(txt(pet.name))[0];
+  photo.classList.toggle('has-photo', !!pic);
   document.querySelector('#result-name').textContent = pet.name;
   document.querySelector('#result-details').textContent = [pet.species, pet.breed, pet.sex, pet.age].map(txt).filter(Boolean).join(' · ');
   document.querySelector('#result-flags').textContent = [
@@ -240,6 +249,70 @@ function showPet(pet) {
   lookupResult.hidden = false;
 }
 
+// Kết quả microchip không thuộc MyPet. Dữ liệu nơi đăng ký đến từ máy chủ → chỉ ghi bằng textContent; link chỉ nhận https:// hoặc trang nội bộ.
+const safeUrl = (v) => (typeof v === 'string' && (/^https:\/\/[^\s"'<>]+$/.test(v) || /^[a-z0-9-]+\.html$/.test(v)) ? v : '');
+const vnDay = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '');
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+function link(text, url, cls) {
+  const a = el('a', text, cls);
+  a.href = url;
+  if (/^https:/.test(url)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; a.append(el('span', ' ↗')); a.lastChild.setAttribute('aria-hidden', 'true'); a.append(el('span', ' (mở trang mới)', 'visually-hidden')); }
+  return a;
+}
+function showChip(status, chip) {
+  if (!chip || !txt(chip.number)) throw new Error('Dữ liệu microchip không hợp lệ');
+  document.querySelector('#chip-num').textContent = chip.number;
+  document.querySelector('#chip-format').textContent = txt(chip.format);
+  const regs = document.querySelector('#chip-regs');
+  const steps = document.querySelector('#chip-steps');
+  const acts = document.querySelector('#chip-actions');
+  regs.replaceChildren();
+  steps.replaceChildren();
+  acts.replaceChildren();
+  steps.hidden = true;
+  if (status === 'chip-elsewhere') {
+    const list = Array.isArray(chip.registries) ? chip.registries.filter((r) => r && txt(r.name)) : [];
+    const many = list.length > 1;
+    document.querySelector('#chip-head').textContent = many ? `Chip có thể đăng ký ở ${list.length} nơi` : `Chip đăng ký ở ${txt(list[0] && list[0].name) || 'nơi khác'}`;
+    document.querySelector('#chip-text').textContent = many
+      ? (chip.generic ? 'Chip dòng 900 do nhiều hãng phân phối nên có thể nằm ở nhiều hệ thống. ' : '') + 'Hãy tra số chip ở lần lượt các nơi dưới đây; nơi đang giữ hồ sơ sẽ liên hệ chủ nuôi giúp bạn.'
+      : 'Chip này không đăng ký trên MyPet. Hãy báo cho nơi đang giữ hồ sơ: họ sẽ liên hệ chủ nuôi giúp bạn.';
+    list.forEach((r) => {
+      const li = el('li');
+      const head = el('div', '', 'chip-res__reg');
+      head.append(el('strong', txt(r.name)));
+      if (txt(r.region)) head.append(el('span', txt(r.region), 'chip-res__region'));
+      li.append(head);
+      li.append(el('span', vnDay(r.updatedAt) ? `Hồ sơ cập nhật ${vnDay(r.updatedAt)}` : 'Chưa rõ lần cập nhật', 'chip-res__date'));
+      const go = el('div', '', 'chip-res__links');
+      if (safeUrl(r.url)) go.append(link('Tra số chip', safeUrl(r.url)));
+      if (safeUrl(r.foundUrl)) go.append(link('Báo tìm thấy', safeUrl(r.foundUrl)));
+      if (go.childNodes.length) li.append(go);
+      regs.append(li);
+    });
+  } else {
+    const maker = chip.manufacturer && txt(chip.manufacturer.name);
+    document.querySelector('#chip-head').textContent = 'Chip chưa được đăng ký';
+    document.querySelector('#chip-text').textContent = maker
+      ? `Chưa có hệ thống nào giữ hồ sơ của chip này. Chip do hãng ${maker} sản xuất: hãng có thể tra ngược nơi đã bán chip để tìm chủ nuôi.`
+      : 'Chưa có hệ thống nào giữ hồ sơ của chip này.';
+    if (maker) {
+      ['Liên hệ hãng ' + maker + ' qua trang web chính thức, gửi số chip ở trên.', 'Hãng cho biết phòng khám / cửa hàng đã mua lô chip này.', 'Nơi đó tra sổ khách để tìm người đã gắn chip cho bé.']
+        .forEach((t) => steps.append(el('li', t)));
+      steps.hidden = false;
+    }
+    const mUrl = chip.manufacturer && safeUrl(chip.manufacturer.url);
+    if (mUrl) acts.append(link(`Trang của ${maker}`, mUrl, 'btn btn--outline btn--sm'));
+  }
+  acts.append(link('Khai báo tìm thấy trên MyPet', 'found-report.html', 'btn btn--primary btn--sm'));
+  chipResult.hidden = false;
+}
+
 // Bản demo: chưa có máy chủ nên chỉ báo lại. BACKEND: POST /api/petid/{code}/notify → SMS + thông báo cho chủ nuôi.
 document.querySelector('#notify-owner').addEventListener('click', () => {
   showToast('Bản demo: bản thật sẽ gửi SMS và thông báo cho chủ nuôi, kèm số điện thoại / vị trí bạn chọn chia sẻ.');
@@ -265,7 +338,7 @@ lookupForm.addEventListener('submit', async (event) => {
   try {
     code = normalizeCode(lookupCode.value);
   } catch (error) {
-    lookupError.textContent = 'Mã không hợp lệ. Hãy nhập mã PetID hoặc số microchip 15 chữ số.';
+    lookupError.textContent = 'Mã không hợp lệ. Hãy nhập mã PetID, hoặc số microchip 15 số, 9 số hay 10 ký tự.';
     lookupCode.focus();
     return;
   }
@@ -277,11 +350,16 @@ lookupForm.addEventListener('submit', async (event) => {
   try {
     const result = await lookupPetId(code);
     if (request !== lookupRequest) return;
+    const isChip = !code.startsWith('MP-');
     if (result && result.status === 'found') {
       showPet(result.pet);
-      lookupStatus.textContent = 'Đã tìm thấy thông tin công khai.';
+      lookupStatus.textContent = result.via === 'chip' ? 'Chip đăng ký trên MyPet. Đây là thông tin công khai của bé.' : 'Đã tìm thấy thông tin công khai.';
+    } else if (result && (result.status === 'chip-elsewhere' || result.status === 'chip-unregistered')) {
+      showChip(result.status, result.chip);
+      lookupStatus.textContent = result.status === 'chip-elsewhere' ? 'Chip không đăng ký trên MyPet. Xem nơi đang giữ hồ sơ bên dưới.' : 'Chưa nơi nào giữ hồ sơ của chip này.';
     } else if (result && result.status === 'not-found') {
-      lookupStatus.textContent = 'Không tìm thấy mã PetID. Vui lòng kiểm tra và thử lại.';
+      lookupStatus.replaceChildren(isChip ? 'Không tìm thấy chip này trên MyPet và các nơi MyPet kết nối. Bạn có thể thử ' : 'Không tìm thấy mã PetID. Vui lòng kiểm tra và thử lại.');
+      if (isChip && typeof CHIP_LOOKUP_TOOL !== 'undefined') { lookupStatus.append(link(CHIP_LOOKUP_TOOL.name, CHIP_LOOKUP_TOOL.url), '.'); }
     } else if (result && result.status === 'unavailable') {
       lookupStatus.textContent = 'Chưa thể tra cứu vì hệ thống chưa kết nối dữ liệu PetID.';
     } else {
@@ -304,6 +382,25 @@ document.querySelector('#show-example').addEventListener('click', () => {
   const sample = typeof ACCOUNT_PETS !== 'undefined' && ACCOUNT_PETS.find((p) => p.petId);
   if (!sample) return;
   lookupCode.value = sample.petId;
+  scannedLookup = true;
+  lookupForm.requestSubmit();
+});
+
+// Nút thử số microchip mẫu (DEMO_CHIP_TRIES ở data/petid-lookup.js): mỗi nút ra 1 trường hợp kết quả
+const tries = document.querySelector('#chip-tries');
+if (typeof DEMO_CHIP_TRIES !== 'undefined') {
+  tries.append(el('span', 'Thử số chip:'));
+  DEMO_CHIP_TRIES.forEach(([num, label]) => {
+    const b = el('button', label, 'petid-lookup__example');
+    b.type = 'button';
+    b.dataset.chip = num;
+    tries.append(b);
+  });
+}
+tries.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-chip]');
+  if (!b) return;
+  lookupCode.value = b.dataset.chip;
   scannedLookup = true;
   lookupForm.requestSubmit();
 });

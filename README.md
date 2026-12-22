@@ -19,7 +19,7 @@ mypet-home/
 ├── pet-profile.html      Hồ sơ – trang chính: danh sách bé bên trái + hồ sơ bé đang chọn bên phải (?pet=…, 5 tab: Tổng quan · Sổ sức khỏe · Nhật ký · Hồ sơ & giấy tờ · Lịch sử; hộp Sửa hồ sơ, Thêm vào sổ sức khỏe, Nhắc nhở, Nhật ký, Thẻ PetID & mã QR)
 ├── pet-calendar.html     Hồ sơ – Lịch chăm sóc của mọi bé: xem tuần / tháng, lọc theo bé, bấm ngày xem chi tiết (?xem=tuan|thang, ?ngay=yyyy-mm-dd, ?pet=…) của mọi bé: theo tháng / toàn bộ, lọc theo bé, theo hạng mục, 6 tháng gần nhất (?pet=…, ?thang=yyyy-mm | tat-ca, ?them=1)
 ├── my-pets.html          Hồ sơ – trang cũ, chỉ còn tự chuyển sang pet-profile.html (giữ để link cũ không lỗi)
-├── add-pet.html          Hồ sơ – tạo hồ sơ / đăng ký PetID (3 bước: Thông tin → Sức khỏe → PetID; 9 loài gồm cả Hamster, Bọ ú; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
+├── add-pet.html          Hồ sơ – tạo hồ sơ, luôn cấp mã PetID (2 bước: Thông tin → Sức khỏe & PetID; màn hình xong hiện mã vừa cấp; 9 loài gồm cả Hamster, Bọ ú; chủ nuôi lấy từ tài khoản; ô Giống chọn từ danh sách theo loài, gõ không dấu để tìm)
 ├── pet-transfer.html     Hồ sơ – chuyển chủ / tặng bé (3 bước: Chọn bé → Chủ mới → Xem lại & gửi; ?pet=… chọn sẵn bé), cần đăng nhập
 ├── petid-lookup.html     PetID – tra cứu mã (gõ, dán link, quét QR / mã vạch bằng camera hoặc ảnh; ?code=… tra luôn)
 ├── pet-declaration-guide.html  PetID – hướng dẫn khai báo với phường / xã (3 bước + danh sách giấy tờ đánh dấu được, in được)
@@ -184,13 +184,17 @@ mypet-home/
 
 ## Tích hợp tra cứu PetID
 
-Trang tra cứu chưa kết nối backend. Bản demo: `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` tìm mã (không phân biệt hoa / thường) trong 3 bé mẫu `ACCOUNT_PETS` của `data.js`; hiện chỉ Milo có mã (`MP-6FB9E274928FF98F670CFF6AA342BBB8`), nút **"Thử mã mẫu của Milo"** điền sẵn mã đó. phần chủ nuôi lọc theo 3 công tắc "Khi ai đó quét QR PetID" ở trang Tài khoản (mặc định: chỉ tên gọi + khu vực, ẩn SĐT); không bao giờ hiện số microchip. Nút "Báo cho chủ nuôi" chỉ hiện thông báo, chưa gửi gì. `lookupPetId` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã chữ/số với dấu gạch, microchip 15 chữ số và mã EAN/UPC gồm 8, 12 hoặc 13 chữ số; cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
+Trang tra cứu chưa kết nối backend. Bản demo: `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` tìm mã (không phân biệt hoa / thường) trong 3 bé mẫu `ACCOUNT_PETS` của `data.js`; hiện chỉ Milo có mã (`MP-6FB9E274928FF98F670CFF6AA342BBB8`), nút **"Thử mã mẫu của Milo"** điền sẵn mã đó. phần chủ nuôi lọc theo 3 công tắc "Khi ai đó quét QR PetID" ở trang Tài khoản (mặc định: chỉ tên gọi + khu vực, ẩn SĐT); không bao giờ hiện số microchip. Nút "Báo cho chủ nuôi" chỉ hiện thông báo, chưa gửi gì. `lookupPetId` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã `MP-` + 32 ký tự hex và số microchip 15 số (ISO), 9 số hoặc 10 ký tự chữ + số (chip đời cũ); dấu cách, `.`, `-`, `:`, `/`, `*`, `_` trong số chip được bỏ. Cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
+
+**Microchip (chỉ phần giao diện):** việc tìm chip đang nằm ở hệ thống đăng ký nào là của backend; bản demo giả lập bằng `DEMO_CHIPS` và hiện 4 trường hợp, mỗi trường hợp có nút "Thử số chip" ở cuối khung kết quả: chip trên MyPet (`985141004567891`, hiện như tra mã PetID) · chip ở nơi khác (`956000012345678`, tên nơi đăng ký, lần cập nhật, link "Tra số chip" / "Báo tìm thấy") · chip dòng 900 có thể ở nhiều nơi (`900164000123456`, danh sách để tra lần lượt) · chip chưa đăng ký (`977200009876543`, tên hãng + 3 bước tra ngược nơi bán chip). Không tìm thấy → gợi ý công cụ tra chéo của AAHA. Danh bạ `CHIP_REGISTRIES` chỉ ghi trang web chính thức (PetLink, Animal-ID.net, MCHIP), không ghi SĐT / email; các số chip trên là số mẫu, không phải hồ sơ thật ở các hệ thống đó.
 
 Trang tải thư viện `html5-qrcode` phiên bản 2.3.8 từ unpkg; QR, Code 128, EAN và UPC được đọc trên trình duyệt, không gửi ảnh hoặc video lên server. Có thể chọn, dán hoặc kéo thả ảnh JPG, PNG, WebP. Camera cần HTTPS (hoặc localhost), quyền truy cập và thiết bị tương thích; nếu thư viện không tải được hoặc camera không khả dụng, người dùng có thể nhập mã thủ công. Đầu đọc USB HID có thể nhập mã rồi gửi Enter vào ô đang focus. Điện thoại không thể trực tiếp đọc microchip thú cưng 134,2 kHz; trang chưa hỗ trợ Web NFC.
 
 Adapter trả Promise với một trong các kết quả:
 
-- `{ status: 'found', pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, verified?, lost?, sample?, owner?: { name, phone, area } } }`: thông tin công khai; `name` là bắt buộc, `verified` / `lost` / `sample` là boolean nếu biết; ô nào trong `owner` rỗng = chủ nuôi chọn không hiện.
+- `{ status: 'found', via: 'petid' | 'chip', pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, photo?, verified?, lost?, owner?: { name, phone, area } } }`: thông tin công khai; `name` là bắt buộc, `verified` / `lost` là boolean nếu biết; ô nào trong `owner` rỗng = chủ nuôi chọn không hiện.
+- `{ status: 'chip-elsewhere', chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } }`: chip không thuộc MyPet; nhiều phần tử = nhiều nơi có thể giữ hồ sơ. Không kèm thông tin chủ nuôi. `url` / `foundUrl` chỉ nhận `https://`.
+- `{ status: 'chip-unregistered', chip: { number, format, manufacturer: { name, url } } }`: chưa nơi nào giữ hồ sơ, chỉ biết hãng sản xuất.
 - `{ status: 'not-found' }`: backend xác nhận không tìm thấy.
 - `{ status: 'unavailable' }`: dịch vụ chưa được cấu hình hoặc chưa khả dụng.
 - Lỗi kết nối hoặc phản hồi không hợp lệ: throw/reject; giao diện báo lỗi và cho phép thử lại.
@@ -251,6 +255,9 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 | Nội dung mặt trước / mặt sau Thẻ PetID, ảnh QR tải về | `assets/js/pages/profile.js` (mục 4n) | `openCard`, `qrSvg` |
 | Các ô trong hộp "Sửa hồ sơ" và điều kiện kiểm tra | `pet-profile.html` (thẻ `<dialog id="pp-edit">`) + `assets/js/pages/profile.js` (mục 4i) | `PET_EDIT_FIELDS` ở `data.js` = các ô được lưu |
 | Ảnh bé có sẵn · kiểm tra ảnh trước khi dùng · cách vẽ ảnh bé | `assets/js/data/data.js` · `assets/js/core/layout.js` | `PET_STOCK`, `petPhotoOk` · `petPic(p, class)` |
+| Thứ tự các bé (mọi trang) | `assets/js/data/data.js` · hộp Sắp xếp ở `profile.js` (mục 4a') | `PET_ORDER_KEY`, `applyPetOrder` |
+| Hộp xác nhận · toast Hoàn tác · phím tắt `/` `N` · nút trong ô trống · chia sẻ | `assets/js/core/layout.js` | `askConfirm`, `showToast(msg, { undo })`, `data-shortcut`, `data-proxy`, `shareLink` / `copyLink` |
+| Hiện bước / thanh bước / nút Quay lại · Tiếp · Gửi của form nhiều bước | `assets/js/core/layout.js` | `paintSteps` (focus, tóm tắt, kiểm tra ô vẫn ở script của từng form) |
 | Điều kiện kiểm tra form Chuyển chủ (tên, SĐT, email, ngày bàn giao trong 1 năm…) | `assets/js/pages/profile.js` (mục 6) | `RULES`, `STEP_FIELDS` |
 | Câu hỏi trong form đăng tin cho nuôi | `adopt-post.html` | khối `.q` (`data-msg` = bắt buộc, `data-check` = kiểm tra định dạng, `data-min` = số ký tự tối thiểu) |
 | Điều kiện có sẵn khi đăng tin · điều kiện "Chỉ giao trong …" theo tỉnh | `assets/js/pages/adopt.js` (mục 5) · `assets/js/data/adopt-data.js` | `BASE_REQS` · `ADOPT_AREA_REQ` |
@@ -260,6 +267,12 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
 ## Những gì đã chạy được (frontend)
 
 - **Header:** bấm từng mục để mở mega menu, bấm ra ngoài hoặc nhấn `Esc` để đóng; menu **Hỗ trợ 24/7**.
+- **Tiện ích dùng chung (`layout.js`):**
+  - **Phím tắt:** `/` đặt con trỏ vào ô tìm của trang, `N` mở "thêm mới" (khoản chi, thành viên…). Không chạy khi đang gõ hoặc có hộp thoại mở.
+  - **Xóa đồ tự ghi** (khoản chi, mũi tiêm, bản ghi sức khỏe, nhắc nhở, nhật ký, lần cân): xóa ngay, không hỏi lại. Toast có nút **Hoàn tác** (hoặc Ctrl/⌘ + Z) trong 7 giây, dừng đếm khi rê chuột vào.
+  - **Việc ảnh hưởng người khác** (rút đơn, gỡ tin, xóa thành viên, hủy chuyển chủ, bỏ quyền chưa lưu, khôi phục cài đặt): vẫn hỏi lại, bằng hộp xác nhận cùng kiểu trang (`askConfirm`). Nút Hủy được chọn sẵn.
+  - **Chia sẻ:** trên điện thoại có nút mở bảng chia sẻ của máy, máy tính thì sao chép link (tin thất lạc, thông báo thả rông).
+  - **Ô "chưa có gì":** có hình minh họa (theo màu chủ đạo, chế độ tối) và nút làm việc tiếp theo (thêm bản ghi, xem tất cả loài, xóa ô tìm…).
 - **Cài đặt chung (`account.html?muc=cai-dat-chung`):** vào từ menu "Xin chào" › Cài đặt chung hoặc menu trái trang Tài khoản.
   Thẻ Giao diện: **Chế độ màu** Sáng / Tối / Theo máy (theo chế độ sáng tối của điện thoại, máy tính; máy đổi là trang đổi theo),
   **Cỡ chữ** Nhỏ / Vừa / Lớn (×0,9 / ×1 / ×1,125; ô nhập luôn ≥ 16px), **Giảm chuyển động** (tắt hiệu ứng trượt, mờ dần,
@@ -298,8 +311,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   các bước); bỏ tích là đóng. Ô **Tạm tính** cộng giá các dịch vụ đã tích (hiện cả ở cột xem trước và màn hình đã gửi).
   Phẫu thuật luôn ghi "Báo giá sau khi khám". Chưa chọn cơ sở → "Chọn cơ sở để xem giá"; cơ sở chưa gửi bảng giá
   (4 cơ sở PetHealth hiện tại) → "Cơ sở chưa cập nhật giá". Chỉ 2 cơ sở mẫu có giá, kèm nhãn "Giá mẫu".
-- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / !), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
-  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh (bấm để mở hộp **Ảnh của bé**: tải ảnh lên – cắt vuông 320 × 320, nén JPEG, lưu trong trình duyệt – hoặc chọn 1 trong 12 ảnh có sẵn, cùng loài lên trước; "Bỏ ảnh" về ô màu + chữ cái đầu; ảnh hiện ở mọi chỗ có ảnh bé qua `petPic()` ở `layout.js`), nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
+- **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (mọi bé đều có PetID), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
+  bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh (bấm để mở hộp **Ảnh của bé**: tải ảnh lên – cắt vuông 320 × 320, nén JPEG, lưu trong trình duyệt – hoặc chọn 1 trong 12 ảnh có sẵn, cùng loài lên trước; "Bỏ ảnh" về ô màu + chữ cái đầu; ảnh hiện ở mọi chỗ có ảnh bé qua `petPic()` ở `layout.js`), nhãn "PetID đã kích hoạt", mã PetID
   + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; 3 nút gọn (desktop: góc phải; điện thoại: 1 hàng)
   Sửa hồ sơ · Thẻ PetID (mã QR) · "Thêm ▾" (Chia sẻ với bác sĩ, Chuyển chủ / tặng, Đăng tin cho nuôi, Báo mất). 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
   Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (2 cột: lịch sử sức khỏe 4 loại + lọc | Sắp tới + Cân nặng;
@@ -310,6 +323,9 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Nút "Ghi lại" (tẩy giun) mở hộp Thêm vào sổ sức khỏe (loại Tiêm chủng) điền sẵn, ghi xong việc tự tick. Mọi thay đổi lưu trong trình duyệt
   (`mypet_pet_edits`, `mypet_pet_records`, `mypet_pet_care`), tải lại vẫn còn; giấy tờ tải lên chỉ giữ trong lần mở trang (cần backend).
   Màn hình ≤ 900px: các bé thành hàng vuốt ngang ở trên. `my-pets.html` cũ tự chuyển sang trang này.
+  Mở lại trang (không có `?pet=`) thì về bé xem lần trước (`mypet_last_pet`). **Sắp xếp** (đầu danh sách, hoặc "Thêm ▾" › Sắp xếp thứ tự các bé):
+  kéo ⠿ hoặc bấm ↑ ↓, lưu `mypet_pet_order`; `data.js` áp thứ tự này cho mọi trang. Ô Giống trong Sửa hồ sơ dùng ô chọn giống như form thêm bé.
+  Sửa cân nặng trong Sửa hồ sơ thì thêm (hoặc thay) lần cân hôm nay. "Thêm ▾" › Báo mất mở form báo mất chọn sẵn bé đang xem.
   **Chăm sóc (bổ sung theo app MyPet):**
   - **Sổ sức khỏe** (thay tab "Sức khỏe & tiêm phòng"): "Lịch chăm sóc sắp tới" (nhắc nhở chưa xong, mũi sắp đến hạn / quá hạn,
     thuốc đang dùng) + "Lịch sử sức khỏe" gộp 4 loại **Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm**, chip lọc có đếm số,
@@ -322,13 +338,14 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
     Hộp ghi rõ đang nhắc qua kênh nào (theo công tắc "Nhắc lịch qua", nút "Đổi cách nhắc"). Bản demo không gửi SMS / Email thật.
   - **Nhật ký:** "+ Viết nhật ký": ngày giờ (không sau bây giờ), tiêu đề, ảnh (cắt vuông 520 × 520, nén JPEG, lưu cùng bài), nội dung.
     Mới nhất ở trên, bài tự viết có Sửa / Xóa. Bộ nhớ trình duyệt đầy → báo và không mất bài.
-  - **Thẻ PetID & mã QR** (nút ở phần đầu hồ sơ + thẻ Định danh; chỉ bé đã có PetID): mặt trước giống thẻ trong app
+  - **Thẻ PetID & mã QR** (nút ở phần đầu hồ sơ + thẻ Định danh; 3 nút gọn: Mặt sau / Tải QR / Sao chép link): mặt trước giống thẻ trong app
     (tên, giới tính, ngày sinh, giống / loài, mã PetID), "Xem mặt sau" lật thẻ ra mã QR mở `petid-lookup.html?code=…`
     (quét ra đúng hồ sơ Milo). Tải mã QR (PNG), Sao chép link tra cứu. QR tạo trên trình duyệt bằng `qrcode-generator` 1.4.4 (unpkg, có SRI);
     không tải được thì mặt sau báo lỗi và khóa nút tải. QR luôn màu tối trên nền trắng (cả chế độ Tối).
   - **Ô "Chi phí tháng này"** ở Tổng quan: tổng của bé trong tháng, so với tháng trước, thanh chia theo hạng mục + danh sách, link sang trang Chi phí nuôi.
   Lưu trong `mypet_pet_care` (nhật ký, nhắc nhở, bản ghi khám / thuốc / xét nghiệm).
 - **Lịch chăm sóc (`pet-calendar.html`):** chung cho mọi bé, chỉ để xem (thêm / sửa ở hồ sơ từng bé). Xem Tuần / Tháng, ‹ ›, "Hôm nay", lọc Tất cả bé / từng bé. (khác app: app xem từng tháng, web có thêm tổng quan nhiều tháng).
+  Chọn 1 ngày từ hôm nay trở đi → nút "+ Nhắc nhở ngày này" mở hồ sơ bé với hộp Tạo nhắc nhở điền sẵn ngày đó, 9:00 (`?nhac=yyyy-mm-dd`).
   Thanh chọn tháng (‹ 3 tháng ›, không đi quá tháng này, lùi tối đa 2 năm) hoặc "Toàn bộ thời gian" (có trung bình / tháng); lọc Tất cả bé / từng bé.
   Thẻ **Tổng chi** (so với tháng trước) + **Theo hạng mục** (thanh chia phần + tên, %, số tiền), **6 tháng gần nhất** (cột 1 màu,
   tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi mới nhất trước, mỗi khoản 1 dòng
@@ -336,6 +353,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Hộp Thêm / Sửa: số tiền tự thêm dấu chấm (1.000 – 100.000.000 đ), nội dung, hạng mục, bé, ngày (không sau hôm nay), ghi chú;
   thêm khoản thuộc tháng khác thì tự chuyển sang tháng đó. Khoản mẫu (6 tháng gần nhất, tính lùi từ hôm nay) hiện như khoản thường;
   sửa khoản mẫu = tạo khoản của bạn thay thế. Bộ lọc ghi lên link. Lưu trong `mypet_expenses`.
+  Ô tìm (nội dung, ghi chú, hạng mục, tên bé). Trong hộp Sửa có "Ghi lại hôm nay" (tạo khoản mới giống hệt, ngày hôm nay).
+  **Xuất CSV** đúng các khoản đang xem (có BOM cho Excel; ô bắt đầu bằng = + - @ được thêm `'` để Excel không chạy như công thức).
 - **Tài khoản (`account.html`, mục Thông tin cá nhân):** menu trái (ảnh, tên, SĐT + các mục; mục chưa làm ghi "Sắp có";
   màn hình ≤ 900px thành hàng tab vuốt ngang). 5 ô: Thông tin cơ bản (ảnh đại diện, họ tên, ngày sinh, giới tính),
   Liên hệ (SĐT đã xác minh, email), Địa chỉ (tỉnh + phường / xã, không có quận / huyện), Người liên hệ khẩn cấp,
@@ -344,7 +363,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   Đổi SĐT phải qua mã OTP (demo: 6 số bất kỳ, "Gửi lại mã" sau 60 giây). Ảnh đại diện được cắt vuông, thu về 192px rồi lưu.
   Chưa đăng nhập → hiện khối "Bạn chưa đăng nhập" + nút Đăng nhập. Không thu số CCCD.
 - **Nhận nuôi – phía người xin (`adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `account.html?muc=don-nhan-nuoi`):**
-  danh sách lọc theo loài, khu vực (ghi lên link) + "Bộ lọc" (tuổi, giới tính, sức khỏe, hợp với trẻ / chó / mèo, không phí);
+  danh sách lọc theo loài, khu vực + "Bộ lọc" (tuổi, giới tính, sức khỏe, hợp với trẻ / chó / mèo, không phí), mọi bộ lọc ghi lên link (`?loai=meo&tuoi=non&suc-khoe=vaccinated&tat-ca=1`…);
   mặc định chỉ hiện bé "Sẵn sàng tìm chủ". Trang chi tiết: ảnh bên trái (nhãn trạng thái ở góc ảnh); bên phải là 6 tab
   **Tổng quan** (tên, loài, khu vực, tiêm / triệt sản / PetID, bên cho nuôi) · Chi phí hằng tháng · Y tế (kèm phí hỗ trợ) ·
   Vệ sinh & sinh hoạt · Sức khỏe & tính cách · Câu chuyện (phím ← → chuyển tab); dưới các tab là khối cố định
@@ -389,11 +408,11 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   (5 mục + mũi tên kéo ra phần còn lại; bấm để lọc, bấm lại để bỏ; ghi lên link), bộ lọc bên trái
   (Hợp với Milo, độ tuổi, kích cỡ, Freeship, giảm giá). Bản demo mới có sản phẩm mẫu cho Chó; loài khác báo "chưa có sản phẩm mẫu".
   Trang sản phẩm: chọn khối lượng/hương vị, số lượng, thêm vào giỏ.
-- **Thất lạc:** 3 tab (chuẩn ARIA, phím ←/→, ghi `?tab=` lên link): **Thất lạc** lọc theo loài, chuyển Lưới/Hàng/Bản đồ;
+- **Thất lạc:** 3 tab (chuẩn ARIA, phím ←/→); tab, loài và kiểu xem Bản đồ ghi lên link (`?tab=tha-rong&loai=meo&xem=ban-do`): **Thất lạc** lọc theo loài, chuyển Lưới/Hàng/Bản đồ;
   **Thả rông** là thông báo của đơn vị tiếp nhận (UBND phường, xã) có nhãn "Thông báo chính quyền", hạn nhận lại, trạng thái
   Đang chờ chủ nhận / Chủ đã nhận lại / Hết hạn (dữ liệu mẫu, ghi rõ "đơn vị mẫu", không phải thông báo thật);
   **Tin của tôi** (cần đăng nhập) gom tin bạn đăng + đơn nhận lại, dùng chung với Tài khoản › Tin thất lạc của tôi.
-  Form báo mất / nhặt được 4 bước có kiểm tra ô bắt buộc, bản xem trước cập nhật khi gõ; gửi xong tin được lưu (`mypet_lost_mine`)
+  Form báo mất / nhặt được 4 bước có kiểm tra ô bắt buộc, bản xem trước cập nhật khi gõ; form báo mất liệt kê mọi bé của tài khoản (có ảnh, `?pet=` chọn sẵn); gửi xong tin được lưu (`mypet_lost_mine`)
   và hiện đầu danh sách với nhãn "Tin của bạn". Trang tin: báo "Tôi đã thấy bé", sao chép link, in tờ rơi; nút "Đã tìm thấy bé"
   chỉ hiện với tin của chính bạn. Trang thông báo thả rông: đơn nhận lại (chọn bé từ hồ sơ, giấy tờ chứng minh, ngày đến nhận
   trong hạn, cam kết), mỗi thông báo 1 đơn còn hiệu lực; đơn đi qua Chờ xác minh → Đã hẹn nhận → Đã nhận lại bé ("Demo: sang bước tiếp").
