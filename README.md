@@ -192,7 +192,7 @@ Trang tải thư viện `html5-qrcode` phiên bản 2.3.8 từ unpkg; QR, Code 1
 
 Adapter trả Promise với một trong các kết quả:
 
-- `{ status: 'found', via: 'petid' | 'chip', pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, verified?, lost?, owner?: { name, phone, area } } }`: thông tin công khai; `name` là bắt buộc, `verified` / `lost` là boolean nếu biết; ô nào trong `owner` rỗng = chủ nuôi chọn không hiện.
+- `{ status: 'found', via: 'petid' | 'chip', pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, photo?, verified?, lost?, owner?: { name, phone, area } } }`: thông tin công khai; `name` là bắt buộc, `verified` / `lost` là boolean nếu biết; ô nào trong `owner` rỗng = chủ nuôi chọn không hiện.
 - `{ status: 'chip-elsewhere', chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } }`: chip không thuộc MyPet; nhiều phần tử = nhiều nơi có thể giữ hồ sơ. Không kèm thông tin chủ nuôi. `url` / `foundUrl` chỉ nhận `https://`.
 - `{ status: 'chip-unregistered', chip: { number, format, manufacturer: { name, url } } }`: chưa nơi nào giữ hồ sơ, chỉ biết hãng sản xuất.
 - `{ status: 'not-found' }`: backend xác nhận không tìm thấy.

@@ -9,7 +9,7 @@
    KHÔNG BAO GIỜ trả số microchip, số nhà, email của chủ nuôi. Chip đăng ký ở nơi khác: không trả gì về chủ nuôi.
 
    BACKEND: GET /api/petid/{code} (code = mã PetID hoặc số microchip đã bỏ dấu cách / gạch), giữ nguyên dạng kết quả:
-     { status: 'found', via: 'petid' | 'chip', pet: { name, species, breed, sex, age, color, marks, petId, verified, lost,
+     { status: 'found', via: 'petid' | 'chip', pet: { name, species, breed, sex, age, color, marks, petId, photo, verified, lost,
                                                        owner: { name, phone, area } } }
      { status: 'chip-elsewhere', chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } }
          registries.length > 1 = nhiều nơi có thể giữ hồ sơ (hay gặp ở chip dòng 900 do nhiều hãng phân phối)
@@ -56,6 +56,7 @@ function publicPet(p) {
   return {
     name: p.name, species: p.speciesLabel, breed: p.breed, sex: p.sex, age: p.age,
     color: p.color, marks: p.marks, petId: p.petId || '',
+    photo: p.photo || '', bg: p.bg,   // ảnh đại diện là thông tin công khai (giống thẻ PetID)
     verified: true, lost: false,
     owner: {
       name: showFullName ? fullName : fullName.split(/\s+/).pop() || '',

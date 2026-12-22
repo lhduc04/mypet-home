@@ -212,7 +212,12 @@ function resetLookup() {
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 function showPet(pet) {
   if (!pet || !txt(pet.name)) throw new Error('Dữ liệu PetID không hợp lệ');
-  document.querySelector('#result-photo').textContent = txt(pet.name)[0];
+  // Ảnh: chỉ nhận ảnh có sẵn hoặc JPEG data URL (petPhotoOk ở data.js), không thì chữ cái đầu
+  const photo = document.querySelector('#result-photo');
+  const pic = typeof petPhotoOk === 'function' && petPhotoOk(pet.photo) ? pet.photo : '';
+  photo.replaceChildren();
+  if (pic) { const img = document.createElement('img'); img.src = pic; img.alt = ''; photo.append(img); } else photo.textContent = Array.from(txt(pet.name))[0];
+  photo.classList.toggle('has-photo', !!pic);
   document.querySelector('#result-name').textContent = pet.name;
   document.querySelector('#result-details').textContent = [pet.species, pet.breed, pet.sex, pet.age].map(txt).filter(Boolean).join(' · ');
   document.querySelector('#result-flags').textContent = [
