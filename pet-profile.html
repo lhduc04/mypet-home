@@ -45,23 +45,25 @@
           <h1 id="pp-name" tabindex="-1">Milo</h1>
           <p class="pp-head__kind" id="pp-kind"></p>
           <p class="pp-head__id" id="pp-id"></p>
-          <div class="pp-actions">
-            <button type="button" class="btn btn--navy btn--sm" id="pp-edit-open">Sửa hồ sơ</button>
-            <button type="button" class="btn btn--outline btn--sm pp-btn-icon" id="pp-card-open"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Thẻ PetID &amp; mã QR</button>
-            <button type="button" class="btn btn--outline btn--sm" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
-            <a class="btn btn--sm btn--soft-orange" href="lost-report.html">Báo mất</a>
-            <div class="pp-more">
-              <button type="button" class="btn btn--outline btn--sm" id="pp-more-btn" aria-expanded="false" aria-controls="pp-more-menu">Thêm <span aria-hidden="true">▾</span></button>
-              <div class="pp-more__menu" id="pp-more-menu" hidden>
-                <a href="pet-transfer.html" id="pp-transfer">Chuyển chủ / tặng</a>
-                <a href="adopt-post.html" id="pp-adopt">Đăng tin cho nuôi</a>
-              </div>
+        </div>
+        <!-- 3 nút luôn hiện (desktop: góc phải; điện thoại: 1 hàng dưới tên). Việc ít dùng nằm trong "Thêm".
+             "Báo mất" vẫn có ở header mọi trang (nút Báo mất thú cưng) -->
+        <div class="pp-actions">
+          <button type="button" class="btn btn--navy btn--sm" id="pp-edit-open">Sửa hồ sơ</button>
+          <button type="button" class="btn btn--outline btn--sm pp-btn-icon" id="pp-card-open" title="Thẻ PetID &amp; mã QR"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Thẻ PetID</button>
+          <div class="pp-more">
+            <button type="button" class="btn btn--outline btn--sm" id="pp-more-btn" aria-expanded="false" aria-controls="pp-more-menu">Thêm <span aria-hidden="true">▾</span></button>
+            <div class="pp-more__menu" id="pp-more-menu" hidden>
+              <button type="button" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
+              <a href="pet-transfer.html" id="pp-transfer">Chuyển chủ / tặng</a>
+              <a href="adopt-post.html" id="pp-adopt">Đăng tin cho nuôi</a>
+              <a href="lost-report.html" class="is-danger">Báo mất</a>
             </div>
           </div>
-          <div class="share-box" id="share-box" hidden>
-            <span>Tạo link xem hồ sơ sức khỏe <strong>trong 24 giờ</strong>. Bác sĩ chỉ xem, không sửa được.</span>
-            <button type="button" class="btn btn--primary btn--sm" id="share-copy">Tạo và sao chép link</button>
-          </div>
+        </div>
+        <div class="share-box" id="share-box" hidden>
+          <span>Tạo link xem hồ sơ sức khỏe <strong>trong 24 giờ</strong>. Bác sĩ chỉ xem, không sửa được.</span>
+          <button type="button" class="btn btn--primary btn--sm" id="share-copy">Tạo và sao chép link</button>
         </div>
       </div>
 

@@ -145,7 +145,7 @@ mypet-home/
 | Mega menu PetID › Chuyển chủ / Tặng, link "chuyển chủ / tặng bé" trong trang Hướng dẫn khai báo | `pet-transfer.html` (chưa đăng nhập → `login.html?next=…` rồi quay lại) |
 | Nút **Hồ sơ thú cưng** trên header, "Thú cưng của tôi" (menu "Xin chào", menu trái trang Tài khoản, lối tắt trang chủ) | `pet-profile.html` (mặc định bé đầu tiên; `?pet=mochi` = mở sẵn bé đó) |
 | Bấm 1 bé ở cột trái trang Hồ sơ | đổi hồ sơ ngay, link thành `pet-profile.html?pet=…` (nút Back quay lại bé trước) |
-| Nút "Thêm ▾" › Chuyển chủ / tặng · Đăng tin cho nuôi (trang Hồ sơ) | `pet-transfer.html?pet=…` · `adopt-post.html?pet=…` (chọn sẵn bé đang xem) |
+| Nút "Thêm ▾" › Chia sẻ với bác sĩ · Chuyển chủ / tặng · Đăng tin cho nuôi · Báo mất (trang Hồ sơ) | mở hộp chia sẻ · `pet-transfer.html?pet=…` · `adopt-post.html?pet=…` (chọn sẵn bé đang xem) · `lost-report.html` |
 | "Về hồ sơ của bé" (sau khi gửi yêu cầu chuyển chủ) | `pet-profile.html?pet=…` |
 | "Lịch chăm sóc" (cột trái trang Hồ sơ) · "Xem trên lịch chăm sóc" ở thẻ Việc sắp tới | `pet-calendar.html` · `pet-calendar.html?pet=…` | · "Xem chi tiết" ở ô Chi phí tháng này · "Thêm khoản chi" khi bé chưa có khoản nào | `pet-expenses.html` · `pet-expenses.html?pet=…` · `pet-expenses.html?pet=…&them=1` |
 | Mã QR trên Thẻ PetID (quét bằng camera), "Sao chép link tra cứu" | `petid-lookup.html?code=…` (tra luôn mã của bé) |
@@ -298,8 +298,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   (4 cơ sở PetHealth hiện tại) → "Cơ sở chưa cập nhật giá". Chỉ 2 cơ sở mẫu có giá, kèm nhãn "Giá mẫu".
 - **Hồ sơ thú cưng (`pet-profile.html`, bố cục theo PR #2):** cột trái là 3 bé (Milo, Mochi, Bông) + "Thêm thú cưng", dính khi cuộn; mỗi bé 1 dòng gọn (PetID = huy hiệu ✓ / !), nhiều bé thì danh sách cuộn trong khung và từ 6 bé hiện ô tìm theo tên / giống;
   bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh, nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
-  + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; nút Sửa hồ sơ, Chia sẻ với bác sĩ, Báo mất,
-  "Thêm ▾" (Chuyển chủ / tặng, Đăng tin cho nuôi), Thẻ PetID & mã QR. 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
+  + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; 3 nút gọn (desktop: góc phải; điện thoại: 1 hàng)
+  Sửa hồ sơ · Thẻ PetID (mã QR) · "Thêm ▾" (Chia sẻ với bác sĩ, Chuyển chủ / tặng, Đăng tin cho nuôi, Báo mất). 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
   Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (2 cột: lịch sử sức khỏe 4 loại + lọc | Sắp tới + Cân nặng;
   cân nặng = số mới nhất + chênh lệch, biểu đồ 6 lần, nhật ký cân có ngày, ghi / sửa / xóa; ≤ 1100px xếp 1 cột) · **Nhật ký** · **Hồ sơ & giấy tờ** (định danh + thẻ PetID, nhắc lịch qua SMS / Email / App, giấy tờ)
   · **Lịch sử** (mỗi lần sửa thêm 1 dòng). Chi tiết phần Chăm sóc ở mục ngay dưới.

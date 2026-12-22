@@ -150,7 +150,15 @@
 .pp-add:hover { border-color: var(--green-dark); background: var(--bg); }
 
 .pp-main { min-width: 0; }   /* không dùng overflow: hidden, kẻo cắt mất menu "Thêm" */
-.pp-head { padding: 22px; display: flex; gap: 20px; align-items: flex-start; border-bottom: 1px solid var(--line); }
+/* Phần đầu hồ sơ: ảnh | thông tin | 3 nút (góc phải), hộp chia sẻ trải ngang bên dưới.
+   ≤ 1100px: nút xuống dưới tên (thẳng cột chữ) · ≤ 600px: nút 1 hàng hết bề ngang */
+.pp-head { padding: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "photo info actions" "share share share";
+  gap: 12px 20px; align-items: start; border-bottom: 1px solid var(--line); }
+.pp-head__photo { grid-area: photo; }
+.pp-head__info { grid-area: info; }
+.pp-head .pp-actions { grid-area: actions; }
+.pp-head .share-box { grid-area: share; }
+@media (max-width: 1100px) { .pp-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "photo info" "photo actions" "share share"; } }
 .pp-head__photo { flex: none; width: 104px; height: 104px; border-radius: 50%; border: 4px solid var(--mint); display: grid; place-items: center; color: #6B5A2E; font-size: calc(40px * var(--fs)); font-weight: 800; }
 .pp-head__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .pp-head h1 { font-size: calc(32px * var(--fs)); line-height: 1.1; color: var(--navy); }
@@ -160,11 +168,14 @@
 .pp-head__id a { font-weight: 700; }
 .pp-head__id .btn-link { padding: 0; font-size: calc(13px * var(--fs)); }
 .pp-code { font-family: ui-monospace, Consolas, monospace; font-size: calc(12.5px * var(--fs)); color: var(--text-2); overflow-wrap: anywhere; }
-.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.pp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pp-actions .btn { height: 36px; padding: 0 14px; }
 .pp-more { position: relative; }
-.pp-more__menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 220px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
-.pp-more__menu a { padding: 10px 12px; border-radius: 10px; color: var(--text); font-size: calc(14px * var(--fs)); font-weight: 600; text-decoration: none; }
-.pp-more__menu a:hover, .pp-more__menu a:focus-visible { background: var(--bg); color: var(--green-darker); }
+.pp-more__menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 220px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
+.pp-more__menu a, .pp-more__menu button { padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.pp-more__menu a:hover, .pp-more__menu a:focus-visible, .pp-more__menu button:hover, .pp-more__menu button:focus-visible { background: var(--bg); color: var(--green-darker); }
+.pp-more__menu .is-danger { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--orange-text); }
+@media (max-width: 1100px) { .pp-more__menu { right: auto; left: 0; } }
 
 .pp-tabs { padding: 0 22px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* màn hẹp: hàng tab vuốt ngang */
 .pp-tabs::-webkit-scrollbar { display: none; }
@@ -233,10 +244,11 @@
   .pp-head { padding: 16px; gap: 14px; }
   .pp-head__photo { width: 64px; height: 64px; border-width: 3px; font-size: calc(26px * var(--fs)); }
   .pp-head h1 { font-size: calc(26px * var(--fs)); }
-  .pp-actions { position: relative; margin-left: -78px; }   /* nút dùng hết bề ngang (lùi qua cột ảnh 64 + 14) */
+  .pp-head { grid-template-areas: "photo info" "actions actions" "share share"; }
+  .pp-actions { position: relative; flex-wrap: nowrap; }   /* 1 hàng hết bề ngang: Sửa hồ sơ giãn, 2 nút kia vừa chữ */
+  .pp-actions > .btn:first-child { flex: 1; }
   .pp-more { position: static; }
   .pp-more__menu { left: 0; right: 0; }   /* menu "Thêm" mở ngay dưới hàng nút, rộng bằng hàng nút */
-  .share-box { margin-left: -78px; }
   .pp-tabs { padding: 0 8px; }
   .pp-main > .tab-panel { padding: 14px; }
   .pp-card { padding: 14px; }
