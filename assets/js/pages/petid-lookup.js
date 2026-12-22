@@ -237,7 +237,6 @@ function showPet(pet) {
     call.hidden = !txt(owner.phone);
     call.href = txt(owner.phone) ? `tel:${txt(owner.phone).replace(/[^\d+]/g, '')}` : '#';
   }
-  document.querySelector('#result-badge').hidden = pet.sample !== true;
   lookupResult.hidden = false;
 }
 

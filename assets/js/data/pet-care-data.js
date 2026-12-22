@@ -56,7 +56,7 @@ function savePetCare(id, care) {
   return careWrite(CARE_KEY, all);
 }
 
-// Dữ liệu mẫu (nhãn "Mẫu", không sửa / xóa được). Ngày tính lùi từ hôm nay để bản demo lúc nào cũng có nội dung.
+// Dữ liệu mẫu (không gắn nhãn trên giao diện, không sửa / xóa được). Ngày tính lùi từ hôm nay để bản demo lúc nào cũng có nội dung.
 function daysAgo(n, hm = '08:30') { const d = new Date(); d.setDate(d.getDate() - n); return `${careDay(d)}T${hm}`; }
 const CARE_SAMPLE = {
   milo: {

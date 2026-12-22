@@ -19,7 +19,7 @@ function ktSpeciesLabel(a) {
   return a.species.map((id, i) => (i ? ktFind(KT_SPECIES, id).label.toLowerCase() : ktFind(KT_SPECIES, id).label)).join(' & ');
 }
 
-// Thẻ bài viết (trang chính, danh sách, bài liên quan). Bài mẫu có nhãn "Bài mẫu".
+// Thẻ bài viết (trang chính, danh sách, bài liên quan).
 function ktCard(a, extraClass = '') {
   return `
     <article class="card kt-card ${extraClass}">
@@ -27,7 +27,6 @@ function ktCard(a, extraClass = '') {
       <div class="card__body">
         <div class="kt-card__tags">
           <span class="post-tag">${esc(ktSpeciesLabel(a))}</span>
-          ${a.sample ? '<span class="tag tag--sample">Bài mẫu</span>' : ''}
         </div>
         <h3 class="card__title"><a class="kt-card__link" href="${ktUrl(a)}">${esc(a.title)}</a></h3>
         <p class="post-desc">${esc(orTodo(a.desc, '[Mô tả ngắn]'))}</p>
@@ -233,7 +232,6 @@ if ($('[data-kt="article"]')) {
             <div class="kt-card__tags">
               <span class="post-tag">${esc(ktSpeciesLabel(a))}</span>
               <span class="tag">${esc(topic.label)}</span>
-              ${a.sample ? '<span class="tag tag--sample">Bài mẫu</span>' : ''}
             </div>
             <h1 class="kt-art__title" id="kt-art-title">${esc(a.title)}</h1>
             <p class="kt-art__lead">${esc(orTodo(a.desc, '[Mô tả ngắn]'))}</p>

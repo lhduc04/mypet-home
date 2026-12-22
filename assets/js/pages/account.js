@@ -621,7 +621,7 @@ if (!Account.loggedIn()) {
       <li class="mb-row${editing === m.id ? ' is-open' : ''}">
         <span class="avatar-me mb-av" aria-hidden="true">${esc(Account.initial(label(m).replace(/[[\]]/g, '')) || '?')}</span>
         <span class="mb-row__text">
-          <strong id="mb-n-${esc(m.id)}">${esc(label(m))}${m.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</strong>
+          <strong id="mb-n-${esc(m.id)}">${esc(label(m))}</strong>
           ${m.name ? `<span>${esc(m.email)}</span>` : ''}
           <span class="mb-row__perm">${esc(permSummary(m))}</span>
         </span>

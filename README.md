@@ -183,7 +183,7 @@ mypet-home/
 
 ## Tích hợp tra cứu PetID
 
-Trang tra cứu chưa kết nối backend. Bản demo: `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` tìm mã (không phân biệt hoa / thường) trong 3 bé mẫu `ACCOUNT_PETS` của `data.js`; hiện chỉ Milo có mã (`MP-6FB9E274928FF98F670CFF6AA342BBB8`), nút **"Thử mã mẫu của Milo"** điền sẵn mã đó. Kết quả có nhãn "Dữ liệu mẫu, không phải hồ sơ thật"; phần chủ nuôi lọc theo 3 công tắc "Khi ai đó quét QR PetID" ở trang Tài khoản (mặc định: chỉ tên gọi + khu vực, ẩn SĐT); không bao giờ hiện số microchip. Nút "Báo cho chủ nuôi" chỉ hiện thông báo, chưa gửi gì. `lookupPetId` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã chữ/số với dấu gạch, microchip 15 chữ số và mã EAN/UPC gồm 8, 12 hoặc 13 chữ số; cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
+Trang tra cứu chưa kết nối backend. Bản demo: `lookupPetId(code)` trong `assets/js/data/petid-lookup.js` tìm mã (không phân biệt hoa / thường) trong 3 bé mẫu `ACCOUNT_PETS` của `data.js`; hiện chỉ Milo có mã (`MP-6FB9E274928FF98F670CFF6AA342BBB8`), nút **"Thử mã mẫu của Milo"** điền sẵn mã đó. phần chủ nuôi lọc theo 3 công tắc "Khi ai đó quét QR PetID" ở trang Tài khoản (mặc định: chỉ tên gọi + khu vực, ẩn SĐT); không bao giờ hiện số microchip. Nút "Báo cho chủ nuôi" chỉ hiện thông báo, chưa gửi gì. `lookupPetId` là điểm thay bằng adapter sau khi hai nhóm thống nhất API. Mã được bỏ khoảng trắng, giữ nguyên chữ hoa/thường và dấu gạch; URL HTTP(S) được lấy tham số `code` hoặc thành phần cuối của đường dẫn. Giao diện chấp nhận mã chữ/số với dấu gạch, microchip 15 chữ số và mã EAN/UPC gồm 8, 12 hoặc 13 chữ số; cần điều chỉnh quy tắc nếu hợp đồng PetID thực tế khác.
 
 Trang tải thư viện `html5-qrcode` phiên bản 2.3.8 từ unpkg; QR, Code 128, EAN và UPC được đọc trên trình duyệt, không gửi ảnh hoặc video lên server. Có thể chọn, dán hoặc kéo thả ảnh JPG, PNG, WebP. Camera cần HTTPS (hoặc localhost), quyền truy cập và thiết bị tương thích; nếu thư viện không tải được hoặc camera không khả dụng, người dùng có thể nhập mã thủ công. Đầu đọc USB HID có thể nhập mã rồi gửi Enter vào ô đang focus. Điện thoại không thể trực tiếp đọc microchip thú cưng 134,2 kHz; trang chưa hỗ trợ Web NFC.
 
@@ -319,7 +319,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
     Mỗi việc là 1 hàng gọn (tên việc, "Hạn dd/mm · Còn N ngày" tô màu theo mức gấp); việc đã xong gom vào nút "Xem việc đã xong (N)".
     Hộp ghi rõ đang nhắc qua kênh nào (theo công tắc "Nhắc lịch qua", nút "Đổi cách nhắc"). Bản demo không gửi SMS / Email thật.
   - **Nhật ký:** "+ Viết nhật ký": ngày giờ (không sau bây giờ), tiêu đề, ảnh (cắt vuông 520 × 520, nén JPEG, lưu cùng bài), nội dung.
-    Mới nhất ở trên, bài tự viết có Sửa / Xóa; bài mẫu có nhãn "Mẫu". Bộ nhớ trình duyệt đầy → báo và không mất bài.
+    Mới nhất ở trên, bài tự viết có Sửa / Xóa. Bộ nhớ trình duyệt đầy → báo và không mất bài.
   - **Thẻ PetID & mã QR** (nút ở phần đầu hồ sơ + thẻ Định danh; chỉ bé đã có PetID): mặt trước giống thẻ trong app
     (tên, giới tính, ngày sinh, giống / loài, mã PetID), "Xem mặt sau" lật thẻ ra mã QR mở `petid-lookup.html?code=…`
     (quét ra đúng hồ sơ Milo). Tải mã QR (PNG), Sao chép link tra cứu. QR tạo trên trình duyệt bằng `qrcode-generator` 1.4.4 (unpkg, có SRI);
@@ -332,7 +332,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   tháng đang xem đậm; bấm cột để chuyển tháng, rê / Tab hiện số), **Theo thú cưng** (bấm để lọc bé). Danh sách khoản chi mới nhất trước, mỗi khoản 1 dòng
   (ngày · tên · hạng mục · bé · số tiền), 10 khoản / trang; đổi tháng / bé thì về trang 1.
   Hộp Thêm / Sửa: số tiền tự thêm dấu chấm (1.000 – 100.000.000 đ), nội dung, hạng mục, bé, ngày (không sau hôm nay), ghi chú;
-  thêm khoản thuộc tháng khác thì tự chuyển sang tháng đó. Khoản mẫu (6 tháng gần nhất, tính lùi từ hôm nay) có nhãn "Mẫu";
+  thêm khoản thuộc tháng khác thì tự chuyển sang tháng đó. Khoản mẫu (6 tháng gần nhất, tính lùi từ hôm nay) hiện như khoản thường;
   sửa khoản mẫu = tạo khoản của bạn thay thế. Bộ lọc ghi lên link. Lưu trong `mypet_expenses`.
 - **Tài khoản (`account.html`, mục Thông tin cá nhân):** menu trái (ảnh, tên, SĐT + các mục; mục chưa làm ghi "Sắp có";
   màn hình ≤ 900px thành hàng tab vuốt ngang). 5 ô: Thông tin cơ bản (ảnh đại diện, họ tên, ngày sinh, giới tính),
@@ -403,6 +403,6 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   kéo ra 3 chủ đề còn lại (bấm chủ đề để lọc, bấm lại để bỏ, số bài tính theo loài đang xem); không có chip loài / độ tuổi;
   ghi bộ lọc lên link, "Xem thêm" 8 bài / lần.
   Trang bài viết có mục lục (dính bên phải; màn hình hẹp chuyển lên đầu bài), sản phẩm Petshop liên quan, bài liên quan,
-  nút "Bài này có hữu ích?". 15 bài có nhãn "Bài mẫu" và mọi nội dung y tế (thân bài, câu trả lời hỏi đáp) là `[placeholder]`
+  nút "Bài này có hữu ích?". 15 bài mẫu, mọi nội dung y tế (thân bài, câu trả lời hỏi đáp) là `[placeholder]`
   chờ bác sĩ thú y MyPet cung cấp.
 - Responsive: trên điện thoại các khối tự xếp lại, menu tầng 2 vuốt ngang được.

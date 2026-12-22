@@ -45,7 +45,7 @@ const KT_AGES = [
 ];
 
 // Bài viết: 4 bài thật (POSTS) đứng đầu, sau đó là BÀI MẪU (sample: true) để xem trước bộ lọc.
-// Bài mẫu có nhãn "Bài mẫu" trên giao diện, chưa có mô tả / thân bài. XÓA khi có bài thật.
+// Bài mẫu (không hiện nhãn), chưa có mô tả / thân bài. XÓA khi có bài thật.
 // Thứ tự = mới nhất trước (khối "Bài viết mới" lấy 5 bài đầu).
 const ARTICLES = POSTS.concat([
   { id: 5, sample: true, title: 'Dinh dưỡng cho chó trưởng thành', species: ['cho'], topic: 'dinh-duong', ages: ['truong-thanh'], products: [1] },

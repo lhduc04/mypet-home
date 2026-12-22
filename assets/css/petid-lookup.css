@@ -40,7 +40,6 @@
 .petid-lookup__result-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--mint); color: var(--green-dark); }
 .petid-lookup__status { color: var(--text-2); }
 .petid-lookup__result article { display: flex; flex-direction: column; gap: 14px; }
-.petid-lookup__badge { padding: 8px 10px; background: var(--orange-bg); border-radius: 8px; color: var(--orange-text); font-size: calc(13px * var(--fs)); font-weight: 700; }
 
 /* Kết quả: ảnh tròn + tên, loài, giống · bảng nhận dạng · khối chủ nuôi */
 .petid-lookup__pet { display: flex; align-items: center; gap: 16px; }

@@ -319,7 +319,7 @@ if ($('[data-profile="detail"]')) {
       (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '') +
       (tr ? `<span class="tag tag--orange">Đang chờ chủ mới xác nhận · ${esc(String(tr.code))}</span>` : '');
     $('#pp-id').innerHTML = pet.petId
-      ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><span class="tag tag--sample">Mã mẫu</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
+      ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
       : '<span>Chưa đăng ký PetID</span><a href="add-pet.html">Đăng ký PetID</a>';
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
@@ -515,7 +515,7 @@ if ($('[data-profile="detail"]')) {
         <span class="todo-item__kind" style="background:${bg};color:${color}" aria-hidden="true">${HEALTH_TYPES[x.type].tag}</span>
         <div class="hb-item__text">
           <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận">✓</span>' : ''}</strong>
-          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}${x.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</span>
+          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
           ${x.lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}
         </div>
         <div class="hb-item__side">
@@ -590,7 +590,7 @@ if ($('[data-profile="detail"]')) {
     $('#weight-labels').innerHTML = recent.map((w) => `<span>${ddmm(w.date)}</span>`).join('');
     const rows = ws.slice().reverse();   // mới nhất ở trên
     $('#wt-log').innerHTML = (wtAll ? rows : rows.slice(0, WT_SHOW)).map((w) => `
-      <li${w.id === wtEdit ? ' class="is-editing"' : ''}><span>${vnDate(w.date)}</span>${w.sample ? '<span class="tag tag--sample">Mẫu</span>' : ''}
+      <li${w.id === wtEdit ? ' class="is-editing"' : ''}><span>${vnDate(w.date)}</span>
         <strong>${kgText(w.kg)}</strong><button type="button" data-wt-edit="${w.id}" aria-label="Sửa lần cân ngày ${vnDate(w.date)}">Sửa</button></li>`).join('');
     const more = $('#wt-more');
     more.hidden = rows.length <= WT_SHOW;
@@ -661,7 +661,7 @@ if ($('[data-profile="detail"]')) {
   // 4f. Tab Hồ sơ & giấy tờ: định danh, nhắc lịch, giấy tờ
   function paintDocs() {
     $('#pp-ident').innerHTML =
-      row('Mã PetID', pet.petId ? `<span class="pp-code">${esc(pet.petId)}</span> <span class="tag tag--sample">Mã mẫu</span>` : 'Chưa có · <a href="add-pet.html">Đăng ký PetID</a>') +
+      row('Mã PetID', pet.petId ? `<span class="pp-code">${esc(pet.petId)}</span>` : 'Chưa có · <a href="add-pet.html">Đăng ký PetID</a>') +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE);
@@ -693,7 +693,7 @@ if ($('[data-profile="detail"]')) {
   // 4g. Tab Lịch sử: thay đổi do bạn ghi (mới nhất ở trên) + lịch sử mẫu
   function paintLog() {
     const own = rec.log.map((l) => `<li><time datetime="${esc(l.at)}">${stamp(l.at)}</time><span>${esc(l.text)}</span></li>`);
-    const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)} <span class="tag tag--sample">Mẫu</span></span></li>`);
+    const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)}</span></li>`);
     $('#pp-log').innerHTML = own.concat(old).join('') || '<li class="pp-empty">Chưa có thay đổi nào.</li>';
   }
 
@@ -965,7 +965,7 @@ if ($('[data-profile="detail"]')) {
         <div class="diary-item__body">
           <div class="diary-item__head">
             <time datetime="${esc(d.at)}">${careStamp(d.at)}</time>
-            ${d.own ? `<button type="button" class="btn-link" data-diary-edit="${esc(d.id)}" aria-label="Sửa bài: ${esc(d.title)}">Sửa</button>` : '<span class="tag tag--sample">Mẫu</span>'}
+            ${d.own ? `<button type="button" class="btn-link" data-diary-edit="${esc(d.id)}" aria-label="Sửa bài: ${esc(d.title)}">Sửa</button>` : ''}
           </div>
           <h3>${esc(d.title)}</h3>
           ${d.body ? `<p>${esc(d.body)}</p>` : ''}
@@ -1575,7 +1575,7 @@ if ($('[data-profile="transfer"]')) {
     if (!d.pet) return;
     $('#tr-summary').innerHTML =
       row('Bé', `<strong>${esc(d.pet.name)}</strong> · ${esc(d.pet.speciesLabel)} · ${esc(d.pet.breed)}`) +
-      row('Mã PetID', d.pet.petId ? `${esc(d.pet.petId)} <span class="tag tag--sample">Mã mẫu</span>` : 'Chưa có') +
+      row('Mã PetID', d.pet.petId ? esc(d.pet.petId) : 'Chưa có') +
       row('Chủ mới', esc(d.name)) +
       row('Số điện thoại', prettyPhone(d.phone)) +
       (d.email ? row('Email', esc(d.email)) : '') +

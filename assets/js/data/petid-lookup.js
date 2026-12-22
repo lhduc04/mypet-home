@@ -26,7 +26,7 @@ async function lookupPetId(code) {
     pet: {
       name: p.name, species: p.speciesLabel, breed: p.breed, sex: p.sex, age: p.age,
       color: p.color, marks: p.marks, petId: p.petId,
-      verified: true, lost: false, sample: true,   // sample: mã mẫu của tài khoản demo → trang hiện nhãn "Dữ liệu mẫu"
+      verified: true, lost: false, sample: true,   // sample: mã mẫu của tài khoản demo
       owner: {
         name: showFullName ? fullName : fullName.split(/\s+/).pop() || '',
         phone: showPhone ? (me.ownerPhone || '') : '',

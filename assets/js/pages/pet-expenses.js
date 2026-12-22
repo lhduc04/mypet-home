@@ -172,7 +172,7 @@ if ($('[data-profile="expenses"]')) {
           <time class="ex-row__date${i && shown[i - 1].date === x.date ? ' is-same' : ''}" datetime="${esc(x.date)}">${state.all ? careDate(x.date) : careDate(x.date).replace(/\/\d{4}$/, '')}</time>
           <i class="ex-row__sw" style="background:var(--cat-${catSlot(x.cat)})" aria-hidden="true"></i>
           <span class="ex-row__text">
-            <span class="ex-row__title"><strong>${esc(x.title)}</strong>${x.sample ? '<span class="tag tag--sample">Mẫu</span>' : ''}</span>
+            <span class="ex-row__title"><strong>${esc(x.title)}</strong></span>
             <span class="ex-row__meta">${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
           </span>
           <strong class="ex-row__amount">${vnd(x.amount)}</strong>
