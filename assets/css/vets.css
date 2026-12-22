@@ -94,6 +94,7 @@ body.no-scroll { overflow: hidden; }
 .vsum__name { font-size: calc(17px * var(--fs)); color: var(--navy); }
 .vsum__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .vsum .empty-state { border: 0; padding: 8px; }
+.vsum .empty-state::before, .vsum .empty-state::after { display: none; }   /* khung tóm tắt nhỏ: bỏ hình minh họa */
 
 /* ---------- 4. ĐANG TẢI / LỖI ---------- */
 /* Khung xám giống hình thẻ thật → không nhảy trang khi dữ liệu tải xong */
@@ -107,6 +108,8 @@ body.no-scroll { overflow: hidden; }
 }
 @keyframes skel { to { background-position: -200% 0; } }
 .empty-state--error { border-color: var(--orange-line); }
+.empty-state--error::before { background: var(--warn-bg); }
+.empty-state--error::after { background: var(--orange-text); }
 
 /* ---------- 5. CHI TIẾT CƠ SỞ ---------- */
 .vhead { overflow: hidden; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }

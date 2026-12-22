@@ -57,11 +57,12 @@ if ($('#lost-page')) {
     if (mine) { paintMine(); return; }
 
     const bySpecies = (x) => state.species === 'all' || x.species === state.species;
+    const allSpeciesBtn = state.species === 'all' ? '' : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>';
     if (state.tab === 'tha-rong') {
       const list = STRAY_NOTICES.filter(bySpecies)
         .sort((a, b) => STRAY_ORDER[strayStatus(a)] - STRAY_ORDER[strayStatus(b)] || strayDeadline(a) - strayDeadline(b));
       $('#lost-grid').innerHTML = list.length ? list.map(strayCard).join('')
-        : '<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p></div>';
+        : `<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p>${allSpeciesBtn}</div>`;
       $('#lost-pins').innerHTML = list.map((n) =>
         `<a class="pin pin--stray" href="stray-detail.html?id=${n.id}" style="left:${n.x}%;top:${n.y}%" aria-label="Thông báo thả rông: ${esc(n.title)}">${icon('i-shield', 'icon icon--xs')}</a>`).join('');
       return;
@@ -69,7 +70,7 @@ if ($('#lost-page')) {
     const list = allLostPosts().filter(bySpecies);
     $('#lost-grid').innerHTML = list.length
       ? list.map(lostCard).join('')
-      : '<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p></div>';
+      : `<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${allSpeciesBtn}</div>`;
     // Bản đồ: ghim theo vị trí gần đúng (bản thật dùng Google Maps / Leaflet)
     $('#lost-pins').innerHTML = list.map((p) =>
       `<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(LOST_STATUS[p.status].label)}: ${esc(p.desc)}">${icon('i-paw', 'icon icon--xs')}</a>`).join('');
@@ -105,6 +106,14 @@ if ($('#lost-page')) {
 
   $('#f-species').value = state.species;
   $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; syncUrl(); paint(); });
+  $('#lost-grid').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-all-species]')) return;
+    state.species = 'all';
+    $('#f-species').value = 'all';
+    syncUrl();
+    paint();
+    $('#f-species').focus();
+  });
   $$('#f-area, #f-radius, #f-time').forEach((s) => s.addEventListener('change', () =>
     showToast('Lọc theo khu vực, bán kính, thời gian cần vị trí thật từ backend.')));
 

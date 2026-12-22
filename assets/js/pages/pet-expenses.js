@@ -165,11 +165,11 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-count').textContent = q ? `${list.length} / ${all.length} khoản` : `${list.length} khoản`;
     $('#ex-pager').hidden = pages < 2;
     if (q && !list.length) {
-      $('#ex-items').innerHTML = `<p class="pp-empty">Không có khoản nào khớp "${esc(q)}".</p>`;
+      $('#ex-items').innerHTML = `<p class="pp-empty">Không có khoản nào khớp "${esc(q)}". <button type="button" class="btn-link" data-ex-clear-q>Xóa ô tìm</button></p>`;
       return;
     }
     if (!list.length) {
-      $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. Bấm <strong>+ Thêm khoản chi</strong> để ghi lại.</p>`;
+      $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. <button type="button" class="btn-link" data-proxy="#ex-add">+ Thêm khoản chi</button></p>`;
       return;
     }
     const shown = list.slice(page * EX_PAGE, (page + 1) * EX_PAGE);
@@ -196,6 +196,12 @@ if ($('[data-profile="expenses"]')) {
       <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
   }
   $('#ex-q').addEventListener('input', () => paintList(ofPeriod(ofPet(data.all))));
+  $('#ex-items').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-ex-clear-q]')) return;
+    $('#ex-q').value = '';
+    paintList(ofPeriod(ofPet(data.all)));
+    $('#ex-q').focus();
+  });
 
   // Xuất CSV: đúng các khoản đang xem (tháng / toàn bộ, bé, ô tìm), mới nhất trước. Có BOM để Excel đọc đúng tiếng Việt.
   // Ô bắt đầu bằng = + - @ được thêm dấu ' để Excel không chạy như công thức.

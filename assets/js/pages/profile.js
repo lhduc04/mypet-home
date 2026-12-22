@@ -505,7 +505,7 @@ if ($('[data-profile="detail"]')) {
     const open = reminders.filter((r) => !r.done).map(remindHTML).concat(todos.filter((t) => !t.done).map(todoHTML));
     const done = reminders.filter((r) => r.done).map(remindHTML).concat(todos.filter((t) => t.done).map(todoHTML));
     $('#todo-list').innerHTML = (open.join('') || (done.length ? '<li class="pp-empty">Đã xong hết việc sắp tới.</li>'
-      : '<li class="pp-empty">Chưa có việc nào sắp tới. Bấm <strong>+ Tạo nhắc nhở</strong> để thêm.</li>')) +
+      : '<li class="pp-empty">Chưa có việc nào sắp tới. <button type="button" class="btn-link" data-proxy="[data-remind-new]">+ Tạo nhắc nhở</button></li>')) +
       (done.length ? `<li class="todo-more"><button type="button" class="btn-link" data-todo-more aria-expanded="${showDone}">${showDone ? 'Ẩn' : 'Xem'} việc đã xong (${done.length})</button></li>` +
         (showDone ? done.join('') : '') : '');
   }
@@ -619,7 +619,7 @@ if ($('[data-profile="detail"]')) {
           ${x.del ? `<button type="button" class="btn-link pp-del" ${x.del} aria-label="Xóa ${esc(x.title)} ngày ${x.date}">Xóa</button>` : ''}
         </div>
       </li>`;
-    }).join('') : `<li class="pp-empty">${hbFilter === 'all' ? 'Sổ sức khỏe còn trống.' : `Chưa có bản ghi ${HEALTH_TYPES[hbFilter].label.toLowerCase()}.`} Bấm <strong>+ Thêm bản ghi</strong> để ghi lại.</li>`;
+    }).join('') : `<li class="pp-empty">${hbFilter === 'all' ? 'Sổ sức khỏe còn trống.' : `Chưa có bản ghi ${HEALTH_TYPES[hbFilter].label.toLowerCase()}.`} <button type="button" class="btn-link" data-proxy="#hb-add">+ Thêm bản ghi</button></li>`;
   }
   $('#hb-filter').addEventListener('click', (e) => {
     const b = e.target.closest('[data-hb]');
@@ -640,7 +640,7 @@ if ($('[data-profile="detail"]')) {
     }), care.health.concat(careSample(pet.id).health).filter((h) => h.type === 'thuoc' && medOn(h)).map((h) => ({
       kind: 'THUỐC', title: h.title, meta: [h.dose, h.end ? `đến ${ddmm(h.end)}` : ''].filter(Boolean).join(' · '), due: 'Đang dùng', level: 'ok'
     })));
-    $('#hb-next').innerHTML = rows.length ? rows.map(todoRow).join('') : '<li class="pp-empty">Chưa có lịch nhắc sắp tới.</li>';
+    $('#hb-next').innerHTML = rows.length ? rows.map(todoRow).join('') : '<li class="pp-empty">Chưa có lịch nhắc sắp tới. <button type="button" class="btn-link" data-proxy="[data-remind-new]">+ Tạo nhắc nhở</button></li>';
   }
   $('#hb-next').addEventListener('click', (e) => {
     const r = e.target.closest('[data-remind-edit]');
@@ -676,7 +676,7 @@ if ($('[data-profile="detail"]')) {
     $('#wt-now').innerHTML = last
       ? `<strong>${kgText(last.kg)}</strong> <span>· cân ngày ${vnDate(last.date)}</span>` +
         (prev ? `<span class="wt-diff${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}">${diff > 0 ? '+' : ''}${diff ? kgText(diff) : 'Không đổi'} so với lần trước</span>` : '')
-      : '<span>Chưa có lần cân nào. Bấm <strong>+ Ghi cân</strong> để thêm.</span>';
+      : '<span>Chưa có lần cân nào. <button type="button" class="btn-link" data-proxy="#wt-add">+ Ghi cân</button></span>';
     const recent = ws.slice(-6);
     const max = Math.max(...recent.map((w) => w.kg), 0.1) * 1.15;
     $('#weight-bars').innerHTML = recent.map((w, i) => `
@@ -1162,7 +1162,7 @@ if ($('[data-profile="detail"]')) {
           <h3>${esc(d.title)}</h3>
           ${d.body ? `<p>${esc(d.body)}</p>` : ''}
         </div>
-      </li>`).join('') : `<li class="pp-empty">Chưa có bài nhật ký nào. Bấm <strong>+ Viết nhật ký</strong> để ghi lại khoảnh khắc đầu tiên của ${esc(pet.name)}.</li>`;
+      </li>`).join('') : `<li class="pp-empty">Chưa có bài nhật ký nào. Ghi lại khoảnh khắc đầu tiên của ${esc(pet.name)}: <button type="button" class="btn-link" data-proxy="#diary-add">+ Viết nhật ký</button></li>`;
   }
   const diaryDlg = $('#pp-diary');
   const DF = $('#pp-diary-form').elements;

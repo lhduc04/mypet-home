@@ -651,6 +651,12 @@ button.quick__item { width: 100%; border: 0; background: none; text-align: left;
 .result-note { font-size: calc(14px * var(--fs)); color: var(--muted); margin-bottom: 12px; min-height: 21px; }
 .empty-state { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .empty-state strong { color: var(--navy); font-size: calc(17px * var(--fs)); }
+/* Hình minh họa chung cho mọi ô "chưa có gì": vòng tròn nền nhạt + dấu chân (mask → ăn theo màu chủ đạo, chế độ tối) */
+.empty-state { position: relative; }
+.empty-state::before { content: ''; width: 64px; height: 64px; flex: none; border-radius: 50%; background: var(--mint); }
+.empty-state::after { content: ''; position: absolute; top: 49px; left: 50%; width: 30px; height: 30px; transform: translateX(-50%); background: var(--green-dark);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='7' cy='12' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='19.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='25' cy='12' rx='3' ry='4'/%3E%3Cpath d='M16 14c-4.5 0-9 5.5-9 10 0 3 2.5 4.5 5 4 1.5-.3 2.6-1 4-1s2.5.7 4 1c2.5.5 5-1 5-4 0-4.5-4.5-10-9-10z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='7' cy='12' rx='3' ry='4'/%3E%3Cellipse cx='12.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='19.5' cy='6' rx='3' ry='4'/%3E%3Cellipse cx='25' cy='12' rx='3' ry='4'/%3E%3Cpath d='M16 14c-4.5 0-9 5.5-9 10 0 3 2.5 4.5 5 4 1.5-.3 2.6-1 4-1s2.5.7 4 1c2.5.5 5-1 5-4 0-4.5-4.5-10-9-10z'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 /* Bộ lọc */
 .filter-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }

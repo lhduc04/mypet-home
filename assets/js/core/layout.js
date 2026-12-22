@@ -55,6 +55,12 @@ function showToast(message, { undo } = {}) {
   toast.hidden = false;
   arm();
 }
+// Nút trong ô "chưa có gì" bấm hộ nút chính của trang: <button data-proxy="#hb-add"> → cùng luồng với nút "+ Thêm bản ghi".
+// Bộ chọn chỉ lấy từ markup của chính trang (không từ dữ liệu người dùng).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-proxy]');
+  if (b) document.querySelector(b.dataset.proxy)?.click();
+});
 document.addEventListener('keydown', (e) => {
   if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
   const b = document.querySelector('#toast:not([hidden]) .toast__undo');
