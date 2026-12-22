@@ -790,6 +790,12 @@ if ($('[data-profile="detail"]')) {
     if (changed.includes('weightKg')) parts.push(`Cân nặng: ${pet.weight} → ${vnNum(next.weightKg)} kg`);
     if (words.length) parts.push(`Sửa ${words.join(', ')}`);
     addLog(parts.join(' · '));
+    if (changed.includes('weightKg')) {
+      // Cân nặng sửa ở đây cũng là 1 lần cân hôm nay trong Sổ sức khỏe (thay lần cân cùng ngày nếu đã có, kể cả lần cân mẫu)
+      const d = today();
+      allWeights().filter((w) => w.sample && w.date === d).forEach((w) => rec.weightHidden.push(w.id));
+      rec.weights = rec.weights.filter((w) => w.date !== d).concat({ id: `w-${Date.now().toString(36)}`, date: d, kg: next.weightKg }).slice(-60);
+    }
     saveRec();
     const fields = {};
     changed.forEach((k) => { fields[k] = next[k]; });
