@@ -128,15 +128,22 @@ if ($('#report-form') && Account.loggedIn()) {
   const steps = $$('.rstep', form);
   let current = 0;
 
-  // Bước 1: chọn bé (từ hồ sơ hoặc nhập mới)
-  $('#pet-choices').addEventListener('change', () => {
-    const v = form.pet.value;
-    $('#new-pet').hidden = v === 'milo';
-    $('#traits').innerHTML = v === 'milo'
-      ? MY_PETS[0].traits.map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + '<span class="muted">Lấy từ hồ sơ của Milo</span>'
+  // Bước 1: chọn bé – các bé trong tài khoản (ACCOUNT_PETS, có ảnh + đặc điểm từ hồ sơ) hoặc nhập mới.
+  // Link "Báo mất" ở trang Hồ sơ gửi kèm ?pet=<id> → chọn sẵn bé đó.
+  const ownPet = () => accountPet(form.pet.value);
+  const traitsOf = (p) => [p.speciesLabel, p.breed, p.color, p.weight, p.marks, p.petId ? 'Đã gắn thẻ PetID' : ''].filter(Boolean);
+  $('#pet-choices').insertAdjacentHTML('afterbegin', ACCOUNT_PETS.map((p) => `
+    <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph')}<span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)} · ${esc(p.age)}</em></span></label>`).join(''));
+  const askedPet = new URLSearchParams(location.search).get('pet');
+  form.pet.value = accountPet(askedPet) ? askedPet : (ACCOUNT_PETS[0] ? ACCOUNT_PETS[0].id : 'none');
+  function paintPetChoice() {
+    const p = ownPet();
+    $('#new-pet').hidden = !!p;
+    $('#traits').innerHTML = p
+      ? traitsOf(p).map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + `<span class="muted">Lấy từ hồ sơ của ${esc(p.name)}</span>`
       : '<span class="muted">Nhập đặc điểm ở ô bên dưới.</span>';
-    preview();
-  });
+  }
+  $('#pet-choices').addEventListener('change', () => { paintPetChoice(); preview(); });
 
   function showStep(i) {
     current = i;
@@ -185,13 +192,13 @@ if ($('#report-form') && Account.loggedIn()) {
 
   // Bản xem trước tin (cột phải) cập nhật khi gõ
   function preview() {
-    const isMilo = form.pet.value === 'milo';
-    const name = isMilo ? MY_PETS[0].name : (form.petName.value.trim() || 'Chưa nhập tên bé');
+    const own = ownPet();
+    const name = own ? own.name : (form.petName.value.trim() || 'Chưa nhập tên bé');
     $('#pv-name').textContent = name;
     $('#pv-place').textContent = form.place.value.trim() || 'Chưa nhập (bước 2)';
     const date = form.lostDate.value ? form.lostDate.value.split('-').reverse().join('/') : '';   // 2026-12-06 → 06/12/2026
     $('#pv-time').textContent = [form.lostTime.value, date].filter(Boolean).join(', ') || 'Chưa nhập (bước 2)';
-    $('#pv-desc').textContent = form.desc.value.trim() || (isMilo ? MY_PETS[0].traits.join(' · ') : 'Chưa nhập (bước 3)');
+    $('#pv-desc').textContent = form.desc.value.trim() || (own ? traitsOf(own).join(' · ') : 'Chưa nhập (bước 3)');
     const hide = form.hideContact.checked;
     const phone = form.phone.value.trim();
     $('#pv-contact').textContent = hide
@@ -207,19 +214,19 @@ if ($('#report-form') && Account.loggedIn()) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    const isMilo = form.pet.value === 'milo';
-    const pet = MY_PETS[0];
+    const pet = ownPet();
+    const isOwn = !!pet;
     const wear = $$('input[name="wear"]:checked', form).map((c) => c.value);
-    const species = isMilo ? pet.species : ({ 'Chó': 'cho', 'Mèo': 'meo' }[form.species.value] || 'khac');
+    const species = isOwn ? pet.species : ({ 'Chó': 'cho', 'Mèo': 'meo' }[form.species.value] || 'khac');
     const marks = form.desc.value.trim();
     const post = {
       id: LostMine.newId('m'), kind: 'lost', status: 'lost', species,
-      name: isMilo ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
-      desc: isMilo ? `${LOST_SPECIES[species]} ${pet.breed}, ${pet.color.toLowerCase()}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
+      name: isOwn ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
+      desc: isOwn ? `${LOST_SPECIES[species]} ${pet.breed}${pet.color ? `, ${pet.color.toLowerCase()}` : ''}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
       area: form.place.value.trim(), at: lostAt(form.lostDate.value, form.lostTime.value), createdAt: new Date().toISOString(),
-      petid: isMilo || wear.includes('Thẻ PetID'),
-      breed: isMilo ? pet.breed : 'Chưa rõ', color: isMilo ? pet.color : 'Chưa rõ',
-      marks: marks || 'Chủ nuôi chưa nhập thêm', wear: wear.join(', ') || 'Không đeo gì',
+      petid: (isOwn && !!pet.petId) || wear.includes('Thẻ PetID'),
+      breed: isOwn ? pet.breed : 'Chưa rõ', color: isOwn ? (pet.color || 'Chưa rõ') : 'Chưa rõ',
+      marks: marks || (isOwn && pet.marks) || 'Chủ nuôi chưa nhập thêm', wear: wear.join(', ') || 'Không đeo gì',
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],
       x: 20 + Math.round(Math.random() * 60), y: 20 + Math.round(Math.random() * 60), sightings: []
     };
@@ -231,8 +238,7 @@ if ($('#report-form') && Account.loggedIn()) {
     $('#report-done h1').focus();
   });
 
-  $('#traits').innerHTML = MY_PETS[0].traits.map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + '<span class="muted">Lấy từ hồ sơ của Milo</span>';
-  $('#milo-info').textContent = MY_PETS[0].short;
+  paintPetChoice();
   showStep(0);
   preview();
 }

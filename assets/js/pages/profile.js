@@ -323,6 +323,7 @@ if ($('[data-profile="detail"]')) {
       ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
       : '<span>Chưa đăng ký PetID</span><a href="add-pet.html">Đăng ký PetID</a>';
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
+    $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
     $('#pp-card-open').hidden = !pet.petId;   // chưa có PetID: không có thẻ / mã QR (dòng mã đã có link "Đăng ký PetID")
     $('#pp-cost-link').href = `pet-expenses.html?pet=${pet.id}`;
