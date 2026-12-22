@@ -569,6 +569,9 @@ html[data-theme="dark"] {
    Bố cục, thanh bước, thẻ chọn: dùng chung với Thêm thú cưng (lost.css + mục "Thêm thú cưng" ở trên). */
 .rstep > legend[tabindex="-1"]:focus, #tr-done:focus { outline: none; }   /* JS đưa con trỏ tới đây để trình đọc màn hình đọc; không cần viền */
 #tr-form .req { color: var(--danger); }
+/* Kết quả tra số chủ mới (profile.js 6a'): có tài khoản = xanh, chưa có = nền thông tin */
+.tr-lookup { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--info-bg); color: var(--text); font-size: calc(13px * var(--fs)); line-height: 1.45; }
+.tr-lookup.is-found { background: var(--mint); color: var(--ok-darker); font-weight: 600; }
 #tr-form .f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
 #tr-form .f-err:empty { display: none; }
 #tr-form .field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }

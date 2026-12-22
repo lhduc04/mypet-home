@@ -1346,6 +1346,15 @@ if ($('[data-profile="transfer"]')) {
   F.date.max = maxDay;
   if (!F.date.value) F.date.value = today;
 
+  // 6a'. Tra số điện thoại chủ mới: có tài khoản MyPet → gửi vào tài khoản; chưa có → tin nhắn mời.
+  //      Người dùng không phải tự chọn (dễ chọn sai → yêu cầu không đến được ai).
+  //      Bản demo: vài tài khoản mẫu. BACKEND: GET /api/users/lookup?phone=… → { exists, maskedName }
+  //      (chỉ trả tên đã che, không lộ thông tin người khác).
+  const DEMO_USERS = { '0987654321': 'Trần Minh Châu', '0912345678': 'Nguyễn Thu Hà' };
+  const maskName = (n) => n.replace(/(\S)\S*$/, '$1***');   // "Trần Minh Châu" → "Trần Minh C***"
+  const lookupPhone = (v) => (/^0\d{9}$/.test(v) && !(me.ownerPhone && v === digits(me.ownerPhone))
+    ? { valid: true, user: DEMO_USERS[v] ? maskName(DEMO_USERS[v]) : '' } : { valid: false, user: '' });
+
   // 6b. Kiểm tra từng ô: trả về câu báo lỗi, '' = hợp lệ
   const RULES = {
     pet: () => (F.pet.value ? '' : 'Chọn bé cần chuyển.'),
@@ -1420,19 +1429,32 @@ if ($('[data-profile="transfer"]')) {
   // 6d. Khung "Xem trước yêu cầu" (bên phải) + bảng xem lại ở bước 3
   const data = () => {
     const pet = accountPet(F.pet.value);
+    const phone = digits(F.phone.value);
+    const found = lookupPhone(phone);
     return {
       pet,
       name: F.name.value.trim(),
-      phone: digits(F.phone.value),
+      phone,
       email: F.email.value.trim(),
-      hasAccount: F.account.value === 'co',
+      phoneOk: found.valid,
+      hasAccount: !!found.user,
+      accountName: found.user,
       date: F.date.value,
       note: F.note.value.trim()
     };
   };
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const via = (d, long) => (!d.phoneOk ? '—' : d.hasAccount
+    ? `Tài khoản MyPet${long ? ' của chủ mới' : ''} (${esc(d.accountName)})`
+    : `Tin nhắn mời tạo tài khoản${long ? ' MyPet' : ''}`);
   function paint() {
     const d = data();
+    const lk = $('#tr-lookup');   // kết quả tra số, hiện ngay dưới ô khi số hợp lệ
+    lk.hidden = !d.phoneOk;
+    lk.classList.toggle('is-found', d.hasAccount);
+    lk.textContent = !d.phoneOk ? '' : d.hasAccount
+      ? `✓ Số này đã có tài khoản MyPet: ${d.accountName}. Yêu cầu sẽ gửi vào tài khoản này.`
+      : 'Số này chưa có tài khoản MyPet. MyPet sẽ nhắn lời mời tạo tài khoản tới số này.';
     const img = $('#tr-pv-img');
     img.style.backgroundColor = d.pet ? d.pet.bg : '';
     img.textContent = d.pet ? d.pet.name[0] : 'Ảnh';
@@ -1442,7 +1464,7 @@ if ($('[data-profile="transfer"]')) {
     $('#tr-pv-list').innerHTML =
       row('Chủ mới', d.name ? esc(d.name) : '—') +
       row('Liên hệ', /^0\d{9}$/.test(d.phone) ? prettyPhone(d.phone) : '—') +
-      row('Gửi qua', d.hasAccount ? 'Tài khoản MyPet' : 'Tin nhắn mời tạo tài khoản') +
+      row('Gửi qua', via(d, false)) +
       row('Bàn giao', d.date ? vnDate(d.date) : '—');
   }
   function paintSummary() {
@@ -1454,7 +1476,7 @@ if ($('[data-profile="transfer"]')) {
       row('Chủ mới', esc(d.name)) +
       row('Số điện thoại', prettyPhone(d.phone)) +
       (d.email ? row('Email', esc(d.email)) : '') +
-      row('Gửi qua', d.hasAccount ? 'Tài khoản MyPet của chủ mới' : 'Tin nhắn mời tạo tài khoản MyPet') +
+      row('Gửi qua', via(d, true)) +
       row('Ngày bàn giao', vnDate(d.date)) +
       (d.note ? row('Ghi chú', esc(d.note).replace(/\n/g, '<br>')) : '');
   }
@@ -1479,7 +1501,7 @@ if ($('[data-profile="transfer"]')) {
     $('#tr-done-name').textContent = d.pet.name;
     $('#tr-done-back').href = `pet-profile.html?pet=${d.pet.id}`;
     $('#tr-done-text').textContent = `Mã yêu cầu: ${sentCode}. ` +
-      (d.hasAccount ? `MyPet gửi yêu cầu vào tài khoản của ${d.name}. ` : `MyPet nhắn lời mời tạo tài khoản tới số ${prettyPhone(d.phone)}. `) +
+      (d.hasAccount ? `MyPet gửi yêu cầu vào tài khoản MyPet ${d.accountName} (số ${prettyPhone(d.phone)}). ` : `Số ${prettyPhone(d.phone)} chưa có tài khoản MyPet, nên MyPet nhắn lời mời tạo tài khoản tới số này. `) +
       `Hồ sơ của ${d.pet.name} chỉ chuyển sang chủ mới khi người này xác nhận. Trước đó bạn vẫn là chủ nuôi và hủy được yêu cầu.`;
     form.hidden = true;
     $('#tr-aside').hidden = true;
