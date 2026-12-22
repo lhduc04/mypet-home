@@ -96,34 +96,42 @@
         </div>
       </div>
 
-      <!-- Tab 2: Sổ sức khỏe = lịch chăm sóc sắp tới + lịch sử sức khỏe (Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm, lọc theo loại) + cân nặng -->
-      <div class="tab-panel" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
-        <section class="pp-card" aria-labelledby="h-hb-next">
-          <div class="pp-card__head"><h2 id="h-hb-next">Lịch chăm sóc sắp tới</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Tạo nhắc nhở</button></div>
-          <ul class="hb-next" id="hb-next"></ul>
-        </section>
+      <!-- Tab 2: Sổ sức khỏe, 2 cột: lịch sử sức khỏe (rộng, Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm, lọc theo loại)
+           + cột phải = lịch chăm sóc sắp tới + cân nặng (nhật ký cân có ngày, sửa / xóa). ≤ 1100px: 1 cột, Sắp tới → Cân nặng → Lịch sử -->
+      <div class="tab-panel hb-layout" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
+        <div class="hb-side">
+          <section class="pp-card" aria-labelledby="h-hb-next">
+            <div class="pp-card__head"><h2 id="h-hb-next">Sắp tới</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Nhắc nhở</button></div>
+            <ul class="hb-next" id="hb-next"></ul>
+          </section>
 
-        <section class="pp-card" aria-labelledby="h-hb">
+          <section class="pp-card wt" aria-labelledby="h-pp-weight">
+            <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" id="wt-add">+ Ghi cân</button></div>
+            <p class="wt-now" id="wt-now"></p>
+            <figure class="weight__chart">
+              <figcaption class="visually-hidden">6 lần cân gần nhất (kg)</figcaption>
+              <div class="bars" id="weight-bars"></div>
+              <div class="bar-labels" id="weight-labels" aria-hidden="true"></div>
+            </figure>
+            <form class="wt-form" id="weight-form" novalidate hidden>
+              <div class="wt-form__row">
+                <label class="field">Ngày cân<input type="date" id="wt-date" aria-describedby="weight-msg"></label>
+                <label class="field">Cân nặng (kg)<input id="weight-input" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="weight-msg"></label>
+              </div>
+              <div class="wt-form__acts"><button type="submit" class="btn btn--primary btn--sm" id="wt-save">Lưu</button><button type="button" class="btn btn--outline btn--sm" id="wt-cancel">Hủy</button><button type="button" class="wt-del" id="wt-del" hidden>Xóa lần cân này</button></div>
+            </form>
+            <span class="f-msg" id="weight-msg" role="status"></span>
+            <ol class="wt-log" id="wt-log" aria-label="Nhật ký cân, mới nhất ở trên"></ol>
+            <button type="button" class="wt-more" id="wt-more" hidden></button>
+            <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
+          </section>
+        </div>
+
+        <section class="pp-card hb-main" aria-labelledby="h-hb">
           <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="hb-add">+ Thêm bản ghi</button></div>
           <div class="hb-filter" role="group" aria-label="Lọc theo loại" id="hb-filter"></div>
           <p class="muted pp-small"><span id="hb-count"></span> · Dấu <span class="ok-mark">✓</span> xanh: do cơ sở thú y xác nhận, còn lại do chủ nuôi tự ghi</p>
           <ol class="hb-list" id="hb-list"></ol>
-        </section>
-
-        <section class="pp-card weight" aria-labelledby="h-pp-weight">
-          <h2 id="h-pp-weight" class="pp-card__full">Cân nặng</h2>
-          <figure class="weight__chart">
-            <figcaption><strong>6 lần cân gần nhất</strong> (kg) · <span class="tag tag--sample">Số liệu mẫu</span></figcaption>
-            <div class="bars" id="weight-bars"></div>
-            <div class="bar-labels" id="weight-labels" aria-hidden="true"></div>
-          </figure>
-          <form class="weight__form" id="weight-form" novalidate>
-            <label class="field">Ghi cân nặng hôm nay (kg)
-              <span class="lookup__row"><input id="weight-input" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="weight-msg"><button type="submit" class="btn btn--primary">Lưu</button></span>
-            </label>
-            <span class="f-msg" id="weight-msg" role="status"></span>
-            <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
-          </form>
         </section>
       </div>
 

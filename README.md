@@ -300,8 +300,8 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
   bấm bé nào thì cột phải đổi ngay sang hồ sơ bé đó. Phần đầu: ảnh, nhãn PetID (bé chưa có thì nút "Đăng ký PetID"), mã PetID
   + nút Sao chép, nhãn "Đang chờ chủ mới xác nhận" nếu có yêu cầu chuyển chủ; nút Sửa hồ sơ, Chia sẻ với bác sĩ, Báo mất,
   "Thêm ▾" (Chuyển chủ / tặng, Đăng tin cho nuôi), Thẻ PetID & mã QR. 5 tab (phím ← → Home End): **Tổng quan** (4 ô số, thông tin của bé,
-  Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (lịch chăm sóc sắp tới, lịch sử sức khỏe 4 loại + lọc,
-  biểu đồ cân nặng + ô ghi cân hôm nay) · **Nhật ký** · **Hồ sơ & giấy tờ** (định danh + thẻ PetID, nhắc lịch qua SMS / Email / App, giấy tờ)
+  Việc sắp tới + nhắc nhở, Làm nhanh, Chi phí tháng này) · **Sổ sức khỏe** (2 cột: lịch sử sức khỏe 4 loại + lọc | Sắp tới + Cân nặng;
+  cân nặng = số mới nhất + chênh lệch, biểu đồ 6 lần, nhật ký cân có ngày, ghi / sửa / xóa; ≤ 1100px xếp 1 cột) · **Nhật ký** · **Hồ sơ & giấy tờ** (định danh + thẻ PetID, nhắc lịch qua SMS / Email / App, giấy tờ)
   · **Lịch sử** (mỗi lần sửa thêm 1 dòng). Chi tiết phần Chăm sóc ở mục ngay dưới.
   Hộp **Sửa hồ sơ**: tên, giống, giới tính, ngày sinh (tự tính tuổi), cân nặng, màu lông, microchip (15 số), đặc điểm, dị ứng;
   báo lỗi đỏ dưới ô. Sửa xong mọi trang dùng `ACCOUNT_PETS` thấy tên / cân nặng mới (Chuyển chủ, Đăng tin, Tra cứu PetID…).
@@ -313,7 +313,7 @@ Chỉ gửi về các trường chủ nuôi cho phép công khai (SĐT chỉ khi
     thuốc đang dùng) + "Lịch sử sức khỏe" gộp 4 loại **Tiêm chủng · Khám bệnh · Thuốc · Xét nghiệm**, chip lọc có đếm số,
     bản ghi tự thêm (có ngày thật) lên đầu, xóa được. Hộp "+ Thêm bản ghi" dùng chung cho 4 loại: chọn loại thì nhãn / ô đổi theo
     (thuốc: ngày bắt đầu – kết thúc + liều dùng; xét nghiệm: kết quả). Tiêm chủng vẫn lưu ở `mypet_pet_records` như trước
-    (nút "Ghi lại" ở Việc sắp tới mở hộp này, loại Tiêm chủng). Biểu đồ cân nặng giữ nguyên ở cuối tab.
+    (nút "Ghi lại" ở Việc sắp tới mở hộp này, loại Tiêm chủng). Cân nặng ở cột phải: mỗi lần cân có ngày (chọn được ngày đã qua), sửa / xóa được, kể cả lần cân mẫu; cân nặng trên hồ sơ theo lần cân mới nhất.
   - **Nhắc nhở:** "+ Tạo nhắc nhở" (thẻ Việc sắp tới, Sổ sức khỏe): giờ nhắc phải sau bây giờ, việc cần nhắc (có gợi ý), ghi chú;
     hiện đầu Việc sắp tới với nhãn hạn (Hôm nay / Ngày mai / Còn N ngày / Quá hạn), tick xong, Sửa / Xóa.
     Mỗi việc là 1 hàng gọn (tên việc, "Hạn dd/mm · Còn N ngày" tô màu theo mức gấp); việc đã xong gom vào nút "Xem việc đã xong (N)".

@@ -60,14 +60,16 @@
 .tabs-line button { height: 46px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--text-2); font: inherit; font-size: calc(15px * var(--fs)); font-weight: 600; cursor: pointer; }
 .tabs-line [aria-selected="true"] { border-bottom-color: var(--green-dark); color: var(--green-darker); font-weight: 800; }
 .tab-panel { display: flex; flex-direction: column; gap: 12px; }
+/* Sổ sức khỏe 2 cột: lịch sử (rộng) | Sắp tới + Cân nặng (340px). Cột phải đứng trước trong HTML → 1 cột thì nằm trên */
+.hb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "main side"; gap: 12px; align-items: start; }
+.hb-main { grid-area: main; min-width: 0; }
+.hb-side { grid-area: side; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 1100px) { .hb-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "side" "main"; } }
 
 .table-wrap { overflow-x: auto; }
 .ok-mark { color: var(--green-dark); }
 
-.weight { flex-direction: row; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
-.weight__chart { flex: 1 1 460px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.weight__chart figcaption { font-size: calc(14px * var(--fs)); color: var(--text-2); }
-.weight__chart figcaption strong { color: var(--navy); }
+.weight__chart { margin: 0; display: flex; flex-direction: column; gap: 6px; }
 .bars { height: 240px; display: flex; align-items: flex-end; gap: 14px; padding: 0 4px; border-bottom: 1px solid var(--line-2); }
 .bar { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; font-size: calc(12px * var(--fs)); color: var(--muted); }
 .bar b { font-weight: 700; }
@@ -76,7 +78,30 @@
 .bar.is-last i { background: var(--btn); }
 .bar-labels { display: flex; gap: 14px; padding: 0 4px; }
 .bar-labels span { flex: 1; text-align: center; font-size: calc(12px * var(--fs)); color: var(--muted); }
-.weight__form { flex: 1 1 240px; display: flex; flex-direction: column; gap: 10px; }
+/* Thẻ Cân nặng (cột hẹp): số mới nhất, biểu đồ thấp, form ngày + kg, nhật ký cân */
+.wt .bars { height: 120px; gap: 8px; }
+.wt .bar-labels { gap: 8px; }
+.wt .bar, .wt .bar-labels span { font-size: calc(11px * var(--fs)); }
+.wt-now { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; font-size: calc(13px * var(--fs)); color: var(--text-2); }
+.wt-now strong { font-size: calc(22px * var(--fs)); color: var(--navy); }
+.wt-diff { flex-basis: 100%; font-weight: 600; }
+.wt-diff.is-up { color: var(--orange-text); }
+.wt-diff.is-down { color: var(--ok-darker); }
+.wt-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+/* Cột hẹp: 2 ô nhỏ gọn, minmax(0, …) để ô không đẩy tràn khung */
+.wt-form__row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
+.wt-form__row .field { min-width: 0; gap: 4px; font-size: calc(12.5px * var(--fs)); }
+.wt-form__row .field input { width: 100%; min-width: 0; height: 36px; padding: 0 8px; border-radius: 8px; font-size: calc(13.5px * var(--fs)); }
+.wt-form__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wt-form__acts .btn { height: 34px; padding: 0 14px; }
+.wt-del { margin-left: auto; padding: 4px 0; border: 0; background: none; color: var(--danger); font: inherit; font-size: calc(13px * var(--fs)); text-decoration: underline; cursor: pointer; }
+.wt-log { list-style: none; margin: 0; padding: 0; }
+.wt-log li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: calc(13px * var(--fs)); color: var(--text-2); }
+.wt-log li.is-editing { background: var(--mint); }
+.wt-log strong { margin-left: auto; color: var(--navy); }
+.wt-log button, .wt-more { padding: 4px 2px; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; }
+.wt-more { align-self: flex-start; }
+.wt .f-msg:empty { display: none; }   /* thông báo trống không chiếm khoảng trong thẻ */
 .f-msg { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--green-darker); }
 .f-msg.is-error { color: var(--danger); }
 .note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-2); }
@@ -149,8 +174,6 @@
 .pp-card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; gap: 12px; }
 .pp-card h2 { font-size: calc(17px * var(--fs)); color: var(--navy); }
 .pp-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-.pp-card.weight { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; }   /* biểu đồ + ô ghi cân nặng cạnh nhau */
-.pp-card__full { flex: 1 1 100%; }
 .pp-small { font-size: calc(13px * var(--fs)); line-height: 1.5; }
 .pp-card .info-dl { grid-template-columns: 150px minmax(0, 1fr); }
 .pp-card.todo { gap: 6px; }
