@@ -245,6 +245,7 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-form').reset();
     $('#ex-dlg-title').textContent = item ? 'Sửa khoản chi' : 'Thêm khoản chi';
     $('#ex-delete').hidden = !item;
+    $('#ex-repeat').hidden = !item;
     F.amount.value = item ? item.amount.toLocaleString('vi-VN') : '';
     F.title.value = item ? item.title : '';
     F.cat.value = item ? item.cat : EXPENSE_CATS[0].id;
@@ -264,6 +265,17 @@ if ($('[data-profile="expenses"]')) {
     return true;
   }
   $('#ex-add').addEventListener('click', () => openForm());
+  // Khoản chi định kỳ (hạt, cát, thuốc…): "Ghi lại hôm nay" biến hộp sửa thành hộp thêm mới, giữ số tiền / nội dung / hạng mục / bé
+  $('#ex-repeat').addEventListener('click', () => {
+    editing = null;
+    $('#ex-dlg-title').textContent = 'Thêm khoản chi';
+    $('#ex-delete').hidden = true;
+    $('#ex-repeat').hidden = true;
+    F.date.value = careDay();
+    setErr('date', '');
+    F.amount.focus();
+    F.amount.select();
+  });
   $('#ex-items').addEventListener('click', (e) => {
     const b = e.target.closest('[data-edit]');
     if (b) openForm(data.all.find((x) => x.id === b.dataset.edit) || null);
