@@ -552,7 +552,7 @@ function setupPost() {
     return `
       <label class="choice choice--text po-pet">
         <input type="radio" name="pet" value="${x.id}"${has ? ' disabled' : ''}>
-        <span class="po-pet__img" style="background:${x.bg}" aria-hidden="true">${esc(x.name[0])}</span>
+        ${petPic(x, 'po-pet__img')}
         <span><strong>${esc(x.name)}</strong><em>${esc(x.speciesLabel)} · ${esc(x.breed)} · ${esc(x.age)}</em>
           ${has ? '<em class="po-pet__note">Đang có tin đăng</em>' : ''}</span>
       </label>`;

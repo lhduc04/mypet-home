@@ -463,7 +463,7 @@ if ($('#stray-detail')) {
   // Bé của tôi: chọn từ hồ sơ cùng loài với bé trong thông báo (điền sẵn) hoặc nhập tên bé khác
   const pets = PetDemoData.owned().filter((p) => ({ dog: 'cho', cat: 'meo' }[p.species] || 'khac') === n.species);
   $('#claim-pets').innerHTML = pets.map((p, i) => `
-    <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 ? ' checked' : ''}><span class="choice__img ph" style="background:${p.backgroundColor}" aria-hidden="true"></span><span><strong>${esc(p.name)}</strong><em>${esc(PET_SPECIES_LABELS[p.species])} · ${esc(p.breed)}</em></span></label>`).join('')
+    <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 ? ' checked' : ''}>${petPic(p, 'choice__img ph', '')}<span><strong>${esc(p.name)}</strong><em>${esc(PET_SPECIES_LABELS[p.species])} · ${esc(p.breed)}</em></span></label>`).join('')
     + `<label class="choice choice--sm"><input type="radio" name="pet" value="other"${pets.length ? '' : ' checked'}><span class="choice__img ph" aria-hidden="true">+</span><span><strong>Bé khác</strong><em>Chưa có hồ sơ trên MyPet</em></span></label>`;
   $('#claim-proofs').innerHTML = CLAIM_PROOFS.map(([v, label]) =>
     `<label class="check"><input type="checkbox" name="proof" value="${v}">${label}</label>`).join('');

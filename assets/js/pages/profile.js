@@ -244,6 +244,7 @@ if ($('[data-profile="detail"]')) {
   const firstChar = (s) => Array.from(s)[0] || '?';
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   const NONE = '<span class="muted">Chưa ghi</span>';
+  const PIC_CAM = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const copyText = (text, okMsg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
     .then(() => showToast(okMsg)).catch(() => showToast(text));
 
@@ -264,7 +265,7 @@ if ($('[data-profile="detail"]')) {
       const idText = p.petId ? 'Có PetID' : 'Chưa có PetID';
       return `
       <li data-find="${esc(`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase())}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
-        <span class="pp-pet__img" style="background:${p.bg}" aria-hidden="true">${esc(firstChar(p.name))}</span>
+        ${petPic(p, 'pp-pet__img')}
         <span class="pp-pet__text"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span></span>
         <span class="pp-pet__id${p.petId ? '' : ' is-none'}" title="${idText}"><span aria-hidden="true">${p.petId ? '✓' : '!'}</span><span class="visually-hidden">${idText}</span></span>
       </a></li>`;
@@ -306,8 +307,8 @@ if ($('[data-profile="detail"]')) {
   }
   function paintHead() {
     const photo = $('#pp-photo');
-    photo.style.background = pet.bg;
-    photo.textContent = firstChar(pet.name);
+    photo.innerHTML = petPic(pet, 'pp-head__pic') + `<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
+    photo.setAttribute('aria-label', `Đổi ảnh của ${pet.name}`);
     $('#pp-name').textContent = pet.name;
     $('#pp-kind').textContent = [pet.speciesLabel, pet.breed, pet.age].join(' · ');
     // Lần cập nhật gần nhất: thay đổi tự ghi, không có thì mục mới nhất của lịch sử mẫu
@@ -319,7 +320,7 @@ if ($('[data-profile="detail"]')) {
       (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '') +
       (tr ? `<span class="tag tag--orange">Đang chờ chủ mới xác nhận · ${esc(String(tr.code))}</span>` : '');
     $('#pp-id').innerHTML = pet.petId
-      ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><span class="tag tag--sample">Mã mẫu</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
+      ? `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`
       : '<span>Chưa đăng ký PetID</span><a href="add-pet.html">Đăng ký PetID</a>';
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
@@ -515,7 +516,7 @@ if ($('[data-profile="detail"]')) {
         <span class="todo-item__kind" style="background:${bg};color:${color}" aria-hidden="true">${HEALTH_TYPES[x.type].tag}</span>
         <div class="hb-item__text">
           <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận">✓</span>' : ''}</strong>
-          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}${x.sample ? ' <span class="tag tag--sample">Mẫu</span>' : ''}</span>
+          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
           ${x.lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}
         </div>
         <div class="hb-item__side">
@@ -590,7 +591,7 @@ if ($('[data-profile="detail"]')) {
     $('#weight-labels').innerHTML = recent.map((w) => `<span>${ddmm(w.date)}</span>`).join('');
     const rows = ws.slice().reverse();   // mới nhất ở trên
     $('#wt-log').innerHTML = (wtAll ? rows : rows.slice(0, WT_SHOW)).map((w) => `
-      <li${w.id === wtEdit ? ' class="is-editing"' : ''}><span>${vnDate(w.date)}</span>${w.sample ? '<span class="tag tag--sample">Mẫu</span>' : ''}
+      <li${w.id === wtEdit ? ' class="is-editing"' : ''}><span>${vnDate(w.date)}</span>
         <strong>${kgText(w.kg)}</strong><button type="button" data-wt-edit="${w.id}" aria-label="Sửa lần cân ngày ${vnDate(w.date)}">Sửa</button></li>`).join('');
     const more = $('#wt-more');
     more.hidden = rows.length <= WT_SHOW;
@@ -661,7 +662,7 @@ if ($('[data-profile="detail"]')) {
   // 4f. Tab Hồ sơ & giấy tờ: định danh, nhắc lịch, giấy tờ
   function paintDocs() {
     $('#pp-ident').innerHTML =
-      row('Mã PetID', pet.petId ? `<span class="pp-code">${esc(pet.petId)}</span> <span class="tag tag--sample">Mã mẫu</span>` : 'Chưa có · <a href="add-pet.html">Đăng ký PetID</a>') +
+      row('Mã PetID', pet.petId ? `<span class="pp-code">${esc(pet.petId)}</span>` : 'Chưa có · <a href="add-pet.html">Đăng ký PetID</a>') +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE);
@@ -693,7 +694,7 @@ if ($('[data-profile="detail"]')) {
   // 4g. Tab Lịch sử: thay đổi do bạn ghi (mới nhất ở trên) + lịch sử mẫu
   function paintLog() {
     const own = rec.log.map((l) => `<li><time datetime="${esc(l.at)}">${stamp(l.at)}</time><span>${esc(l.text)}</span></li>`);
-    const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)} <span class="tag tag--sample">Mẫu</span></span></li>`);
+    const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)}</span></li>`);
     $('#pp-log').innerHTML = own.concat(old).join('') || '<li class="pp-empty">Chưa có thay đổi nào.</li>';
   }
 
@@ -790,6 +791,60 @@ if ($('[data-profile="detail"]')) {
     paintList();
     paintPet();
     showToast(`Đã lưu hồ sơ ${pet.name}.`);
+  });
+
+  // 4i'. Hộp "Ảnh của bé" (bấm ảnh ở đầu hồ sơ): tải ảnh lên hoặc chọn ảnh có sẵn (cùng loài lên trước), "Bỏ ảnh" = về ô màu.
+  // Lưu vào mypet_pet_edits[id].photo; data.js kiểm tra lại khi đọc (petPhotoOk) nên mọi trang vẽ ảnh bằng petPic() thấy ngay.
+  const picDlg = $('#pp-pic');
+  let picDraft = '';
+  function paintPicDraft() {
+    // Không truyền id: petPic sẽ không lấy ảnh đã lưu của bé khi bản nháp đang là "bỏ ảnh"
+    $('#pic-preview').innerHTML = petPic({ name: pet.name, bg: pet.bg, photo: picDraft }, 'pic-now__img');
+    $('#pic-clear').hidden = !picDraft;
+    $('#pic-up-text').textContent = picDraft ? 'Tải ảnh khác' : 'Tải ảnh lên';
+    $$('#pic-grid input').forEach((i) => { i.checked = PET_STOCK.some((s) => s.id === i.value && s.src === picDraft); });
+  }
+  $('#pp-photo').addEventListener('click', () => {
+    if (!picDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp đổi ảnh.'); return; }
+    picDraft = pet.photo || '';
+    $('#pp-pic-title').textContent = `Ảnh của ${pet.name}`;
+    const stock = PET_STOCK.slice().sort((a, b) => (b.species === pet.species) - (a.species === pet.species));
+    $('#pic-grid').innerHTML = stock.map((s) => `
+      <label class="pic-opt" title="${esc(s.label)}"><input type="radio" name="stock" value="${s.id}" class="visually-hidden"><img src="${s.src}" alt="${esc(s.label)}" width="320" height="320" loading="lazy"></label>`).join('');
+    paintPicDraft();
+    picDlg.showModal();
+    $('#pic-file').focus();
+  });
+  picDlg.addEventListener('click', (e) => { if (e.target === picDlg || e.target.closest('[data-close]')) picDlg.close(); });
+  $('#pic-grid').addEventListener('change', (e) => {
+    const s = PET_STOCK.find((x) => x.id === e.target.value);
+    if (s) { picDraft = s.src; paintPicDraft(); }
+  });
+  $('#pic-file').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { showToast('Chọn ảnh JPG, PNG hoặc WebP.'); e.target.value = ''; return; }
+    if (f.size > 15 * 1024 * 1024) { showToast('Ảnh lớn hơn 15 MB, bạn chọn ảnh nhỏ hơn.'); e.target.value = ''; return; }
+    $('#pic-up-text').textContent = 'Đang xử lý ảnh…';
+    squareJpeg(f, 320).then((url) => { picDraft = url; paintPicDraft(); })
+      .catch(() => { showToast('Không đọc được ảnh này, bạn thử ảnh khác.'); paintPicDraft(); })
+      .finally(() => { e.target.value = ''; });
+  });
+  $('#pic-clear').addEventListener('click', () => { picDraft = ''; paintPicDraft(); $('#pic-file').focus(); });
+  $('#pp-pic-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (picDraft === (pet.photo || '')) { picDlg.close(); $('#pp-photo').focus(); showToast('Chưa có thay đổi nào.'); return; }
+    if (picDraft && !petPhotoOk(picDraft)) { showToast('Ảnh này quá lớn, bạn thử ảnh khác.'); return; }
+    savePetEdit(pet.id, { photo: picDraft });
+    if ((readStore(PET_EDITS_KEY)[pet.id] || {}).photo !== picDraft) { showToast('Bộ nhớ trình duyệt đã đầy, chưa lưu được ảnh.'); return; }
+    applyPetEdit(pet, { photo: picDraft });
+    addLog(picDraft ? 'Đổi ảnh đại diện' : 'Bỏ ảnh đại diện');
+    saveRec();
+    picDlg.close();
+    paintList();
+    paintPet();
+    $('#pp-photo').focus();
+    showToast(picDraft ? `Đã đổi ảnh của ${pet.name}.` : `Đã bỏ ảnh của ${pet.name}.`);
   });
 
   // 4j. Hộp "Thêm vào sổ sức khỏe": 4 loại chung 1 form. Tiêm chủng → rec.vaccines (như trước) · khám / thuốc / xét nghiệm → care.health
@@ -965,7 +1020,7 @@ if ($('[data-profile="detail"]')) {
         <div class="diary-item__body">
           <div class="diary-item__head">
             <time datetime="${esc(d.at)}">${careStamp(d.at)}</time>
-            ${d.own ? `<button type="button" class="btn-link" data-diary-edit="${esc(d.id)}" aria-label="Sửa bài: ${esc(d.title)}">Sửa</button>` : '<span class="tag tag--sample">Mẫu</span>'}
+            ${d.own ? `<button type="button" class="btn-link" data-diary-edit="${esc(d.id)}" aria-label="Sửa bài: ${esc(d.title)}">Sửa</button>` : ''}
           </div>
           <h3>${esc(d.title)}</h3>
           ${d.body ? `<p>${esc(d.body)}</p>` : ''}
@@ -1104,7 +1159,7 @@ if ($('[data-profile="detail"]')) {
     $('#petcard-front').innerHTML = `
       <div class="petcard__top"><span class="petcard__brand"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>MyPet</span><span class="petcard__kind">Thẻ định danh</span></div>
       <div class="petcard__main">
-        <span class="petcard__photo" style="background:${pet.bg}" aria-hidden="true">${esc(firstChar(pet.name))}</span>
+        ${petPic(pet, 'petcard__photo')}
         <div class="petcard__info">
           <strong class="petcard__name">${esc(pet.name)}</strong>
           <dl>
@@ -1437,7 +1492,7 @@ if ($('[data-profile="transfer"]')) {
   $('#tr-pets').innerHTML = ACCOUNT_PETS.map((p) => `
     <label class="choice choice--text tr-pet">
       <input type="radio" name="pet" value="${p.id}">
-      <span class="tr-pet__img" style="background:${p.bg}" aria-hidden="true">${esc(p.name[0])}</span>
+      ${petPic(p, 'tr-pet__img')}
       <span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)}</em>
         <em>${p.petId ? 'Đã có PetID' : 'Chưa có PetID'}</em>
         ${waiting[p.id] ? `<em class="tr-pet__wait">Đang chờ chủ mới xác nhận (${esc(waiting[p.id].code)}). Gửi lại sẽ thay yêu cầu cũ.</em>` : ''}</span>
@@ -1560,8 +1615,9 @@ if ($('[data-profile="transfer"]')) {
       : 'Số này chưa có tài khoản MyPet. MyPet sẽ nhắn lời mời tạo tài khoản tới số này.';
     const img = $('#tr-pv-img');
     img.style.backgroundColor = d.pet ? d.pet.bg : '';
-    img.textContent = d.pet ? d.pet.name[0] : 'Ảnh';
+    img.innerHTML = d.pet && d.pet.photo ? `<img src="${d.pet.photo}" alt="">` : esc(d.pet ? Array.from(d.pet.name)[0] : 'Ảnh');   // photo đã kiểm tra ở data.js
     img.classList.toggle('has-pet', !!d.pet);
+    img.classList.toggle('has-photo', !!(d.pet && d.pet.photo));
     $('#tr-pv-name').textContent = d.pet ? d.pet.name : 'Chưa chọn bé';
     $('#tr-pv-info').textContent = d.pet ? `${d.pet.speciesLabel} · ${d.pet.breed}` : 'Chưa chọn bé';
     $('#tr-pv-list').innerHTML =
@@ -1575,7 +1631,7 @@ if ($('[data-profile="transfer"]')) {
     if (!d.pet) return;
     $('#tr-summary').innerHTML =
       row('Bé', `<strong>${esc(d.pet.name)}</strong> · ${esc(d.pet.speciesLabel)} · ${esc(d.pet.breed)}`) +
-      row('Mã PetID', d.pet.petId ? `${esc(d.pet.petId)} <span class="tag tag--sample">Mã mẫu</span>` : 'Chưa có') +
+      row('Mã PetID', d.pet.petId ? esc(d.pet.petId) : 'Chưa có') +
       row('Chủ mới', esc(d.name)) +
       row('Số điện thoại', prettyPhone(d.phone)) +
       (d.email ? row('Email', esc(d.email)) : '') +
@@ -1685,13 +1741,13 @@ if ($('[data-profile="calendar"]')) {
     $('#cal-label').textContent = label();
     $('#cal-pets').innerHTML = [`<button type="button" class="chip" data-pet="all" aria-pressed="${st.pet === 'all'}">Tất cả bé</button>`]
       .concat(ACCOUNT_PETS.map((p) => `
-        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${st.pet === p.id}"><span class="ex-dot" style="background:${p.bg}" aria-hidden="true">${esc(Array.from(p.name)[0])}</span>${esc(p.name)}</button>`)).join('');
+        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${st.pet === p.id}">${petPic(p, 'ex-dot')}${esc(p.name)}</button>`)).join('');
   }
 
   function chip(e) {
     const [bg, fg] = KIND[e.kind] || KIND.KHÁM;
     const p = petOf(e.pet);
-    return `<span class="cal-chip cal-chip--${e.state}" style="--k-bg:${bg};--k-fg:${fg}"><i style="background:${p.bg}">${esc(Array.from(p.name)[0])}</i>${esc(e.title)}</span>`;
+    return `<span class="cal-chip cal-chip--${e.state}" style="--k-bg:${bg};--k-fg:${fg}">${petPic(p, 'cal-chip__pet')}${esc(e.title)}</span>`;
   }
   function paintGrid() {
     const [s, e] = range();

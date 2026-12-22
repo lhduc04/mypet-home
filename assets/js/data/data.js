@@ -269,6 +269,19 @@ const ACCOUNT_PETS = [
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 
+/* Ảnh bé (p.photo): 1 ảnh có sẵn trong PET_STOCK, hoặc ảnh chủ nuôi tải lên (đã cắt vuông 320 × 320, JPEG data URL).
+   Không có photo → ô màu p.bg + chữ cái đầu. Vẽ bằng petPic() ở layout.js. Đổi ảnh: bấm ảnh ở đầu pet-profile.html.
+   Ảnh có sẵn: assets/images/pets/, Unsplash License (nguồn từng ảnh ghi ở README). BACKEND: PUT /api/pets/{id}/photo */
+const PET_STOCK = [
+  ['cho-golden', 'cho', 'Chó Golden'], ['cho-corgi', 'cho', 'Chó Corgi'], ['cho-pug', 'cho', 'Chó Pug'], ['cho-nho', 'cho', 'Chó nhỏ lông xù'],
+  ['meo-trang-nau', 'meo', 'Mèo trắng nâu'], ['meo-cam', 'meo', 'Mèo cam'], ['meo-den-trang', 'meo', 'Mèo đen trắng'],
+  ['tho-xam', 'khac', 'Thỏ xám'], ['tho-trang-nau', 'khac', 'Thỏ tai cụp'], ['hamster', 'khac', 'Hamster'], ['bo-u', 'khac', 'Bọ ú'], ['vet', 'khac', 'Vẹt']
+].map(([id, species, label]) => ({ id, species, label, src: `assets/images/pets/${id}.jpg` }));
+const PET_PHOTO_MAX = 150000;   // ký tự data URL (ảnh 320 × 320 nén JPEG thường 15–40 KB)
+// Ảnh được chèn thẳng vào src → chỉ nhận đường dẫn ảnh có sẵn hoặc data URL JPEG đúng dạng base64
+const petPhotoOk = (v) => typeof v === 'string' && (PET_STOCK.some((s) => s.src === v)
+  || (v.length < PET_PHOTO_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)));
+
 // Tuổi tính từ ngày sinh 'yyyy-mm-dd' theo giờ máy → { text: '2 tuổi 3 tháng', months: 27 }
 function petAge(birth) {
   const [y, m, d] = String(birth).split('-').map(Number);
@@ -282,7 +295,7 @@ function petAge(birth) {
 }
 
 // Chỗ sửa ở trang Hồ sơ thú cưng (nút "Sửa hồ sơ", ô ghi cân nặng) lưu tạm trong trình duyệt:
-// mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health } }
+// mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health, photo } }  (photo '' = bỏ ảnh)
 // Gộp vào ACCOUNT_PETS ngay khi nạp → mọi trang dùng ACCOUNT_PETS thấy tên, cân nặng… mới.
 // BACKEND: PATCH /api/pets/{id}
 const PET_EDITS_KEY = 'mypet_pet_edits';
@@ -296,6 +309,7 @@ function applyPetEdit(p, ed) {
     if (k === 'birth' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
     p[k] = v;
   });
+  if (ed.photo === '') delete p.photo; else if (petPhotoOk(ed.photo)) p.photo = ed.photo;
   p.weight = `${String(p.weightKg).replace('.', ',')} kg`;
   if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; } else [p.age, p.ageMonths] = p.ageSample;   // xóa ngày sinh → về tuổi mẫu
 }
