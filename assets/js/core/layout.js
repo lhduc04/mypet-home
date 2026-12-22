@@ -41,6 +41,19 @@ function showToast(message) {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
 }
 
+// Chia sẻ link trang đang xem: copyLink() sao chép; shareLink() mở bảng chia sẻ của máy (điện thoại), máy không có thì sao chép.
+// Nút data-share="native" chỉ nên hiện khi canNativeShare (gọi trước khi vẽ).
+const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+function copyLink(url = location.href, okMsg = 'Đã sao chép link.') {
+  return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+    .then(() => showToast(okMsg))
+    .catch(() => showToast('Không sao chép được, hãy copy link trên thanh địa chỉ.'));
+}
+function shareLink({ title = document.title, text = '', url = location.href } = {}) {
+  if (!canNativeShare) return copyLink(url);
+  return navigator.share({ title, text, url }).catch((e) => { if (e && e.name !== 'AbortError') copyLink(url); });
+}
+
 // Thanh lối tắt có mũi tên mở rộng (trang loài ở Kiến thức, Petshop). CSS: .quick--expand trong style.css.
 // Hàng đầu hiện sẵn `shown` mục; mũi tên tròn nhỏ ở giữa mép dưới → kéo ra (có hiệu ứng) các mục còn lại.
 //   box:   khung <div class="quick quick--expand" id="…"> (cần có id)

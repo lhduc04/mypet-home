@@ -302,14 +302,15 @@ if ($('#lost-detail')) {
     $('#sight-status').textContent = 'Đã gửi. MyPet sẽ báo cho chủ nuôi (bản thật cần backend).';
   });
 
-  // Chia sẻ
+  // Chia sẻ (copyLink / shareLink ở layout.js). "Chia sẻ…" = bảng chia sẻ của điện thoại, chỉ hiện khi máy hỗ trợ.
+  $('#share [data-share="native"]').hidden = !canNativeShare;
   $('#share').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-share]');
     if (!b) return;
-    if (b.dataset.share === 'copy') {
-      (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
-        .then(() => showToast('Đã sao chép link tin.'))
-        .catch(() => showToast('Không sao chép được, hãy copy link trên thanh địa chỉ.'));
+    if (b.dataset.share === 'native') {
+      shareLink({ title: document.title, text: 'Giúp mình tìm bé đi lạc' });
+    } else if (b.dataset.share === 'copy') {
+      copyLink(location.href, 'Đã sao chép link tin.');
     } else if (b.dataset.share === 'print') {
       window.print();
     } else {
@@ -428,6 +429,11 @@ if ($('#stray-detail')) {
   const deadline = strayDeadline(n);
   document.title = `${n.title} – Thông báo thả rông – MyPet`;
   $('#s-main').style.background = n.bg;
+  $('#s-share [data-share="native"]').hidden = !canNativeShare;
+  $('#s-share').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-share]');
+    if (b) (b.dataset.share === 'native' ? shareLink({ title: document.title, text: `Thông báo thả rông: ${n.title}` }) : copyLink(location.href, 'Đã sao chép link thông báo.'));
+  });
   $('#s-status').innerHTML = strayBadge(n);
   $('#s-title').textContent = n.title;
   $('#s-unit').textContent = `Đăng bởi ${unit} · ${lostAgo(n.caught)}`;
