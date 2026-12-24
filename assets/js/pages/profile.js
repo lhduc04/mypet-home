@@ -866,9 +866,8 @@ if ($('[data-profile="detail"]')) {
     },
     microchip: () => (/^(\d{15})?$/.test(EF.microchip.value.replace(/\s/g, '')) ? '' : 'Số microchip gồm đúng 15 chữ số.')
   });
-  // Ô Giống: danh sách theo loài của bé (mã loài ở hồ sơ là cho / meo / khac → loài "khac" dò theo tên loài: Thỏ → tho…)
-  const BREED_SP = { 'Thỏ': 'tho', 'Hamster': 'hamster', 'Bọ ú': 'bou', 'Chim': 'chim', 'Vẹt': 'chim', 'Cá': 'ca', 'Cá cảnh': 'ca' };   // 'Cá cảnh': tên loài của bé tạo ở add-pet.html
-  if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.species] ? pet.species : BREED_SP[pet.speciesLabel] || ''));
+  // Ô Giống: danh sách theo mã loài cụ thể của bé (pet.animal, cùng mã với BREEDS). Loài không có danh sách (bò sát…) → ô nhập thường.
+  if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
   $('#pp-edit-open').addEventListener('click', () => {
     if (!editDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp sửa nhanh.'); return; }
@@ -1496,6 +1495,11 @@ if ($('[data-profile="add"]')) {
   const steps = $$('.rstep', form);
   let current = 0;
 
+  // Thẻ chọn loài: vẽ từ PET_SPECIES (data.js, bảng loài duy nhất: nhãn, màu nền, gợi ý ô Giống, loài phải hỏi tên). Mặc định Mèo.
+  $('#sp-grid').innerHTML = PET_SPECIES.map((s) => `<label class="sp-card"><input type="radio" name="species" value="${s.id}"${s.id === 'meo' ? ' checked' : ''}>`
+    + `<span class="sp-card__dot" style="background:${s.bg}">${esc(s.dot)}</span>${esc(s.label)}</label>`).join('');
+  const spOf = () => petSpecies($('input[name="species"]:checked').value);
+
   // Chủ nuôi = tài khoản đang đăng nhập (Account trong layout.js), không hỏi lại trong form.
   // Chưa đăng nhập → khối mời đăng nhập (login.html?next=add-pet.html quay lại đây).
   // Bản thật: GET /api/me; hồ sơ bé gắn với tài khoản khi POST /api/pets.
@@ -1571,25 +1575,21 @@ if ($('[data-profile="add"]')) {
   // Ô Giống: danh sách theo loài đang chọn
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);
 
-  const isWild = (sp) => ['bosat', 'khac'].includes(sp.value);
-  // Tên loài trên thẻ chọn ("Mèo", "Cá cảnh"…): chữ của thẻ trừ chữ trong vòng tròn
-  const spLabel = (sp) => sp.closest('label').textContent.replace(sp.closest('label').querySelector('.sp-card__dot').textContent, '').trim();
-
   // Cập nhật giao diện theo lựa chọn + ô xem trước
   function paint() {
-    const sp = $('input[name="species"]:checked');
-    const wild = isWild(sp);
+    const sp = spOf();
+    const wild = !!sp.wild;
     $('#wild-box').hidden = !wild;
     $('#breed-field').hidden = wild;
-    $('#breed-input').placeholder = sp.dataset.hint || '';
+    $('#breed-input').placeholder = sp.hint;
     breedSpeciesChanged();
     $('#btn-submit').disabled = !form.agree.checked;
 
     const name = form.petName.value.trim();
     $('#pv-name').textContent = name || 'Chưa đặt tên';
     const breed = wild ? '' : form.breed.value.trim();
-    $('#pv-info').textContent = [spLabel(sp), breed, form.gender.value || 'Chưa chọn giới tính'].filter(Boolean).join(' · ');
-    $('#pv-img').style.backgroundColor = sp.dataset.bg;
+    $('#pv-info').textContent = [sp.label, breed, form.gender.value || 'Chưa chọn giới tính'].filter(Boolean).join(' · ');
+    $('#pv-img').style.backgroundColor = sp.bg;
     $('#pv-img').style.backgroundImage = avatarData ? `url("${avatarData}")` : '';
     $('#pv-img').textContent = avatarData ? '' : 'Ảnh';
     $('#pv-id').textContent = 'Mã được cấp khi tạo hồ sơ';
@@ -1610,15 +1610,14 @@ if ($('[data-profile="add"]')) {
     if (!stepValid()) return;
     // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → trả về id bé + mã PetID (dạng MP- + 32 ký tự hex). Bản demo tự sinh.
     const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    const sp = $('input[name="species"]:checked');
-    const wild = isWild(sp);
+    const sp = spOf();
     const kg = kgOf();
     const pet = {
       id: `p-${Date.now().toString(36)}${hex.slice(0, 4).toLowerCase()}`,
       name: form.petName.value.trim(),   // ô bắt buộc nên không bao giờ trống ở đây
-      species: ['cho', 'meo'].includes(sp.value) ? sp.value : 'khac',   // ACCOUNT_PETS chỉ có cho / meo / khac; tên loài cụ thể ở speciesLabel
-      speciesLabel: (wild && form.wildName.value.trim()) || spLabel(sp),
-      breed: (!wild && form.breed.value.trim()) || 'Chưa rõ',
+      animal: sp.id,   // nhóm lọc (species) và màu nền suy ra từ PET_SPECIES khi nạp (data.js)
+      speciesLabel: (sp.wild && form.wildName.value.trim()) || sp.label,
+      breed: (!sp.wild && form.breed.value.trim()) || 'Chưa rõ',
       sex: form.gender.value || 'Chưa rõ',
       birth: form.birth.value,
       weightKg: kg > 0 && kg < 200 ? Math.round(kg * 100) / 100 : null,
@@ -1626,7 +1625,6 @@ if ($('[data-profile="add"]')) {
       marks: form.marks.value.trim(),
       microchip: form.chip.value.replace(/\s/g, ''),
       health: form.allergy.value.trim(),
-      bg: sp.dataset.bg,
       petId: `MP-${hex}`,
       createdAt: new Date().toISOString()
     };

@@ -251,24 +251,43 @@ const POSTS = [
     species: ['meo'], topic: 'moi-nuoi', ages: [], sections: ['Một căn phòng yên tĩnh', 'Để bé tự khám phá'], products: [3, 10] }
 ];
 
+/* ---------- Loài của thú cưng: BẢNG DUY NHẤT ----------
+   id      mã loài cụ thể, lưu ở bé là `animal` (danh sách giống BREEDS ở breed-data.js dùng cùng mã)
+   group   nhóm lọc chung của cả site: 'cho' | 'meo' | 'khac' (Nhận nuôi, Thất lạc, Petshop, ảnh có sẵn), lưu ở bé là `species`
+   label   tên loài · dot: chữ trong vòng tròn ở thẻ chọn loài · bg: màu nền ảnh tạm · hint: gợi ý ô Giống
+   wild    true = hỏi tên loài (bò sát, loài khác) thay cho ô Giống, kèm lưu ý pháp lý (add-pet.html) */
+const PET_SPECIES = [
+  { id: 'cho', group: 'cho', label: 'Chó', dot: 'CHÓ', bg: '#F4E3C8', hint: 'VD: Poodle, Phốc sóc, chó ta…' },
+  { id: 'meo', group: 'meo', label: 'Mèo', dot: 'MÈO', bg: '#E6EEF8', hint: 'VD: Anh lông ngắn, mèo ta…' },
+  { id: 'chim', group: 'khac', label: 'Chim', dot: 'CHIM', bg: '#FFF3D6', hint: 'VD: Vẹt, chào mào…' },
+  { id: 'tho', group: 'khac', label: 'Thỏ', dot: 'THỎ', bg: '#FBE7E1', hint: 'VD: Thỏ Hà Lan…' },
+  { id: 'ca', group: 'khac', label: 'Cá cảnh', dot: 'CÁ', bg: '#E3F0F1', hint: 'VD: Cá vàng, cá betta…' },
+  { id: 'hamster', group: 'khac', label: 'Hamster', dot: 'HAM', bg: '#F6EBD9', hint: 'VD: Hamster Bear, Winter White…' },
+  { id: 'bou', group: 'khac', label: 'Bọ ú', dot: 'BỌ Ú', bg: '#F3E3D3', hint: 'VD: American, Abyssinian…' },
+  { id: 'bosat', group: 'khac', label: 'Bò sát', dot: 'BÒ SÁT', bg: '#EAF5E4', hint: '', wild: true },
+  { id: 'khac', group: 'khac', label: 'Khác', dot: '?', bg: '#EDE6F5', hint: '', wild: true }
+];
+const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
+
 /* ---------- Thú cưng của tài khoản demo ----------
    Một nguồn duy nhất cho: Hồ sơ thú cưng (pet-profile.html), Chuyển chủ (pet-transfer.html),
    Đăng tin cho nuôi (adopt-post.html), Tài khoản › Thành viên & quyền (account.html?muc=thanh-vien),
    Tra cứu PetID (petid-lookup.html). BACKEND: GET /api/me/pets
-   species   'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
+   animal    mã loài cụ thể (PET_SPECIES.id): 'cho', 'tho', 'hamster'…
+   species   nhóm của loài đó (PET_SPECIES.group): 'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
    petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU (trùng pet-data.js) để thử trang Tra cứu PetID.
    birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
    color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID)
    Bé chủ nuôi tự tạo ở add-pet.html được nối vào cuối danh sách khi nạp (PetsCreated, bên dưới). */
 const ACCOUNT_PETS = [
-  { id: 'milo', name: 'Milo', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
+  { id: 'milo', name: 'Milo', animal: 'cho', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
     weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '2024-09-14', microchip: '', health: '',
     bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
-  { id: 'mochi', name: 'Mochi', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
+  { id: 'mochi', name: 'Mochi', animal: 'meo', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
     weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '2025-11-28', microchip: '', health: '',
     bg: '#E6EEF8', petId: 'MP-2553A3E542D098B28E4C818FEA25CA21' },
-  { id: 'bong', name: 'Bông', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
+  { id: 'bong', name: 'Bông', animal: 'tho', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
     weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '2026-04-12', microchip: '', health: '',
     bg: '#FBE7E1', petId: 'MP-675BB5B75047379FF9113E89394F60C1' }
 ];
@@ -322,26 +341,33 @@ function applyPetEdit(p, ed) {
 function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 'Chưa cập nhật'; }
 
 /* Bé chủ nuôi tự tạo ở add-pet.html, bản demo lưu trong trình duyệt:
-   mypet_pets_created = [{ id: 'p-…', name, species: 'cho'|'meo'|'khac', speciesLabel, breed, sex, birth, weightKg (số | null),
-                           color, marks, microchip, health, bg, petId: 'MP-' + 32 hex, photo?, createdAt }]
+   mypet_pets_created = [{ id: 'p-…', name, animal (PET_SPECIES.id), speciesLabel, breed, sex, birth, weightKg (số | null),
+                           color, marks, microchip, health, petId: 'MP-' + 32 hex, photo?, createdAt }]
+   species (nhóm) và bg suy ra từ PET_SPECIES, không lưu. Bản ghi cũ (trước khi có animal: lưu species + bg) đọc được nhờ legacy().
    Nối vào cuối ACCOUNT_PETS khi nạp, TRƯỚC khi áp mypet_pet_edits / mypet_pet_order → sửa, sắp xếp được như bé mẫu.
-   id, bg, petId, photo được chèn thẳng vào HTML (href, style, src) → chỉ nhận đúng dạng ở đây. BACKEND: POST /api/pets */
+   id, petId, photo được chèn thẳng vào HTML (href, src) → chỉ nhận đúng dạng ở đây. BACKEND: POST /api/pets */
 const PET_CREATED_KEY = 'mypet_pets_created';
-const PET_NEW_BG = ['#F4E3C8', '#E6EEF8', '#FFF3D6', '#FBE7E1', '#E3F0F1', '#F6EBD9', '#F3E3D3', '#EAF5E4', '#EDE6F5'];   // màu nền các loài ở add-pet.html
 const PetsCreated = {
   ok(x) {
     const str = (v, max) => typeof v === 'string' && v.length <= max;
     return !!x && typeof x === 'object' && typeof x.id === 'string' && /^p-[a-z0-9]{6,24}$/.test(x.id)
-      && str(x.name, 30) && !!x.name.trim() && ['cho', 'meo', 'khac'].includes(x.species)
+      && str(x.name, 30) && !!x.name.trim() && !!petSpecies(x.animal)
       && str(x.speciesLabel, 40) && !!x.speciesLabel.trim() && str(x.breed, 40) && !!x.breed.trim()
       && ['Đực', 'Cái', 'Chưa rõ'].includes(x.sex) && (x.birth === '' || /^\d{4}-\d{2}-\d{2}$/.test(x.birth))
       && (x.weightKg === null || (typeof x.weightKg === 'number' && x.weightKg > 0 && x.weightKg < 200))
       && str(x.color, 40) && str(x.marks, 160) && /^(\d{15})?$/.test(x.microchip) && str(x.health, 200)
-      && PET_NEW_BG.includes(x.bg) && /^MP-[0-9A-F]{32}$/.test(x.petId)
+      && /^MP-[0-9A-F]{32}$/.test(x.petId)
       && (x.photo === undefined || petPhotoOk(x.photo));
   },
+  // Bản ghi lưu trước khi có `animal` (species + bg): mỗi loài 1 màu nền riêng → tìm loài theo bg, không thấy thì theo nhóm
+  legacy(x) {
+    if (!x || typeof x !== 'object' || x.animal !== undefined) return x;
+    const s = PET_SPECIES.find((sp) => sp.bg === x.bg) || petSpecies(x.species) || petSpecies('khac');
+    const { species, bg, ...rest } = x;
+    return { ...rest, animal: s.id };
+  },
   all() {
-    try { const v = JSON.parse(localStorage.getItem(PET_CREATED_KEY)); return Array.isArray(v) ? v.filter((x) => this.ok(x)) : []; } catch (e) { return []; }
+    try { const v = JSON.parse(localStorage.getItem(PET_CREATED_KEY)); return Array.isArray(v) ? v.map((x) => this.legacy(x)).filter((x) => this.ok(x)) : []; } catch (e) { return []; }
   },
   // false = dữ liệu sai dạng hoặc trình duyệt không cho lưu (đầy bộ nhớ…): chưa tạo
   add(x) {
@@ -350,9 +376,10 @@ const PetsCreated = {
   },
   // Bản ghi đã lưu → 1 bé trong ACCOUNT_PETS (tuổi tính ở bước dưới, theo ngày sinh)
   toAccountPet(x) {
-    const p = { id: x.id, name: x.name, species: x.species, speciesLabel: x.speciesLabel, breed: x.breed, sex: x.sex,
+    const s = petSpecies(x.animal);
+    const p = { id: x.id, name: x.name, animal: s.id, species: s.group, speciesLabel: x.speciesLabel, breed: x.breed, sex: x.sex,
       age: 'Chưa rõ tuổi', ageMonths: null, weightKg: x.weightKg, weight: petWeightText(x.weightKg), color: x.color, marks: x.marks,
-      birth: x.birth, microchip: x.microchip, health: x.health, bg: x.bg, petId: x.petId };
+      birth: x.birth, microchip: x.microchip, health: x.health, bg: s.bg, petId: x.petId };
     if (x.photo) p.photo = x.photo;
     return p;
   }
