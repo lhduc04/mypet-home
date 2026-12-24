@@ -81,6 +81,7 @@ const PET_SAMPLE = {
 const SHOP_FOR = { cho: 'cho', meo: 'meo', khac: 'thu-nho' };   // loài → trang Petshop (petshop-list.html?loai=…)
 
 /* ---------- 2. LƯU TRONG TRÌNH DUYỆT (bản demo, chưa có máy chủ) ----------
+   mypet_pets_created bé tạo ở add-pet.html (PetsCreated ở data.js nối vào ACCOUNT_PETS)
    mypet_pet_edits    thông tin bé đã sửa (tên, giống, cân nặng…): đọc và gộp vào ACCOUNT_PETS ở data.js
    mypet_pet_records  = { milo: { vaccines: [mũi tự ghi], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [id lần cân mẫu đã sửa / xóa],
                                  log: [{ at, text }], done: { idViệc: true|false }, remind: { sms, email, app } } }
@@ -119,6 +120,24 @@ function petRecord(id) {
 }
 function savePetRecord(id, rec) { const all = readStore(PET_REC_KEY); all[id] = rec; writeStore(PET_REC_KEY, all); }
 function savePetEdit(id, fields) { const all = readStore(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeStore(PET_EDITS_KEY, all); }
+// Ảnh: cắt phần giữa thành hình vuông, thu về size × size (mặc định 520), nén JPEG để vừa bộ nhớ trình duyệt.
+// Dùng cho ảnh bé (320), ảnh nhật ký (520) ở trang hồ sơ và ảnh đại diện ở trang tạo hồ sơ.
+function squareJpeg(file, size = 520) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const c = document.createElement('canvas');
+      c.width = size; c.height = size;
+      c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', 0.8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+    img.src = url;
+  });
+}
 
 /* ---------- 3. VIỆC SẮP TỚI (của bé đang chọn) ----------
    Mỗi việc 1 hàng gọn: [ô tick] [nhãn loại] tên việc / "Hạn dd/mm · Còn N ngày" (chữ màu theo mức gấp) [nút].
@@ -522,7 +541,7 @@ if ($('[data-profile="detail"]')) {
       row('Loài', esc(pet.speciesLabel)) +
       row('Giống', esc(pet.breed)) +
       row('Giới tính', esc(pet.sex)) +
-      row('Ngày sinh', pet.birth ? `${vnDate(pet.birth)} · ${esc(pet.age)}` : `Chưa ghi · khoảng ${esc(pet.age)}`) +
+      row('Ngày sinh', pet.birth ? `${vnDate(pet.birth)} · ${esc(pet.age)}` : pet.ageMonths == null ? NONE : `Chưa ghi · khoảng ${esc(pet.age)}`) +   // ageMonths null: bé tự tạo chưa ghi ngày sinh
       row('Cân nặng', esc(pet.weight)) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
@@ -839,11 +858,16 @@ if ($('[data-profile="detail"]')) {
       if (v < '1990-01-01') return 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.';
       return '';
     },
-    weightKg: () => (parseKg(EF.weightKg.value) ? '' : 'Nhập cân nặng hợp lệ (kg), VD: 28,2'),
+    // Bé chưa từng ghi cân nặng (bé tự tạo ở add-pet.html) được để trống; bé đã có cân nặng thì không xóa ở đây được
+    weightKg: () => {
+      const v = EF.weightKg.value.trim();
+      if (!v) return pet.weightKg ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '';
+      return parseKg(v) ? '' : 'Nhập cân nặng hợp lệ (kg), VD: 28,2';
+    },
     microchip: () => (/^(\d{15})?$/.test(EF.microchip.value.replace(/\s/g, '')) ? '' : 'Số microchip gồm đúng 15 chữ số.')
   });
   // Ô Giống: danh sách theo loài của bé (mã loài ở hồ sơ là cho / meo / khac → loài "khac" dò theo tên loài: Thỏ → tho…)
-  const BREED_SP = { 'Thỏ': 'tho', 'Hamster': 'hamster', 'Bọ ú': 'bou', 'Chim': 'chim', 'Vẹt': 'chim', 'Cá': 'ca' };
+  const BREED_SP = { 'Thỏ': 'tho', 'Hamster': 'hamster', 'Bọ ú': 'bou', 'Chim': 'chim', 'Vẹt': 'chim', 'Cá': 'ca', 'Cá cảnh': 'ca' };   // 'Cá cảnh': tên loài của bé tạo ở add-pet.html
   if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.species] ? pet.species : BREED_SP[pet.speciesLabel] || ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
   $('#pp-edit-open').addEventListener('click', () => {
@@ -854,7 +878,9 @@ if ($('[data-profile="detail"]')) {
     EF.sex.value = pet.sex;
     EF.birth.value = pet.birth || '';
     EF.birth.max = today();
-    EF.weightKg.value = vnNum(pet.weightKg);
+    EF.weightKg.value = pet.weightKg ? vnNum(pet.weightKg) : '';   // bé tự tạo có thể chưa ghi cân nặng
+    $('#pe-weight-req').hidden = !pet.weightKg;
+    $('#pe-weight-opt').hidden = !!pet.weightKg;
     EF.color.value = pet.color || '';
     EF.microchip.value = pet.microchip || '';
     EF.marks.value = pet.marks || '';
@@ -868,10 +894,12 @@ if ($('[data-profile="detail"]')) {
     if (!EDIT.ok()) return;
     const next = {
       name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
-      weightKg: parseKg(EF.weightKg.value), color: EF.color.value.trim(), microchip: EF.microchip.value.replace(/\s/g, ''),
+      weightKg: parseKg(EF.weightKg.value) || null,   // null = vẫn chưa ghi cân nặng (chỉ xảy ra khi bé chưa có cân nặng)
+      color: EF.color.value.trim(), microchip: EF.microchip.value.replace(/\s/g, ''),
       marks: EF.marks.value.trim(), health: EF.health.value.trim()
     };
-    const changed = PET_EDIT_FIELDS.filter((k) => String(next[k]) !== String(pet[k] == null ? '' : pet[k]));
+    const asText = (v) => (v == null ? '' : String(v));
+    const changed = PET_EDIT_FIELDS.filter((k) => asText(next[k]) !== asText(pet[k]));
     editDlg.close();
     $('#pp-edit-open').focus();
     if (!changed.length) { showToast('Chưa có thay đổi nào.'); return; }
@@ -1192,23 +1220,6 @@ if ($('[data-profile="detail"]')) {
     diaryDlg.showModal();
     DF.title.focus();
   }
-  // Ảnh: cắt phần giữa thành hình vuông, thu về 520 × 520, nén JPEG (≈ 40–80 KB) để vừa bộ nhớ trình duyệt
-  function squareJpeg(file, size = 520) {
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const side = Math.min(img.naturalWidth, img.naturalHeight);
-        const c = document.createElement('canvas');
-        c.width = size; c.height = size;
-        c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
-        URL.revokeObjectURL(url);
-        resolve(c.toDataURL('image/jpeg', 0.8));
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad image')); };
-      img.src = url;
-    });
-  }
   DF.photo.addEventListener('change', () => {
     const f = DF.photo.files[0];
     if (!f) return;
@@ -1289,7 +1300,7 @@ if ($('[data-profile="detail"]')) {
   }
   function openCard() {
     if (!cardDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp xem thẻ.'); return; }
-    const born = pet.birth ? vnDate(pet.birth) : `${esc(pet.age)} (ước tính)`;
+    const born = pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? 'Chưa rõ' : `${esc(pet.age)} (ước tính)`;
     $('#pp-petcard-title').textContent = `Thẻ PetID · ${pet.name}`;
     $('#petcard-front').innerHTML = `
       <div class="petcard__top"><span class="petcard__brand"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>MyPet</span><span class="petcard__kind">Thẻ định danh</span></div>
@@ -1502,10 +1513,13 @@ if ($('[data-profile="add"]')) {
     paint();
   }
   function stepValid() {
-    // Kiểm tra mọi ô trong bước: ô bắt buộc chưa điền, SĐT/email sai định dạng
+    // Kiểm tra mọi ô trong bước: ô bắt buộc chưa điền, ô sai định dạng (cân nặng, microchip, ngày)
     const bad = $$('input, select, textarea', steps[current]).find((f) => !f.checkValidity());
-    if (bad) { bad.reportValidity(); return false; }
-    return true;
+    if (!bad) return true;
+    const fold = bad.closest('details');
+    if (fold) fold.open = true;   // ô sai nằm trong "Thêm thông tin" đang gập → mở ra để thấy ô và lời nhắc
+    bad.reportValidity();
+    return false;
   }
   $('#btn-next').addEventListener('click', () => {
     if (!stepValid()) return;
@@ -1513,15 +1527,30 @@ if ($('[data-profile="add"]')) {
   });
   $('#btn-back').addEventListener('click', () => showStep(current - 1));
 
-  // Ảnh đại diện: xem trước trong vòng tròn + ô xem trước bên phải
-  let avatarUrl = '';
+  // Ngày sinh, ngày tiêm: không sau hôm nay. Cân nặng: 0 < kg < 200 (cùng giới hạn với hộp Sửa hồ sơ)
+  form.birth.max = relDay(0);
+  $$('.vac-row input[type="date"]').forEach((d) => { d.max = relDay(0); });
+  const kgOf = () => Number(form.weight.value.trim().replace(',', '.'));
+  form.weight.addEventListener('input', () => {
+    const kg = kgOf();
+    form.weight.setCustomValidity(form.weight.value.trim() && !(kg > 0 && kg < 200) ? 'Cân nặng phải lớn hơn 0 và dưới 200 kg.' : '');
+  });
+
+  // Ảnh đại diện: cắt vuông 320 × 320 JPEG (giống ảnh đổi ở trang hồ sơ) → xem trước + lưu cùng hồ sơ
+  let avatarData = '';
+  let avatarTurn = 0;   // chọn ảnh mới khi ảnh trước chưa xử lý xong → chỉ lấy ảnh chọn sau cùng
+  function setAvatar(url) {
+    avatarData = url;
+    $('#avatar-up').style.backgroundImage = url ? `url("${url}")` : '';
+    $('#avatar-up').classList.toggle('has-img', !!url);
+    paint();
+  }
   $('#avatar-input').addEventListener('change', (e) => {
     const f = e.target.files[0];
-    if (avatarUrl) URL.revokeObjectURL(avatarUrl);
-    avatarUrl = f ? URL.createObjectURL(f) : '';
-    $('#avatar-up').style.backgroundImage = avatarUrl ? `url("${avatarUrl}")` : '';
-    $('#avatar-up').classList.toggle('has-img', !!avatarUrl);
-    paint();
+    const turn = ++avatarTurn;
+    if (!f) { setAvatar(''); return; }
+    squareJpeg(f, 320).then((url) => { if (turn === avatarTurn) setAvatar(url); })
+      .catch(() => { if (turn !== avatarTurn) return; e.target.value = ''; setAvatar(''); showToast('Không đọc được ảnh này, bạn thử ảnh khác.'); });
   });
 
   // Nhật ký tiêm: tick mục thì hiện ô ngày
@@ -1534,10 +1563,14 @@ if ($('[data-profile="add"]')) {
   // Ô Giống: danh sách theo loài đang chọn
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);
 
+  const isWild = (sp) => ['bosat', 'khac'].includes(sp.value);
+  // Tên loài trên thẻ chọn ("Mèo", "Cá cảnh"…): chữ của thẻ trừ chữ trong vòng tròn
+  const spLabel = (sp) => sp.closest('label').textContent.replace(sp.closest('label').querySelector('.sp-card__dot').textContent, '').trim();
+
   // Cập nhật giao diện theo lựa chọn + ô xem trước
   function paint() {
     const sp = $('input[name="species"]:checked');
-    const wild = ['bosat', 'khac'].includes(sp.value);
+    const wild = isWild(sp);
     $('#wild-box').hidden = !wild;
     $('#breed-field').hidden = wild;
     $('#breed-input').placeholder = sp.dataset.hint || '';
@@ -1545,13 +1578,12 @@ if ($('[data-profile="add"]')) {
     $('#btn-submit').disabled = !form.agree.checked;
 
     const name = form.petName.value.trim();
-    const label = sp.closest('label').textContent.replace(sp.closest('label').querySelector('.sp-card__dot').textContent, '').trim();
     $('#pv-name').textContent = name || 'Chưa đặt tên';
     const breed = wild ? '' : form.breed.value.trim();
-    $('#pv-info').textContent = [label, breed, form.gender.value || 'Chưa chọn giới tính'].filter(Boolean).join(' · ');
+    $('#pv-info').textContent = [spLabel(sp), breed, form.gender.value || 'Chưa chọn giới tính'].filter(Boolean).join(' · ');
     $('#pv-img').style.backgroundColor = sp.dataset.bg;
-    $('#pv-img').style.backgroundImage = avatarUrl ? `url("${avatarUrl}")` : '';
-    $('#pv-img').textContent = avatarUrl ? '' : 'Ảnh';
+    $('#pv-img').style.backgroundImage = avatarData ? `url("${avatarData}")` : '';
+    $('#pv-img').textContent = avatarData ? '' : 'Ảnh';
     $('#pv-id').textContent = 'Mã được cấp khi tạo hồ sơ';
     const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim()].filter(Boolean).length;
     const pct = Math.round((filled / 3) * 100);
@@ -1561,19 +1593,77 @@ if ($('[data-profile="add"]')) {
   form.addEventListener('input', paint);
   form.addEventListener('change', paint);
 
+  // Tạo hồ sơ: lưu bé (PetsCreated ở data.js → hiện ở pet-profile.html và mọi trang dùng ACCOUNT_PETS, tra cứu được bằng PetID)
+  // + mũi tiêm, lần cân đầu vào mypet_pet_records. Lưu không được (bộ nhớ đầy) → báo lỗi, form giữ nguyên.
+  const VAC_NAME = { rabies: 'Vắc xin dại', multi: 'Vắc xin phòng nhiều bệnh', worm: 'Tẩy giun', flea: 'Phòng ve, rận' };
+  const made = [];   // các bé đã tạo trong lần mở trang này (danh sách ở màn hình xong)
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → trả về mã PetID (dạng MP- + 32 ký tự hex). Bản demo tự sinh mã.
+    // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → trả về id bé + mã PetID (dạng MP- + 32 ký tự hex). Bản demo tự sinh.
     const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const sp = $('input[name="species"]:checked');
+    const wild = isWild(sp);
+    const kg = kgOf();
+    const pet = {
+      id: `p-${Date.now().toString(36)}${hex.slice(0, 4).toLowerCase()}`,
+      name: form.petName.value.trim(),   // ô bắt buộc nên không bao giờ trống ở đây
+      species: ['cho', 'meo'].includes(sp.value) ? sp.value : 'khac',   // ACCOUNT_PETS chỉ có cho / meo / khac; tên loài cụ thể ở speciesLabel
+      speciesLabel: (wild && form.wildName.value.trim()) || spLabel(sp),
+      breed: (!wild && form.breed.value.trim()) || 'Chưa rõ',
+      sex: form.gender.value || 'Chưa rõ',
+      birth: form.birth.value,
+      weightKg: kg > 0 && kg < 200 ? Math.round(kg * 100) / 100 : null,
+      color: form.color.value.trim(),
+      marks: form.marks.value.trim(),
+      microchip: form.chip.value.replace(/\s/g, ''),
+      health: form.allergy.value.trim(),
+      bg: sp.dataset.bg,
+      petId: `MP-${hex}`,
+      createdAt: new Date().toISOString()
+    };
+    if (avatarData) pet.photo = avatarData;
+    if (!PetsCreated.add(pet)) {
+      showToast(avatarData ? 'Chưa tạo được hồ sơ: bộ nhớ trình duyệt đã đầy. Thử bỏ ảnh đại diện rồi tạo lại.' : 'Chưa tạo được hồ sơ: bộ nhớ trình duyệt đã đầy.');
+      return;
+    }
+    const vaccines = $$('[data-vac]:checked').map((cb, i) => {
+      const date = cb.closest('.vac-row').querySelector('input[type="date"]').value;
+      return date ? { id: `v${Date.now().toString(36)}${i}`, name: VAC_NAME[cb.dataset.vac], date, next: '', place: '' } : null;
+    }).filter(Boolean);
+    const weights = pet.weightKg ? [{ id: `w-${Date.now().toString(36)}`, date: relDay(0), kg: pet.weightKg }] : [];
+    savePetRecord(pet.id, { vaccines, weights, weightHidden: [], log: [{ at: pet.createdAt, text: 'Tạo hồ sơ, cấp mã PetID' }], done: {}, remind: null });
     if (form.tag.checked) Cart.add(5, 1);   // thẻ đeo QR PetID (sản phẩm id 5 trong shop-data.js) vào giỏ Petshop
-    $('#done-name').textContent = form.petName.value.trim();   // ô Tên bé bắt buộc nên không bao giờ trống ở đây
-    $('#done-id').textContent = `MP-${hex}`;
+
+    made.push(pet);
+    $('#done-name').textContent = pet.name;
+    $('#done-id').textContent = pet.petId;
     $('#done-text').textContent = `Mã QR đã sẵn sàng trong hồ sơ.${form.tag.checked ? ' Thẻ đeo QR đã được thêm vào giỏ hàng Petshop.' : ''} Bạn có thể bổ sung sổ tiêm và giấy tờ bất cứ lúc nào.`;
+    $('#done-view').href = `pet-profile.html?pet=${pet.id}`;   // id đúng dạng p-[a-z0-9] (PetsCreated.ok)
+    $('#done-view').textContent = `Xem hồ sơ ${pet.name}`;
+    $('#done-list').hidden = made.length < 2;
+    $('#done-pets').innerHTML = made.map((p) => `<li><a href="pet-profile.html?pet=${p.id}">${esc(p.name)}<span>${esc(p.speciesLabel)}</span></a></li>`).join('');
     form.hidden = true;
     $('#report-aside').hidden = true;
     $('#report-done').hidden = false;
     $('#report-done h1').focus();
+  });
+
+  // Tạo tiếp: form trống lại, giữ loài vừa chọn, về bước 1, con trỏ ở ô Tên bé
+  $('#btn-again').addEventListener('click', () => {
+    const keep = $('input[name="species"]:checked').value;
+    form.reset();
+    $$('input[name="species"]').forEach((r) => { r.checked = r.value === keep; });
+    form.weight.setCustomValidity('');
+    avatarTurn++;
+    setAvatar('');
+    $$('.vac-row input[type="date"]').forEach((d) => { d.hidden = true; });
+    $('#more-fields').open = false;
+    form.hidden = false;
+    $('#report-aside').hidden = false;
+    $('#report-done').hidden = true;
+    showStep(0);
+    form.petName.focus();
   });
   showStep(0);
 }

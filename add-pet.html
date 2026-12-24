@@ -37,38 +37,46 @@
       </ol>
       <!-- Chủ nuôi lấy từ tài khoản đang đăng nhập (sửa ở account.html), không phải điền lại -->
       <p class="owner-line" id="owner-line"></p>
+      <p class="req-note muted">Mục có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
 
-      <!-- Bước 1: loài + thông tin bé -->
+      <!-- Bước 1: loài + tên, giống, giới tính, ngày sinh. Ô phụ gập trong "Thêm thông tin" (profile.js mở ra nếu có ô sai) -->
       <fieldset class="rstep">
         <legend>Thông tin bé</legend>
-        <div class="field"><span id="sp-label">Loài</span></div>
-        <div class="sp-grid" role="radiogroup" aria-labelledby="sp-label"><label class="sp-card"><input type="radio" name="species" value="cho" data-hint="VD: Poodle, Phốc sóc, chó ta…" data-bg="#F4E3C8"><span class="sp-card__dot" style="background:#F4E3C8">CHÓ</span>Chó</label><label class="sp-card"><input type="radio" name="species" value="meo" data-hint="VD: Anh lông ngắn, mèo ta…" data-bg="#E6EEF8" checked><span class="sp-card__dot" style="background:#E6EEF8">MÈO</span>Mèo</label><label class="sp-card"><input type="radio" name="species" value="chim" data-hint="VD: Vẹt, chào mào…" data-bg="#FFF3D6"><span class="sp-card__dot" style="background:#FFF3D6">CHIM</span>Chim</label><label class="sp-card"><input type="radio" name="species" value="tho" data-hint="VD: Thỏ Hà Lan…" data-bg="#FBE7E1"><span class="sp-card__dot" style="background:#FBE7E1">THỎ</span>Thỏ</label><label class="sp-card"><input type="radio" name="species" value="ca" data-hint="VD: Cá vàng, cá betta…" data-bg="#E3F0F1"><span class="sp-card__dot" style="background:#E3F0F1">CÁ</span>Cá cảnh</label><label class="sp-card"><input type="radio" name="species" value="hamster" data-hint="VD: Hamster Bear, Winter White…" data-bg="#F6EBD9"><span class="sp-card__dot" style="background:#F6EBD9">HAM</span>Hamster</label><label class="sp-card"><input type="radio" name="species" value="bou" data-hint="VD: American, Abyssinian…" data-bg="#F3E3D3"><span class="sp-card__dot" style="background:#F3E3D3">BỌ Ú</span>Bọ ú</label><label class="sp-card"><input type="radio" name="species" value="bosat" data-hint="" data-bg="#EAF5E4"><span class="sp-card__dot" style="background:#EAF5E4">BÒ SÁT</span>Bò sát</label><label class="sp-card"><input type="radio" name="species" value="khac" data-hint="" data-bg="#EDE6F5"><span class="sp-card__dot" style="background:#EDE6F5">?</span>Khác</label></div>
+        <div class="field"><span id="sp-label">Loài <span class="req" aria-hidden="true">*</span></span></div>
+        <div class="sp-grid" role="radiogroup" aria-labelledby="sp-label" aria-required="true"><label class="sp-card"><input type="radio" name="species" value="cho" data-hint="VD: Poodle, Phốc sóc, chó ta…" data-bg="#F4E3C8"><span class="sp-card__dot" style="background:#F4E3C8">CHÓ</span>Chó</label><label class="sp-card"><input type="radio" name="species" value="meo" data-hint="VD: Anh lông ngắn, mèo ta…" data-bg="#E6EEF8" checked><span class="sp-card__dot" style="background:#E6EEF8">MÈO</span>Mèo</label><label class="sp-card"><input type="radio" name="species" value="chim" data-hint="VD: Vẹt, chào mào…" data-bg="#FFF3D6"><span class="sp-card__dot" style="background:#FFF3D6">CHIM</span>Chim</label><label class="sp-card"><input type="radio" name="species" value="tho" data-hint="VD: Thỏ Hà Lan…" data-bg="#FBE7E1"><span class="sp-card__dot" style="background:#FBE7E1">THỎ</span>Thỏ</label><label class="sp-card"><input type="radio" name="species" value="ca" data-hint="VD: Cá vàng, cá betta…" data-bg="#E3F0F1"><span class="sp-card__dot" style="background:#E3F0F1">CÁ</span>Cá cảnh</label><label class="sp-card"><input type="radio" name="species" value="hamster" data-hint="VD: Hamster Bear, Winter White…" data-bg="#F6EBD9"><span class="sp-card__dot" style="background:#F6EBD9">HAM</span>Hamster</label><label class="sp-card"><input type="radio" name="species" value="bou" data-hint="VD: American, Abyssinian…" data-bg="#F3E3D3"><span class="sp-card__dot" style="background:#F3E3D3">BỌ Ú</span>Bọ ú</label><label class="sp-card"><input type="radio" name="species" value="bosat" data-hint="" data-bg="#EAF5E4"><span class="sp-card__dot" style="background:#EAF5E4">BÒ SÁT</span>Bò sát</label><label class="sp-card"><input type="radio" name="species" value="khac" data-hint="" data-bg="#EDE6F5"><span class="sp-card__dot" style="background:#EDE6F5">?</span>Khác</label></div>
         <div class="stack" id="wild-box" hidden>
-          <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
+          <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" maxlength="40" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
           <div class="legal-box" role="note"><strong>Lưu ý pháp lý:</strong> một số loài động vật hoang dã thuộc danh mục nguy cấp, quý, hiếm được pháp luật bảo vệ; nuôi các loài này cần giấy tờ nguồn gốc hoặc giấy phép. MyPet sẽ đối chiếu tên loài bạn nhập và nhắc nếu loài cần giấy phép.</div>
         </div>
-        <label class="avatar-up" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh đại diện</span></label>
-        <div class="grid-2">
-          <label class="field">Tên bé<input name="petName" required placeholder="VD: Bông"></label>
-          <!-- Ô Giống: gõ để lọc danh sách giống của loài đã chọn (BREEDS ở breed-data.js), hoặc gõ tên giống khác -->
-          <div class="field" id="breed-field">
-            <label for="breed-input">Giống</label>
-            <div class="bp">
-              <input name="breed" id="breed-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="breed-list" aria-describedby="breed-hint" autocomplete="off" placeholder="VD: Anh lông ngắn, mèo ta…">
-              <button type="button" class="bp__toggle" tabindex="-1" aria-label="Mở danh sách giống" data-bp-toggle><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
-              <div class="bp__list" id="breed-list" role="listbox" aria-label="Giống" hidden></div>
+        <!-- Ảnh bên trái + lưới 2 × 2 (Tên, Giống / Giới tính, Ngày sinh) để các cột thẳng mép; màn hẹp: 1 cột -->
+        <div class="pet-head">
+          <label class="avatar-up avatar-up--sm" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh</span></label>
+          <div class="pet-head__fields">
+            <label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="petName" required maxlength="30" autocomplete="off" placeholder="VD: Bông"></label>
+            <!-- Ô Giống: gõ để lọc danh sách giống của loài đã chọn (BREEDS ở breed-data.js), hoặc gõ tên giống khác -->
+            <div class="field" id="breed-field">
+              <label for="breed-input">Giống</label>
+              <div class="bp">
+                <input name="breed" id="breed-input" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="breed-list" autocomplete="off" placeholder="VD: Anh lông ngắn, mèo ta…">
+                <button type="button" class="bp__toggle" tabindex="-1" aria-label="Mở danh sách giống" data-bp-toggle><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
+                <div class="bp__list" id="breed-list" role="listbox" aria-label="Giống" hidden></div>
+              </div>
             </div>
-            <span class="muted" id="breed-hint">Gõ để tìm (không cần dấu). Không thấy giống của bé thì cứ gõ tên; không rõ thì chọn "Lai" hoặc "Chưa rõ".</span>
+            <label class="field">Giới tính
+              <select name="gender"><option value="" selected disabled>Chọn giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
+            </label>
+            <label class="field">Ngày sinh<input type="date" name="birth" min="1990-01-01"></label>
           </div>
-          <label class="field">Giới tính
-            <select name="gender"><option value="" selected disabled>Chọn giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
-          </label>
-          <label class="field">Ngày sinh<input type="date" name="birth"></label>
-          <label class="field">Cân nặng (kg)<input name="weight" inputmode="decimal" placeholder="VD: 4,5"></label>
-          <label class="field">Màu lông<input name="color" placeholder="VD: trắng đốm nâu"></label>
-          <label class="field">Số microchip (nếu có)<input name="chip" inputmode="numeric" placeholder="15 chữ số"></label>
         </div>
-        <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="3" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
+        <details class="more-fields" id="more-fields">
+          <summary><strong>Thêm thông tin</strong> <span class="muted">(không bắt buộc) · cân nặng, màu lông, microchip, đặc điểm</span></summary>
+          <div class="grid-2">
+            <label class="field">Cân nặng (kg)<input name="weight" inputmode="decimal" pattern="\d{1,3}([.,]\d{1,2})?" title="Số kg, VD: 4,5" placeholder="VD: 4,5"></label>
+            <label class="field">Màu lông<input name="color" maxlength="40" placeholder="VD: trắng đốm nâu"></label>
+            <label class="field">Số microchip<input name="chip" inputmode="numeric" maxlength="19" pattern="\s*(\d\s*){15}" title="Số microchip gồm đúng 15 chữ số" placeholder="15 chữ số"></label>
+          </div>
+          <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="2" maxlength="160" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
+        </details>
       </fieldset>
 
       <!-- Bước 2 (cuối): sức khỏe không bắt buộc + PetID (luôn cấp khi tạo hồ sơ) + xác nhận -->
@@ -78,14 +86,14 @@
           <div class="stack stack--sm"><div class="vac-row"><label class="check"><input type="checkbox" data-vac="rabies">Tiêm vắc xin dại</label><input type="date" aria-label="Ngày tiêm vắc xin dại" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="multi">Tiêm vắc xin phòng nhiều bệnh</label><input type="date" aria-label="Ngày tiêm vắc xin phòng nhiều bệnh" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="worm">Tẩy giun</label><input type="date" aria-label="Ngày tẩy giun" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="flea">Phòng ve, rận</label><input type="date" aria-label="Ngày phòng ve, rận" hidden></div></div>
           <span class="muted">Có sổ tiêm? Chụp ảnh tải lên ở hồ sơ sau khi tạo, cơ sở thú y có thể xác nhận giúp bạn.</span>
         </div>
-        <label class="field">Dị ứng, bệnh nền, thuốc đang dùng<textarea name="allergy" rows="2" placeholder="Để trống nếu không có"></textarea></label>
+        <label class="field">Dị ứng, bệnh nền, thuốc đang dùng<textarea name="allergy" rows="2" maxlength="200" placeholder="Để trống nếu không có"></textarea></label>
 
         <div class="stack petid-box">
           <h2 class="petid-box__title">PetID</h2>
           <p class="muted">Bé được cấp mã PetID và mã QR ngay khi tạo hồ sơ (phí: [Phí / Miễn phí]). Người quét QR thấy tên, ảnh và ghi chú; số điện thoại của bạn được ẩn (đổi trong hồ sơ).</p>
           <label class="check check--box"><input type="checkbox" name="tag" checked><span><strong>Đặt kèm thẻ đeo QR PetID</strong> · [Giá]<br><span class="muted">Giao cùng đơn Petshop.</span></span></label>
         </div>
-        <label class="check"><input type="checkbox" name="agree" required>Tôi xác nhận là chủ nuôi hoặc người được chủ nuôi đồng ý, và thông tin trên là đúng.</label>
+        <label class="check"><input type="checkbox" name="agree" required><span>Tôi xác nhận là chủ nuôi hoặc người được chủ nuôi đồng ý, và thông tin trên là đúng. <span class="req" aria-hidden="true">*</span></span></label>
       </fieldset>
 
       <div class="report__nav">
@@ -101,9 +109,14 @@
       <h1 tabindex="-1">Đã tạo hồ sơ cho <span id="done-name"></span></h1>
       <p class="done-id">Mã PetID <code class="pp-code" id="done-id"></code></p>
       <p id="done-text"></p>
+      <!-- Tạo tiếp: form trống lại, giữ loài vừa chọn (profile.js mục 5). Các bé đã tạo trong lần mở trang này liệt kê bên dưới -->
       <div class="btn-row">
-        <a class="btn btn--primary" href="pet-profile.html">Về hồ sơ thú cưng</a>
-        <a class="btn btn--outline" href="index.html">Về trang chủ</a>
+        <a class="btn btn--primary" id="done-view" href="pet-profile.html">Xem hồ sơ</a>
+        <button type="button" class="btn btn--outline" id="btn-again">+ Tạo hồ sơ bé khác</button>
+      </div>
+      <div class="done-list" id="done-list" hidden>
+        <p class="muted">Đã tạo trong lần này:</p>
+        <ul id="done-pets"></ul>
       </div>
     </section>
 

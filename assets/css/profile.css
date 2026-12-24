@@ -615,11 +615,28 @@ html[data-theme="dark"] {
 #pet-form .choice:has(input:checked), #tr-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 loài 1 hàng; màn hẹp 3 × 3 (mục @media 760px) */
-.sp-card { position: relative; height: 96px; border-radius: 16px; border: 2px solid var(--line); background: var(--surface); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; text-align: center; }
+.sp-card { position: relative; min-height: 70px; padding: 6px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; text-align: center; }
 .sp-card input { position: absolute; opacity: 0; }
 .sp-card:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
 .sp-card:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
-.sp-card__dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; color: var(--text-2); }
+.sp-card__dot { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: calc(9px * var(--fs)); font-weight: 800; line-height: 1; color: var(--text-2); }
+/* Form tạo hồ sơ gọn: ảnh nhỏ cạnh ô Tên + Giống; ô phụ gập trong .more-fields */
+#pet-form { gap: 18px; }
+#pet-form .rstep { gap: 14px; }
+#pet-form .rstep legend { margin-bottom: 4px; }
+.req-note { margin: -6px 0 0; font-size: calc(13px * var(--fs)); }
+.pet-head { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; }
+.avatar-up--sm { width: 88px; height: 88px; align-self: start; margin-top: calc(21px * var(--fs) + 6px); font-size: calc(12px * var(--fs)); }   /* margin = cao nhãn + khoảng cách → mép trên ảnh ngang mép trên ô Tên bé */
+.pet-head__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
+.more-fields { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.more-fields summary { cursor: pointer; color: var(--navy); font-size: calc(14px * var(--fs)); }
+.more-fields summary .muted { font-size: calc(13px * var(--fs)); }
+.more-fields[open] summary { margin-bottom: 14px; }
+.more-fields > .grid-2 + .field { margin-top: 14px; }
+.done-list { width: 100%; max-width: 420px; text-align: left; }
+.done-list ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.done-list a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
+.done-list a span { font-weight: 400; color: var(--text-2); }
 .legal-box { padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
 /* Ô chọn giống .bp (combobox): ô nhập + nút mũi tên + danh sách xổ xuống, nhóm "Phổ biến / Giống khác / Không rõ" */
 .bp { position: relative; }
@@ -658,6 +675,9 @@ html[data-theme="dark"] {
   .choice-grid--2 { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pet-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* ảnh lên trên, ô nhập dùng hết bề ngang */
+  .avatar-up--sm { width: 80px; height: 80px; margin-top: 0; justify-self: center; }
+  .pet-head__fields { grid-template-columns: minmax(0, 1fr); }
   .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 }
@@ -666,7 +686,7 @@ html[data-theme="dark"] {
 /* ---------- Chuyển chủ / tặng (pet-transfer.html) ----------
    Bố cục, thanh bước, thẻ chọn: dùng chung với Thêm thú cưng (lost.css + mục "Thêm thú cưng" ở trên). */
 .rstep > legend[tabindex="-1"]:focus, #tr-done:focus { outline: none; }   /* JS đưa con trỏ tới đây để trình đọc màn hình đọc; không cần viền */
-#tr-form .req { color: var(--danger); }
+#tr-form .req, #pet-form .req { color: var(--danger); }
 /* Kết quả tra số chủ mới (profile.js 6a'): có tài khoản = xanh, chưa có = nền thông tin */
 .tr-lookup { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--info-bg); color: var(--text); font-size: calc(13px * var(--fs)); line-height: 1.45; }
 .tr-lookup.is-found { background: var(--mint); color: var(--ok-darker); font-weight: 600; }
