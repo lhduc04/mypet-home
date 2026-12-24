@@ -46,7 +46,7 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` |
 | Shop | `petshop.html`, `petshop-list.html`, `product.html` |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` |
-| Community | `ambassadors.html` |
+| Community | `ambassadors.html`, `campaign.html` (petition, one signature per browser) |
 | Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
 | Unlinked experiments | `pet-profile-experimental.html`, `account-members.html` |
 
