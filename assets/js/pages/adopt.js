@@ -110,7 +110,8 @@ if (ADOPT_PAGE === 'list') {
   if ($$('input:checked', panel).length) { panel.hidden = false; $('#f-more').setAttribute('aria-expanded', 'true'); }
 
   const checked = (name) => $$(`input[name="${name}"]:checked`, panel).map((i) => i.value);
-  const ageGroup = (months) => (months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
+  // Tuổi chưa rõ (ageMonths null: bé tự tạo chưa ghi ngày sinh) → không thuộc nhóm nào: chỉ hiện khi không lọc theo tuổi
+  const ageGroup = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
   function matches(p) {
     if (!state.allStatus && p.status !== 'san-sang') return false;
     if (state.species !== 'all' && p.species !== state.species) return false;
