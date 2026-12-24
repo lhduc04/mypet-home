@@ -1374,6 +1374,74 @@ if ($('[data-profile="detail"]')) {
     if (e.key === 'Escape' && !moreMenu.hidden) { setMenu(false); moreBtn.focus(); }
   });
 
+  // 4l. Xóa hồ sơ bé (menu "Thêm"). Xóa cả dữ liệu riêng của bé, không hoàn tác được → hỏi lại trước (askConfirm).
+  // Chưa cho xóa khi bé còn việc dở liên quan tới người khác (báo rõ phải làm gì trước), hoặc khi là bé duy nhất
+  // (Lịch chăm sóc, Chi phí, Đặt lịch… cần ít nhất 1 bé). Bé mẫu chỉ bị ẩn (PetsDeleted ở data.js).
+  const readList = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  function petBlockers(p) {
+    const out = [];
+    if (readList('mypet_adopt_my_posts').some((x) => x && x.fromPet === p.id)) {
+      out.push('Tin cho nuôi đang đăng: bấm "Gỡ tin" ở trang tin (mục Nhận nuôi).');
+    }
+    // Tin báo mất cũ chưa lưu id bé (fromPet) → so theo tên
+    const lost = readStore('mypet_lost_mine').posts;
+    if (Array.isArray(lost) && lost.some((x) => x && x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
+      out.push('Tin báo mất chưa đóng: bấm "Đã tìm thấy bé" hoặc "Gỡ tin" ở trang tin (mục Thất lạc).');
+    }
+    if (readList('mypet_transfers').some((t) => t && t.pet === p.id)) {
+      out.push('Yêu cầu chuyển chủ đang chờ: bấm "Hủy yêu cầu" ở trang Chuyển chủ.');
+    }
+    // Lịch hẹn cũ chưa lưu id bé (petId) → so theo chữ "Tên bé · …"
+    const d = today();
+    if (readList('mypet_appointments').some((a) => a && ['cho-xac-nhan', 'da-xac-nhan'].includes(a.status) && a.date >= d
+      && (a.petId ? a.petId === p.id : typeof a.pet === 'string' && a.pet.startsWith(`${p.name} · `)))) {
+      out.push('Lịch hẹn thú y sắp tới: bấm "Hủy lịch" ở Tài khoản › Lịch hẹn thú y.');
+    }
+    return out;
+  }
+  // Dữ liệu riêng của bé lưu theo id. Tin, đơn, lịch hẹn đã được chặn ở trên nên không cần xóa ở đây.
+  function wipePetData(id) {
+    [PET_REC_KEY, CARE_KEY, PET_EDITS_KEY].forEach((key) => {
+      const all = readStore(key);
+      if (id in all) { delete all[id]; writeStore(key, all); }
+    });
+    const ex = readStore(EXPENSE_KEY);
+    if (Array.isArray(ex.items)) { ex.items = ex.items.filter((x) => !x || x.pet !== id); writeStore(EXPENSE_KEY, ex); }
+    writeStore(PET_ORDER_KEY, readList(PET_ORDER_KEY).filter((x) => x !== id));
+    const members = readList('mypet_members');   // quyền của từng thành viên theo bé (account.js mục 9)
+    if (members.length) {
+      members.forEach((m) => { if (m && m.perms && typeof m.perms === 'object') delete m.perms[id]; });
+      writeStore('mypet_members', members);
+    }
+    if (lastPet() === id) { try { localStorage.removeItem(LAST_PET_KEY); } catch (e) { /* bỏ qua */ } }
+  }
+  $('#pp-delete').addEventListener('click', () => {
+    setMenu(false);
+    const p = pet;
+    if (ACCOUNT_PETS.length < 2) {
+      askConfirm(`${p.name} là bé duy nhất trong tài khoản nên chưa xóa được.`, { ok: 'Đã hiểu', cancel: null }).then(() => moreBtn.focus());
+      return;
+    }
+    const block = petBlockers(p);
+    if (block.length) {
+      askConfirm(`Chưa xóa được hồ sơ ${p.name}. Bạn xử lý xong những việc sau rồi xóa lại:\n• ${block.join('\n• ')}`, { ok: 'Đã hiểu', cancel: null }).then(() => moreBtn.focus());
+      return;
+    }
+    askConfirm(`Xóa hồ sơ ${p.name}?\nSổ sức khỏe, nhật ký, nhắc nhở, giấy tờ và chi phí của bé cũng bị xóa. Người quét mã QR PetID của bé sẽ không thấy hồ sơ nữa. Không hoàn tác được.`,
+      { ok: 'Xóa hồ sơ', cancel: 'Giữ lại', danger: true }).then((ok) => {
+      if (!ok) { moreBtn.focus(); return; }
+      if (!PetsDeleted.add(p.id)) { showToast('Chưa xóa được: trình duyệt không cho lưu.'); return; }
+      wipePetData(p.id);
+      ACCOUNT_PETS.splice(ACCOUNT_PETS.indexOf(p), 1);
+      const next = ACCOUNT_PETS[0];
+      try { history.replaceState(null, '', `?pet=${next.id}`); } catch (err) { /* file:// có trình duyệt chặn: bỏ qua */ }
+      selectPet(next.id);
+      paintList();
+      $('#pp-name').focus();
+      showToast(`Đã xóa hồ sơ ${p.name}.`);
+    });
+  });
+
   paintList();
   paintPet();
 }

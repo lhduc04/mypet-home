@@ -426,6 +426,30 @@ const PetsCreated = {
 };
 PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(PetsCreated.toAccountPet(x)); });
 
+/* Bé đã xóa (nút "Xóa hồ sơ bé" ở pet-profile.html): mypet_pets_deleted = ['milo', 'p-…'].
+   Bé tự tạo còn bị gỡ khỏi mypet_pets_created; bé mẫu chỉ ẩn được bằng danh sách này. Bỏ khỏi ACCOUNT_PETS ngay khi nạp
+   → mọi trang không còn thấy bé. Dữ liệu riêng của bé (sổ sức khỏe, nhật ký…) do profile.js xóa lúc bấm xóa.
+   BACKEND: DELETE /api/pets/{id} */
+const PetsDeleted = {
+  KEY: 'mypet_pets_deleted',
+  ids() {
+    try { const v = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch (e) { return []; }
+  },
+  // false = trình duyệt không cho lưu: chưa xóa
+  add(id) {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(this.ids().filter((x) => x !== id).concat(id)));
+      const created = PetsCreated.all();
+      if (created.some((x) => x.id === id)) localStorage.setItem(PET_CREATED_KEY, JSON.stringify(created.filter((x) => x.id !== id)));
+      return true;
+    } catch (e) { return false; }
+  }
+};
+(function dropDeleted() {
+  const gone = new Set(PetsDeleted.ids());
+  for (let i = ACCOUNT_PETS.length - 1; i >= 0; i -= 1) if (gone.has(ACCOUNT_PETS[i].id)) ACCOUNT_PETS.splice(i, 1);
+})();
+
 ACCOUNT_PETS.forEach((p) => {
   p.ageSample = [p.age, p.ageMonths];
   if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; }   // có ngày sinh mẫu → tuổi tính theo hôm nay

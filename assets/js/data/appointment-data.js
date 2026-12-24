@@ -1,7 +1,7 @@
 /* =========================================================
    LỊCH HẸN THÚ Y – lưu trong trình duyệt (bản demo)
    Ghi ở vet-booking.html (gửi yêu cầu đặt lịch) · đọc ở account.html?muc=lich-hen.
-   mypet_appointments = [{ id, clinicId, clinicName, clinicAddress, services: [..], estimate, pet, date: 'YYYY-MM-DD',
+   mypet_appointments = [{ id, clinicId, clinicName, clinicAddress, services: [..], estimate, pet (chữ hiện), petId ('' = bé chưa có hồ sơ), date: 'YYYY-MM-DD',
                            slot: 'HH:MM', time: chữ hiện, fullName, phone, note, status, createdAt, cancelledAt? }]
    clinicName / clinicAddress chép lúc đặt: cơ sở đổi tên sau này thì lịch cũ vẫn ghi đúng nơi đã hẹn.
    BACKEND: POST /api/appointments → { id, status: 'cho-xac-nhan' } · GET /api/me/appointments

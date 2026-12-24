@@ -240,6 +240,7 @@ if ($('#report-form') && Account.loggedIn()) {
     const marks = form.desc.value.trim();
     const post = {
       id: LostMine.newId('m'), kind: 'lost', status: 'lost', species,
+      ...(isOwn ? { fromPet: pet.id } : {}),   // id bé trong hồ sơ: pet-profile chặn xóa bé khi tin còn mở
       name: isOwn ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
       desc: isOwn ? `${LOST_SPECIES[species]} ${pet.breed}${pet.color ? `, ${pet.color.toLowerCase()}` : ''}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
       area: form.place.value.trim(), at: lostAt(form.lostDate.value, form.lostTime.value), createdAt: new Date().toISOString(),

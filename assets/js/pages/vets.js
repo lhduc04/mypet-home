@@ -708,7 +708,9 @@ if ($('[data-vets="booking"]')) {
     setTimeout(() => {
       const rec = Appointments.add({
         clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',
-        services: s.services, estimate: s.estimate, pet: s.pet, date: f.date.value, slot: f.slot.value, time: s.time,
+        services: s.services, estimate: s.estimate, pet: s.pet,
+        petId: MY_PETS_SAMPLE.some((p) => p.id === f.pet.value) ? f.pet.value : '',   // pet-profile chặn xóa bé còn lịch hẹn
+        date: f.date.value, slot: f.slot.value, time: s.time,
         fullName: f.fullName.value.trim(), phone: f.phone.value.trim(), note: s.note
       });
       if (!rec) {
