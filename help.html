@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trung tâm trợ giúp – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/help.css">
+</head>
+<body data-page="help">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Trung tâm trợ giúp: câu hỏi thường gặp theo chủ đề (help-data.js) + ô tìm + khối liên hệ.
+     help.html#<id câu hỏi> mở sẵn câu đó · help.html?q=… lọc sẵn.
+     JS: assets/js/pages/help.js · CSS: assets/css/help.css -->
+<main id="main" class="container page-main help">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Trung tâm trợ giúp</span></nav>
+
+  <div class="help-intro">
+    <span class="eyebrow">TRUNG TÂM TRỢ GIÚP</span>
+    <h1 class="page-title">Câu hỏi thường gặp</h1>
+    <p class="muted">Tìm nhanh cách dùng PetID, báo mất, nhận nuôi, đặt lịch thú y và Petshop.</p>
+    <form class="help-search" id="help-search" role="search" aria-label="Tìm câu hỏi">
+      <label for="help-q" class="visually-hidden">Tìm câu hỏi</label>
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="help-q" type="search" placeholder="Gõ câu hỏi, VD: mất thẻ, đổi lịch, giao hàng" autocomplete="off" data-shortcut="search" aria-keyshortcuts="/" aria-describedby="help-count">
+    </form>
+    <p class="muted help-count" id="help-count" aria-live="polite"></p>
+  </div>
+
+  <div class="layout-2col">
+    <div class="layout-2col__main">
+      <nav class="chips help-topics" id="help-topics" aria-label="Chủ đề"></nav>
+      <div class="help-groups" id="help-groups"></div>
+    </div>
+
+    <aside class="layout-2col__side help-side">
+      <section class="panel help-card" aria-labelledby="h-contact">
+        <h2 id="h-contact">Vẫn cần hỗ trợ?</h2>
+        <p class="muted">Đội ngũ MyPet trả lời qua các kênh sau.</p>
+        <ul class="help-contact">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>Hotline</strong>[SỐ HOTLINE]</span></li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"/></svg><span><strong>Zalo</strong>[LINK ZALO OA]</span></li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"/></svg><span><strong>Email</strong>[EMAIL]</span></li>
+        </ul>
+      </section>
+      <section class="panel help-card" aria-labelledby="h-health">
+        <h2 id="h-health">Câu hỏi về sức khỏe của bé</h2>
+        <p class="muted">Tẩy giun, triệt sản, tiêm phòng… do bác sĩ thú y MyPet trả lời trong mục Kiến thức.</p>
+        <a class="link-strong" href="knowledge.html#kt-faq">Xem hỏi đáp sức khỏe →</a>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/help-data.js"></script>
+<script src="assets/js/pages/help.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* =========================================================
+   CHÍNH SÁCH & ĐIỀU KHOẢN (policies.html)
+   Khung .panel, .legal-box màu cảnh báo dùng lại style.css / biến màu. File này chỉ chứa phần riêng.
+   ========================================================= */
+.page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); margin-top: 4px; }
+.pol-intro { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
+.legal-box { padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
+
+.pol { display: grid; grid-template-columns: 240px minmax(0, 860px); gap: 24px; align-items: start; }
+.pol-toc { position: sticky; top: calc(var(--header-h, 130px) + 16px); padding: 16px; display: flex; flex-direction: column; gap: 2px; }
+.pol-toc__title { padding: 0 10px 6px; font-size: calc(12px * var(--fs)); font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--muted); }
+.pol-toc a { padding: 8px 10px; border-radius: 10px; color: var(--text); font-size: calc(14px * var(--fs)); font-weight: 600; }
+.pol-toc a:hover { background: var(--bg); text-decoration: none; }
+.pol-toc a[aria-current="true"] { background: var(--mint); color: var(--green-darker); font-weight: 800; }
+
+.pol-body { display: flex; flex-direction: column; gap: 20px; }
+.pol-doc { padding: 28px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: calc(var(--header-h, 130px) + 16px); }
+.pol-doc h2 { font-size: calc(24px * var(--fs)); }
+.pol-doc h3 { margin-top: 12px; font-size: calc(17px * var(--fs)); color: var(--navy); }
+.pol-doc p:not(.muted) { color: var(--text-2); line-height: 1.65; }
+
+@media (max-width: 900px) {
+  .pol { grid-template-columns: minmax(0, 1fr); }
+  /* Màn hẹp: mục lục thành hàng nút vuốt ngang ở trên, không dính */
+  .pol-toc { position: static; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 10px; }
+  .pol-toc__title { display: none; }
+  .pol-toc a { border: 1px solid var(--line-2); border-radius: 999px; }
+}
+@media (max-width: 600px) {
+  .page-title { font-size: calc(26px * var(--fs)); }
+  .pol-doc { padding: 20px; }
+}

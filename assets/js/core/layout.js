@@ -485,7 +485,7 @@ const HEADER_HTML = `
           <a href="#">Chat qua Zalo</a>
           <a href="#">Hotline: [SỐ HOTLINE]</a>
           <hr>
-          <a href="#">Trung tâm trợ giúp</a>
+          <a href="help.html">Trung tâm trợ giúp</a>
           <a href="account.html?muc=lich-hen">Tra cứu lịch hẹn</a>
           <a href="#">Tải app MyPet</a>
         </div>
@@ -553,7 +553,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
-      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="account.html">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="account.html">Tài khoản MyPet</a><a href="help.html">Câu hỏi thường gặp</a>
     </nav>
     <form class="newsletter" id="newsletter" novalidate>
       <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>
@@ -561,13 +561,13 @@ const FOOTER_HTML = `
         <input id="nl-email" type="email" placeholder="Email của bạn" autocomplete="email">
         <button type="submit" class="btn btn--primary btn--sm">Đăng ký</button>
       </div>
-      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="#">Chính sách bảo mật</a>.</span></label>
+      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="policies.html#bao-mat" target="_blank" rel="noopener">Chính sách bảo mật</a>.</span></label>
       <p class="newsletter__error" id="nl-error" role="alert"></p>
     </form>
   </div>
   <div class="container footer-bottom">
     <span>© 2026 MyPet · Một sản phẩm trong hệ sinh thái TG Corp</span>
-    <span class="footer-bottom__links"><a href="#">Chính sách bảo mật</a><a href="#">Điều khoản sử dụng</a></span>
+    <span class="footer-bottom__links"><a href="policies.html#bao-mat">Chính sách bảo mật</a><a href="policies.html#dieu-khoan">Điều khoản sử dụng</a></span>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>`;
