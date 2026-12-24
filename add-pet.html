@@ -48,7 +48,7 @@
           <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" maxlength="40" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
           <div class="legal-box" role="note"><strong>Lưu ý pháp lý:</strong> một số loài động vật hoang dã thuộc danh mục nguy cấp, quý, hiếm được pháp luật bảo vệ; nuôi các loài này cần giấy tờ nguồn gốc hoặc giấy phép. MyPet sẽ đối chiếu tên loài bạn nhập và nhắc nếu loài cần giấy phép.</div>
         </div>
-        <!-- Ảnh + tên + giống chung 1 hàng (màn hẹp: ảnh trên, ô dưới) -->
+        <!-- Ảnh bên trái + lưới 2 × 2 (Tên, Giống / Giới tính, Ngày sinh) để các cột thẳng mép; màn hẹp: 1 cột -->
         <div class="pet-head">
           <label class="avatar-up avatar-up--sm" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh</span></label>
           <div class="pet-head__fields">
@@ -63,13 +63,11 @@
               </div>
               <span class="muted" id="breed-hint">Gõ để tìm (không cần dấu). Không thấy thì cứ gõ tên; không rõ thì chọn "Lai" hoặc "Chưa rõ".</span>
             </div>
+            <label class="field">Giới tính
+              <select name="gender"><option value="" selected disabled>Chọn giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
+            </label>
+            <label class="field">Ngày sinh<input type="date" name="birth" min="1990-01-01"></label>
           </div>
-        </div>
-        <div class="grid-2">
-          <label class="field">Giới tính
-            <select name="gender"><option value="" selected disabled>Chọn giới tính</option><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select>
-          </label>
-          <label class="field">Ngày sinh<input type="date" name="birth" min="1990-01-01"></label>
         </div>
         <details class="more-fields" id="more-fields">
           <summary><strong>Thêm thông tin</strong> <span class="muted">(không bắt buộc) · cân nặng, màu lông, microchip, đặc điểm</span></summary>

@@ -626,8 +626,8 @@ html[data-theme="dark"] {
 #pet-form .rstep legend { margin-bottom: 4px; }
 .req-note { margin: -6px 0 0; font-size: calc(13px * var(--fs)); }
 .pet-head { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; }
-.avatar-up--sm { width: 88px; height: 88px; align-self: start; margin-top: 4px; font-size: calc(12px * var(--fs)); }
-.pet-head__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.avatar-up--sm { width: 88px; height: 88px; align-self: start; margin-top: calc(21px * var(--fs) + 6px); font-size: calc(12px * var(--fs)); }   /* margin = cao nhãn + khoảng cách → mép trên ảnh ngang mép trên ô Tên bé */
+.pet-head__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
 .more-fields { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .more-fields summary { cursor: pointer; color: var(--navy); font-size: calc(14px * var(--fs)); }
 .more-fields summary .muted { font-size: calc(13px * var(--fs)); }
@@ -675,8 +675,8 @@ html[data-theme="dark"] {
   .choice-grid--2 { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pet-head { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
-  .avatar-up--sm { width: 72px; height: 72px; }
+  .pet-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* ảnh lên trên, ô nhập dùng hết bề ngang */
+  .avatar-up--sm { width: 80px; height: 80px; margin-top: 0; justify-self: center; }
   .pet-head__fields { grid-template-columns: minmax(0, 1fr); }
   .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
