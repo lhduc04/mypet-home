@@ -1,111 +1,119 @@
-# MyPet – bản đề xuất giao diện (prototype)
+# MyPet web prototype
 
-Bản thử UI/UX cho nền tảng chăm sóc thú cưng MyPet, dựa trên app [mypet.com.vn](https://mypet.com.vn/app) và chuyển thể cho web.
-Chỉ có **lớp giao diện**: HTML/CSS/JavaScript thuần, không build, không framework, không máy chủ.
-Mọi dữ liệu là dữ liệu mẫu, lưu trong `localStorage` của trình duyệt; chỗ nào sau này gọi API đều có ghi chú `BACKEND:` trong code.
+A clickable web version of the [MyPet app](https://mypet.com.vn/app). Front end only: plain HTML, CSS and JS, nothing to build or install. All data is fake and lives in localStorage. Anything that should call a real API later is marked `BACKEND:` in the code.
 
-**Xem trực tiếp:** https://lhduc04.github.io/mypet-home/ (GitHub Pages, nhánh `main`)
+The UI is in Vietnamese.
 
-## Chạy trên máy
+Demo: https://lhduc04.github.io/mypet-home/
 
-Mở `index.html` bằng trình duyệt là chạy. Muốn dùng camera ở trang Tra cứu PetID thì cần HTTPS hoặc `localhost`, ví dụ:
+## Run it
+
+Open `index.html`. That's it.
+
+The camera scanner on the PetID page only works over https or localhost, so for that one:
 
 ```
-python -m http.server 8000      # rồi mở http://localhost:8000
+python -m http.server 8000
 ```
 
-3 thư viện tải từ CDN: GSAP (banner phủ màn hình ở trang chủ, Đại sứ), `html5-qrcode` (quét mã), `qrcode-generator` (mã QR trên thẻ PetID). Không tải được thì trang vẫn chạy, chỉ phần đó tắt hoặc báo lỗi.
+GSAP, html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still works without that feature.
 
-## Thử nhanh
+## Demo shortcuts
 
-| Muốn | Làm |
+- `?dangnhap=1` on any URL logs you in, `?dangnhap=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password.
+- Sample PetID: `MP-6FB9E274928FF98F670CFF6AA342BBB8` (Milo). `petid-lookup.html` has a button that fills it in.
+- Sample microchips:
+  - `985141004567891` registered on MyPet
+  - `956000012345678` registered somewhere else
+  - `900164000123456` registered in several places
+  - `977200009876543` not registered
+- Transferring a pet to someone who has an account: `0987 654 321` or `0912 345 678`
+- OTP: any 6 digits
+- `vets.html?demo=loi` shows the error state
+- To wipe the demo data, clear localStorage in DevTools. "Khôi phục mặc định" in settings only resets display options.
+
+Lost reports, adoption applications, adoption posts and transfers need login. Found reports don't, so someone who just found a pet can post right away.
+
+## Pages
+
+| Area | Files |
 |---|---|
-| Vào trạng thái đã đăng nhập | Thêm `?dangnhap=1` vào link bất kỳ (`?dangnhap=0` = đăng xuất), hoặc ở `login.html` nhập SĐT / email đúng định dạng + mật khẩu bất kỳ |
-| Tra cứu PetID mẫu | `petid-lookup.html`, nút "Thử mã mẫu của Milo"; hoặc `?code=MP-6FB9E274928FF98F670CFF6AA342BBB8` |
-| Tra số microchip mẫu | `985141004567891` (trên MyPet) · `956000012345678` (nơi khác) · `900164000123456` (nhiều nơi) · `977200009876543` (chưa đăng ký) |
-| Chuyển chủ cho người đã có tài khoản | SĐT mẫu `0987 654 321` hoặc `0912 345 678` |
-| Xem trạng thái lỗi danh sách thú y | `vets.html?demo=loi` |
-| OTP (đổi SĐT, đăng ký) | 6 số bất kỳ |
-| Xóa sạch dữ liệu demo | Xóa `localStorage` của trang (DevTools › Application). "Khôi phục mặc định" trong Cài đặt chung chỉ đưa giao diện về ban đầu |
+| Home | `index.html` |
+| Pet profile | `pet-profile.html?pet=…`, `add-pet.html`, `pet-transfer.html`, `pet-calendar.html`, `pet-expenses.html`, `my-pets.html` (redirects to pet-profile) |
+| PetID | `petid-lookup.html?code=…`, `pet-declaration-guide.html` |
+| Lost & found | `lost.html?tab=tha-rong\|cua-toi`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
+| Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
+| Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` |
+| Shop | `petshop.html`, `petshop-list.html`, `product.html` |
+| Articles | `knowledge.html`, `knowledge-list.html`, `article.html` |
+| Community | `ambassadors.html` |
+| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
+| Unlinked experiments | `pet-profile-experimental.html`, `account-members.html` |
 
-## Các trang
-
-| Khu | Trang |
-|---|---|
-| Trang chủ | `index.html` |
-| Hồ sơ thú cưng | `pet-profile.html` (`?pet=…`), `add-pet.html`, `pet-transfer.html`, `pet-calendar.html`, `pet-expenses.html`, `my-pets.html` (chỉ chuyển hướng sang `pet-profile.html`) |
-| PetID | `petid-lookup.html` (`?code=…`), `pet-declaration-guide.html` |
-| Thất lạc | `lost.html` (`?tab=tha-rong\|cua-toi`), `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
-| Nhận nuôi | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
-| Thú y | `vets.html`, `vet-detail.html`, `vet-booking.html` |
-| Petshop | `petshop.html`, `petshop-list.html`, `product.html` |
-| Kiến thức | `knowledge.html`, `knowledge-list.html`, `article.html` |
-| Cộng đồng | `ambassadors.html` |
-| Tài khoản | `account.html` (`?muc=thanh-vien\|don-nhan-nuoi\|tin-that-lac\|cai-dat-chung`), `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
-| Thử nghiệm (chưa có link tới) | `pet-profile-experimental.html`, `account-members.html` |
-
-Báo mất, nộp đơn / đăng tin nhận nuôi, chuyển chủ cần đăng nhập (chưa đăng nhập → `login.html?next=…` rồi quay lại). Báo nhặt được thì không cần, để người nhặt không bị chặn.
-
-## Cấu trúc code
+## Code layout
 
 ```
-*.html                  Mỗi trang 1 file, header/footer để trống cho layout.js chèn
+*.html              one file per page, layout.js fills in header and footer
 assets/
-├── css/
-│   ├── style.css       Dùng chung: biến màu, nút, header, footer, chế độ Tối, màu chủ đạo
-│   └── <khu>.css       CSS riêng từng khu (profile, lost, adopt, vets, petshop, knowledge, account, auth…)
-├── js/
-│   ├── core/           prefs.js (cài đặt giao diện, nạp đầu tiên) · layout.js (header, footer, hàm dùng chung) · clinic.js (thẻ cơ sở thú y)
-│   ├── data/           Dữ liệu mẫu, sau này thay bằng API: data.js, pet-data.js, pet-care-data.js, breed-data.js,
-│   │                   lost-data.js, adopt-data.js, shop-data.js, knowledge-data.js, ambassador-data.js, petid-lookup.js
-│   └── pages/          Script riêng từng khu (profile.js, lost.js, adopt.js, vets.js, account.js, auth.js…)
-└── images/             banners/ · pets/ (12 ảnh bé có sẵn, nguồn ở cuối file)
+  css/
+    style.css       shared: color variables, buttons, header, footer, dark mode
+    <area>.css      one per area (profile, lost, adopt, vets, petshop, ...)
+  js/
+    core/           prefs.js, layout.js, clinic.js
+    data/           fake data + mock API adapters
+    pages/          one script per area
+  images/           banners/, pets/
 ```
 
-**Thứ tự script ở cuối mỗi trang:** `data.js` → `layout.js` → các file dữ liệu → script của trang.
-`prefs.js` nằm trong `<head>` trước `style.css` để mở trang ở chế độ Tối không bị nháy trắng.
-4 trang đăng nhập / đăng ký chỉ dùng `auth.js`, không nạp `layout.js`.
+Scripts load at the bottom of each page in this order: `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `auth.js`.
 
-**`<body data-page="…">`** cho `layout.js` biết đang ở khu nào để tô sáng menu: `home`, `profile`, `petid`, `lost`, `congdong`, `thuy`, `petshop`, `kienthuc`, `account`.
+`<body data-page="…">` tells layout.js which nav item to highlight: `home`, `profile`, `petid`, `lost`, `congdong`, `thuy`, `petshop`, `kienthuc` or `account`.
 
-**Hàm dùng chung trong `layout.js`:** `$`, `$$`, `esc` (luôn dùng khi chèn chữ vào HTML), `icon`, `Account` (đăng nhập giả lập, thông tin người nuôi), `Cart`, `petPic`, `showToast(msg, { undo })`, `askConfirm`, `shareLink` / `copyLink`, `paintSteps` (form nhiều bước), `loginUrl(next)`.
-Thuộc tính tiện dụng: `data-shortcut="search|new"` (phím `/` và `N`), `data-proxy="<selector>"` (nút trong ô trống bấm hộ nút chính của trang).
+Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Run any text through `esc()` before putting it into HTML.
 
-## Quy ước
+Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
-- **Màu:** dùng biến ở đầu `style.css`, không viết mã màu thẳng (`--surface` cho nền thẻ, `--btn` cho nút, `--white` chỉ cho chữ trắng trên nền màu). Nhãn trạng thái luôn xanh lá thì dùng `--ok…`.
-- **Cỡ chữ:** viết `font-size: calc(14px * var(--fs));` để theo cài đặt cỡ chữ.
-- **Xóa:** đồ người dùng tự ghi (khoản chi, nhật ký, mũi tiêm…) xóa ngay + toast Hoàn tác; việc ảnh hưởng người khác (rút đơn, gỡ tin, xóa thành viên…) hỏi lại bằng `askConfirm`.
-- **Mọi thú cưng của tài khoản đều có PetID**, cấp ngay khi tạo hồ sơ. Tin nhận nuôi / thất lạc (thú của người khác) có cờ PetID riêng.
-- **Dữ liệu mẫu:** tên đơn vị chính quyền ghi "(đơn vị mẫu)"; không nêu mức phạt như sự thật; nội dung y tế để `[placeholder]` chờ bác sĩ duyệt.
-- **Ô còn chờ nghiệp vụ** viết dạng `[ … ]` (ví dụ phí PetID, thông tin pháp lý ở footer).
+## Conventions
 
-## Kết nối backend
+- Use the color variables at the top of style.css instead of hex codes. `--surface` for cards, `--btn` for buttons, `--white` only for white text on a colored background, `--ok…` for green status labels.
+- Font sizes: `calc(14px * var(--fs))`, so the text size setting applies.
+- Deleting your own stuff (an expense, a diary entry, a vaccine) happens instantly with an Undo toast. Anything that affects another person, like withdrawing an application or removing a member, asks first with `askConfirm`.
+- Every pet on an account has a PetID, created together with the profile.
+- In sample data, government offices are labelled "(đơn vị mẫu)" and fines are never stated as fact. Medical text stays `[placeholder]` until a vet has checked it.
+- Business info we don't have yet is written as `[ … ]`.
 
-Mỗi file trong `assets/js/data/` là một adapter giả lập: giữ đúng hình dạng kết quả API mong muốn, nên thay bằng `fetch` mà không phải sửa trang. Tìm `BACKEND:` trong code để thấy từng điểm cần nối.
+## Backend
 
-**Tra cứu PetID / microchip** (`lookupPetId(code)` trong `assets/js/data/petid-lookup.js`) trả về Promise với một trong các kết quả:
+Each file in `assets/js/data/` is a fake adapter that already returns what the real API should return. Replace it with `fetch` calls and the pages shouldn't need to change. Search for `BACKEND:` to find every spot.
 
-- `{ status: 'found', via: 'petid' | 'chip', pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, photo?, verified?, lost?, owner?: { name, phone, area } } }`. Ô rỗng trong `owner` = chủ nuôi chọn không hiện.
-- `{ status: 'chip-elsewhere', chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } }`. Không kèm thông tin chủ; `url` chỉ nhận `https://`.
-- `{ status: 'chip-unregistered', chip: { number, format, manufacturer: { name, url } } }`
-- `{ status: 'not-found' }` · `{ status: 'unavailable' }` · lỗi mạng / phản hồi sai → reject (giao diện cho thử lại).
+PetID lookup goes through `lookupPetId(code)` in `petid-lookup.js`. It returns a Promise that resolves to one of:
 
-Mã hợp lệ: `MP-` + 32 ký tự hex, hoặc số chip 15 số (ISO), 9 số, 10 ký tự chữ + số.
-**Quyền riêng tư do backend thực thi:** chỉ trả các trường chủ nuôi cho phép (SĐT chỉ khi bật, khu vực chỉ tới phường / xã + tỉnh); không bao giờ trả số nhà, email, số microchip hay hồ sơ sức khỏe. QR và mã vạch được đọc ngay trên trình duyệt, không gửi ảnh lên server.
+```js
+{ status: 'found', via: 'petid' | 'chip',
+  pet: { name, species?, breed?, sex?, age?, color?, marks?, petId?, photo?, verified?, lost?,
+         owner?: { name, phone, area } } }
+{ status: 'chip-elsewhere',
+  chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } }
+{ status: 'chip-unregistered', chip: { number, format, manufacturer: { name, url } } }
+{ status: 'not-found' }
+{ status: 'unavailable' }
+```
 
-## Đóng góp
+On a network error or a bad response it should reject, and the page shows a retry button. An empty owner field means the owner chose to hide it. `chip-elsewhere` never includes owner info, and registry URLs have to be https.
 
-- Làm trên nhánh `feature/…`, `fix/…`, `docs/…` tách từ `main`; mở PR vào `main`.
-- Commit theo Conventional Commits, viết bằng tiếng Anh (`feat: …`, `fix: …`, `docs: …`); chữ trên giao diện giữ tiếng Việt.
-- File dùng xuống dòng CRLF.
-- Thêm hoặc đổi tên trang thì cập nhật bảng "Các trang" ở trên.
+Valid input is `MP-` plus 32 hex characters, or a microchip number: 15 digits (ISO), 9 digits, or 10 letters and digits.
 
-## Nguồn ảnh
+Privacy is enforced on the backend. Only send what the owner made public: the phone number only if they turned it on, and the area no more precise than ward and province. Never send the street address, email, microchip number or health records. QR codes and barcodes are read in the browser, and no images get uploaded.
 
-Ảnh trong `assets/images/pets/` lấy từ [Unsplash](https://unsplash.com), dùng theo [Unsplash License](https://unsplash.com/license), cắt vuông 320 × 320.
+## Contributing
 
-| File | Tác giả | Ảnh gốc |
+Branch off `main` (`feature/…`, `fix/…`, `docs/…`) and open a PR back into `main`. Commit messages use Conventional Commits and are written in English; UI text stays Vietnamese. Files use CRLF line endings. If you add or rename a page, update the table above.
+
+## Photo credits
+
+Pet photos are from [Unsplash](https://unsplash.com) ([license](https://unsplash.com/license)), cropped to 320×320.
+
+| File | Photographer | Source |
 |---|---|---|
 | `cho-golden.jpg` | Victor G | https://unsplash.com/photos/x5oPmHmY3kQ |
 | `cho-corgi.jpg` | Alvan Nee | https://unsplash.com/photos/rRhnANi1yb0 |
