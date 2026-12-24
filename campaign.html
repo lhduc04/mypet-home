@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chiến dịch chống buôn bán thịt chó mèo – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/campaign.css">
+</head>
+<body data-page="congdong">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Chiến dịch cộng đồng. Nội dung [ … ] chờ MyPet cung cấp. Không ghi mức phạt / điều luật như sự thật khi chưa có nguồn.
+     Ký tên không cần đăng nhập (giống báo nhặt được); mỗi trình duyệt ký 1 lần. JS: assets/js/pages/campaign.js · CSS: assets/css/campaign.css -->
+<main id="main" class="container page-main cp">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>Cộng đồng</span> › <span aria-current="page">Chiến dịch</span></nav>
+
+  <section class="cp-hero">
+    <img src="assets/images/banners/banner-chiendich.jpg" alt="Hai đại sứ MyPet cầm bảng Nói không với buôn bán, tiêu thụ thịt chó mèo">
+    <div class="cp-hero__text">
+      <span class="eyebrow eyebrow--light">CHIẾN DỊCH CỘNG ĐỒNG</span>
+      <h1>Chiến dịch chống lại nạn buôn bán thịt chó mèo ở Việt Nam</h1>
+      <p>Hãy cùng MyPet lên tiếng bằng cách ký tên ủng hộ và chia sẻ chiến dịch.</p>
+      <div class="btn-row">
+        <a class="btn btn--primary" href="#ky-ten">Ký tên ủng hộ</a>
+        <button type="button" class="btn btn--white" data-cp-share>Chia sẻ chiến dịch</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="cp-layout">
+    <div class="cp-main">
+      <section class="panel cp-sec" aria-labelledby="h-why">
+        <h2 id="h-why">Vì sao có chiến dịch này</h2>
+        <p>[Bối cảnh do MyPet cung cấp: tình trạng buôn bán, vận chuyển, giết mổ chó mèo; nguồn số liệu kèm theo.]</p>
+        <p>[Rủi ro với cộng đồng: dịch bệnh lây từ động vật (VD bệnh dại), chó mèo bị trộm từ các gia đình. Ghi rõ nguồn trước khi đăng.]</p>
+      </section>
+
+      <section class="panel cp-sec" aria-labelledby="h-ask">
+        <h2 id="h-ask">Chiến dịch kêu gọi</h2>
+        <ol class="cp-asks">
+          <li><strong>[Đề xuất 1]</strong><span>[Gửi tới cơ quan nào, nội dung gì.]</span></li>
+          <li><strong>[Đề xuất 2]</strong><span>[VD: kiểm soát vận chuyển chó mèo qua các tỉnh.]</span></li>
+          <li><strong>[Đề xuất 3]</strong><span>[VD: hỗ trợ người kinh doanh chuyển đổi nghề.]</span></li>
+        </ol>
+        <p class="muted">Chữ ký được MyPet tổng hợp và gửi kèm đề xuất. [Lịch gửi và đơn vị nhận do MyPet chốt.]</p>
+      </section>
+
+      <section class="panel cp-sec" aria-labelledby="h-do">
+        <h2 id="h-do">Bạn có thể làm gì</h2>
+        <ul class="cp-do">
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Ký tên ủng hộ</strong>Mất chưa tới 1 phút, không cần tài khoản.</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span><strong>Chia sẻ chiến dịch</strong>Gửi link cho bạn bè, người thân.</span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg><span><strong>Gắn PetID cho bé</strong>Bé đi lạc dễ được trả về nhà hơn. <a href="add-pet.html">Tạo hồ sơ PetID</a></span></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg><span><strong>Trở thành Đại sứ MyPet</strong>Đồng hành cùng chiến dịch ở khu vực của bạn. <a href="ambassadors.html">Tìm hiểu</a></span></li>
+        </ul>
+      </section>
+    </div>
+
+    <aside class="cp-side">
+      <!-- Form ký tên. Đã ký → ẩn form, hiện khối cảm ơn -->
+      <section class="panel cp-sign" id="ky-ten" aria-labelledby="h-sign" tabindex="-1">
+        <h2 id="h-sign">Ký tên ủng hộ</h2>
+        <p class="cp-count"><strong>[Số chữ ký]</strong> người đã ký · Mục tiêu <strong>[Mục tiêu]</strong></p>
+
+        <form id="cp-form" novalidate>
+          <label class="field">Họ và tên <input name="name" autocomplete="name" maxlength="60" aria-describedby="e-cp-name" required><p class="f-err" id="e-cp-name"></p></label>
+          <label class="field">Email hoặc số điện thoại <input name="contact" autocomplete="email" maxlength="80" placeholder="VD: ten@gmail.com" aria-describedby="e-cp-contact" required><p class="f-err" id="e-cp-contact"></p></label>
+          <label class="field">Tỉnh / Thành phố <input name="province" autocomplete="address-level1" maxlength="60" placeholder="VD: Hà Nội" aria-describedby="e-cp-province" required><p class="f-err" id="e-cp-province"></p></label>
+          <label class="check"><input type="checkbox" name="showName"> Hiện tên tôi trong danh sách người ủng hộ</label>
+          <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý để MyPet lưu thông tin này cho chiến dịch và gửi cập nhật cho tôi.</span></label>
+          <p class="f-err" id="e-cp-consent"></p>
+          <button type="submit" class="btn btn--primary full">Ký tên</button>
+          <p class="muted cp-note">Liên hệ của bạn không hiện công khai. Bản demo chỉ lưu trên trình duyệt này.</p>
+        </form>
+
+        <div class="cp-thanks" id="cp-thanks" hidden>
+          <span class="cp-thanks__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+          <h3 id="cp-thanks-title" tabindex="-1">Cảm ơn bạn đã ký tên</h3>
+          <p id="cp-thanks-text"></p>
+          <button type="button" class="btn btn--primary full" data-cp-share>Chia sẻ để thêm người ký</button>
+          <button type="button" class="text-btn" id="cp-withdraw">Rút chữ ký</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/campaign.js"></script>
+</body>
+</html>
