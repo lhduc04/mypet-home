@@ -858,7 +858,12 @@ if ($('[data-profile="detail"]')) {
       if (v < '1990-01-01') return 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.';
       return '';
     },
-    weightKg: () => (parseKg(EF.weightKg.value) ? '' : 'Nhập cân nặng hợp lệ (kg), VD: 28,2'),
+    // Bé chưa từng ghi cân nặng (bé tự tạo ở add-pet.html) được để trống; bé đã có cân nặng thì không xóa ở đây được
+    weightKg: () => {
+      const v = EF.weightKg.value.trim();
+      if (!v) return pet.weightKg ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '';
+      return parseKg(v) ? '' : 'Nhập cân nặng hợp lệ (kg), VD: 28,2';
+    },
     microchip: () => (/^(\d{15})?$/.test(EF.microchip.value.replace(/\s/g, '')) ? '' : 'Số microchip gồm đúng 15 chữ số.')
   });
   // Ô Giống: danh sách theo loài của bé (mã loài ở hồ sơ là cho / meo / khac → loài "khac" dò theo tên loài: Thỏ → tho…)
@@ -874,6 +879,8 @@ if ($('[data-profile="detail"]')) {
     EF.birth.value = pet.birth || '';
     EF.birth.max = today();
     EF.weightKg.value = pet.weightKg ? vnNum(pet.weightKg) : '';   // bé tự tạo có thể chưa ghi cân nặng
+    $('#pe-weight-req').hidden = !pet.weightKg;
+    $('#pe-weight-opt').hidden = !!pet.weightKg;
     EF.color.value = pet.color || '';
     EF.microchip.value = pet.microchip || '';
     EF.marks.value = pet.marks || '';
@@ -887,10 +894,12 @@ if ($('[data-profile="detail"]')) {
     if (!EDIT.ok()) return;
     const next = {
       name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
-      weightKg: parseKg(EF.weightKg.value), color: EF.color.value.trim(), microchip: EF.microchip.value.replace(/\s/g, ''),
+      weightKg: parseKg(EF.weightKg.value) || null,   // null = vẫn chưa ghi cân nặng (chỉ xảy ra khi bé chưa có cân nặng)
+      color: EF.color.value.trim(), microchip: EF.microchip.value.replace(/\s/g, ''),
       marks: EF.marks.value.trim(), health: EF.health.value.trim()
     };
-    const changed = PET_EDIT_FIELDS.filter((k) => String(next[k]) !== String(pet[k] == null ? '' : pet[k]));
+    const asText = (v) => (v == null ? '' : String(v));
+    const changed = PET_EDIT_FIELDS.filter((k) => asText(next[k]) !== asText(pet[k]));
     editDlg.close();
     $('#pp-edit-open').focus();
     if (!changed.length) { showToast('Chưa có thay đổi nào.'); return; }
