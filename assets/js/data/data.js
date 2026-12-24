@@ -259,7 +259,8 @@ const POSTS = [
    petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU (trùng pet-data.js) để thử trang Tra cứu PetID.
    birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
    color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
-   microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID) */
+   microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID)
+   Bé chủ nuôi tự tạo ở add-pet.html được nối vào cuối danh sách khi nạp (PetsCreated, bên dưới). */
 const ACCOUNT_PETS = [
   { id: 'milo', name: 'Milo', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
     weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '2024-09-14', microchip: '', health: '',
@@ -314,9 +315,50 @@ function applyPetEdit(p, ed) {
     p[k] = v;
   });
   if (ed.photo === '') delete p.photo; else if (petPhotoOk(ed.photo)) p.photo = ed.photo;
-  p.weight = `${String(p.weightKg).replace('.', ',')} kg`;
+  p.weight = petWeightText(p.weightKg);
   if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; } else [p.age, p.ageMonths] = p.ageSample;   // xóa ngày sinh → về tuổi mẫu
 }
+// Bé tạo ở add-pet.html có thể chưa ghi cân nặng (weightKg null)
+function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 'Chưa cập nhật'; }
+
+/* Bé chủ nuôi tự tạo ở add-pet.html, bản demo lưu trong trình duyệt:
+   mypet_pets_created = [{ id: 'p-…', name, species: 'cho'|'meo'|'khac', speciesLabel, breed, sex, birth, weightKg (số | null),
+                           color, marks, microchip, health, bg, petId: 'MP-' + 32 hex, photo?, createdAt }]
+   Nối vào cuối ACCOUNT_PETS khi nạp, TRƯỚC khi áp mypet_pet_edits / mypet_pet_order → sửa, sắp xếp được như bé mẫu.
+   id, bg, petId, photo được chèn thẳng vào HTML (href, style, src) → chỉ nhận đúng dạng ở đây. BACKEND: POST /api/pets */
+const PET_CREATED_KEY = 'mypet_pets_created';
+const PET_NEW_BG = ['#F4E3C8', '#E6EEF8', '#FFF3D6', '#FBE7E1', '#E3F0F1', '#F6EBD9', '#F3E3D3', '#EAF5E4', '#EDE6F5'];   // màu nền các loài ở add-pet.html
+const PetsCreated = {
+  ok(x) {
+    const str = (v, max) => typeof v === 'string' && v.length <= max;
+    return !!x && typeof x === 'object' && typeof x.id === 'string' && /^p-[a-z0-9]{6,24}$/.test(x.id)
+      && str(x.name, 30) && !!x.name.trim() && ['cho', 'meo', 'khac'].includes(x.species)
+      && str(x.speciesLabel, 40) && !!x.speciesLabel.trim() && str(x.breed, 40) && !!x.breed.trim()
+      && ['Đực', 'Cái', 'Chưa rõ'].includes(x.sex) && (x.birth === '' || /^\d{4}-\d{2}-\d{2}$/.test(x.birth))
+      && (x.weightKg === null || (typeof x.weightKg === 'number' && x.weightKg > 0 && x.weightKg < 200))
+      && str(x.color, 40) && str(x.marks, 160) && /^(\d{15})?$/.test(x.microchip) && str(x.health, 200)
+      && PET_NEW_BG.includes(x.bg) && /^MP-[0-9A-F]{32}$/.test(x.petId)
+      && (x.photo === undefined || petPhotoOk(x.photo));
+  },
+  all() {
+    try { const v = JSON.parse(localStorage.getItem(PET_CREATED_KEY)); return Array.isArray(v) ? v.filter((x) => this.ok(x)) : []; } catch (e) { return []; }
+  },
+  // false = dữ liệu sai dạng hoặc trình duyệt không cho lưu (đầy bộ nhớ…): chưa tạo
+  add(x) {
+    if (!this.ok(x)) return false;
+    try { localStorage.setItem(PET_CREATED_KEY, JSON.stringify(this.all().concat(x))); return true; } catch (e) { return false; }
+  },
+  // Bản ghi đã lưu → 1 bé trong ACCOUNT_PETS (tuổi tính ở bước dưới, theo ngày sinh)
+  toAccountPet(x) {
+    const p = { id: x.id, name: x.name, species: x.species, speciesLabel: x.speciesLabel, breed: x.breed, sex: x.sex,
+      age: 'Chưa rõ tuổi', ageMonths: null, weightKg: x.weightKg, weight: petWeightText(x.weightKg), color: x.color, marks: x.marks,
+      birth: x.birth, microchip: x.microchip, health: x.health, bg: x.bg, petId: x.petId };
+    if (x.photo) p.photo = x.photo;
+    return p;
+  }
+};
+PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(PetsCreated.toAccountPet(x)); });
+
 ACCOUNT_PETS.forEach((p) => {
   p.ageSample = [p.age, p.ageMonths];
   if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; }   // có ngày sinh mẫu → tuổi tính theo hôm nay
