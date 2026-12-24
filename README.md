@@ -47,7 +47,9 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Shop | `petshop.html`, `petshop-list.html`, `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` |
 | Community | `ambassadors.html` |
-| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|don-hang\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
+| Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
+| Policies | `policies.html` (`#bao-mat`, `#dieu-khoan`, `#du-lieu`) |
+| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|lich-hen\|don-hang\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
 | Unlinked experiments | `pet-profile-experimental.html`, `account-members.html` |
 
 ## Code layout

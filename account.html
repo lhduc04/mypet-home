@@ -41,7 +41,7 @@
         <a href="pet-profile.html">Thú cưng của tôi</a>
         <a href="account.html?muc=thanh-vien" data-muc-link="thanh-vien">Thành viên &amp; quyền</a>
         <a href="account.html?muc=don-nhan-nuoi" data-muc-link="don-nhan-nuoi">Đơn nhận nuôi</a>
-        <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau.">Lịch hẹn thú y <span class="soon">Sắp có</span></a>
+        <a href="account.html?muc=lich-hen" data-muc-link="lich-hen">Lịch hẹn thú y</a>
         <a href="account.html?muc=don-hang" data-muc-link="don-hang">Đơn hàng Petshop</a>
         <a href="account.html?muc=tin-that-lac" data-muc-link="tin-that-lac">Tin thất lạc của tôi</a>
         <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
@@ -289,6 +289,20 @@
       <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía bên cho nuôi nên đơn sẽ đứng ở "Chờ xem xét". Bấm "Demo: sang bước tiếp" để xem các trạng thái sau.</span></p>
     </div>
 
+    <!-- Mục "Lịch hẹn thú y" (account.html?muc=lich-hen): yêu cầu đặt lịch gửi ở vet-booking.html (Appointments trong
+         appointment-data.js). Sắp tới lên trên, đã qua / đã hủy xuống dưới. JS: account.js mục 7 · CSS: account.css mục 7 -->
+    <div class="acc-main" data-muc="lich-hen" hidden>
+      <div class="acc-head acc-head--row">
+        <div>
+          <h1 class="acc-title" id="ap-title" tabindex="-1">Lịch hẹn thú y</h1>
+          <p class="muted">Theo dõi các yêu cầu đặt lịch bạn đã gửi. Cơ sở xác nhận hoặc đổi giờ thì lịch ở đây cập nhật theo.</p>
+        </div>
+        <a class="btn btn--primary btn--sm" href="vets.html">+ Đặt lịch mới</a>
+      </div>
+      <div class="apps" id="appts"></div>
+      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cơ sở thú y nên lịch đứng ở "Chờ xác nhận". Bấm "Demo: cơ sở xác nhận" để xem trạng thái sau.</span></p>
+    </div>
+
     <!-- Mục "Đơn hàng Petshop" (account.html?muc=don-hang): đơn đặt ở checkout.html, lưu bằng Orders (order-data.js).
          JS: account.js mục 7 · CSS: account.css (.ord) -->
     <div class="acc-main" data-muc="don-hang" hidden>
@@ -388,6 +402,7 @@
 <script src="assets/js/data/pet-data.js"></script>
 <script src="assets/js/data/adopt-data.js"></script>
 <script src="assets/js/data/lost-data.js"></script>
+<script src="assets/js/data/appointment-data.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
 <script src="assets/js/data/order-data.js"></script>
 <script src="assets/js/pages/account.js"></script>

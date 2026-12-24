@@ -642,6 +642,14 @@ button.quick__item { width: 100%; border: 0; background: none; text-align: left;
 .tag--sos { background: var(--orange-bg); color: var(--orange-text); font-weight: 700; }
 .tag--ok { background: var(--mint); color: var(--green-darker); font-weight: 700; }
 .tag--sample { background: var(--warn-bg); color: var(--warn-text); font-weight: 700; }
+/* Trạng thái lịch hẹn thú y: màu + biểu tượng + chữ (vet-booking.html, Tài khoản › Lịch hẹn thú y). apptBadge() ở appointment-data.js */
+.appt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: calc(13px * var(--fs)); font-weight: 800; white-space: nowrap; }
+.appt .icon { width: 16px; height: 16px; }
+.appt--pending { background: var(--warn-bg); color: var(--warn-text); }       /* Chờ xác nhận – vàng cam */
+.appt--confirmed { background: var(--mint); color: var(--green-darker); }     /* Đã xác nhận – xanh lá */
+.appt--done { background: var(--info-bg); color: var(--info-text); }          /* Đã hoàn thành – xanh dương */
+.appt--cancel { background: var(--surface-2); color: var(--text-2); }         /* Đã hủy – xám */
+.appt--reject { background: var(--danger-bg); color: var(--danger); }         /* Từ chối – đỏ */
 
 .result-note { font-size: calc(14px * var(--fs)); color: var(--muted); margin-bottom: 12px; min-height: 21px; }
 .empty-state { grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; }
