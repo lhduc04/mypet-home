@@ -1,10 +1,11 @@
 /* =========================================================
    TÀI KHOẢN – account.html: mục "Thông tin cá nhân" + "Thành viên & quyền" (?muc=thanh-vien)
-   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Lịch hẹn thú y" (?muc=lich-hen) + "Tin thất lạc của tôi" (?muc=tin-that-lac)
-   + "Cài đặt chung" (?muc=cai-dat-chung)
+   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Lịch hẹn thú y" (?muc=lich-hen) + "Đơn hàng Petshop" (?muc=don-hang)
+   + "Tin thất lạc của tôi" (?muc=tin-that-lac) + "Cài đặt chung" (?muc=cai-dat-chung)
    Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
    → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost)
-   → appointment-data.js (Appointments, APPT_STATUS, apptBadge cho mục Lịch hẹn thú y).
+   → appointment-data.js (Appointments, APPT_STATUS, apptBadge cho mục Lịch hẹn thú y)
+   → shop-data.js (shopMoney, shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
    Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
    form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
    Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
@@ -319,7 +320,7 @@ if (!Account.loggedIn()) {
      account.html → Thông tin cá nhân · account.html?muc=don-nhan-nuoi → Đơn nhận nuôi.
      Mỗi mục là 1 khối <div class="acc-main" data-muc="…"> trong account.html; muốn thêm mục: thêm khối + 1 dòng vào MUC.
      Đơn được nộp ở adopt-apply.html, lưu bằng AdoptApps (adopt-data.js). BACKEND: GET /api/me/adoption-applications */
-  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'lich-hen': 'Lịch hẹn thú y', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
+  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'lich-hen': 'Lịch hẹn thú y', 'don-hang': 'Đơn hàng Petshop', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
   const mucQS = new URLSearchParams(location.search).get('muc');
   const muc = MUC[mucQS] ? mucQS : '';
   $$('[data-muc]').forEach((box) => { box.hidden = box.dataset.muc !== muc; });
@@ -409,6 +410,95 @@ if (!Account.loggedIn()) {
   const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
   bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
   if (muc === 'tin-that-lac') paintMyLost();
+  // Đơn hàng Petshop (?muc=don-hang): đơn đặt ở checkout.html (Orders trong order-data.js). BACKEND: GET /api/me/orders
+  const ordBox = $('#orders');
+  const ORD_OPEN = 'cho-xac-nhan';   // chỉ đơn chưa xác nhận mới hủy được
+  function orderCard(o) {
+    const st = ORDER_STATUS[o.status];
+    const at = ORDER_FLOW.indexOf(o.status);   // chuyển khoản / ví chưa trả → cửa hàng chưa xác nhận, nút sang bước tiếp ẩn
+    const count = o.items.reduce((s, it) => s + it.qty, 0);
+    return `
+      <article class="panel app-card${o.status === 'da-huy' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
+        <div class="app-card__top">
+          <div class="app-card__info">
+            <h2 id="ord-${o.id}" tabindex="-1">Đơn ${esc(o.id)}</h2>
+            <p class="muted">Đặt ngày ${new Date(o.createdAt).toLocaleDateString('vi-VN')} · ${count} sản phẩm</p>
+          </div>
+          <span class="app-badge ord--${st.cls}">${st.label}</span>
+        </div>
+        <ul class="ord-items">
+          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${shopMoney(it.price * it.qty)}</strong></li>`).join('')}
+        </ul>
+        <dl class="ord-meta">
+          <dt>Giao tới</dt><dd>${esc(o.receiver.name)} · ${esc(o.receiver.phone)} · ${esc(o.receiver.address)}</dd>
+          <dt>Thanh toán</dt><dd>${esc(PAY_METHODS[o.pay].label)} · <strong>${PAY_STATUS[o.payStatus]}</strong></dd>
+          <dt>Tổng cộng</dt><dd><strong class="ord-total">${shopMoney(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? shopMoney(o.ship) : 'miễn phí'})</span></dd>
+        </dl>
+        <div class="app-card__btns">
+          <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
+          ${o.status === ORD_OPEN ? `<button type="button" class="acc-link acc-link--muted" data-ord-cancel="${o.id}">Hủy đơn</button>` : ''}
+          ${o.payStatus === 'cho-thanh-toan' && o.status !== 'da-huy' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
+          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'cho-thanh-toan' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
+        </div>
+      </article>`;
+  }
+  function paintOrders() {
+    const list = Orders.all();   // mới đặt lên trước (Orders.add thêm vào đầu danh sách)
+    ordBox.innerHTML = list.length ? list.map(orderCard).join('') : `
+      <div class="empty-state">
+        <strong>Bạn chưa có đơn hàng nào</strong>
+        <p class="muted">Đơn đặt ở Petshop sẽ hiện ở đây để bạn theo dõi giao hàng.</p>
+        <a class="btn btn--primary btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
+      </div>`;
+  }
+  const findOrder = (id) => Orders.all().find((o) => o.id === id);
+  const focusOrder = (id) => ($(`#ord-${id}`) || $('#ord-title')).focus();
+  ordBox.addEventListener('click', (e) => {
+    const again = e.target.closest('[data-ord-again]');
+    const cancel = e.target.closest('[data-ord-cancel]');
+    const paid = e.target.closest('[data-ord-paid]');
+    const next = e.target.closest('[data-ord-next]');
+    if (again) {
+      // Thêm lại các món còn bán (giá theo hiện tại, không theo đơn cũ) rồi sang giỏ hàng
+      const o = findOrder(again.dataset.ordAgain);
+      if (!o) return;
+      const ok = o.items.filter((it) => { const p = shopProduct(it.id); const opts = p && shopOpts(p, it.opts); return opts && Cart.add(it.id, it.qty, opts); });
+      if (!ok.length) { showToast('Các sản phẩm trong đơn này không còn bán.'); return; }
+      location.assign('cart.html');
+    }
+    if (cancel) {
+      const id = cancel.dataset.ordCancel;
+      askConfirm(`Hủy đơn ${id}? Cửa hàng sẽ không giao đơn này nữa.`, { ok: 'Hủy đơn', cancel: 'Giữ đơn', danger: true }).then((yes) => {
+        const o = findOrder(id);
+        if (!yes || !o || o.status !== ORD_OPEN) return;
+        // BACKEND: POST /api/orders/{id}/cancel (đã trả tiền → máy chủ tạo yêu cầu hoàn tiền)
+        if (!Orders.update(id, { status: 'da-huy', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
+        paintOrders();
+        focusOrder(id);
+        showToast(o.payStatus === 'da-thanh-toan' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
+      });
+    }
+    if (paid) {   // chỉ có ở bản demo: giả làm cổng thanh toán báo đã nhận tiền (bản thật: webhook về máy chủ)
+      const id = paid.dataset.ordPaid;
+      Orders.update(id, { payStatus: 'da-thanh-toan' });
+      paintOrders();
+      focusOrder(id);
+      showToast('Demo: đơn đã thanh toán.');
+    }
+    if (next) {   // chỉ có ở bản demo: giả làm cửa hàng chuyển đơn sang bước sau
+      const id = next.dataset.ordNext;
+      const o = findOrder(id);
+      const i = o ? ORDER_FLOW.indexOf(o.status) : -1;
+      if (i < 0 || i >= ORDER_FLOW.length - 1) return;
+      const to = ORDER_FLOW[i + 1];
+      // Giao xong đơn COD = đã thu tiền
+      Orders.update(id, to === 'da-giao' && o.payStatus === 'cod' ? { status: to, payStatus: 'da-thanh-toan' } : { status: to });
+      paintOrders();
+      focusOrder(id);
+      showToast(`Demo: đơn chuyển sang "${ORDER_STATUS[to].label}".`);
+    }
+  });
+  if (muc === 'don-hang') paintOrders();
 
   /* Lịch hẹn thú y (?muc=lich-hen): yêu cầu gửi ở vet-booking.html, lưu bằng Appointments (appointment-data.js).
      "Sắp tới" = còn hiệu lực và chưa qua ngày, gần nhất lên trên. Còn lại (đã qua, đã hủy, từ chối) xuống nhóm dưới, mới nhất lên trên.

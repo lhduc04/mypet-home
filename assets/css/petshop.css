@@ -172,6 +172,63 @@
 .pd-tabs { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .pd-tab { font-size: calc(15px * var(--fs)); line-height: 1.7; color: var(--text-2); display: flex; flex-direction: column; gap: 8px; }
 .legal-note { text-align: center; font-size: calc(13px * var(--fs)); color: var(--muted); }
+.ptag--sample { background: var(--warn-bg); color: var(--warn-text); }
+.qty button:disabled { opacity: .4; cursor: not-allowed; }
+.pd__info .f-err:empty { display: none; }
+.pd-ship { flex: 1 1 0; min-width: 0; }
+.price-box .tag { white-space: nowrap; }
+
+/* Giỏ hàng (cart.html) + Thanh toán (checkout.html) – JS: assets/js/pages/cart.js */
+.f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
+.f-err:empty { display: none; }
+.field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.cart-box { padding: 4px 20px; }
+.cart-lines { list-style: none; margin: 0; padding: 0; }
+.cart-line { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto 110px auto; gap: 8px 16px; align-items: center; padding: 16px 0; }
+.cart-line + .cart-line { border-top: 1px solid var(--line); }
+.cart-line__img { width: 72px; height: 72px; border-radius: 10px; font-size: calc(12px * var(--fs)); text-decoration: none; }
+.cart-line__info { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: calc(13px * var(--fs)); }
+.cart-line__name { font-size: calc(15px * var(--fs)); font-weight: 600; color: var(--navy); }
+.cart-line__unit { color: var(--text-2); }
+.cart-line__unit s { color: var(--muted); margin-left: 4px; }
+.cart-line__sum { text-align: right; color: var(--orange-text); font-size: calc(16px * var(--fs)); }
+.qty--sm button { width: 34px; height: 34px; font-size: calc(16px * var(--fs)); }
+.qty--sm span { min-width: 40px; }
+.cart-sum { padding: 20px; display: flex; flex-direction: column; gap: 14px; position: sticky; top: calc(var(--header-h, 130px) + 12px); }
+.sum-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.sum-rows { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 0; margin: 0; font-size: calc(14px * var(--fs)); }
+.sum-rows dt { color: var(--text-2); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sum-rows dd { margin: 0; padding-left: 12px; text-align: right; font-weight: 600; color: var(--text); }
+.sum-rows .sum-total { padding-top: 12px; border-top: 1px solid var(--line); font-size: calc(17px * var(--fs)); font-weight: 800; color: var(--navy); }
+.sum-rows dd.sum-total { color: var(--orange-text); }
+.sum-hint { margin: 0; font-size: calc(13px * var(--fs)); color: var(--green-darker); }
+.sum-hint:empty { display: none; }
+.sum-note { font-size: calc(12.5px * var(--fs)); }
+.sum-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.sum-items li { display: flex; justify-content: space-between; gap: 12px; font-size: calc(14px * var(--fs)); }
+.sum-items span { display: flex; flex-direction: column; min-width: 0; color: var(--text); }
+.sum-items em { font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
+.co-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.co-sec { padding: 20px; display: flex; flex-direction: column; gap: 14px; margin: 0; }
+fieldset.co-sec { border: 1px solid var(--line); }
+.co-sec legend { float: left; width: 100%; padding: 0; margin-bottom: 14px; }
+.co-sec legend + * { clear: both; }
+.pay-opts { display: flex; flex-direction: column; gap: 10px; }
+.pay-opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 12px; cursor: pointer; }
+.pay-opt input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green-dark); flex: none; }
+.pay-opt span { display: flex; flex-direction: column; gap: 2px; }
+.pay-opt strong { color: var(--navy); font-size: calc(14.5px * var(--fs)); }
+.pay-opt em { font-style: normal; font-size: calc(13px * var(--fs)); color: var(--muted); }
+.pay-opt:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
+.hint-line { display: flex; gap: 8px; align-items: flex-start; margin: 0; font-size: calc(13px * var(--fs)); color: var(--text-2); }
+.hint-line .icon { flex: none; margin-top: 2px; color: var(--green-dark); }
+.co-gate, .co-done { padding: 28px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.co-done { align-items: center; text-align: center; }
+.co-done__icon { width: 64px; height: 64px; border-radius: 50%; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; }
+.co-bank { width: min(100%, 420px); padding: 14px 16px; border-radius: 12px; background: var(--bg); text-align: left; }
 
 /* Responsive */
 @media (max-width: 1280px) {
@@ -180,7 +237,8 @@
   .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (max-width: 1024px) {
-  .shop-top, .product-layout { grid-template-columns: 1fr; }
+  .shop-top, .product-layout, .cart-layout { grid-template-columns: 1fr; }
+  .cart-sum { position: static; }
   .shop-mini { grid-template-columns: 1fr 1fr; }
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pd { grid-template-columns: 1fr; }
@@ -198,4 +256,12 @@
   .pd { padding: 16px; }
   .pd__rows { grid-template-columns: 1fr; gap: 6px; }
   .pd__rows dd { margin-bottom: 8px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .cart-box { padding: 4px 14px; }
+  .cart-line { grid-template-columns: 64px minmax(0, 1fr) auto; grid-template-areas: "img info rm" "img qty sum"; }
+  .cart-line__img { grid-area: img; width: 64px; height: 64px; align-self: start; }
+  .cart-line__info { grid-area: info; }
+  .cart-line .qty { grid-area: qty; justify-self: start; }
+  .cart-line__sum { grid-area: sum; }
+  .cart-line__rm { grid-area: rm; align-self: start; }
 }

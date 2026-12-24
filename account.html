@@ -42,7 +42,7 @@
         <a href="account.html?muc=thanh-vien" data-muc-link="thanh-vien">Thành viên &amp; quyền</a>
         <a href="account.html?muc=don-nhan-nuoi" data-muc-link="don-nhan-nuoi">Đơn nhận nuôi</a>
         <a href="account.html?muc=lich-hen" data-muc-link="lich-hen">Lịch hẹn thú y</a>
-        <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau.">Đơn hàng Petshop <span class="soon">Sắp có</span></a>
+        <a href="account.html?muc=don-hang" data-muc-link="don-hang">Đơn hàng Petshop</a>
         <a href="account.html?muc=tin-that-lac" data-muc-link="tin-that-lac">Tin thất lạc của tôi</a>
         <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
         <a href="#" data-demo="Thông báo (SMS, email, Zalo): mục này sẽ làm sau.">Thông báo <span class="soon">Sắp có</span></a>
@@ -303,6 +303,20 @@
       <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cơ sở thú y nên lịch đứng ở "Chờ xác nhận". Bấm "Demo: cơ sở xác nhận" để xem trạng thái sau.</span></p>
     </div>
 
+    <!-- Mục "Đơn hàng Petshop" (account.html?muc=don-hang): đơn đặt ở checkout.html, lưu bằng Orders (order-data.js).
+         JS: account.js mục 7 · CSS: account.css (.ord) -->
+    <div class="acc-main" data-muc="don-hang" hidden>
+      <div class="acc-head acc-head--row">
+        <div>
+          <h1 class="acc-title" id="ord-title" tabindex="-1">Đơn hàng Petshop</h1>
+          <p class="muted">Theo dõi đơn bạn đã đặt ở Petshop. Đơn còn "Chờ xác nhận" thì hủy được.</p>
+        </div>
+        <a class="btn btn--outline btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
+      </div>
+      <div class="apps" id="orders"></div>
+      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cửa hàng và cổng thanh toán thật. Bấm "Demo: sang bước tiếp" hoặc "Demo: đã thanh toán" để xem các trạng thái sau.</span></p>
+    </div>
+
     <!-- Mục "Tin thất lạc của tôi" (account.html?muc=tin-that-lac): cùng dữ liệu với tab "Tin của tôi" ở lost.html
          (LostMine + myLostHTML() trong lost-data.js). JS: account.js mục 7 · CSS: lost-tabs.css -->
     <div class="acc-main" data-muc="tin-that-lac" hidden>
@@ -389,6 +403,8 @@
 <script src="assets/js/data/adopt-data.js"></script>
 <script src="assets/js/data/lost-data.js"></script>
 <script src="assets/js/data/appointment-data.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/data/order-data.js"></script>
 <script src="assets/js/pages/account.js"></script>
 </body>
 </html>

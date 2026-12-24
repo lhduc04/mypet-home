@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanh toán – MyPet Petshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/petshop.css">
+</head>
+<body data-page="petshop">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Thanh toán: cần đăng nhập. Đặt hàng → Orders.add (order-data.js) → xóa giỏ → màn hình "Đặt hàng thành công".
+     Cổng thanh toán là bản giả (PayMock trong order-data.js). JS: assets/js/pages/cart.js mục 3 -->
+<main id="main" class="container page-main shop">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <a href="cart.html">Giỏ hàng</a> › <span aria-current="page">Thanh toán</span></nav>
+
+  <section class="panel co-gate" id="co-gate" hidden>
+    <h1 class="shop-title shop-title--lg">Đăng nhập để thanh toán</h1>
+    <p>Đơn hàng được lưu vào tài khoản để bạn theo dõi trạng thái giao hàng. Giỏ hàng vẫn được giữ nguyên.</p>
+    <div class="btn-row"><a class="btn btn--primary btn--sm" id="co-login" href="login.html">Đăng nhập</a><a class="btn btn--outline btn--sm" href="cart.html">Về giỏ hàng</a></div>
+  </section>
+
+  <div class="empty-state" id="co-empty" hidden>
+    <strong>Giỏ hàng đang trống</strong>
+    <p class="muted">Chưa có gì để thanh toán.</p>
+    <a class="btn btn--primary btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
+  </div>
+
+  <form class="cart-layout" id="co-form" novalidate hidden>
+    <div class="co-main">
+      <h1 class="shop-title shop-title--lg">Thanh toán</h1>
+
+      <section class="panel co-sec" aria-labelledby="h-co-who">
+        <h2 class="side-title" id="h-co-who">Người nhận</h2>
+        <div class="grid-2">
+          <label class="field">Họ và tên <input name="name" autocomplete="name" maxlength="60" aria-describedby="e-co-name" required><p class="f-err" id="e-co-name"></p></label>
+          <label class="field">Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" aria-describedby="e-co-phone" required><p class="f-err" id="e-co-phone"></p></label>
+        </div>
+      </section>
+
+      <section class="panel co-sec" aria-labelledby="h-co-addr">
+        <h2 class="side-title" id="h-co-addr">Địa chỉ giao hàng</h2>
+        <div class="grid-2">
+          <label class="field">Tỉnh / Thành phố <input name="province" autocomplete="address-level1" maxlength="60" placeholder="VD: Hà Nội" aria-describedby="e-co-province" required><p class="f-err" id="e-co-province"></p></label>
+          <label class="field">Phường / Xã <input name="ward" maxlength="60" placeholder="VD: Phường Cầu Giấy" aria-describedby="e-co-ward" required><p class="f-err" id="e-co-ward"></p></label>
+        </div>
+        <label class="field">Số nhà, tên đường <input name="street" autocomplete="street-address" maxlength="120" placeholder="VD: Số 12, ngõ 34 Trần Thái Tông" aria-describedby="e-co-street" required><p class="f-err" id="e-co-street"></p></label>
+        <label class="check"><input type="checkbox" name="saveAddr"> Lưu làm địa chỉ trong tài khoản</label>
+        <label class="field"><span>Ghi chú cho người giao <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="2" maxlength="200" placeholder="VD: Gọi trước khi giao, giao giờ hành chính"></textarea></label>
+      </section>
+
+      <fieldset class="panel co-sec co-pay">
+        <legend class="side-title">Phương thức thanh toán</legend>
+        <div class="pay-opts" id="co-pay"></div>
+        <p class="hint-line"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo không thu tiền thật và không hỏi số thẻ. Bản thật: chuyển khoản và ví điện tử đi qua cổng thanh toán, MyPet không lưu thông tin thẻ.</span></p>
+      </fieldset>
+    </div>
+
+    <aside class="panel cart-sum" aria-labelledby="h-co-sum">
+      <div class="sum-head"><h2 class="side-title" id="h-co-sum">Đơn hàng</h2><a class="link-strong" href="cart.html">Sửa giỏ hàng</a></div>
+      <ul class="sum-items" id="co-items"></ul>
+      <dl class="sum-rows" id="co-totals"></dl>
+      <button type="submit" class="btn btn--primary btn--lg full" id="co-submit">Đặt hàng</button>
+      <p class="muted sum-note">Giá và phí giao hàng là <strong>giá mẫu</strong>.</p>
+    </aside>
+  </form>
+
+  <!-- Đặt hàng xong -->
+  <section class="panel co-done" id="co-done" hidden>
+    <span class="co-done__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+    <h1 class="shop-title shop-title--lg" tabindex="-1">Đặt hàng thành công</h1>
+    <p>Mã đơn <strong id="done-id"></strong> · Tổng <strong id="done-total"></strong></p>
+    <p class="muted" id="done-pay"></p>
+    <dl class="sum-rows co-bank" id="done-bank" hidden></dl>
+    <div class="btn-row">
+      <a class="btn btn--primary btn--sm" href="account.html?muc=don-hang">Xem đơn hàng của tôi</a>
+      <a class="btn btn--outline btn--sm" href="petshop.html">Tiếp tục mua sắm</a>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/data/order-data.js"></script>
+<script src="assets/js/pages/cart.js"></script>
+</body>
+</html>

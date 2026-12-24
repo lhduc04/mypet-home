@@ -328,7 +328,7 @@ function accountHeaderHTML() {
           <a href="account.html">Hồ sơ của tôi</a>
           <a href="pet-profile.html">Thú cưng của tôi</a>
           <a href="account.html?muc=lich-hen">Lịch hẹn thú y</a>
-          <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau trong trang Tài khoản.">Đơn hàng Petshop</a>
+          <a href="account.html?muc=don-hang">Đơn hàng Petshop</a>
           <a href="account.html?muc=cai-dat-chung">Cài đặt chung</a>
           <hr>
           <button type="button" class="dropdown__item" data-logout>Đăng xuất</button>
@@ -495,13 +495,11 @@ const HEADER_HTML = `
         Đăng ký PetID
       </a>
       ${notifHeaderHTML()}
-      ${accountHeaderHTML()}
-      <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop") -->
-      <a class="cart-link" href="petshop.html" id="cart-link" hidden>
+      <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop"); biểu tượng + số ở góc, cùng kiểu chuông -->
+      <a class="header-link header-link--icon" href="cart.html" id="cart-link" title="Giỏ hàng" aria-label="Giỏ hàng" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
-        Giỏ hàng
-        <span class="cart-badge" id="cart-count" aria-label="sản phẩm trong giỏ">0</span>
-      </a>
+        <span class="notif-badge" id="cart-count" aria-hidden="true" hidden></span>
+      </a>      ${accountHeaderHTML()}
     </div>
   </div>
 
@@ -729,24 +727,76 @@ $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
 }));
 
 /* ---------- 5. GIỎ HÀNG ----------
-   Bản demo lưu số lượng trong localStorage của trình duyệt.
-   Bản thật: gọi API giỏ hàng của backend. */
+   mypet_cart = [{ id, qty, opts }] – id sản phẩm trong shop-data.js, qty 1–99, opts = phân loại đã chọn { 'Cỡ': 'M …' }.
+   Chỉ lưu id + số lượng: giá luôn lấy lại từ shop-data.js lúc hiện giỏ / thanh toán (giá trong trình duyệt không được tin).
+   File này nạp trước shop-data.js nên ở đây chỉ kiểm tra dạng dữ liệu; cart.js bỏ món không còn bán / phân loại sai.
+   Cùng sản phẩm + cùng phân loại = 1 dòng (cộng dồn số lượng). Bản thật: API giỏ hàng của backend. */
 const Cart = {
-  KEY: 'mypet_cart_count',
-  get() {
-    try { return Number(localStorage.getItem(this.KEY)) || 0; } catch (e) { return 0; }
+  KEY: 'mypet_cart',
+  MAX: 99,
+  ok(it) {
+    return !!it && Number.isInteger(it.id) && it.id > 0 && it.id < 1e6 && Number.isInteger(it.qty) && it.qty >= 1 && it.qty <= this.MAX
+      && !!it.opts && typeof it.opts === 'object' && !Array.isArray(it.opts)
+      && Object.entries(it.opts).every(([k, v]) => typeof v === 'string' && k.length <= 40 && v.length <= 60);
   },
-  add(qty) {
-    const next = this.get() + qty;
-    try { localStorage.setItem(this.KEY, String(next)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
-    this.render(next);
+  // Mã dòng: "id|Nhóm=giá trị;…" (nhóm xếp theo chữ cái)
+  line: (it) => `${it.id}|${Object.keys(it.opts).sort().map((k) => `${k}=${it.opts[k]}`).join(';')}`,
+  items() {
+    try {
+      const v = JSON.parse(localStorage.getItem(this.KEY));
+      return Array.isArray(v) ? v.filter((it) => this.ok(it)) : [];
+    } catch (e) { return []; }
   },
-  render(count = this.get()) {
-    $('#cart-count').textContent = count;
-    $('#cart-link').setAttribute('aria-label', `Giỏ hàng, ${count} sản phẩm`);
+  save(list) {
+    try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch (e) { return false; }
+    this.render();
+    return true;
+  },
+  count() { return this.items().reduce((s, it) => s + it.qty, 0); },
+  // Thêm vào giỏ (cộng dồn, tối đa MAX mỗi dòng). Trả về số lượng của dòng sau khi thêm, hoặc 0 nếu không lưu được
+  add(id, qty = 1, opts = {}) {
+    const item = { id, qty, opts };
+    if (!this.ok(item)) return 0;
+    const list = this.items();
+    const old = list.find((it) => this.line(it) === this.line(item));
+    if (old) old.qty = Math.min(this.MAX, old.qty + qty); else list.push(item);
+    return this.save(list) ? (old || item).qty : 0;
+  },
+  setQty(key, qty) {
+    const list = this.items();
+    const it = list.find((x) => this.line(x) === key);
+    if (!it || !Number.isInteger(qty) || qty < 1) return false;
+    it.qty = Math.min(this.MAX, qty);
+    return this.save(list);
+  },
+  // Bỏ 1 dòng → trả về { item, at } để Hoàn tác (put) đặt lại đúng chỗ cũ
+  remove(key) {
+    const list = this.items();
+    const at = list.findIndex((x) => this.line(x) === key);
+    if (at < 0) return null;
+    const [item] = list.splice(at, 1);
+    return this.save(list) ? { item, at } : null;
+  },
+  put({ item, at }) {
+    const list = this.items();
+    if (list.some((x) => this.line(x) === this.line(item))) return this.add(item.id, item.qty, item.opts) > 0;
+    list.splice(Math.min(at, list.length), 0, item);
+    return this.save(list);
+  },
+  clear() { return this.save([]); },
+  render() {
+    const n = this.count();
+    const badge = $('#cart-count');
+    if (!badge) return;
+    badge.textContent = n > this.MAX ? `${this.MAX}+` : n;
+    badge.hidden = !n;   // giỏ trống: chỉ còn biểu tượng (giống chuông khi đã đọc hết)
+    $('#cart-link').setAttribute('aria-label', n ? `Giỏ hàng, ${n} sản phẩm` : 'Giỏ hàng, chưa có sản phẩm');
   }
 };
+try { localStorage.removeItem('mypet_cart_count'); } catch (e) { /* bản cũ chỉ lưu số đếm: bỏ */ }
 if (PAGE === 'petshop') { $('#cart-link').hidden = false; Cart.render(); }
+// Tab khác đổi giỏ → số trên header cập nhật theo
+window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) Cart.render(); });
 
 /* ---------- 6. TÌM KIẾM, NHẬN TIN, LINK DEMO ---------- */
 // Trang nào tự xử lý ô tìm kiếm / nút khu vực trên header thì gán hàm vào đây.

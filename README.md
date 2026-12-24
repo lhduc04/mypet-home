@@ -44,12 +44,12 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Lost & found | `lost.html?tab=tha-rong\|cua-toi`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
 | Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` |
-| Shop | `petshop.html`, `petshop-list.html`, `product.html` |
+| Shop | `petshop.html`, `petshop-list.html`, `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` |
 | Community | `ambassadors.html` |
 | Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
 | Policies | `policies.html` (`#bao-mat`, `#dieu-khoan`, `#du-lieu`) |
-| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|lich-hen\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
+| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|lich-hen\|don-hang\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
 | Unlinked experiments | `pet-profile-experimental.html`, `account-members.html` |
 
 ## Code layout

@@ -1566,7 +1566,7 @@ if ($('[data-profile="add"]')) {
     if (!stepValid()) return;
     // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → trả về mã PetID (dạng MP- + 32 ký tự hex). Bản demo tự sinh mã.
     const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
-    if (form.tag.checked) Cart.add(1);   // thẻ QR vào giỏ Petshop (demo)
+    if (form.tag.checked) Cart.add(5, 1);   // thẻ đeo QR PetID (sản phẩm id 5 trong shop-data.js) vào giỏ Petshop
     $('#done-name').textContent = form.petName.value.trim();   // ô Tên bé bắt buộc nên không bao giờ trống ở đây
     $('#done-id').textContent = `MP-${hex}`;
     $('#done-text').textContent = `Mã QR đã sẵn sàng trong hồ sơ.${form.tag.checked ? ' Thẻ đeo QR đã được thêm vào giỏ hàng Petshop.' : ''} Bạn có thể bổ sung sổ tiêm và giấy tờ bất cứ lúc nào.`;

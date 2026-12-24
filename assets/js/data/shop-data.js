@@ -1,41 +1,43 @@
 /* =========================================================
    DỮ LIỆU MẪU – PETSHOP
    MyPet là bên bán duy nhất (không có gian hàng của shop khác).
-   Giá, điểm đánh giá, số đã bán chưa có dữ liệu thật → hiện [placeholder].
+   price / was (giá gốc khi đang giảm) là GIÁ MẪU, đơn vị đồng: trang nào hiện giá cũng ghi nhãn "Giá mẫu".
+   Điểm đánh giá, số đã bán chưa có dữ liệu thật → hiện [placeholder].
+   options: phân loại phải chọn khi mua (VD cỡ vòng cổ), cùng một giá. Giỏ hàng lưu lựa chọn theo đúng chữ ở values.
    Khi có backend: thay bằng fetch('/api/products').
    ========================================================= */
 
 // kind: 'cho' | 'meo' | 'all'   ·   fit: hợp với hồ sơ thú cưng đang chọn (Milo)
 const PRODUCTS = [
-  { id: 1, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', sale: true, freeship: true, fit: true, kind: 'cho', sold: 72 },
-  { id: 2, name: 'Pate cho mèo vị cá ngừ, hộp 85 g', bg: '#E6EEF8', sale: true, freeship: true, kind: 'meo', sold: 45 },
-  { id: 3, name: 'Cát đậu nành cho mèo, khử mùi, túi 6 L', bg: '#EEF3E6', kind: 'meo', sold: 88 },
-  { id: 4, name: 'Vòng cổ phản quang có khắc tên', bg: '#FBE7E1', sale: true, fit: true, kind: 'cho', sold: 30 },
-  { id: 5, name: 'Thẻ đeo QR PetID chống nước', bg: '#DFF2E8', freeship: true, fit: true, kind: 'all', sold: 64 },
-  { id: 6, name: 'Bánh thưởng sạch răng cho chó cỡ vừa', bg: '#F6EFD9', sale: true, fit: true, kind: 'cho', sold: 52 },
-  { id: 7, name: 'Nệm tròn lông mềm cho chó mèo', bg: '#EDE6F5', freeship: true, kind: 'all', sold: 20 },
-  { id: 8, name: 'Lược chải lông rụng cho chó lông dài', bg: '#E3F0F1', fit: true, kind: 'cho', sold: 40 },
-  { id: 9, name: 'Balo vận chuyển có cửa sổ trong suốt', bg: '#F2E8E3', sale: true, kind: 'meo', sold: 35 },
-  { id: 10, name: 'Đồ chơi cần câu lông vũ cho mèo', bg: '#FFF3D6', freeship: true, kind: 'meo', sold: 60 },
-  { id: 11, name: 'Sữa tắm dịu nhẹ cho chó da nhạy cảm', bg: '#E5F0FB', kind: 'cho', sold: 25 },
-  { id: 12, name: 'Bát ăn chậm chống nghẹn', bg: '#EAF5E4', sale: true, fit: true, kind: 'all', sold: 47 }
+  { id: 1, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', price: 285000, was: 320000, sale: true, freeship: true, fit: true, kind: 'cho', sold: 72 },
+  { id: 2, name: 'Pate cho mèo vị cá ngừ, hộp 85 g', bg: '#E6EEF8', price: 22000, was: 25000, sale: true, freeship: true, kind: 'meo', sold: 45 },
+  { id: 3, name: 'Cát đậu nành cho mèo, khử mùi, túi 6 L', bg: '#EEF3E6', price: 135000, kind: 'meo', sold: 88 },
+  { id: 4, name: 'Vòng cổ phản quang có khắc tên', bg: '#FBE7E1', price: 120000, was: 150000, sale: true, fit: true, kind: 'cho', sold: 30, options: [{ label: 'Cỡ', values: ['S (cổ 20–30 cm)', 'M (cổ 30–40 cm)', 'L (cổ 40–50 cm)'] }] },
+  { id: 5, name: 'Thẻ đeo QR PetID chống nước', bg: '#DFF2E8', price: 99000, freeship: true, fit: true, kind: 'all', sold: 64 },
+  { id: 6, name: 'Bánh thưởng sạch răng cho chó cỡ vừa', bg: '#F6EFD9', price: 89000, was: 105000, sale: true, fit: true, kind: 'cho', sold: 52 },
+  { id: 7, name: 'Nệm tròn lông mềm cho chó mèo', bg: '#EDE6F5', price: 260000, freeship: true, kind: 'all', sold: 20, options: [{ label: 'Đường kính', values: ['50 cm', '70 cm'] }] },
+  { id: 8, name: 'Lược chải lông rụng cho chó lông dài', bg: '#E3F0F1', price: 95000, fit: true, kind: 'cho', sold: 40 },
+  { id: 9, name: 'Balo vận chuyển có cửa sổ trong suốt', bg: '#F2E8E3', price: 390000, was: 450000, sale: true, kind: 'meo', sold: 35 },
+  { id: 10, name: 'Đồ chơi cần câu lông vũ cho mèo', bg: '#FFF3D6', price: 45000, freeship: true, kind: 'meo', sold: 60 },
+  { id: 11, name: 'Sữa tắm dịu nhẹ cho chó da nhạy cảm', bg: '#E5F0FB', price: 155000, kind: 'cho', sold: 25 },
+  { id: 12, name: 'Bát ăn chậm chống nghẹn', bg: '#EAF5E4', price: 79000, was: 99000, sale: true, fit: true, kind: 'all', sold: 47 }
 ];
 
 // Sản phẩm mẫu của trang danh sách (petshop-list.html?loai=cho). Bản demo mới có sản phẩm mẫu cho Chó.
 // cat: id danh mục trong SHOP_CATEGORIES (bấm danh mục trên thanh Danh mục → lọc theo cat)
 const DOG_FOOD = [
-  { id: 21, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', sale: true, freeship: true, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat' },
-  { id: 22, name: 'Hạt khô cho chó trưởng thành vị bò, túi 8 kg', bg: '#F6EFD9', fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat' },
-  { id: 23, name: 'Hạt cho chó con giống lớn, túi 3 kg', bg: '#EEF3E6', freeship: true, age: 'Chó con', size: 'Giống lớn', cat: 'hat' },
-  { id: 24, name: 'Pate cho chó vị gà rau củ, lon 400 g', bg: '#E6EEF8', sale: true, age: 'Chó trưởng thành', size: 'Giống vừa', cat: 'pate' },
-  { id: 25, name: 'Hạt cho chó lớn tuổi, ít béo, túi 2 kg', bg: '#EDE6F5', age: 'Chó lớn tuổi', size: 'Giống vừa', cat: 'hat' },
-  { id: 26, name: 'Hạt khô cho chó da nhạy cảm vị cá hồi', bg: '#E3F0F1', sale: true, fit: true, freeship: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat' },
-  { id: 27, name: 'Súp thưởng cho chó vị gà, gói 4 thanh', bg: '#FFF3D6', age: 'Chó trưởng thành', size: 'Giống nhỏ', cat: 'banh-thuong' },
-  { id: 28, name: 'Hạt cho chó giống nhỏ vị cừu, túi 1,5 kg', bg: '#FBE7E1', age: 'Chó trưởng thành', size: 'Giống nhỏ', cat: 'hat' },
-  { id: 29, name: 'Thức ăn ướt cho chó trưởng thành, khay 100 g', bg: '#EAF5E4', fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'pate' },
-  { id: 30, name: 'Hạt hữu cơ cho chó, túi 2 kg', bg: '#F2E8E3', sale: true, age: 'Chó con', size: 'Giống nhỏ', cat: 'hat' },
-  { id: 31, name: 'Hạt cho chó con giống nhỏ, túi 1 kg', bg: '#F4E9D8', freeship: true, age: 'Chó con', size: 'Giống nhỏ', cat: 'hat' },
-  { id: 32, name: 'Hạt kiểm soát cân nặng cho chó, túi 2 kg', bg: '#E5F0FB', age: 'Chó lớn tuổi', size: 'Giống lớn', cat: 'hat' }
+  { id: 21, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', price: 285000, was: 320000, sale: true, freeship: true, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat' },
+  { id: 22, name: 'Hạt khô cho chó trưởng thành vị bò, túi 8 kg', bg: '#F6EFD9', price: 890000, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat' },
+  { id: 23, name: 'Hạt cho chó con giống lớn, túi 3 kg', bg: '#EEF3E6', price: 395000, freeship: true, age: 'Chó con', size: 'Giống lớn', cat: 'hat' },
+  { id: 24, name: 'Pate cho chó vị gà rau củ, lon 400 g', bg: '#E6EEF8', price: 55000, was: 65000, sale: true, age: 'Chó trưởng thành', size: 'Giống vừa', cat: 'pate' },
+  { id: 25, name: 'Hạt cho chó lớn tuổi, ít béo, túi 2 kg', bg: '#EDE6F5', price: 310000, age: 'Chó lớn tuổi', size: 'Giống vừa', cat: 'hat' },
+  { id: 26, name: 'Hạt khô cho chó da nhạy cảm vị cá hồi', bg: '#E3F0F1', price: 345000, was: 399000, sale: true, fit: true, freeship: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat' },
+  { id: 27, name: 'Súp thưởng cho chó vị gà, gói 4 thanh', bg: '#FFF3D6', price: 35000, age: 'Chó trưởng thành', size: 'Giống nhỏ', cat: 'banh-thuong' },
+  { id: 28, name: 'Hạt cho chó giống nhỏ vị cừu, túi 1,5 kg', bg: '#FBE7E1', price: 240000, age: 'Chó trưởng thành', size: 'Giống nhỏ', cat: 'hat' },
+  { id: 29, name: 'Thức ăn ướt cho chó trưởng thành, khay 100 g', bg: '#EAF5E4', price: 28000, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'pate' },
+  { id: 30, name: 'Hạt hữu cơ cho chó, túi 2 kg', bg: '#F2E8E3', price: 420000, was: 480000, sale: true, age: 'Chó con', size: 'Giống nhỏ', cat: 'hat' },
+  { id: 31, name: 'Hạt cho chó con giống nhỏ, túi 1 kg', bg: '#F4E9D8', price: 150000, freeship: true, age: 'Chó con', size: 'Giống nhỏ', cat: 'hat' },
+  { id: 32, name: 'Hạt kiểm soát cân nặng cho chó, túi 2 kg', bg: '#E5F0FB', price: 330000, age: 'Chó lớn tuổi', size: 'Giống lớn', cat: 'hat' }
 ];
 
 const SHOP_BANNERS = [
@@ -83,3 +85,25 @@ const LIST_FILTERS = [
   { title: 'Thương hiệu', key: 'brand', items: ['[Thương hiệu A]', '[Thương hiệu B]', '[Thương hiệu C]'] },
   { title: 'Ưu đãi', key: 'deal', items: ['Freeship', 'Đang giảm giá', 'Từ 4★ trở lên'] }
 ];
+
+/* ---------- GIÁ, PHÍ GIAO, TÌM SẢN PHẨM (dùng chung: thẻ sản phẩm, trang chi tiết, giỏ hàng, thanh toán, đơn hàng) ---------- */
+const shopMoney = (n) => `${Math.round(n).toLocaleString('vi-VN')}đ`;   // 285000 → 285.000đ
+const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || null;
+const salePct = (p) => (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
+// Phí giao MẪU: 30.000đ, miễn phí khi tạm tính từ 300.000đ hoặc mọi món trong đơn đều Freeship. BACKEND: phí thật tính theo địa chỉ.
+const SHOP_SHIPPING = { fee: 30000, freeFrom: 300000 };
+// lines = [{ price, qty, freeship }] → { count, subtotal, ship, total }
+function shopTotals(lines) {
+  const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
+  const free = !lines.length || subtotal >= SHOP_SHIPPING.freeFrom || lines.every((l) => l.freeship);
+  const ship = free ? 0 : SHOP_SHIPPING.fee;
+  return { count: lines.reduce((s, l) => s + l.qty, 0), subtotal, ship, total: subtotal + ship };
+}
+// Lựa chọn phân loại hợp lệ với sản phẩm: đủ mọi nhóm, mỗi nhóm đúng 1 giá trị có trong values. Sai → null
+function shopOpts(p, opts) {
+  const groups = p.options || [];
+  const o = opts && typeof opts === 'object' ? opts : {};
+  if (Object.keys(o).length !== groups.length) return null;
+  return groups.every((g) => g.values.includes(o[g.label])) ? Object.fromEntries(groups.map((g) => [g.label, o[g.label]])) : null;
+}
+const optsText = (opts) => Object.entries(opts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
