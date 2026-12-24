@@ -703,12 +703,27 @@ if ($('[data-vets="booking"]')) {
     const btn = $('#btn-submit');
     btn.disabled = true;               // khóa nút khi đang gửi: tránh gửi 2 lần
     btn.textContent = 'Đang gửi…';
-    // BACKEND: POST /api/appointments → trả về mã yêu cầu, trạng thái "Chờ xác nhận"
-    setTimeout(() => showDone(summary()), 700);
+    const s = summary();
+    // Lưu để xem lại ở Tài khoản › Lịch hẹn thú y (appointment-data.js). BACKEND: POST /api/appointments → mã yêu cầu, "Chờ xác nhận"
+    setTimeout(() => {
+      const rec = Appointments.add({
+        clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',
+        services: s.services, estimate: s.estimate, pet: s.pet, date: f.date.value, slot: f.slot.value, time: s.time,
+        fullName: f.fullName.value.trim(), phone: f.phone.value.trim(), note: s.note
+      });
+      if (!rec) {
+        btn.disabled = false;
+        btn.textContent = 'Gửi yêu cầu đặt lịch';
+        showToast('Không lưu được lịch hẹn: trình duyệt đang chặn hoặc đã đầy bộ nhớ. Thử lại sau.');
+        return;
+      }
+      showDone(s, rec);
+    }, 700);
   });
-  function showDone(s) {
-    const now = new Date();
-    $('#done-code').textContent = `LK${String(now.getFullYear()).slice(2)}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${Math.floor(1000 + Math.random() * 9000)}`;
+  function showDone(s, rec) {
+    $('#done-code').textContent = rec.id;
+    // Chưa đăng nhập: link qua trang Đăng nhập rồi quay lại đúng mục Lịch hẹn
+    $('#done-mine').href = Account.loggedIn() ? 'account.html?muc=lich-hen' : loginUrl('account.html?muc=lich-hen');
     $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
       .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
     $('#done-phone').textContent = f.phone.value.trim();
