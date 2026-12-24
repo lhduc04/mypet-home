@@ -119,7 +119,8 @@ function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = fal
       const r = dlg.getBoundingClientRect();   // bấm vào lề trong hộp cũng có target = dialog → chỉ tính khi nằm ngoài khung
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) done(false);
     };
-    const onClose = () => done(false);   // Esc
+    // Esc. Hộp vừa đóng rồi mở lại ngay: sự kiện close của lần trước tới muộn khi hộp mới đang mở → bỏ qua
+    const onClose = () => { if (!dlg.open) done(false); };
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('close', onClose);
     dlg.showModal();
