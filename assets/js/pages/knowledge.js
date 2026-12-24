@@ -267,7 +267,7 @@ if ($('[data-kt="article"]')) {
             ${products.map((p) => `
               <a class="kt-prod" href="product.html?id=${p.id}">
                 <span class="kt-prod__img ph" style="background:${p.bg}">Ảnh</span>
-                <span class="kt-prod__text"><strong>${esc(p.name)}</strong><span class="muted">[Giá]</span></span>
+                <span class="kt-prod__text"><strong>${esc(p.name)}</strong><span class="muted">${shopMoney(p.price)} · Giá mẫu</span></span>
               </a>`).join('')}
             <a class="link-strong" href="petshop.html">Xem thêm ở Petshop →</a>
           </div>

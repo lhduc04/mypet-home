@@ -256,3 +256,18 @@
   .mb-table thead small { display: none; }   /* màn hẹp: chỉ giữ chữ Xem / Thêm / Sửa / Xóa */
   .acc-link.mb-remove { margin-left: 0; }
 }
+
+/* Đơn hàng Petshop (?muc=don-hang): thẻ dùng chung .app-card / .app-badge với Đơn nhận nuôi, màu nhãn riêng */
+.ord--pending { background: var(--amber-badge); color: var(--amber-text); }
+.ord--shipping { background: var(--info-bg); color: var(--info-text); }
+.ord--done { background: var(--mint-2); color: var(--green-darker); }
+.ord--cancel { background: var(--surface-2); color: var(--muted); }
+.ord-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ord-items li { display: flex; justify-content: space-between; gap: 12px; font-size: calc(14.5px * var(--fs)); }
+.ord-items a { color: var(--navy); font-weight: 600; }
+.ord-sub { display: block; font-size: calc(13px * var(--fs)); }
+.ord-meta { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: calc(14px * var(--fs)); }
+.ord-meta dt { color: var(--muted); }
+.ord-meta dd { margin: 0; color: var(--text-2); }
+.ord-total { color: var(--orange-text); }
+@media (max-width: 600px) { .ord-meta { grid-template-columns: 1fr; gap: 2px; } .ord-meta dd { margin-bottom: 6px; } }
