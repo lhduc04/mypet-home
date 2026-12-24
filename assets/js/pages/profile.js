@@ -1592,10 +1592,19 @@ if ($('[data-profile="add"]')) {
     $('#pv-img').style.backgroundImage = avatarData ? `url("${avatarData}")` : '';
     $('#pv-img').textContent = avatarData ? '' : 'Ảnh';
     $('#pv-id').textContent = 'Mã được cấp khi tạo hồ sơ';
-    const filled = [true, !!name, $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim()].filter(Boolean).length;
-    const pct = Math.round((filled / 3) * 100);
+    // Hồ sơ hoàn thiện: 8 mục giúp tìm lại bé khi thất lạc hoặc giúp người khám biết về bé
+    const items = [
+      ['tên', !!name], ['ảnh', !!avatarData],
+      [wild ? 'tên loài' : 'giống', !!(wild ? form.wildName.value.trim() : breed)],
+      ['giới tính', !!form.gender.value], ['ngày sinh', !!form.birth.value], ['cân nặng', !!PetRules.kg(form.weight.value)],
+      ['màu lông hoặc đặc điểm', !!(form.color.value.trim() || form.marks.value.trim())],
+      ['tiêm phòng hoặc dị ứng', $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim()]
+    ];
+    const miss = items.filter((it) => !it[1]).map((it) => it[0]);
+    const pct = Math.round(((items.length - miss.length) / items.length) * 100);
     $('#pv-progress').textContent = `${pct}%`;
     $('#pv-bar').style.width = `${pct}%`;
+    $('#pv-miss').textContent = miss.length ? `Còn thiếu: ${miss.join(', ')}.` : 'Đủ thông tin để người khác giúp tìm lại bé.';
   }
   form.addEventListener('input', paint);
   form.addEventListener('change', paint);

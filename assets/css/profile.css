@@ -24,6 +24,7 @@
 .progress strong { color: var(--navy); }
 .progress__bar { display: block; height: 6px; border-radius: 999px; background: var(--tint); overflow: hidden; }
 .progress__bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.progress__miss { margin: 0; line-height: 1.45; }
 
 /* Việc sắp tới */
 .todo { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
