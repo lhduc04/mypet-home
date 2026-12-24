@@ -90,8 +90,8 @@
 
         <div class="stack petid-box">
           <h2 class="petid-box__title">PetID</h2>
-          <p class="muted">Bé được cấp mã PetID và mã QR ngay khi tạo hồ sơ (phí: [Phí / Miễn phí]). Người quét QR thấy tên, ảnh và ghi chú; số điện thoại của bạn được ẩn (đổi trong hồ sơ).</p>
-          <label class="check check--box"><input type="checkbox" name="tag"><span><strong>Đặt kèm thẻ đeo QR PetID</strong> · [Giá]<br><span class="muted">Giao cùng đơn Petshop.</span></span></label>
+          <p class="muted">Bé được cấp mã PetID và mã QR ngay khi tạo hồ sơ. Người quét QR thấy tên, ảnh và ghi chú; số điện thoại của bạn được ẩn (đổi trong hồ sơ).</p>
+          <label class="check check--box"><input type="checkbox" name="tag"><span><strong>Đặt kèm thẻ đeo QR PetID</strong><span id="tag-price"></span><br><span class="muted">Giao cùng đơn Petshop.</span></span></label>
         </div>
         <!-- Tài khoản chưa có SĐT (VD đăng ký bằng email): chỉ nhắc, không chặn. Thêm số ở tab khác xong quay lại thì khung tự ẩn (profile.js mục 5) -->
         <p class="phone-warn" id="phone-warn" role="note" hidden><strong>Tài khoản chưa có số điện thoại.</strong> Người nhặt được bé sẽ khó liên hệ với bạn. <a href="account.html" target="_blank" rel="noopener">Thêm số trong Tài khoản</a> (mở tab mới, form này vẫn giữ nguyên). Bạn vẫn tạo được hồ sơ ngay.</p>
@@ -140,6 +140,7 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
 <script src="assets/js/data/breed-data.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
 <script src="assets/js/pages/profile.js"></script>
 </body>
 </html>

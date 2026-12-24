@@ -1567,6 +1567,10 @@ if ($('[data-profile="add"]')) {
     if (cb.checked) date.focus();
   }));
 
+  // Giá thẻ đeo QR = giá sản phẩm id 5 ở Petshop (shop-data.js, giá mẫu). Không có dữ liệu shop → không hiện giá.
+  const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
+  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(shopMoney(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
+
   // Ô Giống: danh sách theo loài đang chọn
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);
 
