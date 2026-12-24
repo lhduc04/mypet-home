@@ -1503,8 +1503,16 @@ if ($('[data-profile="add"]')) {
     $('#pet-layout').hidden = true;
     $('#pet-gate').hidden = false;
   }
-  const me = Account.get();
-  $('#owner-line').innerHTML = `<span>Chủ nuôi: <strong>${esc(me.ownerName || 'Chưa có tên')}</strong> · ${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span><a href="account.html">Sửa trong Tài khoản</a>`;
+  // Dòng "Chủ nuôi" + khung nhắc thiếu SĐT (chỉ nhắc, không chặn: tài khoản đăng ký bằng email không có số).
+  // Vẽ lại khi tab khác lưu mypet_owner (sự kiện storage) hoặc khi quay lại tab này → thêm số ở account.html xong, form không mất.
+  function paintOwner() {
+    const me = Account.get();
+    $('#owner-line').innerHTML = `<span>Chủ nuôi: <strong>${esc(me.ownerName || 'Chưa có tên')}</strong> · ${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span><a href="account.html">Sửa trong Tài khoản</a>`;
+    $('#phone-warn').hidden = !!me.ownerPhone;
+  }
+  paintOwner();
+  window.addEventListener('storage', (e) => { if (e.key === Account.OWNER || e.key === null) paintOwner(); });
+  window.addEventListener('focus', paintOwner);
 
   function showStep(i) {
     current = i;

@@ -637,7 +637,7 @@ html[data-theme="dark"] {
 .done-list ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .done-list a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
 .done-list a span { font-weight: 400; color: var(--text-2); }
-.legal-box { padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
+.legal-box, .phone-warn { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
 /* Ô chọn giống .bp (combobox): ô nhập + nút mũi tên + danh sách xổ xuống, nhóm "Phổ biến / Giống khác / Không rõ" */
 .bp { position: relative; }
 .bp input { width: 100%; padding-right: 44px; }
