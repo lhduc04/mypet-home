@@ -28,7 +28,11 @@ const MEGA_MENUS = {
       { title: 'Hướng dẫn khai báo', desc: 'Các bước khai báo thú cưng với phường, xã.', cta: 'Xem hướng dẫn', href: 'pet-declaration-guide.html' }
     ],
     linksLabel: 'Hỏi nhanh:',
-    links: ['PetID là gì?', 'Thẻ QR đeo ở đâu?', 'Mất thẻ thì sao?']
+    links: [
+      { label: 'PetID là gì?', href: 'help.html#petid-la-gi' },
+      { label: 'Thẻ QR đeo ở đâu?', href: 'help.html#the-qr-deo-o-dau' },
+      { label: 'Mất thẻ thì sao?', href: 'help.html#mat-the' }
+    ]
   },
   thuy: {
     type: 'cards',

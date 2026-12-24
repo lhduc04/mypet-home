@@ -110,6 +110,13 @@
 .app-next { padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: calc(14.5px * var(--fs)); color: var(--text-2); }
 .app-next strong { color: var(--navy); }
 .app-card__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+/* Lịch hẹn thú y (?muc=lich-hen): dùng lại thẻ đơn ở trên; ô ngày thay cho ảnh, nhãn trạng thái .appt ở style.css */
+.appt-group { margin-top: 6px; font-size: calc(18px * var(--fs)); color: var(--navy); }
+.appt-group .muted { font-weight: 500; }
+.appt-card__day { flex: none; width: 64px; height: 64px; border-radius: 12px; background: var(--mint); color: var(--green-darker); display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: calc(12px * var(--fs)); font-weight: 700; line-height: 1.1; }
+.appt-card__day strong { font-size: calc(24px * var(--fs)); font-weight: 800; }
+.appt-card.is-closed .appt-card__day { background: var(--surface-2); color: var(--muted); }
+.app-card__top .appt { flex: none; }
 .acc-link.app-demo { margin-left: auto; padding: 4px 12px; border: 1px dashed var(--line-2); border-radius: 999px; color: var(--muted); font-size: calc(13px * var(--fs)); font-weight: 600; }
 
 /* ---------- 8. CÀI ĐẶT CHUNG (account.html?muc=cai-dat-chung) ----------
@@ -256,3 +263,18 @@
   .mb-table thead small { display: none; }   /* màn hẹp: chỉ giữ chữ Xem / Thêm / Sửa / Xóa */
   .acc-link.mb-remove { margin-left: 0; }
 }
+
+/* Đơn hàng Petshop (?muc=don-hang): thẻ dùng chung .app-card / .app-badge với Đơn nhận nuôi, màu nhãn riêng */
+.ord--pending { background: var(--amber-badge); color: var(--amber-text); }
+.ord--shipping { background: var(--info-bg); color: var(--info-text); }
+.ord--done { background: var(--mint-2); color: var(--green-darker); }
+.ord--cancel { background: var(--surface-2); color: var(--muted); }
+.ord-items { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ord-items li { display: flex; justify-content: space-between; gap: 12px; font-size: calc(14.5px * var(--fs)); }
+.ord-items a { color: var(--navy); font-weight: 600; }
+.ord-sub { display: block; font-size: calc(13px * var(--fs)); }
+.ord-meta { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 6px 12px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: calc(14px * var(--fs)); }
+.ord-meta dt { color: var(--muted); }
+.ord-meta dd { margin: 0; color: var(--text-2); }
+.ord-total { color: var(--orange-text); }
+@media (max-width: 600px) { .ord-meta { grid-template-columns: 1fr; gap: 2px; } .ord-meta dd { margin-bottom: 6px; } }

@@ -1,26 +1,29 @@
 /* =========================================================
    MYPET PETSHOP – TƯƠNG TÁC (dùng cho 3 trang)
-   petshop.html (trang chủ Petshop) · petshop-list.html (danh sách) · product.html (chi tiết)
+   petshop.html (trang chủ Petshop) · petshop-list.html (danh sách) · product.html?id=… (chi tiết)
    Mỗi phần chỉ chạy khi trang có phần tử tương ứng.
    1. Thẻ sản phẩm dùng chung   3. Trang danh sách
    2. Trang chủ Petshop         4. Trang chi tiết
    ========================================================= */
 
 /* ---------- 1. THẺ SẢN PHẨM DÙNG CHUNG ---------- */
+// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ
 function productCard(p) {
+  const pct = salePct(p);
   return `
     <a class="product-card" href="product.html?id=${p.id}">
       <span class="product-card__img ph" style="background:${p.bg}">
         Ảnh sản phẩm
-        ${p.sale ? '<span class="product-card__sale">-[%]</span>' : ''}
+        ${pct ? `<span class="product-card__sale">-${pct}%</span>` : ''}
       </span>
       <span class="product-card__body">
         <span class="product-card__name">${esc(p.name)}</span>
         <span class="product-card__tags">
           ${p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : ''}
           ${p.fit ? '<span class="ptag ptag--mint">Hợp với Milo</span>' : ''}
+          <span class="ptag ptag--sample">Giá mẫu</span>
         </span>
-        <span class="product-card__price">[Giá] ${p.sale ? '<s>[Giá gốc]</s>' : ''}</span>
+        <span class="product-card__price">${shopMoney(p.price)} ${pct ? `<s>${shopMoney(p.was)}</s>` : ''}</span>
         <span class="product-card__meta">★ [Điểm] · Đã bán [N]</span>
       </span>
     </a>`;
@@ -230,43 +233,111 @@ if ($('#shop-list')) {
 }
 
 /* ---------- 4. TRANG CHI TIẾT ---------- */
-if ($('#product-page')) {
-  // Ảnh: bấm ảnh nhỏ để đổi ảnh lớn
-  const IMGS = [['#F4E9D8', 'Ảnh chính: bao hạt'], ['#F6EFD9', 'Ảnh: mặt sau bao bì'], ['#EEF3E6', 'Ảnh: hạt thức ăn'], ['#E6EEF8', 'Ảnh: bảng thành phần'], ['#FBE7E1', 'Ảnh: chó đang ăn']];
+// product.html?id=<id> → sản phẩm trong PRODUCTS / DOG_FOOD (shop-data.js). Không có id đó → khối "Không tìm thấy sản phẩm"
+const pdProduct = $('#product-page') ? shopProduct(Number(new URLSearchParams(location.search).get('id'))) : null;
+if ($('#product-page') && !pdProduct) {
+  $('#product-page').hidden = true;
+  $('#pd-tabs').hidden = true;
+  $('#pd-similar').hidden = true;
+  $('#pd-missing').hidden = false;
+  $('#pd-crumb').insertAdjacentHTML('beforeend', ' › <span aria-current="page">Không tìm thấy</span>');
+  document.title = 'Không tìm thấy sản phẩm – MyPet Petshop';
+}
+if (pdProduct) {
+  const p = pdProduct;
+  const pct = salePct(p);
+  document.title = `${p.name} – MyPet Petshop`;
+  $('#pd-name').textContent = p.name;
+  // Đường dẫn: sản phẩm của trang danh sách Chó (DOG_FOOD có cat) → link về đúng danh mục
+  const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
+  $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=cho&amp;danh-muc=${cat.id}">${esc(cat.label)} cho chó</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
+  $('#pd-price').innerHTML = `<strong>${shopMoney(p.price)}</strong>${pct ? `<s>${shopMoney(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}<span class="tag tag--sample">Giá mẫu</span>`;
+  $('#pd-ship').innerHTML = p.freeship
+    ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong> · Dự kiến [ngày]'
+    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${shopMoney(SHOP_SHIPPING.fee)} (miễn phí từ ${shopMoney(SHOP_SHIPPING.freeFrom)}) · Dự kiến [ngày]`;
+  $('#pd-fit').hidden = !p.fit;
+
+  // Ảnh: bấm ảnh nhỏ để đổi ảnh lớn (ảnh đầu dùng màu của sản phẩm, đang là ô màu + chữ)
+  const IMGS = [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
   $('#thumbs').innerHTML = IMGS.map(([bg, label], i) =>
     `<button type="button" class="thumb" data-i="${i}" style="background:${bg}" aria-label="Xem ${label.toLowerCase()}" aria-pressed="${i === 0}"></button>`).join('');
-  $('#thumbs').addEventListener('click', (e) => {
-    const t = e.target.closest('.thumb');
-    if (!t) return;
-    const [bg, label] = IMGS[Number(t.dataset.i)];
+  const showImg = (i) => {
+    const [bg, label] = IMGS[i];
     $('#main-img').style.background = bg;
     $('#main-img').textContent = label;
-    $$('#thumbs .thumb').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
+    $$('#thumbs .thumb').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.i) === i)));
+  };
+  showImg(0);
+  $('#thumbs').addEventListener('click', (e) => {
+    const t = e.target.closest('.thumb');
+    if (t) showImg(Number(t.dataset.i));
   });
 
-  // Phân loại (khối lượng, hương vị): chọn 1 trong nhóm
-  $$('.option-group').forEach((group) => {
-    group.addEventListener('click', (e) => {
-      const b = e.target.closest('.option');
-      if (!b) return;
-      $$('.option', group).forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+  // Phân loại (p.options, VD cỡ vòng cổ): mỗi nhóm chọn 1, chưa chọn sẵn → bấm Thêm vào giỏ khi thiếu thì báo lỗi.
+  // Phím ← → / ↑ ↓ đổi lựa chọn trong nhóm (kiểu nhóm radio: chỉ nút đang chọn nằm trong thứ tự Tab)
+  const groups = p.options || [];
+  const chosen = {};
+  $('#pd-qty-label').insertAdjacentHTML('beforebegin', groups.map((g, gi) => `
+    <dt id="pd-opt-${gi}">${esc(g.label)}</dt>
+    <dd class="option-group" role="radiogroup" aria-labelledby="pd-opt-${gi}" data-g="${gi}">
+      ${g.values.map((v, vi) => `<button type="button" class="option" role="radio" aria-checked="false" data-v="${vi}" tabindex="${vi === 0 ? 0 : -1}">${esc(v)}</button>`).join('')}
+    </dd>`).join(''));
+  function pick(gi, vi, focus) {
+    const box = $(`.option-group[data-g="${gi}"]`);
+    chosen[groups[gi].label] = groups[gi].values[vi];
+    $$('.option', box).forEach((b) => {
+      const on = Number(b.dataset.v) === vi;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+      if (on && focus) b.focus();
     });
+    if (groups.every((g) => chosen[g.label])) $('#pd-opt-err').textContent = '';
+  }
+  $('#pd-rows').addEventListener('click', (e) => {
+    const b = e.target.closest('.option');
+    if (b) pick(Number(b.closest('[data-g]').dataset.g), Number(b.dataset.v));
+  });
+  $('#pd-rows').addEventListener('keydown', (e) => {
+    const b = e.target.closest('.option');
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!b || !step) return;
+    e.preventDefault();
+    const gi = Number(b.closest('[data-g]').dataset.g);
+    const n = groups[gi].values.length;
+    pick(gi, (Number(b.dataset.v) + step + n) % n, true);
   });
 
-  // Số lượng
+  // Số lượng: 1–99 (Cart.MAX)
   let qty = 1;
-  const paintQty = () => { $('#qty').textContent = qty; };
+  const paintQty = () => {
+    $('#qty').textContent = qty;
+    $('#qty-dec').disabled = qty <= 1;
+    $('#qty-inc').disabled = qty >= Cart.MAX;
+  };
   $('#qty-dec').addEventListener('click', () => { qty = Math.max(1, qty - 1); paintQty(); });
-  $('#qty-inc').addEventListener('click', () => { qty += 1; paintQty(); });
+  $('#qty-inc').addEventListener('click', () => { qty = Math.min(Cart.MAX, qty + 1); paintQty(); });
+  paintQty();
 
-  // Thêm vào giỏ → cập nhật số trên header (Cart nằm trong layout.js)
+  // Thêm vào giỏ (Cart trong layout.js). Thiếu phân loại → báo lỗi, đưa con trỏ tới nhóm còn thiếu
+  function addToCart() {
+    const missing = groups.findIndex((g) => !chosen[g.label]);
+    if (missing >= 0) {
+      $('#pd-opt-err').textContent = `Vui lòng chọn ${groups[missing].label.toLowerCase()}.`;
+      $(`.option-group[data-g="${missing}"] .option`).focus();
+      return null;
+    }
+    const opts = shopOpts(p, chosen);
+    const before = Cart.items().find((it) => Cart.line(it) === Cart.line({ id: p.id, opts }));
+    if (!Cart.add(p.id, qty, opts)) { showToast('Không lưu được giỏ hàng: trình duyệt đang chặn hoặc đã đầy bộ nhớ.'); return null; }
+    return { capped: !!before && before.qty + qty > Cart.MAX };
+  }
   $('#add-cart').addEventListener('click', () => {
-    Cart.add(qty);
-    showToast(`Đã thêm ${qty} sản phẩm vào giỏ hàng`);
+    const r = addToCart();
+    if (r) showToast(r.capped ? `Mỗi sản phẩm tối đa ${Cart.MAX} trong giỏ. Giỏ đang có ${Cart.MAX}.` : `Đã thêm ${qty} sản phẩm vào giỏ hàng.`);
   });
+  // Mua ngay: thêm vào giỏ rồi sang trang thanh toán (chưa đăng nhập → Đăng nhập trước, xong quay lại thanh toán)
   $('#buy-now').addEventListener('click', () => {
-    Cart.add(qty);
-    showToast('Trang thanh toán chưa có trong bản demo.');
+    if (addToCart()) location.assign(Account.loggedIn() ? 'checkout.html' : loginUrl('checkout.html'));
   });
 
   // Tab mô tả / thành phần / đánh giá / hỏi đáp (dùng được bằng phím mũi tên)
@@ -288,5 +359,5 @@ if ($('#product-page')) {
     });
   });
 
-  renderGrid($('#similar-list'), PRODUCTS.filter((p) => p.kind !== 'meo').slice(0, 6));
+  renderGrid($('#similar-list'), PRODUCTS.filter((x) => x.id !== p.id && x.kind !== 'meo').slice(0, 6));
 }

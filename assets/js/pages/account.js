@@ -1,8 +1,11 @@
 /* =========================================================
    TÀI KHOẢN – account.html: mục "Thông tin cá nhân" + "Thành viên & quyền" (?muc=thanh-vien)
-   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Tin thất lạc của tôi" (?muc=tin-that-lac) + "Cài đặt chung" (?muc=cai-dat-chung)
+   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Lịch hẹn thú y" (?muc=lich-hen) + "Đơn hàng Petshop" (?muc=don-hang)
+   + "Tin thất lạc của tôi" (?muc=tin-that-lac) + "Cài đặt chung" (?muc=cai-dat-chung)
    Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
-   → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost).
+   → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost)
+   → appointment-data.js (Appointments, APPT_STATUS, apptBadge cho mục Lịch hẹn thú y)
+   → shop-data.js (shopMoney, shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
    Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
    form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
    Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
@@ -33,6 +36,10 @@ function setErr(input, msg) {
 // BACKEND: bản thật chuyển thẳng sang login.html rồi quay lại trang này sau khi đăng nhập.
 if (!Account.loggedIn()) {
   $('#acc-gate').hidden = false;
+  // Đăng nhập xong quay lại đúng mục đang mở (VD "Tra cứu lịch hẹn" ở menu Hỗ trợ → ?muc=lich-hen)
+  // Chỉ giữ ?muc=: mang theo ?dangnhap=0 thì đăng nhập xong lại bị đăng xuất
+  const back = new URLSearchParams(location.search).get('muc');
+  $('#acc-gate a').href = loginUrl(back && /^[a-z-]+$/.test(back) ? `account.html?muc=${back}` : 'account.html');
 } else {
   $('#acc').hidden = false;
 
@@ -313,7 +320,7 @@ if (!Account.loggedIn()) {
      account.html → Thông tin cá nhân · account.html?muc=don-nhan-nuoi → Đơn nhận nuôi.
      Mỗi mục là 1 khối <div class="acc-main" data-muc="…"> trong account.html; muốn thêm mục: thêm khối + 1 dòng vào MUC.
      Đơn được nộp ở adopt-apply.html, lưu bằng AdoptApps (adopt-data.js). BACKEND: GET /api/me/adoption-applications */
-  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
+  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'lich-hen': 'Lịch hẹn thú y', 'don-hang': 'Đơn hàng Petshop', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
   const mucQS = new URLSearchParams(location.search).get('muc');
   const muc = MUC[mucQS] ? mucQS : '';
   $$('[data-muc]').forEach((box) => { box.hidden = box.dataset.muc !== muc; });
@@ -403,6 +410,171 @@ if (!Account.loggedIn()) {
   const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
   bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
   if (muc === 'tin-that-lac') paintMyLost();
+  // Đơn hàng Petshop (?muc=don-hang): đơn đặt ở checkout.html (Orders trong order-data.js). BACKEND: GET /api/me/orders
+  const ordBox = $('#orders');
+  const ORD_OPEN = 'cho-xac-nhan';   // chỉ đơn chưa xác nhận mới hủy được
+  function orderCard(o) {
+    const st = ORDER_STATUS[o.status];
+    const at = ORDER_FLOW.indexOf(o.status);   // chuyển khoản / ví chưa trả → cửa hàng chưa xác nhận, nút sang bước tiếp ẩn
+    const count = o.items.reduce((s, it) => s + it.qty, 0);
+    return `
+      <article class="panel app-card${o.status === 'da-huy' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
+        <div class="app-card__top">
+          <div class="app-card__info">
+            <h2 id="ord-${o.id}" tabindex="-1">Đơn ${esc(o.id)}</h2>
+            <p class="muted">Đặt ngày ${new Date(o.createdAt).toLocaleDateString('vi-VN')} · ${count} sản phẩm</p>
+          </div>
+          <span class="app-badge ord--${st.cls}">${st.label}</span>
+        </div>
+        <ul class="ord-items">
+          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${shopMoney(it.price * it.qty)}</strong></li>`).join('')}
+        </ul>
+        <dl class="ord-meta">
+          <dt>Giao tới</dt><dd>${esc(o.receiver.name)} · ${esc(o.receiver.phone)} · ${esc(o.receiver.address)}</dd>
+          <dt>Thanh toán</dt><dd>${esc(PAY_METHODS[o.pay].label)} · <strong>${PAY_STATUS[o.payStatus]}</strong></dd>
+          <dt>Tổng cộng</dt><dd><strong class="ord-total">${shopMoney(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? shopMoney(o.ship) : 'miễn phí'})</span></dd>
+        </dl>
+        <div class="app-card__btns">
+          <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
+          ${o.status === ORD_OPEN ? `<button type="button" class="acc-link acc-link--muted" data-ord-cancel="${o.id}">Hủy đơn</button>` : ''}
+          ${o.payStatus === 'cho-thanh-toan' && o.status !== 'da-huy' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
+          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'cho-thanh-toan' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
+        </div>
+      </article>`;
+  }
+  function paintOrders() {
+    const list = Orders.all();   // mới đặt lên trước (Orders.add thêm vào đầu danh sách)
+    ordBox.innerHTML = list.length ? list.map(orderCard).join('') : `
+      <div class="empty-state">
+        <strong>Bạn chưa có đơn hàng nào</strong>
+        <p class="muted">Đơn đặt ở Petshop sẽ hiện ở đây để bạn theo dõi giao hàng.</p>
+        <a class="btn btn--primary btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
+      </div>`;
+  }
+  const findOrder = (id) => Orders.all().find((o) => o.id === id);
+  const focusOrder = (id) => ($(`#ord-${id}`) || $('#ord-title')).focus();
+  ordBox.addEventListener('click', (e) => {
+    const again = e.target.closest('[data-ord-again]');
+    const cancel = e.target.closest('[data-ord-cancel]');
+    const paid = e.target.closest('[data-ord-paid]');
+    const next = e.target.closest('[data-ord-next]');
+    if (again) {
+      // Thêm lại các món còn bán (giá theo hiện tại, không theo đơn cũ) rồi sang giỏ hàng
+      const o = findOrder(again.dataset.ordAgain);
+      if (!o) return;
+      const ok = o.items.filter((it) => { const p = shopProduct(it.id); const opts = p && shopOpts(p, it.opts); return opts && Cart.add(it.id, it.qty, opts); });
+      if (!ok.length) { showToast('Các sản phẩm trong đơn này không còn bán.'); return; }
+      location.assign('cart.html');
+    }
+    if (cancel) {
+      const id = cancel.dataset.ordCancel;
+      askConfirm(`Hủy đơn ${id}? Cửa hàng sẽ không giao đơn này nữa.`, { ok: 'Hủy đơn', cancel: 'Giữ đơn', danger: true }).then((yes) => {
+        const o = findOrder(id);
+        if (!yes || !o || o.status !== ORD_OPEN) return;
+        // BACKEND: POST /api/orders/{id}/cancel (đã trả tiền → máy chủ tạo yêu cầu hoàn tiền)
+        if (!Orders.update(id, { status: 'da-huy', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
+        paintOrders();
+        focusOrder(id);
+        showToast(o.payStatus === 'da-thanh-toan' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
+      });
+    }
+    if (paid) {   // chỉ có ở bản demo: giả làm cổng thanh toán báo đã nhận tiền (bản thật: webhook về máy chủ)
+      const id = paid.dataset.ordPaid;
+      Orders.update(id, { payStatus: 'da-thanh-toan' });
+      paintOrders();
+      focusOrder(id);
+      showToast('Demo: đơn đã thanh toán.');
+    }
+    if (next) {   // chỉ có ở bản demo: giả làm cửa hàng chuyển đơn sang bước sau
+      const id = next.dataset.ordNext;
+      const o = findOrder(id);
+      const i = o ? ORDER_FLOW.indexOf(o.status) : -1;
+      if (i < 0 || i >= ORDER_FLOW.length - 1) return;
+      const to = ORDER_FLOW[i + 1];
+      // Giao xong đơn COD = đã thu tiền
+      Orders.update(id, to === 'da-giao' && o.payStatus === 'cod' ? { status: to, payStatus: 'da-thanh-toan' } : { status: to });
+      paintOrders();
+      focusOrder(id);
+      showToast(`Demo: đơn chuyển sang "${ORDER_STATUS[to].label}".`);
+    }
+  });
+  if (muc === 'don-hang') paintOrders();
+
+  /* Lịch hẹn thú y (?muc=lich-hen): yêu cầu gửi ở vet-booking.html, lưu bằng Appointments (appointment-data.js).
+     "Sắp tới" = còn hiệu lực và chưa qua ngày, gần nhất lên trên. Còn lại (đã qua, đã hủy, từ chối) xuống nhóm dưới, mới nhất lên trên.
+     Hủy lịch ảnh hưởng tới cơ sở thú y → hỏi lại bằng askConfirm. BACKEND: GET /api/me/appointments */
+  const apptBox = $('#appts');
+  const APPT_NEXT = {
+    'cho-xac-nhan': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
+    'da-xac-nhan': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
+  };
+  const apptWhen = (a) => `${a.slot}, ${vnDate(a.date)}`;
+  function apptCard(a, upcoming) {
+    const closed = !upcoming;
+    const canCancel = upcoming && APPT_OPEN.includes(a.status);
+    return `
+      <article class="panel app-card appt-card${closed ? ' is-closed' : ''}" aria-labelledby="ap-${a.id}">
+        <div class="app-card__top">
+          <span class="appt-card__day" aria-hidden="true"><strong>${a.date.slice(8, 10)}</strong>Th${Number(a.date.slice(5, 7))}</span>
+          <div class="app-card__info">
+            <h2 id="ap-${a.id}"><a href="vet-detail.html?id=${a.clinicId}">${esc(a.clinicName)}</a></h2>
+            <p class="muted">${esc(a.time || apptWhen(a))}${a.pet ? ` · ${esc(a.pet)}` : ''}</p>
+            <p class="muted">${esc(a.services.join(', '))}${a.estimate ? ` · Tạm tính ${esc(a.estimate)}` : ''} · Mã ${a.id}</p>
+          </div>
+          ${apptBadge(a.status)}
+        </div>
+        ${upcoming && APPT_NEXT[a.status] ? `<p class="app-next"><strong>Tiếp theo:</strong> ${APPT_NEXT[a.status](a)}</p>` : ''}
+        <div class="app-card__btns">
+          <a class="btn btn--outline btn--sm" href="vet-booking.html?id=${a.clinicId}">${closed ? 'Đặt lịch lại' : 'Đặt thêm lịch'}</a>
+          ${canCancel ? `<button type="button" class="acc-link acc-link--muted" data-ap-cancel="${a.id}">Hủy lịch</button>` : ''}
+          ${upcoming && a.status === 'cho-xac-nhan' ? `<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
+        </div>
+      </article>`;
+  }
+  function paintAppts() {
+    const today = todayISO();
+    const all = Appointments.all();
+    const key = (a) => `${a.date} ${a.slot}`;
+    const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => key(x).localeCompare(key(y)));
+    const past = all.filter((a) => !upcoming.includes(a)).sort((x, y) => key(y).localeCompare(key(x)));
+    if (!all.length) {
+      apptBox.innerHTML = `
+        <div class="empty-state">
+          <strong>Bạn chưa có lịch hẹn nào</strong>
+          <p class="muted">Chọn cơ sở thú y, dịch vụ và giờ khám. Cơ sở gọi lại để xác nhận.</p>
+          <a class="btn btn--primary btn--sm" href="vets.html">Tìm cơ sở thú y</a>
+        </div>`;
+      return;
+    }
+    apptBox.innerHTML = `
+      <h2 class="appt-group">Sắp tới <span class="muted">(${upcoming.length})</span></h2>
+      ${upcoming.length ? upcoming.map((a) => apptCard(a, true)).join('') : '<p class="muted">Không có lịch hẹn sắp tới.</p>'}
+      ${past.length ? `<h2 class="appt-group">Đã qua &amp; đã hủy <span class="muted">(${past.length})</span></h2>${past.map((a) => apptCard(a, false)).join('')}` : ''}`;
+  }
+  apptBox.addEventListener('click', (e) => {
+    const cancel = e.target.closest('[data-ap-cancel]');
+    const demo = e.target.closest('[data-ap-confirm]');
+    if (cancel) {
+      const a = Appointments.all().find((x) => x.id === cancel.dataset.apCancel);
+      if (!a) return;
+      askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhen(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
+        if (!ok) return;
+        // BACKEND: POST /api/appointments/{id}/cancel
+        if (!Appointments.update(a.id, { status: 'da-huy', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
+        paintAppts();
+        $('#ap-title').focus();   // nút vừa bấm đã mất → đưa con trỏ về tiêu đề mục
+        showToast('Đã hủy lịch hẹn.');
+      });
+    }
+    if (demo) {   // chỉ có ở bản demo: giả làm cơ sở thú y xác nhận lịch
+      const id = demo.dataset.apConfirm;
+      Appointments.update(id, { status: 'da-xac-nhan' });
+      paintAppts();
+      $(`#ap-${id} a`).focus();
+      showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
+    }
+  });
+  if (muc === 'lich-hen') paintAppts();
 
   /* ---------- 8. CÀI ĐẶT CHUNG (?muc=cai-dat-chung) ----------
      8a. Giao diện: Chế độ màu, Màu chủ đạo, Cỡ chữ (chọn 1, nút đang chọn có aria-pressed="true"), Giảm chuyển động.

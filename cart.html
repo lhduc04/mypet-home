@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giỏ hàng – MyPet Petshop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/petshop.css">
+</head>
+<body data-page="petshop">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Giỏ hàng: món lấy từ Cart (layout.js), giá lấy lại từ shop-data.js. JS: assets/js/pages/cart.js mục 2 -->
+<main id="main" class="container page-main shop">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span aria-current="page">Giỏ hàng</span></nav>
+  <h1 class="shop-title shop-title--lg" id="cart-title" tabindex="-1">Giỏ hàng</h1>
+
+  <div class="empty-state" id="cart-empty" hidden>
+    <strong>Giỏ hàng đang trống</strong>
+    <p class="muted">Thêm sản phẩm từ Petshop, giỏ hàng được giữ trên trình duyệt này.</p>
+    <a class="btn btn--primary btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
+  </div>
+
+  <div class="cart-layout" id="cart-page" hidden>
+    <section class="panel cart-box" aria-labelledby="cart-title">
+      <ul class="cart-lines" id="cart-lines"></ul>
+    </section>
+
+    <aside class="panel cart-sum" aria-labelledby="h-cart-sum">
+      <h2 class="side-title" id="h-cart-sum">Tóm tắt đơn hàng</h2>
+      <dl class="sum-rows" id="cart-totals"></dl>
+      <p class="sum-hint" id="cart-free"></p>
+      <a class="btn btn--primary btn--lg full" id="cart-go" href="checkout.html">Thanh toán</a>
+      <p class="muted sum-note">Giá và phí giao hàng là <strong>giá mẫu</strong> của bản demo. Mã giảm giá cần backend nên chưa có ô nhập.</p>
+    </aside>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/data/order-data.js"></script>
+<script src="assets/js/pages/cart.js"></script>
+</body>
+</html>

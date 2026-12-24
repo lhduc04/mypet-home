@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chính sách &amp; điều khoản – MyPet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/policies.css">
+</head>
+<body data-page="policies">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Chính sách & điều khoản: 1 trang, 3 mục. Link thẳng tới từng mục:
+       policies.html#bao-mat     Chính sách bảo mật (footer, ô đồng ý nhận tin)
+       policies.html#dieu-khoan  Điều khoản sử dụng (footer, form đăng ký, đăng ký đối tác)
+       policies.html#du-lieu     Chính sách bảo vệ dữ liệu cá nhân (form đăng ký)
+     BẢN KHUNG: chỉ có đề mục. Nội dung pháp lý trong [ … ] do MyPet và bộ phận pháp chế viết, đối chiếu luật hiện hành.
+     JS: assets/js/pages/policies.js (tô mục đang đọc ở mục lục) · CSS: assets/css/policies.css -->
+<main id="main" class="container page-main">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Chính sách &amp; điều khoản</span></nav>
+
+  <div class="pol-intro">
+    <h1 class="page-title">Chính sách &amp; điều khoản</h1>
+    <p class="legal-box"><strong>Bản khung chờ nội dung.</strong> Các đề mục dưới đây là bố cục đề xuất. Nội dung trong [ … ] do MyPet cung cấp sau khi bộ phận pháp chế xem xét.</p>
+  </div>
+
+  <div class="pol">
+    <nav class="panel pol-toc" aria-label="Mục lục">
+      <p class="pol-toc__title">Trên trang này</p>
+      <a href="#bao-mat">Chính sách bảo mật</a>
+      <a href="#dieu-khoan">Điều khoản sử dụng</a>
+      <a href="#du-lieu">Bảo vệ dữ liệu cá nhân</a>
+    </nav>
+
+    <div class="pol-body">
+      <section class="panel pol-doc" id="bao-mat" aria-labelledby="h-bao-mat">
+        <h2 id="h-bao-mat">Chính sách bảo mật</h2>
+        <p class="muted">Hiệu lực từ [Ngày] · Cập nhật lần cuối [Ngày]</p>
+        <h3>1. Thông tin MyPet thu thập</h3>
+        <p>[Liệt kê theo từng nhóm. Các ô web đang hỏi: họ tên, số điện thoại, email, ngày sinh, giới tính, địa chỉ, người liên hệ khẩn cấp; hồ sơ thú cưng (ảnh, sổ tiêm, cân nặng, số microchip); tin báo mất / nhặt được; đơn nhận nuôi; lịch hẹn thú y; đơn hàng Petshop.]</p>
+        <h3>2. Mục đích sử dụng</h3>
+        <p>[ … ]</p>
+        <h3>3. Chia sẻ thông tin</h3>
+        <p>[Nêu rõ các trường hợp chia sẻ, VD: cơ sở thú y bạn đặt lịch, người quét QR PetID của bé (chỉ các thông tin bạn bật ở Tài khoản), bên giao hàng, bên cho nuôi khi bạn nộp đơn.]</p>
+        <h3>4. Lưu trữ và bảo vệ thông tin</h3>
+        <p>[ … ]</p>
+        <h3>5. Quyền của bạn</h3>
+        <p>[ … ]</p>
+        <h3>6. Liên hệ về bảo mật</h3>
+        <p>[Tên pháp nhân, địa chỉ, email và số điện thoại nhận yêu cầu.]</p>
+      </section>
+
+      <section class="panel pol-doc" id="dieu-khoan" aria-labelledby="h-dieu-khoan">
+        <h2 id="h-dieu-khoan">Điều khoản sử dụng</h2>
+        <p class="muted">Hiệu lực từ [Ngày] · Cập nhật lần cuối [Ngày]</p>
+        <h3>1. Phạm vi dịch vụ</h3>
+        <p>[ … ]</p>
+        <h3>2. Tài khoản</h3>
+        <p>[ … ]</p>
+        <h3>3. Nội dung bạn đăng</h3>
+        <p>[Tin thất lạc, tin nhận nuôi, ảnh, đánh giá: ai chịu trách nhiệm, MyPet được gỡ khi nào.]</p>
+        <h3>4. Nhận nuôi và chuyển chủ</h3>
+        <p>[ … ]</p>
+        <h3>5. Mua hàng tại MyPet Petshop</h3>
+        <p>[Giá, thanh toán, giao hàng, đổi trả.]</p>
+        <h3>6. Đặt lịch thú y</h3>
+        <p>[Vai trò của MyPet và của cơ sở thú y; đổi, hủy lịch.]</p>
+        <h3>7. Hành vi bị cấm</h3>
+        <p>[ … ]</p>
+        <h3>8. Giới hạn trách nhiệm</h3>
+        <p>[ … ]</p>
+        <h3>9. Thay đổi điều khoản</h3>
+        <p>[ … ]</p>
+      </section>
+
+      <section class="panel pol-doc" id="du-lieu" aria-labelledby="h-du-lieu">
+        <h2 id="h-du-lieu">Chính sách bảo vệ dữ liệu cá nhân</h2>
+        <p class="muted">Hiệu lực từ [Ngày] · Cập nhật lần cuối [Ngày]</p>
+        <h3>1. Bên kiểm soát và xử lý dữ liệu</h3>
+        <p>[ … ]</p>
+        <h3>2. Loại dữ liệu cá nhân được xử lý</h3>
+        <p>[ … ]</p>
+        <h3>3. Sự đồng ý và cách rút lại</h3>
+        <p>[ … ]</p>
+        <h3>4. Quyền của chủ thể dữ liệu</h3>
+        <p>[ … ]</p>
+        <h3>5. Thời gian lưu trữ</h3>
+        <p>[ … ]</p>
+        <h3>6. Chuyển dữ liệu ra nước ngoài</h3>
+        <p>[ … ]</p>
+        <h3>7. Khi có sự cố rò rỉ dữ liệu</h3>
+        <p>[ … ]</p>
+        <h3>8. Gửi yêu cầu về dữ liệu</h3>
+        <p>[ … ]</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+<script src="assets/js/pages/policies.js"></script>
+</body>
+</html>

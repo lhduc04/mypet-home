@@ -218,14 +218,7 @@ body.no-scroll { overflow: hidden; }
 .done-code { font-size: calc(16px * var(--fs)); color: var(--text); }
 .done-summary { width: 100%; max-width: 560px; padding: 16px; border-radius: 14px; background: var(--bg); text-align: left; }
 
-/* Trạng thái lịch hẹn: màu + biểu tượng + chữ */
-.appt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: calc(13px * var(--fs)); font-weight: 800; white-space: nowrap; }
-.appt .icon { width: 16px; height: 16px; }
-.appt--pending { background: var(--warn-bg); color: var(--warn-text); }                  /* Chờ xác nhận – vàng cam */
-.appt--confirmed { background: var(--mint); color: var(--green-darker); } /* Đã xác nhận – xanh lá */
-.appt--done { background: var(--info-bg); color: var(--info-text); }                     /* Đã hoàn thành – xanh dương */
-.appt--cancel { background: var(--surface-2); color: var(--text-2); }                   /* Đã hủy – xám */
-.appt--reject { background: var(--danger-bg); color: var(--danger); }                   /* Từ chối – đỏ */
+/* Nhãn trạng thái lịch hẹn (.appt) nằm ở style.css: trang Tài khoản › Lịch hẹn thú y dùng chung */
 .appt-legend { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
 .appt-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 .appt-flow li { display: flex; align-items: center; gap: 8px; }
