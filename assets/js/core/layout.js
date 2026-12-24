@@ -495,13 +495,11 @@ const HEADER_HTML = `
         Đăng ký PetID
       </a>
       ${notifHeaderHTML()}
-      ${accountHeaderHTML()}
-      <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop") -->
-      <a class="cart-link" href="cart.html" id="cart-link" hidden>
+      <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop"); biểu tượng + số ở góc, cùng kiểu chuông -->
+      <a class="header-link header-link--icon" href="cart.html" id="cart-link" title="Giỏ hàng" aria-label="Giỏ hàng" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
-        Giỏ hàng
-        <span class="cart-badge" id="cart-count" aria-label="sản phẩm trong giỏ">0</span>
-      </a>
+        <span class="notif-badge" id="cart-count" aria-hidden="true" hidden></span>
+      </a>      ${accountHeaderHTML()}
     </div>
   </div>
 
@@ -791,7 +789,8 @@ const Cart = {
     const badge = $('#cart-count');
     if (!badge) return;
     badge.textContent = n > this.MAX ? `${this.MAX}+` : n;
-    $('#cart-link').setAttribute('aria-label', `Giỏ hàng, ${n} sản phẩm`);
+    badge.hidden = !n;   // giỏ trống: chỉ còn biểu tượng (giống chuông khi đã đọc hết)
+    $('#cart-link').setAttribute('aria-label', n ? `Giỏ hàng, ${n} sản phẩm` : 'Giỏ hàng, chưa có sản phẩm');
   }
 };
 try { localStorage.removeItem('mypet_cart_count'); } catch (e) { /* bản cũ chỉ lưu số đếm: bỏ */ }
