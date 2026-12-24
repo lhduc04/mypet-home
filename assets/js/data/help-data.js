@@ -37,7 +37,7 @@ const HELP_TOPICS = [
     id: 'thu-y', label: 'Thú y & đặt lịch',
     items: [
       { id: 'dat-lich', q: 'Đặt lịch khám thế nào?', a: null, link: { label: 'Tìm cơ sở thú y', href: 'vets.html' } },
-      { id: 'doi-lich', q: 'Đổi hoặc hủy lịch hẹn thế nào?', a: null },
+      { id: 'doi-lich', q: 'Đổi hoặc hủy lịch hẹn thế nào?', a: null, link: { label: 'Xem lịch hẹn của tôi', href: 'account.html?muc=lich-hen' } },
       { id: 'gia-kham', q: 'Giá hiện trên MyPet có phải giá cuối không?', a: null }
     ]
   },
@@ -54,7 +54,7 @@ const HELP_TOPICS = [
     items: [
       { id: 'giao-hang', q: 'Giao hàng mất bao lâu?', a: null },
       { id: 'thanh-toan', q: 'Có những cách thanh toán nào?', a: null },
-      { id: 'doi-tra', q: 'Đổi trả hàng thế nào?', a: null }
+      { id: 'doi-tra', q: 'Đổi trả hàng thế nào?', a: null, link: { label: 'Xem đơn hàng của tôi', href: 'account.html?muc=don-hang' } }
     ]
   },
   {
