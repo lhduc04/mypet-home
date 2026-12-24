@@ -485,7 +485,7 @@ const HEADER_HTML = `
           <a href="#">Chat qua Zalo</a>
           <a href="#">Hotline: [SỐ HOTLINE]</a>
           <hr>
-          <a href="#">Trung tâm trợ giúp</a>
+          <a href="help.html">Trung tâm trợ giúp</a>
           <a href="#">Tra cứu lịch hẹn</a>
           <a href="#">Tải app MyPet</a>
         </div>
@@ -553,7 +553,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
-      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="account.html">Tài khoản MyPet</a><a href="#">Câu hỏi thường gặp</a>
+      <a href="knowledge.html">Kiến thức chăm sóc</a><a href="pet-declaration-guide.html">Hướng dẫn khai báo</a><a href="account.html">Tài khoản MyPet</a><a href="help.html">Câu hỏi thường gặp</a>
     </nav>
     <form class="newsletter" id="newsletter" novalidate>
       <label for="nl-email" class="newsletter__title">Nhận kiến thức qua email</label>
