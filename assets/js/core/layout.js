@@ -561,13 +561,13 @@ const FOOTER_HTML = `
         <input id="nl-email" type="email" placeholder="Email của bạn" autocomplete="email">
         <button type="submit" class="btn btn--primary btn--sm">Đăng ký</button>
       </div>
-      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="#">Chính sách bảo mật</a>.</span></label>
+      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="policies.html#bao-mat" target="_blank" rel="noopener">Chính sách bảo mật</a>.</span></label>
       <p class="newsletter__error" id="nl-error" role="alert"></p>
     </form>
   </div>
   <div class="container footer-bottom">
     <span>© 2026 MyPet · Một sản phẩm trong hệ sinh thái TG Corp</span>
-    <span class="footer-bottom__links"><a href="#">Chính sách bảo mật</a><a href="#">Điều khoản sử dụng</a></span>
+    <span class="footer-bottom__links"><a href="policies.html#bao-mat">Chính sách bảo mật</a><a href="policies.html#dieu-khoan">Điều khoản sử dụng</a></span>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>`;
