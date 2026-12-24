@@ -318,6 +318,53 @@ function petAge(birth) {
   return { text, months };
 }
 
+/* Luật dữ liệu của 1 bé, dùng chung cho form Tạo hồ sơ (add-pet.html), hộp Sửa hồ sơ + Sổ cân nặng (pet-profile.html)
+   và bước đọc dữ liệu đã lưu (PetsCreated.ok, applyPetEdit). Đổi giới hạn ở đây là đổi cho mọi chỗ.
+   MAX       số ký tự tối đa; form đặt maxlength theo bảng này (PetRules.limit), không ghi trong HTML
+   kg(v)     chữ người gõ → số kg (tối đa 3 số nguyên, 2 số lẻ, dấu , hoặc .; 0 < kg < 200). Trống hoặc sai dạng → 0
+   chip(v)   số microchip bỏ dấu cách
+   msg.*     câu nhắc cho form, '' = hợp lệ
+   field(k, v) giá trị ĐÃ LƯU có đúng dạng không (localStorage có thể bị sửa tay → kiểm tra khi đọc) */
+const PetRules = {
+  MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19 },   // microchip 19 = 15 số + dấu cách
+  SEX: ['Đực', 'Cái', 'Chưa rõ'],
+  BIRTH_MIN: '1990-01-01',
+  today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+  kgOk: (n) => typeof n === 'number' && n > 0 && n < 200,
+  kg(v) {
+    const s = String(v ?? '').trim();
+    if (!/^\d{1,3}([.,]\d{1,2})?$/.test(s)) return 0;
+    const n = Number(s.replace(',', '.'));
+    return PetRules.kgOk(n) ? n : 0;
+  },
+  chip: (v) => String(v ?? '').replace(/\s/g, ''),
+  msg: {
+    name: (v) => (v.trim() ? '' : 'Nhập tên bé.'),
+    breed: (v) => (v.trim() ? '' : 'Nhập giống. Không rõ thì ghi "Lai" hoặc "Chưa rõ".'),
+    birth: (v) => (!v ? '' : v > PetRules.today() ? 'Ngày sinh không được sau hôm nay.'
+      : v < PetRules.BIRTH_MIN ? 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.' : ''),
+    // required: bé đã có cân nặng thì không xóa được (hộp Sửa hồ sơ); bé chưa có thì để trống được
+    weight: (v, required) => (!v.trim() ? (required ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '')
+      : PetRules.kg(v) ? '' : 'Nhập cân nặng hợp lệ (kg, dưới 200), VD: 28,2'),
+    microchip: (v) => (/^(\d{15})?$/.test(PetRules.chip(v)) ? '' : 'Số microchip gồm đúng 15 chữ số.'),
+    vacDate: (v) => (v && v > PetRules.today() ? 'Ngày tiêm không được sau hôm nay.' : '')
+  },
+  field(k, v) {
+    const M = PetRules.MAX;
+    switch (k) {
+      case 'name': case 'breed': case 'speciesLabel': return typeof v === 'string' && !!v.trim() && v.length <= M[k];
+      case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
+      case 'sex': return PetRules.SEX.includes(v);
+      case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
+      case 'weightKg': return v === null || PetRules.kgOk(v);   // null = chưa ghi cân nặng
+      case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
+      default: return false;
+    }
+  },
+  // { name: input, breed: input… } → đặt maxlength theo MAX
+  limit(els) { Object.keys(els).forEach((k) => { if (els[k] && PetRules.MAX[k]) els[k].maxLength = PetRules.MAX[k]; }); }
+};
+
 // Chỗ sửa ở trang Hồ sơ thú cưng (nút "Sửa hồ sơ", ô ghi cân nặng) lưu tạm trong trình duyệt:
 // mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health, photo } }  (photo '' = bỏ ảnh)
 // Gộp vào ACCOUNT_PETS ngay khi nạp → mọi trang dùng ACCOUNT_PETS thấy tên, cân nặng… mới.
@@ -327,10 +374,7 @@ const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', '
 function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];
-    if (k === 'weightKg') { if (typeof v === 'number' && v > 0 && v < 200) p.weightKg = v; return; }
-    if (typeof v !== 'string') return;
-    if ((k === 'name' || k === 'breed') && !v.trim()) return;   // tên, giống không được rỗng
-    if (k === 'birth' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+    if (v === null || !PetRules.field(k, v)) return;   // sai dạng: giữ giá trị cũ. null cân nặng không xóa cân nặng đã có
     p[k] = v;
   });
   if (ed.photo === '') delete p.photo; else if (petPhotoOk(ed.photo)) p.photo = ed.photo;
@@ -349,13 +393,9 @@ function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 
 const PET_CREATED_KEY = 'mypet_pets_created';
 const PetsCreated = {
   ok(x) {
-    const str = (v, max) => typeof v === 'string' && v.length <= max;
     return !!x && typeof x === 'object' && typeof x.id === 'string' && /^p-[a-z0-9]{6,24}$/.test(x.id)
-      && str(x.name, 30) && !!x.name.trim() && !!petSpecies(x.animal)
-      && str(x.speciesLabel, 40) && !!x.speciesLabel.trim() && str(x.breed, 40) && !!x.breed.trim()
-      && ['Đực', 'Cái', 'Chưa rõ'].includes(x.sex) && (x.birth === '' || /^\d{4}-\d{2}-\d{2}$/.test(x.birth))
-      && (x.weightKg === null || (typeof x.weightKg === 'number' && x.weightKg > 0 && x.weightKg < 200))
-      && str(x.color, 40) && str(x.marks, 160) && /^(\d{15})?$/.test(x.microchip) && str(x.health, 200)
+      && !!petSpecies(x.animal)
+      && ['name', 'speciesLabel', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health'].every((k) => PetRules.field(k, x[k]))
       && /^MP-[0-9A-F]{32}$/.test(x.petId)
       && (x.photo === undefined || petPhotoOk(x.photo));
   },

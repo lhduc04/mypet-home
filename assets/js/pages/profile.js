@@ -94,7 +94,7 @@ const readStore = (key) => {
 const writeStore = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
 // 1 lần cân → { id, date, kg }. Dạng cũ ['dd/mm', kg] (không có năm): lấy năm nay, nếu thành ngày tương lai thì năm trước.
 function normWeight(w, i) {
-  const okKg = (kg) => typeof kg === 'number' && kg > 0 && kg < 200;
+  const okKg = PetRules.kgOk;   // data.js
   if (w && !Array.isArray(w) && typeof w.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.date) && okKg(w.kg)) return w;
   if (Array.isArray(w) && /^\d{2}\/\d{2}$/.test(w[0]) && okKg(w[1])) {
     const t = new Date();
@@ -264,7 +264,7 @@ if ($('[data-profile="detail"]')) {
   const vnDate = (iso) => iso.split('-').reverse().join('/');
   const vnNum = (n) => String(n).replace('.', ',');
   const stamp = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${vnDate(isoLocal(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-  const parseKg = (v) => { const n = Number(String(v).trim().replace(',', '.')); return n > 0 && n < 200 ? Math.round(n * 100) / 100 : 0; };
+  const parseKg = PetRules.kg;   // data.js: '28,2' → 28.2, sai dạng → 0
   const firstChar = (s) => Array.from(s)[0] || '?';
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   const NONE = '<span class="muted">Chưa ghi</span>';
@@ -848,24 +848,16 @@ if ($('[data-profile="detail"]')) {
   // 4i. Hộp "Sửa hồ sơ"
   const editDlg = $('#pp-edit');
   const EF = $('#pp-edit-form').elements;
+  // Luật + câu nhắc: PetRules ở data.js (dùng chung với form Tạo hồ sơ)
   const EDIT = dialogForm($('#pp-edit-form'), 'pe', {
-    name: () => (EF.name.value.trim() ? '' : 'Nhập tên bé.'),
-    breed: () => (EF.breed.value.trim() ? '' : 'Nhập giống. Không rõ thì ghi "Lai" hoặc "Chưa rõ".'),
-    birth: () => {
-      const v = EF.birth.value;
-      if (!v) return '';
-      if (v > today()) return 'Ngày sinh không được sau hôm nay.';
-      if (v < '1990-01-01') return 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.';
-      return '';
-    },
+    name: () => PetRules.msg.name(EF.name.value),
+    breed: () => PetRules.msg.breed(EF.breed.value),
+    birth: () => PetRules.msg.birth(EF.birth.value),
     // Bé chưa từng ghi cân nặng (bé tự tạo ở add-pet.html) được để trống; bé đã có cân nặng thì không xóa ở đây được
-    weightKg: () => {
-      const v = EF.weightKg.value.trim();
-      if (!v) return pet.weightKg ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '';
-      return parseKg(v) ? '' : 'Nhập cân nặng hợp lệ (kg), VD: 28,2';
-    },
-    microchip: () => (/^(\d{15})?$/.test(EF.microchip.value.replace(/\s/g, '')) ? '' : 'Số microchip gồm đúng 15 chữ số.')
+    weightKg: () => PetRules.msg.weight(EF.weightKg.value, !!pet.weightKg),
+    microchip: () => PetRules.msg.microchip(EF.microchip.value)
   });
+  PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.microchip, marks: EF.marks, health: EF.health });
   // Ô Giống: danh sách theo mã loài cụ thể của bé (pet.animal, cùng mã với BREEDS). Loài không có danh sách (bò sát…) → ô nhập thường.
   if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
@@ -894,7 +886,7 @@ if ($('[data-profile="detail"]')) {
     const next = {
       name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
       weightKg: parseKg(EF.weightKg.value) || null,   // null = vẫn chưa ghi cân nặng (chỉ xảy ra khi bé chưa có cân nặng)
-      color: EF.color.value.trim(), microchip: EF.microchip.value.replace(/\s/g, ''),
+      color: EF.color.value.trim(), microchip: PetRules.chip(EF.microchip.value),
       marks: EF.marks.value.trim(), health: EF.health.value.trim()
     };
     const asText = (v) => (v == null ? '' : String(v));
@@ -1524,8 +1516,20 @@ if ($('[data-profile="add"]')) {
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
     paint();
   }
+  // Luật dữ liệu: PetRules ở data.js (dùng chung với hộp Sửa hồ sơ). Độ dài tối đa đặt ở đây, không ghi trong HTML.
+  PetRules.limit({ name: form.petName, breed: form.breed, speciesLabel: form.wildName, color: form.color,
+    microchip: form.chip, marks: form.marks, health: form.allergy });
+  form.birth.min = PetRules.BIRTH_MIN;
+  form.birth.max = PetRules.today();
+  const vacDates = $$('.vac-row input[type="date"]');
+  vacDates.forEach((d) => { d.max = PetRules.today(); });
+  const CHECKS = [[form.weight, (v) => PetRules.msg.weight(v, false)], [form.chip, PetRules.msg.microchip], [form.birth, PetRules.msg.birth]]
+    .concat(vacDates.map((d) => [d, PetRules.msg.vacDate]));
+  const runChecks = () => CHECKS.forEach(([el, msg]) => el.setCustomValidity(msg(el.value)));
+
   function stepValid() {
     // Kiểm tra mọi ô trong bước: ô bắt buộc chưa điền, ô sai định dạng (cân nặng, microchip, ngày)
+    runChecks();
     const bad = $$('input, select, textarea', steps[current]).find((f) => !f.checkValidity());
     if (!bad) return true;
     const fold = bad.closest('details');
@@ -1538,15 +1542,6 @@ if ($('[data-profile="add"]')) {
     showStep(current + 1);
   });
   $('#btn-back').addEventListener('click', () => showStep(current - 1));
-
-  // Ngày sinh, ngày tiêm: không sau hôm nay. Cân nặng: 0 < kg < 200 (cùng giới hạn với hộp Sửa hồ sơ)
-  form.birth.max = relDay(0);
-  $$('.vac-row input[type="date"]').forEach((d) => { d.max = relDay(0); });
-  const kgOf = () => Number(form.weight.value.trim().replace(',', '.'));
-  form.weight.addEventListener('input', () => {
-    const kg = kgOf();
-    form.weight.setCustomValidity(form.weight.value.trim() && !(kg > 0 && kg < 200) ? 'Cân nặng phải lớn hơn 0 và dưới 200 kg.' : '');
-  });
 
   // Ảnh đại diện: cắt vuông 320 × 320 JPEG (giống ảnh đổi ở trang hồ sơ) → xem trước + lưu cùng hồ sơ
   let avatarData = '';
@@ -1611,7 +1606,6 @@ if ($('[data-profile="add"]')) {
     // BACKEND: POST /api/pets (multipart: ảnh + thông tin) → trả về id bé + mã PetID (dạng MP- + 32 ký tự hex). Bản demo tự sinh.
     const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     const sp = spOf();
-    const kg = kgOf();
     const pet = {
       id: `p-${Date.now().toString(36)}${hex.slice(0, 4).toLowerCase()}`,
       name: form.petName.value.trim(),   // ô bắt buộc nên không bao giờ trống ở đây
@@ -1620,10 +1614,10 @@ if ($('[data-profile="add"]')) {
       breed: (!sp.wild && form.breed.value.trim()) || 'Chưa rõ',
       sex: form.gender.value || 'Chưa rõ',
       birth: form.birth.value,
-      weightKg: kg > 0 && kg < 200 ? Math.round(kg * 100) / 100 : null,
+      weightKg: PetRules.kg(form.weight.value) || null,   // null = chưa ghi cân nặng
       color: form.color.value.trim(),
       marks: form.marks.value.trim(),
-      microchip: form.chip.value.replace(/\s/g, ''),
+      microchip: PetRules.chip(form.chip.value),
       health: form.allergy.value.trim(),
       petId: `MP-${hex}`,
       createdAt: new Date().toISOString()
@@ -1660,7 +1654,7 @@ if ($('[data-profile="add"]')) {
     const keep = $('input[name="species"]:checked').value;
     form.reset();
     $$('input[name="species"]').forEach((r) => { r.checked = r.value === keep; });
-    form.weight.setCustomValidity('');
+    runChecks();   // ô trống lại → bỏ các lời nhắc cũ
     avatarTurn++;
     setAvatar('');
     $$('.vac-row input[type="date"]').forEach((d) => { d.hidden = true; });
