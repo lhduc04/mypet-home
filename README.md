@@ -49,7 +49,7 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Community | `ambassadors.html` |
 | Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
 | Policies | `policies.html` (`#bao-mat`, `#dieu-khoan`, `#du-lieu`) |
-| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
+| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|lich-hen\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
 | Unlinked experiments | `pet-profile-experimental.html`, `account-members.html` |
 
 ## Code layout

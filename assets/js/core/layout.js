@@ -327,7 +327,7 @@ function accountHeaderHTML() {
           <hr>
           <a href="account.html">Hồ sơ của tôi</a>
           <a href="pet-profile.html">Thú cưng của tôi</a>
-          <a href="#" data-demo="Lịch hẹn thú y: mục này sẽ làm sau trong trang Tài khoản.">Lịch hẹn thú y</a>
+          <a href="account.html?muc=lich-hen">Lịch hẹn thú y</a>
           <a href="#" data-demo="Đơn hàng Petshop: mục này sẽ làm sau trong trang Tài khoản.">Đơn hàng Petshop</a>
           <a href="account.html?muc=cai-dat-chung">Cài đặt chung</a>
           <hr>
@@ -486,7 +486,7 @@ const HEADER_HTML = `
           <a href="#">Hotline: [SỐ HOTLINE]</a>
           <hr>
           <a href="help.html">Trung tâm trợ giúp</a>
-          <a href="#">Tra cứu lịch hẹn</a>
+          <a href="account.html?muc=lich-hen">Tra cứu lịch hẹn</a>
           <a href="#">Tải app MyPet</a>
         </div>
       </div>
