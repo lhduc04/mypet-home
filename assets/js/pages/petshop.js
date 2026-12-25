@@ -7,6 +7,12 @@
    ========================================================= */
 
 /* ---------- 1. THẺ SẢN PHẨM DÙNG CHUNG ---------- */
+// Cờ fit (shop-data.js) là dữ liệu mẫu chọn cho Milo (chó Golden trưởng thành). Milo đã xóa hồ sơ (PetsDeleted ở data.js)
+// → ẩn mọi phần "Hợp với Milo". Tên lấy từ hồ sơ vì chủ nuôi có thể đã đổi tên bé. BACKEND: gợi ý theo bé đang chọn.
+const FIT_PET = accountPet('milo');
+const fitsPet = (p) => !!FIT_PET && !!p.fit;
+const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
+
 // Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ
 function productCard(p) {
   const pct = salePct(p);
@@ -20,7 +26,7 @@ function productCard(p) {
         <span class="product-card__name">${esc(p.name)}</span>
         <span class="product-card__tags">
           ${p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : ''}
-          ${p.fit ? '<span class="ptag ptag--mint">Hợp với Milo</span>' : ''}
+          ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
           <span class="ptag ptag--sample">Giá mẫu</span>
         </span>
         <span class="product-card__price">${shopMoney(p.price)} ${pct ? `<s>${shopMoney(p.was)}</s>` : ''}</span>
@@ -72,20 +78,23 @@ if ($('#shop-home')) {
       <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán [N]</em></div>
     </div>`).join('');
 
-  // Gợi ý cho Milo + thương hiệu
-  renderGrid($('#milo-list'), PRODUCTS.filter((p) => p.fit).slice(0, 4));
+  // Gợi ý cho Milo (ẩn cả mục khi Milo đã xóa hồ sơ) + thương hiệu
+  if (FIT_PET) {
+    $('#h-milo').textContent = `Gợi ý cho ${FIT_PET.name}`;
+    renderGrid($('#milo-list'), PRODUCTS.filter(fitsPet).slice(0, 4));
+  } else $('#milo-list').closest('section').hidden = true;
   $('#brand-list').innerHTML = SHOP_BRANDS.map((b) =>
     `<a class="brand-tile" href="petshop-list.html"><strong>[Thương hiệu]</strong><span>${esc(b)}</span></a>`).join('');
 
   // Gợi ý hôm nay: tab + xem thêm
-  const TABS = [['Tất cả', null], ['Cho chó', 'cho'], ['Cho mèo', 'meo'], ['Hợp với Milo', 'fit']];
+  const TABS = [['Tất cả', null], ['Cho chó', 'cho'], ['Cho mèo', 'meo'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
   let tab = 0;
   let shown = 12;
   $('#feed-tabs').innerHTML = TABS.map(([label], i) =>
-    `<button type="button" role="tab" class="seg__btn" data-i="${i}" aria-selected="${i === 0}">${label}</button>`).join('');
+    `<button type="button" role="tab" class="seg__btn" data-i="${i}" aria-selected="${i === 0}">${esc(label)}</button>`).join('');
   function paintFeed() {
     const key = TABS[tab][1];
-    const pool = PRODUCTS.filter((p) => !key || (key === 'fit' ? p.fit : p.kind === key || p.kind === 'all'));
+    const pool = PRODUCTS.filter((p) => !key || (key === 'fit' ? fitsPet(p) : p.kind === key || p.kind === 'all'));
     let list = [];
     while (list.length < shown && pool.length) list = list.concat(pool);   // dữ liệu mẫu ít nên lặp lại
     renderGrid($('#feed-list'), list.slice(0, shown));
@@ -164,7 +173,7 @@ if ($('#shop-list')) {
 
   function matches(p) {
     if (state.cat && p.cat !== state.cat) return false;
-    if (state.fitOnly && !p.fit) return false;
+    if (state.fitOnly && !fitsPet(p)) return false;
     for (const [key, values] of Object.entries(state.checked)) {
       if (!values.length) continue;
       if (key === 'age' && !values.includes(p.age)) return false;
@@ -194,13 +203,16 @@ if ($('#shop-list')) {
     }
 
     const chips = [];
-    if (state.fitOnly) chips.push('Hợp với Milo');
+    if (state.fitOnly) chips.push(fitLabel);
     Object.values(state.checked).forEach((v) => chips.push(...v));
     $('#active-filters').innerHTML = chips.length
       ? '<span class="muted">Đang lọc:</span>' + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
       : '';
   }
 
+  // Ô "Hợp với Milo": ẩn khi Milo đã xóa hồ sơ
+  if (FIT_PET) $('#fit-only + span strong').textContent = fitLabel;
+  else $('#fit-only').closest('.fit-toggle').hidden = true;
   $('#fit-only').addEventListener('change', (e) => { state.fitOnly = e.target.checked; paint(); });
   $('#filter-groups').addEventListener('change', (e) => {
     const key = e.target.dataset.key;
@@ -255,7 +267,8 @@ if (pdProduct) {
   $('#pd-ship').innerHTML = p.freeship
     ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong> · Dự kiến [ngày]'
     : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${shopMoney(SHOP_SHIPPING.fee)} (miễn phí từ ${shopMoney(SHOP_SHIPPING.freeFrom)}) · Dự kiến [ngày]`;
-  $('#pd-fit').hidden = !p.fit;
+  $('#pd-fit').hidden = !fitsPet(p);
+  if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 
   // Ảnh: bấm ảnh nhỏ để đổi ảnh lớn (ảnh đầu dùng màu của sản phẩm, đang là ô màu + chữ)
   const IMGS = [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
