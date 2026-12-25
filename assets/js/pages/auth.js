@@ -72,11 +72,13 @@ function readOwner() {
      → { session, isNew, user: { name, email, emailVerified: true, phone: string | null } }
      Email trùng tài khoản MyPet đã có thì backend gộp vào tài khoản đó, không tạo tài khoản mới.
      Tài khoản mới: không hỏi SĐT ở đây; trang Tài khoản nhắc thêm số (xác minh bằng OTP ở đó). */
-const GOOGLE_DEMO = { name: 'Nguyễn Văn An', email: 'an.nguyen.demo@gmail.com' };
+// Tài khoản mẫu trong hộp chọn: DemoAccount ở data/demo-account.js (điền sẵn hồ sơ, lịch hẹn, đơn hàng)
+const GOOGLE_DEMO = { name: DemoAccount.NAME, email: DemoAccount.EMAIL };
 // Đăng nhập xong: ghi phiên + email Google (ownerGoogle: email đã được Google xác minh). Không ghi đè tên / email chủ nuôi đã có.
 function googleSignIn({ name, email }) {
   try {
     const owner = readOwner();
+    if (email === DemoAccount.EMAIL) DemoAccount.fill(owner);
     owner.ownerGoogle = email;
     if (!owner.ownerEmail) owner.ownerEmail = email;
     if (!owner.ownerName) owner.ownerName = name;
