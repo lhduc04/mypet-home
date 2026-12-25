@@ -113,6 +113,7 @@ const CLAIM_CLOSED = { id: 'da-dong', label: 'Đã đóng' };   // bạn rút đ
    Bản demo lưu trong trình duyệt (localStorage 'mypet_lost_mine'):
      posts  – tin báo mất / nhặt được do bạn đăng (lost-report.html, found-report.html); cùng dạng 1 tin LOST_POSTS,
               thêm mine: true, id dạng 'm-…' (chuỗi) để không trùng id số của tin mẫu.
+              Tin báo mất bé trong hồ sơ có thêm fromPet (id bé), để pet-profile chặn xóa bé khi tin còn mở.
      claims – đơn nhận lại vật nuôi (stray-detail.html): { id, noticeId, petName, proofs, files, phone, pickupDate, pickupTime, note, status, createdAt }
    BACKEND: GET/POST/PATCH /api/me/lost-posts · /api/me/stray-claims */
 const LostMine = {

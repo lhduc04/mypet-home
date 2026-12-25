@@ -65,13 +65,11 @@ const ARTICLES = POSTS.concat([
   { id: 19, sample: true, title: 'Nuôi bò sát: những điều cần biết trước', species: ['khac'], group: 'bo-sat', topic: 'moi-nuoi', ages: [] }
 ]);
 
-// Thú cưng trong tài khoản (khối "Dành cho bé nhà bạn"). Bản demo dùng hồ sơ mẫu giống trang Hồ sơ thú cưng (pet-profile.html).
-// Bản thật: lấy từ tài khoản đang đăng nhập; chưa đăng nhập thì ẩn cả mục (demo: đăng nhập ở login.html hoặc thêm ?dangnhap=1 vào link).
-const KT_MY_PETS = [
-  { id: 'milo', name: 'Milo', info: 'Chó · Golden Retriever · 2 tuổi', species: 'cho', age: 'truong-thanh', bg: '#F4E3C8' },
-  { id: 'mochi', name: 'Mochi', info: 'Mèo · Anh lông ngắn · 1 tuổi', species: 'meo', age: 'truong-thanh', bg: '#E6EEF8' },
-  { id: 'bong', name: 'Bông', info: 'Thỏ · Hà Lan · 8 tháng', species: 'khac', group: 'thu-nho', age: 'truong-thanh', bg: '#FBE7E1' }
-];
+// Khối "Dành cho bé nhà bạn" lấy các bé trong tài khoản (ACCOUNT_PETS ở data.js, ktMyPets() ở knowledge.js).
+// Loài cụ thể của bé (PET_SPECIES.id) → nhóm của Vật nuôi khác (KT_GROUPS.id). Loài 'khac' không thuộc nhóm nào.
+const KT_ANIMAL_GROUP = { chim: 'chim', bosat: 'bo-sat', ca: 'ca', tho: 'thu-nho', hamster: 'thu-nho', bou: 'thu-nho' };
+// Tuổi (tháng) → KT_AGES, cùng mốc với bộ lọc tuổi ở trang Nhận nuôi. Chưa rõ tuổi → '' (chỉ hợp bài cho mọi tuổi).
+const ktAgeOf = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'con-non' : months <= 84 ? 'truong-thanh' : 'lon-tuoi');
 
 // Câu hỏi thường gặp: câu trả lời CHƯA CÓ — bác sĩ thú y MyPet cung cấp.
 const KT_FAQ = [

@@ -88,6 +88,7 @@ document.addEventListener('keydown', (e) => {
 // Hộp xác nhận cùng kiểu trang, thay window.confirm (dùng cho việc ảnh hưởng người khác: rút đơn, gỡ tin, xóa thành viên…).
 // Trả Promise<boolean>: true = bấm nút đồng ý; Hủy / Esc / bấm ra ngoài = false. Chữ ghi bằng textContent (\n = xuống dòng).
 // Nút đang chọn sẵn là Hủy để lỡ bấm Enter không làm việc nguy hiểm. Xóa đồ tự ghi thì dùng showToast(…, { undo }) thay vì hỏi.
+// cancel: null → chỉ còn 1 nút (báo cho biết, không hỏi), luôn trả true.
 function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = false } = {}) {
   let dlg = document.getElementById('ask-dlg');
   if (!dlg) {
@@ -98,7 +99,7 @@ function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = fal
     dlg.innerHTML = '<p class="ask-dlg__msg" id="ask-msg"></p><div class="ask-dlg__acts"><button type="button" class="btn btn--outline btn--sm" data-ask="no"></button><button type="button" class="btn btn--sm" data-ask="yes"></button></div>';
     document.body.append(dlg);
   }
-  if (!dlg.showModal) return Promise.resolve(window.confirm(message));
+  if (!dlg.showModal) { if (cancel === null) { window.alert(message); return Promise.resolve(true); } return Promise.resolve(window.confirm(message)); }
   const yes = dlg.querySelector('[data-ask="yes"]');
   const no = dlg.querySelector('[data-ask="no"]');
   dlg.querySelector('#ask-msg').textContent = message;
@@ -119,11 +120,13 @@ function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = fal
       const r = dlg.getBoundingClientRect();   // bấm vào lề trong hộp cũng có target = dialog → chỉ tính khi nằm ngoài khung
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) done(false);
     };
-    const onClose = () => done(false);   // Esc
+    // Esc. Hộp vừa đóng rồi mở lại ngay: sự kiện close của lần trước tới muộn khi hộp mới đang mở → bỏ qua
+    const onClose = () => { if (!dlg.open) done(false); };
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('close', onClose);
     dlg.showModal();
-    no.focus();
+    no.hidden = cancel === null;   // cancel: null → hộp báo 1 nút (VD "chưa xóa được vì…")
+    (cancel === null ? yes : no).focus();
   });
 }
 
@@ -344,17 +347,17 @@ function accountHeaderHTML() {
 const NOTIF_KEY = 'mypet_notif_read';
 const notifDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const notifDue = (n) => `hạn ${notifDay(n).slice(8, 10)}/${notifDay(n).slice(5, 7)} · còn ${n} ngày`;
-// group: 'care' = Lịch chăm sóc sắp tới · 'update' = Cập nhật MyPet. ago: cách đây mấy ngày (0 = hôm nay), at: giờ
+// group: 'care' = Lịch chăm sóc sắp tới · 'update' = Cập nhật MyPet. pet: id bé (nếu thông báo về 1 bé). ago: cách đây mấy ngày (0 = hôm nay), at: giờ
 function notifList() {
   return [
-    { id: 'c-milo-dai', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(6)}&pet=milo` },
-    { id: 'c-mochi-giun', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(12)}&pet=mochi` },
-    { id: 'c-bong-kham', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(14)}&pet=bong` },
+    { id: 'c-milo-dai', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(6)}&pet=milo` },
+    { id: 'c-mochi-giun', pet: 'mochi', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(12)}&pet=mochi` },
+    { id: 'c-bong-kham', pet: 'bong', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(14)}&pet=bong` },
     { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Người cùng chăm giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?muc=thanh-vien' },
     { id: 'u-lost', group: 'update', icon: 'i-alert', title: 'Có bé thất lạc gần bạn', sub: 'Chó Poodle nâu, vòng cổ đỏ · Cầu Giấy', ago: 3, at: '07:15', href: 'lost.html' },
-    { id: 'u-health', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
-    { id: 'u-petid', group: 'update', icon: 'i-shield', title: 'PetID của Milo đã được kích hoạt', sub: 'Người nhặt được bé quét mã QR là liên hệ được bạn', ago: 400, at: '10:05', href: 'pet-profile.html?pet=milo' }
-  ];
+    { id: 'u-health', pet: 'milo', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
+    { id: 'u-petid', pet: 'milo', group: 'update', icon: 'i-shield', title: 'PetID của Milo đã được kích hoạt', sub: 'Người nhặt được bé quét mã QR là liên hệ được bạn', ago: 400, at: '10:05', href: 'pet-profile.html?pet=milo' }
+  ].filter((n) => !n.pet || accountPet(n.pet));   // bé đã xóa hồ sơ (PetsDeleted ở data.js) → bỏ thông báo của bé
 }
 const NOTIF_READ_SEED = ['u-health', 'u-petid'];   // lần đầu: 2 thông báo cũ coi như đã đọc
 function notifRead() {

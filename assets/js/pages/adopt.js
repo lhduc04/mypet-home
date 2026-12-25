@@ -110,7 +110,8 @@ if (ADOPT_PAGE === 'list') {
   if ($$('input:checked', panel).length) { panel.hidden = false; $('#f-more').setAttribute('aria-expanded', 'true'); }
 
   const checked = (name) => $$(`input[name="${name}"]:checked`, panel).map((i) => i.value);
-  const ageGroup = (months) => (months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
+  // Tuổi chưa rõ (ageMonths null: bé tự tạo chưa ghi ngày sinh) → không thuộc nhóm nào: chỉ hiện khi không lọc theo tuổi
+  const ageGroup = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
   function matches(p) {
     if (!state.allStatus && p.status !== 'san-sang') return false;
     if (state.species !== 'all' && p.species !== state.species) return false;
@@ -427,8 +428,9 @@ function setupApply(p) {
   $('#ap-fee-note').innerHTML = `${icon('i-shield', 'icon icon--sm')}<span>${p.fee
     ? `Phí hỗ trợ của ${esc(p.name)}: <strong>${adoptMoney(p.fee)}</strong> (bên cho nuôi đề xuất, gồm ${esc(p.feeNote)}). Hai bên tự thỏa thuận khi trao đổi, MyPet không thu hộ. Nên nhận biên nhận khi thanh toán.`
     : `${esc(p.name)} không có phí hỗ trợ.`}</span>`;
-  const withId = ADOPT_MY_PETS.filter((x) => x.petid);
-  $('#ap-petids').innerHTML = withId.map((x) => `<label class="opt"><input type="checkbox" name="petids" value="${x.id}"><span>${esc(x.name)} · ${esc(x.info)}</span></label>`).join('');
+  // Đính kèm PetID: các bé trong tài khoản (ACCOUNT_PETS ở data.js, bé nào cũng có PetID; bé đã xóa không còn ở đây)
+  const withId = ACCOUNT_PETS.filter((x) => x.petId);
+  $('#ap-petids').innerHTML = withId.map((x) => `<label class="opt"><input type="checkbox" name="petids" value="${x.id}"><span>${esc(x.name)} · ${esc([x.speciesLabel, x.breed, x.age].filter(Boolean).join(' · '))}</span></label>`).join('');
   $('#ap-petid-wrap').hidden = !withId.length;
 
   // Điền sẵn từ hồ sơ người dùng (account.html)
@@ -484,7 +486,7 @@ function setupApply(p) {
       ['Ở nhà một mình', val('alone')],
       ['Khi vắng nhà', val('away')],
       ['Ảnh / video', media.length ? `${media.length} file` : 'Chưa gửi'],
-      ['PetID đính kèm', $$('input[name="petids"]:checked', form).map((i) => ADOPT_MY_PETS.find((x) => x.id === i.value).name).join(', ') || 'Không']
+      ['PetID đính kèm', $$('input[name="petids"]:checked', form).map((i) => accountPet(i.value).name).join(', ') || 'Không']
     ];
     $('#ap-summary').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || '—')}</dd>`).join('');
   }

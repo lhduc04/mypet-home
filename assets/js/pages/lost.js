@@ -240,6 +240,7 @@ if ($('#report-form') && Account.loggedIn()) {
     const marks = form.desc.value.trim();
     const post = {
       id: LostMine.newId('m'), kind: 'lost', status: 'lost', species,
+      ...(isOwn ? { fromPet: pet.id } : {}),   // id bé trong hồ sơ: pet-profile chặn xóa bé khi tin còn mở
       name: isOwn ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
       desc: isOwn ? `${LOST_SPECIES[species]} ${pet.breed}${pet.color ? `, ${pet.color.toLowerCase()}` : ''}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
       area: form.place.value.trim(), at: lostAt(form.lostDate.value, form.lostTime.value), createdAt: new Date().toISOString(),
@@ -485,9 +486,10 @@ if ($('#stray-detail')) {
   }
 
   // Bé của tôi: chọn từ hồ sơ cùng loài với bé trong thông báo (điền sẵn) hoặc nhập tên bé khác
-  const pets = PetDemoData.owned().filter((p) => ({ dog: 'cho', cat: 'meo' }[p.species] || 'khac') === n.species);
+  // (ACCOUNT_PETS ở data.js: gồm bé tự tạo, bỏ bé đã xóa; species là nhóm cho / meo / khac, cùng mã với thông báo)
+  const pets = ACCOUNT_PETS.filter((p) => p.species === n.species);
   $('#claim-pets').innerHTML = pets.map((p, i) => `
-    <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 ? ' checked' : ''}>${petPic(p, 'choice__img ph', '')}<span><strong>${esc(p.name)}</strong><em>${esc(PET_SPECIES_LABELS[p.species])} · ${esc(p.breed)}</em></span></label>`).join('')
+    <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 ? ' checked' : ''}>${petPic(p, 'choice__img ph', '')}<span><strong>${esc(p.name)}</strong><em>${esc([p.speciesLabel, p.breed].filter(Boolean).join(' · '))}</em></span></label>`).join('')
     + `<label class="choice choice--sm"><input type="radio" name="pet" value="other"${pets.length ? '' : ' checked'}><span class="choice__img ph" aria-hidden="true">+</span><span><strong>Bé khác</strong><em>Chưa có hồ sơ trên MyPet</em></span></label>`;
   $('#claim-proofs').innerHTML = CLAIM_PROOFS.map(([v, label]) =>
     `<label class="check"><input type="checkbox" name="proof" value="${v}">${label}</label>`).join('');

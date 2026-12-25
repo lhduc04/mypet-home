@@ -7,7 +7,7 @@
    Khi có backend: thay bằng fetch('/api/products').
    ========================================================= */
 
-// kind: 'cho' | 'meo' | 'all'   ·   fit: hợp với hồ sơ thú cưng đang chọn (Milo)
+// kind: 'cho' | 'meo' | 'all'   ·   fit: hợp với hồ sơ thú cưng đang chọn (Milo; Milo đã xóa hồ sơ thì petshop.js ẩn hết)
 const PRODUCTS = [
   { id: 1, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', price: 285000, was: 320000, sale: true, freeship: true, fit: true, kind: 'cho', sold: 72 },
   { id: 2, name: 'Pate cho mèo vị cá ngừ, hộp 85 g', bg: '#E6EEF8', price: 22000, was: 25000, sale: true, freeship: true, kind: 'meo', sold: 45 },

@@ -60,6 +60,7 @@
               <a href="adopt-post.html" id="pp-adopt">Đăng tin cho nuôi</a>
               <button type="button" id="pp-sort-item" data-sort-open hidden>Sắp xếp thứ tự các bé</button>
               <a href="lost-report.html" class="is-danger" id="pp-lost">Báo mất</a>
+              <button type="button" class="is-danger" id="pp-delete">Xóa hồ sơ bé</button>
             </div>
           </div>
         </div>
@@ -189,21 +190,21 @@
   <form id="pp-edit-form" novalidate>
     <div class="pp-dialog__head"><h2 id="pp-edit-title">Sửa hồ sơ</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
     <div class="pp-dialog__body">
-      <div><label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="name" maxlength="30" autocomplete="off" aria-describedby="pe-err-name"></label><p class="f-err" id="pe-err-name"></p></div>
+      <div><label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="name" autocomplete="off" aria-describedby="pe-err-name"></label><p class="f-err" id="pe-err-name"></p></div>
       <!-- Ô Giống: bộ chọn giống dùng chung với trang tạo hồ sơ (breedPicker ở profile.js, BREEDS ở breed-data.js) -->
       <div><div class="field"><label for="pe-breed">Giống <span class="req" aria-hidden="true">*</span></label>
         <div class="bp">
-          <input name="breed" id="pe-breed" maxlength="40" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pe-breed-list" autocomplete="off" aria-describedby="pe-err-breed">
+          <input name="breed" id="pe-breed" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pe-breed-list" autocomplete="off" aria-describedby="pe-err-breed">
           <button type="button" class="bp__toggle" tabindex="-1" aria-label="Mở danh sách giống" data-bp-toggle><svg class="icon" aria-hidden="true"><use href="#i-chev"/></svg></button>
           <div class="bp__list" id="pe-breed-list" role="listbox" aria-label="Giống" hidden></div>
         </div></div><p class="f-err" id="pe-err-breed"></p></div>
       <div><label class="field">Giới tính<select name="sex"><option>Đực</option><option>Cái</option><option>Chưa rõ</option></select></label></div>
       <div><label class="field"><span>Ngày sinh <span class="muted">(không bắt buộc)</span></span><input name="birth" type="date" aria-describedby="pe-err-birth"></label><p class="f-err" id="pe-err-birth"></p></div>
       <div><label class="field"><span>Cân nặng (kg) <span class="req" id="pe-weight-req" aria-hidden="true">*</span><span class="muted" id="pe-weight-opt" hidden>(không bắt buộc)</span></span><input name="weightKg" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="pe-err-weightKg"></label><p class="f-err" id="pe-err-weightKg"></p></div>
-      <div><label class="field"><span>Màu lông <span class="muted">(không bắt buộc)</span></span><input name="color" maxlength="40" autocomplete="off"></label></div>
-      <div class="pp-f--wide"><label class="field"><span>Số microchip <span class="muted">(15 chữ số, không bắt buộc)</span></span><input name="microchip" inputmode="numeric" maxlength="19" autocomplete="off" aria-describedby="pe-err-microchip"></label><p class="f-err" id="pe-err-microchip"></p></div>
-      <div class="pp-f--wide"><label class="field"><span>Đặc điểm nhận dạng <span class="muted">(không bắt buộc)</span></span><textarea name="marks" rows="2" maxlength="160" placeholder="VD: đốm trắng ở ngực, tai cụp"></textarea></label></div>
-      <div class="pp-f--wide"><label class="field"><span>Dị ứng, bệnh nền, thuốc đang dùng <span class="muted">(không bắt buộc)</span></span><textarea name="health" rows="2" maxlength="200"></textarea></label></div>
+      <div><label class="field"><span>Màu lông <span class="muted">(không bắt buộc)</span></span><input name="color" autocomplete="off"></label></div>
+      <div class="pp-f--wide"><label class="field"><span>Số microchip <span class="muted">(15 chữ số, không bắt buộc)</span></span><input name="microchip" inputmode="numeric" autocomplete="off" aria-describedby="pe-err-microchip"></label><p class="f-err" id="pe-err-microchip"></p></div>
+      <div class="pp-f--wide"><label class="field"><span>Đặc điểm nhận dạng <span class="muted">(không bắt buộc)</span></span><textarea name="marks" rows="2" placeholder="VD: đốm trắng ở ngực, tai cụp"></textarea></label></div>
+      <div class="pp-f--wide"><label class="field"><span>Dị ứng, bệnh nền, thuốc đang dùng <span class="muted">(không bắt buộc)</span></span><textarea name="health" rows="2"></textarea></label></div>
     </div>
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>

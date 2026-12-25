@@ -24,6 +24,7 @@
 .progress strong { color: var(--navy); }
 .progress__bar { display: block; height: 6px; border-radius: 999px; background: var(--tint); overflow: hidden; }
 .progress__bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.progress__miss { margin: 0; line-height: 1.45; }
 
 /* Việc sắp tới */
 .todo { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
@@ -209,6 +210,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-more__menu a, .pp-more__menu button { padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
 .pp-more__menu a:hover, .pp-more__menu a:focus-visible, .pp-more__menu button:hover, .pp-more__menu button:focus-visible { background: var(--bg); color: var(--green-darker); }
 .pp-more__menu .is-danger { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--orange-text); }
+.pp-more__menu .is-danger + .is-danger { margin-top: 0; border-top: 0; border-radius: 10px; }   /* Báo mất + Xóa hồ sơ bé: 1 đường kẻ ở trên cả nhóm */
 @media (max-width: 1100px) { .pp-more__menu { right: auto; left: 0; } }
 
 .pp-tabs { padding: 0 22px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* màn hẹp: hàng tab vuốt ngang */
@@ -637,7 +639,7 @@ html[data-theme="dark"] {
 .done-list ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .done-list a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
 .done-list a span { font-weight: 400; color: var(--text-2); }
-.legal-box { padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
+.legal-box, .phone-warn { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
 /* Ô chọn giống .bp (combobox): ô nhập + nút mũi tên + danh sách xổ xuống, nhóm "Phổ biến / Giống khác / Không rõ" */
 .bp { position: relative; }
 .bp input { width: 100%; padding-right: 44px; }
