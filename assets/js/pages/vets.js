@@ -412,11 +412,8 @@ if ($('[data-vets="booking"]')) {
   let clinic = findClinic(QS.get('id'));
   const clinicFixed = !!clinic;   // đến từ trang chi tiết → cơ sở đã chọn sẵn
 
-  // Thú cưng của tôi – mẫu, trùng với hồ sơ ở pet-profile.html. BACKEND: GET /api/me/pets
-  const MY_PETS_SAMPLE = [
-    { id: 'milo', name: 'Milo', info: 'Chó · Golden Retriever · 2 tuổi 3 tháng', bg: '#F4E3C8' },
-    { id: 'mochi', name: 'Mochi', info: 'Mèo · Anh lông ngắn · 1 tuổi', bg: '#E6EEF8' }
-  ];
+  // Thú cưng của tôi: các bé trong tài khoản (ACCOUNT_PETS ở data.js, gồm bé tự tạo, bỏ bé đã xóa). BACKEND: GET /api/me/pets
+  const petInfo = (p) => [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ');
   const SLOTS = [['Buổi sáng', ['08:00', '09:00', '10:00', '11:00']], ['Buổi chiều', ['14:00', '15:00', '16:00', '17:00']], ['Buổi tối', ['18:00', '19:00', '20:00']]];
   const pad = (n) => String(n).padStart(2, '0');
   const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -553,12 +550,12 @@ if ($('[data-vets="booking"]')) {
   }
 
   /* 4b. Bước 2: thú cưng (chọn từ hồ sơ hoặc nhập nhanh) */
-  $('#vb-pets').innerHTML = MY_PETS_SAMPLE.map((p) => `
+  $('#vb-pets').innerHTML = ACCOUNT_PETS.map((p) => `
     <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph', 'Ảnh')}
-      <span><strong>${esc(p.name)}</strong><em>${esc(p.info)}</em></span></label>`).join('') + `
+      <span><strong>${esc(p.name)}</strong><em>${esc(petInfo(p))}</em></span></label>`).join('') + `
     <label class="choice"><input type="radio" name="pet" value="new"><span class="choice__img ph">+</span>
       <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
-  if (MY_PETS_SAMPLE.some((p) => p.id === QS.get('pet'))) f.pet.value = QS.get('pet');
+  if (accountPet(QS.get('pet'))) f.pet.value = QS.get('pet');
 
   /* 4c. Bước 3: ngày + khung giờ */
   $('#vb-slots').innerHTML = SLOTS.map(([label, times]) => `
@@ -659,14 +656,14 @@ if ($('[data-vets="booking"]')) {
 
   /* 4g. Xem trước (cột phải) */
   function summary() {
-    const pet = MY_PETS_SAMPLE.find((p) => p.id === f.pet.value);
+    const pet = accountPet(f.pet.value);
     const newName = f.petName.value.trim();
     const iso = f.date.value;
     return {
       clinic,
       services: $$('input[name="services"]:checked', form).map((i) => i.value),
       estimate: estimateText(),
-      pet: pet ? `${pet.name} · ${pet.info}` : (f.pet.value === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
+      pet: pet ? `${pet.name} · ${petInfo(pet)}` : (f.pet.value === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
       time: [f.slot.value, iso ? `${WEEKDAYS[weekdayIndex(dayOf(iso))]} ${viDate(iso)}` : ''].filter(Boolean).join(', '),
       contact: [f.fullName.value.trim(), f.phone.value.trim()].filter(Boolean).join(' · '),
       note: f.note.value.trim()
@@ -709,7 +706,7 @@ if ($('[data-vets="booking"]')) {
       const rec = Appointments.add({
         clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',
         services: s.services, estimate: s.estimate, pet: s.pet,
-        petId: MY_PETS_SAMPLE.some((p) => p.id === f.pet.value) ? f.pet.value : '',   // pet-profile chặn xóa bé còn lịch hẹn
+        petId: accountPet(f.pet.value) ? f.pet.value : '',   // pet-profile chặn xóa bé còn lịch hẹn
         date: f.date.value, slot: f.slot.value, time: s.time,
         fullName: f.fullName.value.trim(), phone: f.phone.value.trim(), note: s.note
       });

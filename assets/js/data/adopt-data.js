@@ -146,12 +146,6 @@ const ADOPT_PETS = [
   }
 ];
 
-// Thú cưng của người đang đăng nhập (để đính kèm PetID vào đơn). BACKEND: lấy từ tài khoản.
-const ADOPT_MY_PETS = [
-  { id: 'milo', name: 'Milo', info: 'Chó · Golden Retriever · 2 tuổi 3 tháng', petid: true },
-  { id: 'mochi', name: 'Mochi', info: 'Mèo · Anh lông ngắn · 1 tuổi', petid: true }
-];
-
 // Đơn nhận nuôi của tài khoản – bản demo lưu trong trình duyệt (localStorage)
 const AdoptApps = {
   KEY: 'mypet_adopt_apps',
