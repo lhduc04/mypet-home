@@ -44,6 +44,7 @@
 .acc-dl dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--navy); font-weight: 600; overflow-wrap: anywhere; }
 .acc-empty { color: var(--muted); font-weight: 400; }
 .acc-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--green-darker); font-size: calc(13px * var(--fs)); font-weight: 700; }
+.acc-hint { flex-basis: 100%; color: var(--muted); font-size: calc(13px * var(--fs)); font-weight: 400; }
 .acc-tag { padding: 2px 8px; border-radius: 999px; background: var(--orange-bg); color: var(--orange-text); font-size: calc(12px * var(--fs)); font-weight: 700; }
 .acc-link { padding: 0; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; }
 .acc-link:hover { text-decoration: underline; }

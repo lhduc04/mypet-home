@@ -72,6 +72,21 @@
 .socials button { height: 48px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface); color: var(--navy); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; }
 .socials i { width: 22px; height: 22px; border-radius: 6px; color: var(--white); display: grid; place-items: center; font-size: calc(12px * var(--fs)); font-weight: 800; font-style: normal; }
 
+/* Hộp chọn tài khoản Google (giả lập, auth.js). Khung hộp dùng .ask-dlg ở style.css */
+.g-dlg { width: min(440px, calc(100% - 32px)); }
+.g-dlg__title { font-size: calc(20px * var(--fs)); }
+.g-accs { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.g-accs__legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
+.g-acc { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); cursor: pointer; }
+.g-acc input { width: 18px; height: 18px; margin: 0; accent-color: var(--green-dark); flex: none; }
+.g-acc:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
+.g-acc:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
+.g-acc__pic { width: 36px; height: 36px; border-radius: 50%; background: var(--tint); color: var(--navy); display: grid; place-items: center; font-weight: 800; flex: none; }
+.g-acc__text { display: flex; flex-direction: column; min-width: 0; }
+.g-acc__text strong { font-size: calc(15px * var(--fs)); color: var(--navy); }
+.g-acc__text span { font-size: calc(13px * var(--fs)); color: var(--muted); overflow-wrap: anywhere; }
+.g-dlg .hint a { font-weight: 700; }
+
 /* Thanh bước */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); }

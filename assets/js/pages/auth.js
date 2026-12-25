@@ -55,9 +55,111 @@ const PW_RULES = {
 };
 const pwStrong = (p) => Object.values(PW_RULES).every((rule) => rule(p));
 
-// Đăng nhập / đăng ký bằng mạng xã hội
-$$('[data-social]').forEach((b) => b.addEventListener('click', () =>
-  showToast(`Đăng nhập bằng ${b.dataset.social} cần đăng ký ứng dụng với ${b.dataset.social} và backend xử lý.`)));
+// Trang chuyển tới sau khi đăng nhập: có ?next=… (VD từ nút "Nộp đơn nhận nuôi") thì quay lại đúng trang đó, không thì Tài khoản.
+// next chỉ nhận dạng "ten-trang.html?…" của chính MyPet → không ai lợi dụng link để đưa người dùng sang web lạ.
+function nextUrl() {
+  const next = new URLSearchParams(location.search).get('next') || '';
+  return /^[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(next) ? next : 'account.html';
+}
+// Thông tin người nuôi dùng chung (mypet_owner, cùng key với Account trong layout.js; trang này không nạp layout.js)
+function readOwner() {
+  try { const o = JSON.parse(localStorage.getItem('mypet_owner')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+}
+
+/* Đăng nhập / đăng ký bằng mạng xã hội (trang Đăng nhập và Đăng ký người nuôi).
+   Zalo, Facebook: chưa làm. Google: hộp chọn tài khoản GIẢ LẬP; bản thật là cửa sổ đăng nhập của Google.
+   BACKEND: Google Identity Services trả ID token → POST /api/auth/google { idToken }
+     → { session, isNew, user: { name, email, emailVerified: true, phone: string | null } }
+     Email trùng tài khoản MyPet đã có thì backend gộp vào tài khoản đó, không tạo tài khoản mới.
+     Tài khoản mới: không hỏi SĐT ở đây; trang Tài khoản nhắc thêm số (xác minh bằng OTP ở đó). */
+// Tài khoản mẫu trong hộp chọn: DemoAccount ở data/demo-account.js (điền sẵn hồ sơ, lịch hẹn, đơn hàng)
+const GOOGLE_DEMO = { name: DemoAccount.NAME, email: DemoAccount.EMAIL };
+// Đăng nhập xong: ghi phiên + email Google (ownerGoogle: email đã được Google xác minh). Không ghi đè tên / email chủ nuôi đã có.
+function googleSignIn({ name, email }) {
+  try {
+    const owner = readOwner();
+    if (email === DemoAccount.EMAIL) DemoAccount.fill(owner);
+    owner.ownerGoogle = email;
+    if (!owner.ownerEmail) owner.ownerEmail = email;
+    if (!owner.ownerName) owner.ownerName = name;
+    localStorage.setItem('mypet_owner', JSON.stringify(owner));
+    localStorage.setItem('mypet_session', '1');
+  } catch (e) {
+    showToast('Chưa đăng nhập được: trình duyệt đang chặn lưu dữ liệu.');
+    return false;
+  }
+  location.href = nextUrl();
+  return true;
+}
+function googleDialog() {
+  let dlg = $('#g-dlg');
+  if (dlg) return dlg;
+  dlg = document.createElement('dialog');
+  dlg.id = 'g-dlg';
+  dlg.className = 'ask-dlg g-dlg';
+  dlg.setAttribute('aria-labelledby', 'g-title');
+  dlg.innerHTML = `
+    <form class="auth-form" id="g-form" novalidate>
+      <h2 class="g-dlg__title" id="g-title">Tiếp tục với Google</h2>
+      <p class="note">Bản demo: chưa nối với Google. Bản thật mở cửa sổ đăng nhập của Google để bạn chọn tài khoản.</p>
+      <fieldset class="g-accs">
+        <legend class="g-accs__legend">Chọn tài khoản</legend>
+        <label class="g-acc"><input type="radio" name="gacc" value="demo" checked>
+          <span class="g-acc__pic" aria-hidden="true">${GOOGLE_DEMO.name.split(' ').pop()[0]}</span>
+          <span class="g-acc__text"><strong>${GOOGLE_DEMO.name}</strong><span>${GOOGLE_DEMO.email}</span></span></label>
+        <label class="g-acc"><input type="radio" name="gacc" value="other">
+          <span class="g-acc__pic" aria-hidden="true">+</span>
+          <span class="g-acc__text"><strong>Dùng tài khoản khác</strong><span>Nhập email Google và họ tên</span></span></label>
+      </fieldset>
+      <div class="auth-form" id="g-other" hidden>
+        <label class="f" for="g-email">Email Google
+          <input id="g-email" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="VD: ten@gmail.com" aria-describedby="g-email-error">
+          <span class="f-error" id="g-email-error" role="alert"></span>
+        </label>
+        <label class="f" for="g-name">Họ và tên
+          <input id="g-name" autocomplete="name" maxlength="60" placeholder="VD: Nguyễn Văn An" aria-describedby="g-name-error">
+          <span class="f-error" id="g-name-error" role="alert"></span>
+        </label>
+      </div>
+      <p class="hint">MyPet chỉ nhận tên và email từ tài khoản Google. Tiếp tục nghĩa là bạn đồng ý với
+        <a href="policies.html#dieu-khoan">Điều khoản sử dụng</a> và <a href="policies.html#bao-mat">Chính sách bảo mật</a>.</p>
+      <div class="ask-dlg__acts">
+        <button type="button" class="btn btn--outline btn--sm" data-g-cancel>Hủy</button>
+        <button type="submit" class="btn btn--primary btn--sm">Tiếp tục</button>
+      </div>
+    </form>`;
+  document.body.append(dlg);
+  const form = $('#g-form', dlg);
+  const email = $('#g-email', dlg);
+  const name = $('#g-name', dlg);
+  const other = () => form.elements.gacc.value === 'other';
+  form.addEventListener('change', (e) => {
+    if (e.target.name !== 'gacc') return;
+    $('#g-other', dlg).hidden = !other();
+    if (other()) email.focus();
+  });
+  $('[data-g-cancel]', dlg).addEventListener('click', () => dlg.close());
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!other()) { googleSignIn(GOOGLE_DEMO); return; }
+    const v = email.value.trim().toLowerCase();
+    const n = name.value.trim().replace(/\s+/g, ' ');
+    // Báo lỗi ô dưới trước, ô trên sau → con trỏ dừng ở ô sai đầu tiên
+    const okName = setError(name, $('#g-name-error', dlg), n.length >= 2 ? '' : 'Vui lòng nhập họ và tên.');
+    const okEmail = setError(email, $('#g-email-error', dlg), !v ? 'Vui lòng nhập email.' : isEmail(v) ? '' : 'Email chưa đúng định dạng.');
+    if (okEmail && okName) googleSignIn({ name: n, email: v });
+  });
+  return dlg;
+}
+$$('[data-social]').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.social !== 'Google') {
+    showToast(`Đăng nhập bằng ${b.dataset.social} cần đăng ký ứng dụng với ${b.dataset.social} và backend xử lý.`);
+    return;
+  }
+  const dlg = googleDialog();
+  if (!dlg.showModal) { googleSignIn(GOOGLE_DEMO); return; }   // trình duyệt quá cũ không có <dialog>
+  if (!dlg.open) dlg.showModal();
+}));
 
 // Link chưa có trang
 $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => {
@@ -184,14 +286,11 @@ if (PAGE === 'login') {
       return;
     }
     // DEMO người nuôi: mật khẩu nào cũng được → ghi "đã đăng nhập" (key giống Account trong layout.js),
-    // hồ sơ chưa có SĐT / email thì điền số / email vừa nhập, rồi chuyển trang:
-    // có ?next=… (VD từ nút "Nộp đơn nhận nuôi") thì quay lại đúng trang đó, không thì sang trang Tài khoản.
-    // next chỉ nhận dạng "ten-trang.html?…" của chính MyPet → không ai lợi dụng link để đưa người dùng sang web lạ.
-    const next = new URLSearchParams(location.search).get('next') || '';
-    const goTo = /^[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(next) ? next : 'account.html';
+    // hồ sơ chưa có SĐT / email thì điền số / email vừa nhập, rồi chuyển trang (nextUrl ở mục 1).
+    const goTo = nextUrl();
     try {
       localStorage.setItem('mypet_session', '1');
-      const owner = JSON.parse(localStorage.getItem('mypet_owner')) || {};
+      const owner = readOwner();
       const key = state.email ? 'ownerEmail' : 'ownerPhone';
       if (!owner[key]) {
         owner[key] = state.email ? v : prettyPhone(v);

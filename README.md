@@ -20,7 +20,7 @@ GSAP, html5-qrcode and qrcode-generator load from a CDN. If one fails, the page 
 
 ## Demo shortcuts
 
-- `?dangnhap=1` on any URL logs you in, `?dangnhap=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password.
+- `?dangnhap=1` on any URL logs you in, `?dangnhap=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password, or with the Google button. Google sign-in is a mock: a dialog lets you pick a sample account or type an email and name. The sample account (`an.nguyen.demo@gmail.com`, `data/demo-account.js`) comes with a full profile, three vet appointments and three shop orders. It only fills fields and lists that are still empty. The real flow needs a Google client ID and a backend endpoint, see the `BACKEND` note in `auth.js`.
 - Sample PetID: `MP-6FB9E274928FF98F670CFF6AA342BBB8` (Milo). `petid-lookup.html` has a button that fills it in.
 - Sample microchips:
   - `985141004567891` registered on MyPet

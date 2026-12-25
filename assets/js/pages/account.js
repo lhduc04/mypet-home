@@ -111,10 +111,13 @@ if (!Account.loggedIn()) {
       view: (d) => [
         ['Số điện thoại', d.ownerPhone
           ? `${esc(d.ownerPhone)} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh</span> <button type="button" class="acc-link" data-phone-open>Đổi số</button>`
-          : `${EMPTY} <button type="button" class="acc-link" data-phone-open>Thêm số</button>`],
-        ['Email', d.ownerEmail
-          ? `${esc(d.ownerEmail)} <span class="acc-tag">Chưa xác minh</span> <button type="button" class="acc-link" data-verify-email>Gửi link xác minh</button>`
-          : EMPTY]
+          : `${EMPTY} <button type="button" class="acc-link" data-phone-open>Thêm số</button>
+             <span class="acc-hint">Nên thêm để người nhặt được bé gọi được cho bạn.</span>`],
+        // Email trùng email Google đã đăng nhập (ownerGoogle, auth.js) = Google đã xác minh. Sửa sang email khác → lại "Chưa xác minh".
+        ['Email', !d.ownerEmail ? EMPTY
+          : d.ownerGoogle && d.ownerEmail.trim().toLowerCase() === d.ownerGoogle
+            ? `${esc(d.ownerEmail)} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh · Google</span>`
+            : `${esc(d.ownerEmail)} <span class="acc-tag">Chưa xác minh</span> <button type="button" class="acc-link" data-verify-email>Gửi link xác minh</button>`]
       ],
       check: (v) => ({ ownerEmail: v.ownerEmail && !isEmail(v.ownerEmail) ? 'Email chưa đúng định dạng, VD: ten@gmail.com' : '' })
     },
