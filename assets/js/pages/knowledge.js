@@ -47,10 +47,16 @@ if ($('[data-kt="hub"]')) {
 
   /* 2b. Dành cho bé nhà bạn: CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP.
      Chưa đăng nhập thì cả mục giữ nguyên hidden (ẩn hẳn, không hiện gì).
-     Bản demo: đăng nhập ở login.html (hoặc thêm ?dangnhap=1 vào link) để xem, dùng hồ sơ mẫu KT_MY_PETS.
-     BACKEND: Account.loggedIn() kiểm tra phiên thật; KT_MY_PETS thay bằng thú cưng trong tài khoản. */
+     Bản demo: đăng nhập ở login.html (hoặc thêm ?dangnhap=1 vào link) để xem. Bé lấy từ ACCOUNT_PETS (data.js):
+     gồm bé tự tạo, bỏ bé đã xóa. BACKEND: Account.loggedIn() kiểm tra phiên thật; ACCOUNT_PETS ← GET /api/me/pets. */
   const loggedIn = Account.loggedIn();   // trạng thái đăng nhập dùng chung (layout.js)
   const forPet = $('#kt-forpet');
+  const KT_MY_PETS = ACCOUNT_PETS.map((p) => ({
+    id: p.id, name: p.name, bg: p.bg, species: p.species,
+    info: [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · '),
+    ...(p.species === 'khac' && KT_ANIMAL_GROUP[p.animal] ? { group: KT_ANIMAL_GROUP[p.animal] } : {}),
+    age: ktAgeOf(p.ageMonths)
+  }));
   let petId = KT_MY_PETS[0].id;
   // Bài hợp với bé: đúng loài (Vật nuôi khác thì đúng nhóm) và đúng độ tuổi (bài không ghi tuổi = hợp mọi tuổi)
   const fitsPet = (a, p) => a.species.includes(p.species)
