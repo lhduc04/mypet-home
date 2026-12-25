@@ -377,9 +377,14 @@ lookupForm.addEventListener('submit', async (event) => {
   }
 });
 
-// "Thử mã mẫu của Milo": điền mã PetID mẫu (ACCOUNT_PETS trong data.js) rồi tra cứu như thật, xong đưa con trỏ tới kết quả
-document.querySelector('#show-example').addEventListener('click', () => {
-  const sample = typeof ACCOUNT_PETS !== 'undefined' && ACCOUNT_PETS.find((p) => p.petId);
+// "Thử mã mẫu của Milo": điền mã PetID của bé đầu tiên (ACCOUNT_PETS trong data.js) rồi tra cứu như thật, xong đưa con trỏ tới kết quả.
+// Nhãn nút ghi tên bé đó (Milo đã xóa hồ sơ thì là bé khác); không còn bé nào có mã thì ẩn nút.
+const exampleBtn = document.querySelector('#show-example');
+const examplePet = () => typeof ACCOUNT_PETS !== 'undefined' && ACCOUNT_PETS.find((p) => p.petId);
+if (examplePet()) document.querySelector('#example-name').textContent = examplePet().name;
+else exampleBtn.hidden = true;
+exampleBtn.addEventListener('click', () => {
+  const sample = examplePet();
   if (!sample) return;
   lookupCode.value = sample.petId;
   scannedLookup = true;
@@ -391,6 +396,8 @@ const tries = document.querySelector('#chip-tries');
 if (typeof DEMO_CHIP_TRIES !== 'undefined') {
   tries.append(el('span', 'Thử số chip:'));
   DEMO_CHIP_TRIES.forEach(([num, label]) => {
+    const own = DEMO_CHIPS[num] && DEMO_CHIPS[num].pet;
+    if (own && !(typeof accountPet === 'function' && accountPet(own))) return;   // chip của bé đã xóa hồ sơ: bỏ nút
     const b = el('button', label, 'petid-lookup__example');
     b.type = 'button';
     b.dataset.chip = num;
