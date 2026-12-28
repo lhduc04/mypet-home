@@ -254,19 +254,18 @@ if ($('[data-vets="list"]')) {
 
   const dialog = $('#area-dialog');
   const areaForm = $('#area-form');
-  $('#location-label').textContent = state.province;
   $('#area-list').innerHTML = OPT.provinces.map((p) =>
     `<label class="pick"><input type="radio" name="province" value="${esc(p)}"><span>${esc(p)}</span></label>`).join('');
-  SiteSearch.onLocation = () => {
+  // Nút "Đổi tỉnh / thành" cạnh số kết quả → hộp chọn khu vực
+  $('#vres-area').addEventListener('click', () => {
     if (!dialog.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp chọn khu vực.'); return; }
     areaForm.elements.province.value = state.province;
     dialog.returnValue = '';
     dialog.showModal();
-  };
+  });
   dialog.addEventListener('close', () => {
     if (dialog.returnValue !== 'ok') return;
     state.province = areaForm.elements.province.value;
-    $('#location-label').textContent = state.province;
     fillDistricts();
     fillForm();
     if (loaded) render();

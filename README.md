@@ -74,6 +74,8 @@ Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPi
 
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
+The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js does to filter its list.
+
 ## Conventions
 
 - Use the color variables at the top of style.css instead of hex codes. `--surface` for cards, `--btn` for buttons, `--white` only for white text on a colored background, `--ok…` for green status labels.
