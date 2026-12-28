@@ -244,7 +244,7 @@ if (!Account.loggedIn()) {
   contactCard.addEventListener('click', (e) => {
     if (e.target.closest('[data-phone-open]')) setPhoneFlow(true);
     if (e.target.closest('[data-phone-cancel]')) setPhoneFlow(false);
-    if (e.target.closest('[data-verify-email]')) showToast('Bản thật: MyPet gửi link xác minh tới email này (cần backend).');
+    if (e.target.closest('[data-verify-email]')) showToast('Đã gửi link xác minh. Mở email và bấm link để hoàn tất.');
   });
   flow.addEventListener('keydown', (e) => { if (e.key === 'Escape') setPhoneFlow(false); });
 

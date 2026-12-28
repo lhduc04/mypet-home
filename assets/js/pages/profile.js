@@ -622,7 +622,7 @@ if ($('[data-profile="detail"]')) {
         </div>
         <div class="hb-item__side">
           ${x.status ? `<span class="tag ${x.status[1]}">${x.status[0]}</span>` : ''}
-          ${x.file ? `<a href="#" data-demo="Tệp đính kèm cần backend lưu trữ.">${x.file}</a>` : ''}
+          ${x.file ? `<a href="#" data-demo="Chưa mở được tệp đính kèm trên web.">${x.file}</a>` : ''}
           ${x.del ? `<button type="button" class="btn-link pp-del" ${x.del} aria-label="Xóa ${esc(x.title)} ngày ${x.date}">Xóa</button>` : ''}
         </div>
       </li>`;
@@ -778,7 +778,7 @@ if ($('[data-profile="detail"]')) {
     $$('[data-remind]').forEach((cb) => { cb.checked = !!remind[cb.dataset.remind]; });
     $$('#doc-grid .doc').forEach((d) => d.remove());
     $('#doc-grid').insertAdjacentHTML('afterbegin', sample().docs.map((d) => `
-      <a class="doc" href="#" data-demo="Xem giấy tờ cần backend lưu trữ."><span class="doc__thumb" style="background:${d.bg}">${d.type}</span>
+      <a class="doc" href="#" data-demo="Chưa mở được giấy tờ trên web."><span class="doc__thumb" style="background:${d.bg}">${d.type}</span>
       <span class="doc__body"><strong>${esc(d.name)}</strong><span>${esc(d.meta)}${d.at ? ` ${vnDate(d.at)}` : ''}</span></span></a>`).join('') +
       (uploads[pet.id] || []).map((f) => `
       <div class="doc"><span class="doc__thumb" style="background:#F2F6F9">${f.pdf ? 'PDF' : 'ẢNH'}</span>

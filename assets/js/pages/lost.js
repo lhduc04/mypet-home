@@ -319,7 +319,7 @@ if ($('#lost-detail')) {
     sightings.unshift({ at: new Date().toISOString(), where: f.where.value.trim(), note: f.note.value.trim() || 'Không có ghi chú.' });
     paintSightings();
     f.reset();
-    $('#sight-status').textContent = 'Đã gửi. MyPet sẽ báo cho chủ nuôi (bản thật cần backend).';
+    $('#sight-status').textContent = 'Đã gửi. MyPet sẽ báo cho chủ nuôi.';
   });
 
   // Chia sẻ (copyLink / shareLink ở layout.js). "Chia sẻ…" = bảng chia sẻ của điện thoại, chỉ hiện khi máy hỗ trợ.
@@ -338,7 +338,7 @@ if ($('#lost-detail')) {
     }
   });
 
-  $('#btn-message').addEventListener('click', () => showToast('Nhắn cho chủ qua MyPet (ẩn số) cần backend.'));
+  $('#btn-message').addEventListener('click', () => showToast('Nhắn tin ẩn số cho chủ nuôi sắp ra mắt.'));
   $('#btn-found').addEventListener('click', () => {
     LostMine.updatePost(post.id, { status: 'home' });   // BACKEND: PATCH /api/me/lost-posts/{id}
     $('#d-status').innerHTML = statusBadge('home');

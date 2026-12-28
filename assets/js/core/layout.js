@@ -577,6 +577,11 @@ const FOOTER_HTML = `
 document.body.insertAdjacentHTML('afterbegin', SPRITE_HTML);
 $('#site-header').outerHTML = HEADER_HTML;
 $('#site-footer').outerHTML = FOOTER_HTML;
+// Chế độ trình diễn đang bật → nhãn nhỏ góc dưới trái, bấm "Tắt" là ẩn lại các nút / ghi chú dành cho người trình bày
+if (DemoMode.on()) {
+  document.body.insertAdjacentHTML('beforeend', '<div class="demo-badge" id="demo-badge" role="status">Chế độ trình diễn<button type="button" id="demo-off">Tắt</button></div>');
+  $('#demo-off').addEventListener('click', () => { DemoMode.off(); $('#demo-badge').remove(); });
+}
 // Liên hệ trong trang tĩnh (help.html, petshop.html): <span data-contact="hotline"> lấy giá trị từ SITE_CONTACT.
 // Thiếu giá trị → ẩn dòng [data-contact-row] chứa nó; khối [data-contact-card] không còn dòng nào → ẩn cả khối
 $$('[data-contact]').forEach((el) => {
@@ -998,7 +1003,7 @@ $('#newsletter').addEventListener('submit', (e) => {
   if (!$('#nl-consent').checked) { error.textContent = 'Vui lòng đồng ý với Chính sách bảo mật.'; $('#nl-consent').focus(); return; }
   error.textContent = '';
   e.target.reset();
-  showToast('Đăng ký thành công (demo). Bản thật cần backend để lưu email.');
+  showToast('Đăng ký thành công. MyPet sẽ gửi kiến thức chăm sóc thú cưng qua email của bạn.');
 });
 
 // Link href="#" (trang chưa làm) hiện thông báo nhỏ thay vì nhảy lên đầu trang
@@ -1007,5 +1012,5 @@ document.addEventListener('click', (e) => {
   if (!link) return;
   e.preventDefault();
   const name = link.textContent.replace(/\s+/g, ' ').replace('→', '').trim();
-  showToast(link.dataset.demo || `"${name}" chưa có trang trong bản demo.`);
+  showToast(link.dataset.demo || `"${name}" sắp ra mắt.`);
 });

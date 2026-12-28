@@ -266,7 +266,7 @@ if ($('#shop-list')) {
     paintPager(list.length ? pages : 0);
     if (list.length) renderGrid($('#list-grid'), list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE));
     else if (!source.length) {
-      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Chưa có sản phẩm mẫu cho ${esc(pet.label.toLowerCase())}</strong><p class="muted">Bản demo mới có sản phẩm mẫu cho Chó. Bản thật lấy sản phẩm từ hệ thống.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
+      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
       $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
     } else {

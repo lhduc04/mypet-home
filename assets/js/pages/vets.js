@@ -14,7 +14,7 @@ const QS = new URLSearchParams(location.search);
 function askLocation(onDone) {
   if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ lấy vị trí. Hãy chọn khu vực.'); onDone(false); return; }
   navigator.geolocation.getCurrentPosition(
-    () => { onDone(true); showToast('Đã lấy vị trí. Tính khoảng cách cần tọa độ thật của từng cơ sở (backend).'); },
+    () => { onDone(true); showToast('Đã lấy vị trí của bạn.'); },
     () => { onDone(false); showToast('Không lấy được vị trí. Bạn vẫn có thể chọn khu vực.'); },
     { timeout: 10000, maximumAge: 600000 }
   );

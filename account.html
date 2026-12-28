@@ -26,7 +26,7 @@
     <h1 class="acc-title">Bạn chưa đăng nhập</h1>
     <p>Đăng nhập để xem và sửa thông tin tài khoản.</p>
     <a class="btn btn--primary btn--sm" href="login.html">Đăng nhập</a>
-    <p class="muted">Bản demo: ở trang Đăng nhập nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, bấm nút Google, hoặc thêm <code>?dangnhap=1</code> vào cuối link.</p>
+    <p class="muted demo-only">Bản demo: ở trang Đăng nhập nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, bấm nút Google, hoặc thêm <code>?dangnhap=1</code> vào cuối link.</p>
   </section>
 
   <!-- Tài khoản: menu trái + nội dung phải. Màn hình ≤ 900px: menu thành hàng tab vuốt ngang ở trên.
@@ -123,7 +123,7 @@
             <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Gửi mã OTP</button><button type="button" class="btn btn--outline btn--sm" data-phone-cancel>Hủy</button></div>
           </form>
           <form id="phone-step2" novalidate hidden>
-            <p>Đã gửi mã 6 số tới <strong id="otp-to"></strong>. <span class="muted">(Bản demo: nhập 6 số bất kỳ.)</span></p>
+            <p>Đã gửi mã 6 số tới <strong id="otp-to"></strong>. <span class="muted demo-only">(Bản demo: nhập 6 số bất kỳ.)</span></p>
             <div class="fld">
               <label class="field" for="f-otp">Mã OTP</label>
               <input class="inp inp--otp" id="f-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 số" aria-describedby="e-otp">
@@ -276,7 +276,7 @@
         </div>
       </section>
 
-      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Chủ nuôi (bạn) luôn có toàn quyền. Chuyển chủ / tặng, Báo mất và xóa hồ sơ bé chỉ chủ nuôi làm được. Bản demo: lời mời không gửi email thật; bấm "Demo: đã nhận lời" để xem trạng thái sau.</span></p>
+      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Chủ nuôi (bạn) luôn có toàn quyền. Chuyển chủ / tặng, Báo mất và xóa hồ sơ bé chỉ chủ nuôi làm được.<span class="demo-only"> Bản demo: lời mời không gửi email thật; bấm "Demo: đã nhận lời" để xem trạng thái sau.</span></span></p>
     </div>
 
     <!-- Mục "Đơn nhận nuôi" (account.html?muc=don-nhan-nuoi): đơn đã nộp ở adopt-apply.html. JS: account.js mục 7 -->
@@ -286,7 +286,7 @@
         <p class="muted">Theo dõi các đơn bạn đã nộp. Khi bên cho nuôi đổi trạng thái, đơn ở đây cập nhật theo.</p>
       </div>
       <div class="apps" id="adopt-apps"></div>
-      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía bên cho nuôi nên đơn sẽ đứng ở "Chờ xem xét". Bấm "Demo: sang bước tiếp" để xem các trạng thái sau.</span></p>
+      <p class="hint demo-only"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía bên cho nuôi nên đơn sẽ đứng ở "Chờ xem xét". Bấm "Demo: sang bước tiếp" để xem các trạng thái sau.</span></p>
     </div>
 
     <!-- Mục "Lịch hẹn thú y" (account.html?muc=lich-hen): yêu cầu đặt lịch gửi ở vet-booking.html (Appointments trong
@@ -300,7 +300,7 @@
         <a class="btn btn--primary btn--sm" href="vets.html">+ Đặt lịch mới</a>
       </div>
       <div class="apps" id="appts"></div>
-      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cơ sở thú y nên lịch đứng ở "Chờ xác nhận". Bấm "Demo: cơ sở xác nhận" để xem trạng thái sau.</span></p>
+      <p class="hint demo-only"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cơ sở thú y nên lịch đứng ở "Chờ xác nhận". Bấm "Demo: cơ sở xác nhận" để xem trạng thái sau.</span></p>
     </div>
 
     <!-- Mục "Đơn hàng Petshop" (account.html?muc=don-hang): đơn đặt ở checkout.html, lưu bằng Orders (order-data.js).
@@ -314,7 +314,7 @@
         <a class="btn btn--outline btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
       </div>
       <div class="apps" id="orders"></div>
-      <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cửa hàng và cổng thanh toán thật. Bấm "Demo: sang bước tiếp" hoặc "Demo: đã thanh toán" để xem các trạng thái sau.</span></p>
+      <p class="hint demo-only"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: chưa có phía cửa hàng và cổng thanh toán thật. Bấm "Demo: sang bước tiếp" hoặc "Demo: đã thanh toán" để xem các trạng thái sau.</span></p>
     </div>
 
     <!-- Mục "Tin thất lạc của tôi" (account.html?muc=tin-that-lac): cùng dữ liệu với tab "Tin của tôi" ở lost.html

@@ -293,7 +293,7 @@ if ($('[data-kt="article"]')) {
       const btn = e.target.closest('[data-vote]');
       if (!btn) return;
       $$('[data-vote]', box).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-      $('#kt-thanks').textContent = 'Cảm ơn bạn đã góp ý! (Bản demo chưa lưu góp ý, bản thật cần backend.)';
+      $('#kt-thanks').textContent = 'Cảm ơn bạn đã góp ý!';
     });
   }
 }

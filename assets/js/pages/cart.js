@@ -221,12 +221,14 @@ if ($('#co-form')) {
     $('#done-pay').textContent = {
       cod: 'Thanh toán khi nhận hàng. MyPet sẽ gọi xác nhận đơn trước khi giao.',
       bank: 'Chuyển khoản theo thông tin dưới đây. Đơn được xác nhận sau khi MyPet nhận được tiền.',
-      wallet: 'Bản demo chưa nối ví điện tử. Bản thật chuyển sang trang thanh toán của ví ngay sau khi đặt.'
+      wallet: 'Thanh toán qua ví điện tử. Đơn được xác nhận sau khi ví báo đã nhận tiền.'
     }[pay];
     if (pay === 'bank') {
+      // Chưa có tài khoản nhận tiền thật (null) → không hiện dòng đó; KHÔNG điền số tài khoản mẫu (site công khai)
       const b = PayMock.bankInfo(order);
       $('#done-bank').innerHTML = [['Ngân hàng', b.bank], ['Số tài khoản', b.account], ['Chủ tài khoản', b.holder], ['Số tiền', money(order.total)], ['Nội dung', b.memo]]
-        .map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
+        .filter(([, val]) => val).map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
+      if (!b.account) $('#done-pay').textContent = 'Chuyển khoản sau khi MyPet gọi xác nhận đơn. Thông tin tài khoản nhận tiền gửi kèm tin xác nhận; ghi nội dung chuyển khoản như bên dưới.';
       $('#done-bank').hidden = false;
     }
     $('#co-done').hidden = false;
