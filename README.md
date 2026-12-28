@@ -60,17 +60,19 @@ assets/
     style.css       shared: color variables, buttons, header, footer, dark mode
     <area>.css      one per area (profile, lost, adopt, vets, petshop, ...)
   js/
-    core/           prefs.js, layout.js, clinic.js
+    core/           util.js, prefs.js, layout.js, clinic.js
     data/           fake data + mock API adapters
     pages/          one script per area
   images/           banners/, pets/
 ```
 
-Scripts load at the bottom of each page in this order: `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `auth.js`.
+Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `util.js` and `auth.js`.
 
 `<body data-page="…">` tells layout.js which nav item to highlight: `home`, `profile`, `petid`, `lost`, `congdong`, `thuy`, `petshop`, `kienthuc` or `account`.
 
 Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Run any text through `esc()` before putting it into HTML.
+
+util.js has the plain helpers every page can use, auth pages included: `foldText` (strip Vietnamese accents for search), `isPhone`, `phoneDigits`, `prettyPhone`, `PHONE_MSG`, `isEmail`, `isoDay` / `isoDayIn` (dates on the device clock, never `toISOString()`), `money`, and `readJSON` / `readList` / `readObj` / `writeJSON` for localStorage. A store still checks each item it reads. Add a helper there instead of copying it into a page script.
 
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
