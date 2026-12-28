@@ -94,6 +94,10 @@ const filters = {
   inpatient: false,
   rating4: false
 };
+// Chưa cơ sở nào có tọa độ → ẩn chip "Gần bạn" và lọc khoảng cách (chọn sẽ ra danh sách rỗng)
+if (!CLINICS.some((c) => c.distanceKm !== null)) {
+  [$('.chip[data-chip="near"]'), $('#f-distance'), $('label[for="f-distance"]')].forEach((el) => { if (el) el.hidden = true; });
+}
 
 const panel = $('#filter-panel');
 const filterBtn = $('#btn-filter');

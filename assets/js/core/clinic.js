@@ -31,10 +31,10 @@ function isOpenNow(c, now = new Date()) {
   return mins >= from && mins < to;
 }
 
-// Nhãn trạng thái: chấm màu + chữ (không chỉ dựa vào màu)
+// Nhãn trạng thái: chấm màu + chữ (không chỉ dựa vào màu). Chưa có giờ mở cửa → '' (nơi gọi bỏ qua)
 function openStatus(c) {
   const open = isOpenNow(c);
-  if (open === null) return '<span class="tag tag--todo">[Giờ mở cửa]</span>';
+  if (open === null) return '';
   return open ? '<span class="open-st open-st--on">Đang mở cửa</span>' : '<span class="open-st open-st--off">Đã đóng cửa</span>';
 }
 
@@ -49,7 +49,7 @@ function openBadge(c) {
 
 /* ---------- 3. THẺ CƠ SỞ ---------- */
 function clinicCard(c) {
-  const meta = [openBadge(c), c.distanceKm === null ? '[Khoảng cách]' : `${c.distanceKm} km`];
+  const meta = [openBadge(c), c.distanceKm === null ? '' : `${c.distanceKm} km`].filter(Boolean);
   // Điểm đánh giá chỉ hiện khi có đánh giá thật
   if (c.rating !== null) meta.push(`★ ${c.rating.toFixed(1)}${c.reviewCount ? ` (${c.reviewCount})` : ''}`);
   const tags = c.services.slice(0, 3).map((s) => `<span class="tag">${esc(s)}</span>`);

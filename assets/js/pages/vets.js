@@ -26,6 +26,7 @@ if ($('[data-vets="list"]')) {
   const FLAGS = ['open', 'emergency', 'stay', 'rating4'];          // các ô tích bật / tắt
   const LISTS = { types: 'type', services: 'service', species: 'species' };   // nhóm nhiều lựa chọn → tên trên link
   const HAS_RATINGS = CLINICS.some((c) => c.rating !== null);       // chưa có đánh giá thật → ẩn lọc theo đánh giá
+  const HAS_KM = CLINICS.some((c) => c.distanceKm !== null);        // chưa có tọa độ cơ sở → ẩn lọc khoảng cách (chọn sẽ ra rỗng)
   const idsFromUrl = (key, list) => (QS.get(key) || '').split(',').filter((id) => list.some((o) => o.id === id));
 
   // Trạng thái bộ lọc. Đọc từ link để menu / banner mở sẵn đúng mục, VD vets.html?emergency=1
@@ -33,7 +34,7 @@ if ($('[data-vets="list"]')) {
     q: QS.get('q') || '',
     province: OPT.provinces.includes(QS.get('province')) ? QS.get('province') : OPT.provinces[0],
     district: QS.get('district') || '',
-    km: OPT.distances.includes(Number(QS.get('km'))) ? QS.get('km') : '',
+    km: HAS_KM && OPT.distances.includes(Number(QS.get('km'))) ? QS.get('km') : '',
     types: idsFromUrl('type', OPT.types),
     services: idsFromUrl('service', OPT.services),
     species: idsFromUrl('species', OPT.species),
@@ -119,7 +120,7 @@ if ($('[data-vets="list"]')) {
       <span class="card__type">${esc(typeLabel(c))}</span>
       <strong class="vsum__name">${esc(c.name)}</strong>
       <span class="muted">${esc(c.address)}</span>
-      <span class="card__meta">${openBadge(c)}${c.emergency247 === true ? ' · <span class="tag tag--sos">Cấp cứu 24/7</span>' : ''}</span>
+      <span class="card__meta">${[openBadge(c), c.emergency247 === true ? '<span class="tag tag--sos">Cấp cứu 24/7</span>' : ''].filter(Boolean).join(' · ')}</span>
     </div>
     <div class="vsum__actions">
       <a class="btn btn--primary btn--sm" href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
@@ -176,6 +177,7 @@ if ($('[data-vets="list"]')) {
   $('#vf-km').innerHTML = [['', 'Mọi khoảng cách']].concat(OPT.distances.map((d) => [String(d), `${d} km`]))
     .map(([value, label]) => `<label class="pick"><input type="radio" name="km" value="${value}"><span>${label}</span></label>`).join('');
   $('#vf-rating').hidden = !HAS_RATINGS;
+  $('#vf-km').closest('fieldset').hidden = !HAS_KM;
 
   // Khu vực: lấy từ dữ liệu cơ sở của tỉnh / thành đang chọn
   function fillDistricts() {
@@ -345,14 +347,15 @@ if ($('[data-vets="detail"]')) {
     // Nhãn: loại hình, xác minh, cấp cứu 24/7, dữ liệu mẫu
     const badges = [`<span class="tag">${esc(typeLabel(c))}</span>`];
     if (c.verified === true) badges.push(`<span class="tag tag--ok">✓ Đã xác minh</span>`);
-    else if (c.verified === null) badges.push('<span class="tag tag--todo">[Nhãn xác minh]</span>');
+
     if (c.emergency247 === true) badges.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
     if (c.sample) badges.push('<span class="tag tag--sample">Dữ liệu mẫu</span>');
     $('#vd-badges').innerHTML = badges.join('');
 
     const today = hoursOn(c);
-    $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>Hôm nay (${WEEKDAYS[weekdayIndex()]}): `
-      + (today ? `${esc(formatHours(today))} · ${openStatus(c)}` : '<span class="tag tag--todo">[Giờ mở cửa hôm nay]</span>') + '</span>';
+    // Chưa có giờ mở cửa → ẩn dòng "Hôm nay"
+    $('#vd-today').hidden = !today;
+    if (today) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>Hôm nay (${WEEKDAYS[weekdayIndex()]}): ${esc(formatHours(today))} · ${openStatus(c)}</span>`;
 
     // Quay lại danh sách: đến từ vets.html thì quay về đúng bộ lọc đang chọn
     let back = 'vets.html';
@@ -365,34 +368,41 @@ if ($('[data-vets="detail"]')) {
       <a class="btn btn--outline" href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
       <a class="btn btn--outline" href="${esc(back)}">← Quay lại danh sách</a>`;
 
-    // Giới thiệu, bác sĩ, thiết bị
-    $('#vd-intro').textContent = orTodo(c.intro, '[Giới thiệu cơ sở do đối tác cung cấp: năm thành lập, thế mạnh, cam kết.]');
-    const listHtml = (arr, todo) => (arr && arr.length ? arr.map((x) => `<li>${esc(x)}</li>`).join('') : `<li class="muted">${todo}</li>`);
-    $('#vd-doctors').innerHTML = listHtml(c.doctors, '[Đang cập nhật đội ngũ bác sĩ]');
-    $('#vd-equipment').innerHTML = listHtml(c.equipment, '[Đang cập nhật trang thiết bị]');
+    // Giới thiệu, bác sĩ, thiết bị: phần nào cơ sở chưa cung cấp thì ẩn; thiếu cả ba → ẩn cả mục
+    const has = (arr) => !!(arr && arr.length);
+    $('#vd-intro').textContent = c.intro || '';
+    $('#vd-intro').hidden = !c.intro;
+    $('#vd-doctors').innerHTML = has(c.doctors) ? c.doctors.map((x) => `<li>${esc(x)}</li>`).join('') : '';
+    $('#vd-equipment').innerHTML = has(c.equipment) ? c.equipment.map((x) => `<li>${esc(x)}</li>`).join('') : '';
+    $('#vd-doctors').parentElement.hidden = !has(c.doctors);
+    $('#vd-equipment').parentElement.hidden = !has(c.equipment);
+    $('#vd-doctors').closest('.detail-sec').hidden = !c.intro && !has(c.doctors) && !has(c.equipment);
 
     // Bảng dịch vụ theo nhóm (chưa có thì hiện danh sách dịch vụ đã biết)
-    const groups = c.serviceGroups || [{ group: 'Dịch vụ', items: c.services.length ? c.services : ['[Dịch vụ]'] }];
+    const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);
     $('#vd-services').innerHTML = groups.map((g) => `
       <tr><th scope="row">${esc(g.group)}</th><td><ul class="vsvc">${g.items.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></td></tr>`).join('');
-    $('#vd-services-note').hidden = !!c.serviceGroups;
+    $('#vd-services').closest('.detail-sec').hidden = !groups.length;
 
-    // Lịch hoạt động Thứ Hai → Chủ Nhật, tô đậm hôm nay
+    // Lịch hoạt động Thứ Hai → Chủ Nhật, tô đậm hôm nay. Chưa có lịch / ghi chú cấp cứu → ẩn phần đó (cả hai → ẩn cả mục)
     const todayIdx = weekdayIndex();
-    $('#vd-hours').innerHTML = WEEKDAYS.map((day, i) => `
+    $('#vd-hours').innerHTML = c.hours ? WEEKDAYS.map((day, i) => `
       <tr class="${i === todayIdx ? 'is-today' : ''}"${i === todayIdx ? ' aria-current="date"' : ''}>
         <th scope="row">${day}${i === todayIdx ? ' (hôm nay)' : ''}</th>
-        <td>${c.hours ? esc(formatHours(c.hours[i])) : '<span class="tag tag--todo">[Giờ mở cửa]</span>'}</td>
-      </tr>`).join('');
-    $('#vd-emergency').textContent = orTodo(c.emergencyNote, '[Quy định cấp cứu ngoài giờ do cơ sở cung cấp]');
+        <td>${esc(formatHours(c.hours[i]))}</td>
+      </tr>`).join('') : '';
+    $('#vd-hours').closest('table').hidden = !c.hours;
+    $('#vd-emergency').textContent = c.emergencyNote || '';
+    $('#vd-emergency').closest('.hint').hidden = !c.emergencyNote;
+    $('#vd-hours').closest('.detail-sec').hidden = !c.hours && !c.emergencyNote;
 
     // Bản đồ & liên hệ
     $('#vd-map-link').href = directionsUrl(c);
-    $('#vd-contact').innerHTML = `
-      <dt>Địa chỉ</dt><dd>${esc(c.address)}</dd>
-      <dt>Điện thoại</dt><dd>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(formatPhone(c.phone))}</a>` : '[Số điện thoại]'}</dd>
-      <dt>Website</dt><dd>${c.website ? `<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a>` : '[Website]'}</dd>
-      <dt>Mạng xã hội</dt><dd>${c.social ? esc(c.social) : '[Facebook / Zalo]'}</dd>`;
+    // Chỉ hiện dòng liên hệ cơ sở đã cung cấp
+    $('#vd-contact').innerHTML = `<dt>Địa chỉ</dt><dd>${esc(c.address)}</dd>`
+      + (c.phone ? `<dt>Điện thoại</dt><dd><a href="tel:${esc(c.phone)}">${esc(formatPhone(c.phone))}</a></dd>` : '')
+      + (c.website ? `<dt>Website</dt><dd><a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a></dd>` : '')
+      + (c.social ? `<dt>Mạng xã hội</dt><dd>${esc(c.social)}</dd>` : '');
 
     // Đánh giá: chỉ hiện khi có đánh giá thật (bản demo chưa có)
     if (c.rating !== null) {
