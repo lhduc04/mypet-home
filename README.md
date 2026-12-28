@@ -133,3 +133,34 @@ Pet photos are from [Unsplash](https://unsplash.com) ([license](https://unsplash
 | `hamster.jpg` | Ricky Kharawala | https://unsplash.com/photos/adK3Vu70DEQ |
 | `bo-u.jpg` | Jack Catalano | https://unsplash.com/photos/6aY_0S-epZQ |
 | `vet.jpg` | Zdeněk Macháček | https://unsplash.com/photos/OlKkCmToXEs |
+| `meo-xam.jpg` | Pedro Candeias | https://unsplash.com/photos/T1ZaPD0KhFQ |
+
+Shop photos in `assets/images/shop/` are from Unsplash too, cropped to 480×480. They illustrate the product type only; brands and packaging are not the real products. Clinics use an icon cover instead of a photo, because the 34 clinics are real places.
+
+| File | Photographer | Source |
+|---|---|---|
+| `sp-1.jpg` | Ayla Verschueren | https://unsplash.com/photos/Qvbr5Uxgz_Q |
+| `sp-2.jpg` | Konstantinos Feggoulis | https://unsplash.com/photos/q9HWfccm4-0 |
+| `sp-3.jpg` | Pedro Candeias | https://unsplash.com/photos/T1ZaPD0KhFQ |
+| `sp-4.jpg` | Jamie Street | https://unsplash.com/photos/n4TfO-ITgPc |
+| `sp-5.jpg` | Nick Brice | https://unsplash.com/photos/FYeCViWZTIM |
+| `sp-6.jpg` | Erin Vey | https://unsplash.com/photos/hHx2b2mMCvI |
+| `sp-7.jpg` | Jamie Street | https://unsplash.com/photos/s9Tf1eBDFqw |
+| `sp-8.jpg` | Illia Bondar | https://unsplash.com/photos/6qO_W2gAJic |
+| `sp-9.jpg` | Georgii Eletskikh | https://unsplash.com/photos/bXAEq7JKHmU |
+| `sp-10.jpg` | Drew | https://unsplash.com/photos/UfG9hXOe78M |
+| `sp-11.jpg` | Zak Neilson | https://unsplash.com/photos/nNB8h2xG3Z0 |
+| `sp-12.jpg` | Koa'link | https://unsplash.com/photos/b6QV83tHnNY |
+| `sp-22.jpg` | Michael Starkie | https://unsplash.com/photos/fINu8MJ9ea0 |
+| `sp-23.jpg` | Ayla Verschueren | https://unsplash.com/photos/4amQU28yNyg |
+| `sp-24.jpg` | Zhen Yao | https://unsplash.com/photos/tpMajNi5HV4 |
+| `sp-25.jpg` | Noémi Macavei-Katócz | https://unsplash.com/photos/c7bUIRBqapA |
+| `sp-26.jpg` | FLOUFFY | https://unsplash.com/photos/-dMO9Dm-gkU |
+| `sp-27.jpg` | Dogfluence.com | https://unsplash.com/photos/ENqs0WEM3nY |
+| `sp-28.jpg` | Marine Vec | https://unsplash.com/photos/oNRyw2qv0zg |
+| `sp-29.jpg` | Gayatri Malhotra | https://unsplash.com/photos/4EqIO_yxqoU |
+| `sp-30.jpg` | Haberdoedas | https://unsplash.com/photos/H94e6ZK99tI |
+| `sp-31.jpg` | Jordan Bigelow | https://unsplash.com/photos/tQGbNuppEwA |
+| `sp-32.jpg` | Zhen Yao | https://unsplash.com/photos/dNJ-WUuLeMc |
+| `bo-sat.jpg` | Y S | https://unsplash.com/photos/GWyTDU_Lajc |
+| `ca-canh.jpg` | Akash Banerjee | https://unsplash.com/photos/yeTvRuf9fwg |
