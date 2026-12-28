@@ -78,6 +78,7 @@
 .clock b { display: inline-block; min-width: 30px; padding: 3px 0; margin: 0 2px; text-align: center; border-radius: 6px; background: var(--navy-bg); color: var(--white); }
 .row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
 .flash-item { display: flex; flex-direction: column; gap: 8px; }
+.flash-item > .product-card { flex: 1 0 auto; }   /* thẻ kéo giãn hết ô → thanh "đã bán" các thẻ thẳng hàng (basis auto: hàng cuộn không cắt mất chữ "Đã bán") */
 .sold-bar { position: relative; padding-top: 10px; }
 .sold-bar span { position: absolute; top: 0; left: 0; height: 6px; border-radius: 999px; background: var(--orange-solid); }
 .sold-bar::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 999px; background: var(--orange-line); }
@@ -109,8 +110,10 @@
 .product-card__body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .product-card__name { font-size: calc(14px * var(--fs)); line-height: 1.4; min-height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .product-card__tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; }
-.product-card__price { font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--orange-text); margin-top: auto; }
-.product-card__price s { font-size: calc(12px * var(--fs)); font-weight: 400; color: var(--muted); margin-left: 4px; }
+.product-card__price { display: flex; flex-direction: column; font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--orange-text); margin-top: auto; }
+.product-card__price s { font-size: calc(12px * var(--fs)); font-weight: 400; color: var(--muted); }   /* giá cũ: luôn 1 dòng riêng dưới giá */
+.product-card__nowas { visibility: hidden; }                                                            /* không giảm giá: dòng trống giữ chỗ */
+.product-card__sample { position: absolute; top: 8px; right: 8px; }                                     /* nhãn "Giá mẫu" ở góc ảnh */
 .product-card__meta { font-size: calc(12px * var(--fs)); color: var(--muted); }
 .ptag { font-size: calc(11px * var(--fs)); font-weight: 700; padding: 2px 6px; border-radius: 4px; }
 .ptag--line { border: 1px solid var(--green); color: var(--green-darker); }
@@ -129,11 +132,13 @@
 .is-rows .product-card__tags { grid-area: tags; min-height: 0; }
 .is-rows .product-card__tags:empty { display: none; }
 .is-rows .product-card__meta { grid-area: meta; }
-.is-rows .product-card__price { grid-area: price; align-self: center; margin-top: 0; text-align: right; font-size: calc(18px * var(--fs)); }
+.is-rows .product-card__price { grid-area: price; align-self: center; align-items: flex-end; margin-top: 0; text-align: right; font-size: calc(18px * var(--fs)); }
+.is-rows .product-card__nowas { display: none; }   /* hàng dọc: không cần dòng trống giữ chỗ */
+.is-rows .product-card__sample { top: auto; right: auto; bottom: 6px; left: 6px; }   /* ảnh nhỏ: nhãn xuống góc dưới, không đè nhãn % giảm */
 @media (max-width: 600px) {
   .is-rows .product-card__img { flex-basis: 88px; min-height: 88px; }
   .is-rows .product-card__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "tags" "price" "meta"; gap: 4px; padding: 10px 12px; }
-  .is-rows .product-card__price { text-align: left; font-size: calc(16px * var(--fs)); }
+  .is-rows .product-card__price { align-items: flex-start; text-align: left; font-size: calc(16px * var(--fs)); }
 }
 
 /* Trang danh sách */
@@ -268,6 +273,7 @@ fieldset.co-sec { border: 1px solid var(--line); }
 }
 @media (max-width: 1024px) {
   .shop-top, .product-layout, .cart-layout { grid-template-columns: 1fr; }
+  .shop-banner { padding-bottom: 56px; }   /* banner thấp hơn: chừa chỗ cho gạch đổi slide (đáy 16px + cao 24px), không đè nút */
   .cart-sum { position: static; }
   .shop-mini { grid-template-columns: 1fr 1fr; }
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -279,11 +285,11 @@ fieldset.co-sec { border: 1px solid var(--line); }
 @media (max-width: 760px) {
   .list-layout { grid-template-columns: 1fr; }
   .shop-filter { position: static; max-height: none; overflow: visible; }
-  .shop-banner { padding: 24px; min-height: 260px; }
+  .shop-banner { padding: 24px 24px 52px; min-height: 260px; }   /* đáy 52px: chỗ riêng cho gạch đổi slide */
   .shop-banner h1 { font-size: calc(26px * var(--fs)); }
   .shop-banner__img { display: none; }
   /* Slide Flash sale: 3 sản phẩm xuống dưới chữ, chừa chỗ cho gạch đổi slide */
-  .shop-banner.is-flash { flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 48px; }
+  .shop-banner.is-flash { flex-direction: column; align-items: stretch; gap: 16px; }
   .shop-banner.is-flash .shop-banner__content { max-width: none; }
   .shop-banner__deals { position: static; transform: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shop-mini { grid-template-columns: 1fr; }

@@ -478,7 +478,7 @@ const HEADER_HTML = `
 
     <div class="header-actions">
       <div class="dropdown dropdown--help">
-        <button type="button" class="header-link" id="btn-help" aria-expanded="false" aria-controls="help-menu">
+        <button type="button" class="header-link" id="btn-help" aria-expanded="false" aria-controls="help-menu" aria-label="Hỗ trợ 24/7">
           <svg class="icon icon--brand" aria-hidden="true"><use href="#i-chat"/></svg>
           <span>Hỗ trợ 24/7</span>
           <svg class="icon icon--xs" aria-hidden="true"><use href="#i-chev"/></svg>

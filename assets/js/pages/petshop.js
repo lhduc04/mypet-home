@@ -14,7 +14,8 @@ const FIT_PET = Account.loggedIn() ? accountPet('milo') : null;
 const fitsPet = (p) => !!FIT_PET && !!p.fit;
 const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 
-// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ.
+// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ, đặt ở góc ảnh để hàng nhãn không dài thêm.
+// Giá cũ luôn chiếm 1 dòng (trống nếu không giảm) → giá các thẻ cùng hàng thẳng nhau.
 // sold: false → bỏ "Đã bán" ở dòng cuối (Flash sale đã có thanh "đã bán" ngay dưới thẻ)
 function productCard(p, { sold = true } = {}) {
   const pct = salePct(p);
@@ -23,15 +24,15 @@ function productCard(p, { sold = true } = {}) {
       <span class="product-card__img ph" style="background:${p.bg}">
         Ảnh sản phẩm
         ${pct ? `<span class="product-card__sale">-${pct}%</span>` : ''}
+        <span class="ptag ptag--sample product-card__sample">Giá mẫu</span>
       </span>
       <span class="product-card__body">
         <span class="product-card__name">${esc(p.name)}</span>
         <span class="product-card__tags">
           ${p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : ''}
           ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
-          <span class="ptag ptag--sample">Giá mẫu</span>
         </span>
-        <span class="product-card__price">${shopMoney(p.price)} ${pct ? `<s>${shopMoney(p.was)}</s>` : ''}</span>
+        <span class="product-card__price">${shopMoney(p.price)}${pct ? `<s>${shopMoney(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
         <span class="product-card__meta">★ [Điểm]${sold ? ' · Đã bán [N]' : ''}</span>
       </span>
     </a>`;
@@ -84,6 +85,26 @@ if ($('#shop-home')) {
     const d = e.target.closest('.shop-banner__dot');
     if (d) { banner = Number(d.dataset.i); paintBanner(); }
   });
+  // Màn hình ≤1024px: banner cao theo nội dung, slide Flash sale (thêm 3 sản phẩm) cao hơn các slide khác → đổi slide
+  // làm cả trang nhảy. Đo từng slide, lấy slide cao nhất làm min-height. Máy tính: banner đã cao cố định (màn hình đầu).
+  // Đo lại khi đổi cỡ khung / cỡ chữ (ResizeObserver; đặt lại đúng giá trị cũ thì không gọi lại nữa).
+  const narrow = matchMedia('(max-width: 1024px)');
+  function fitBannerHeight() {
+    bannerEl.style.minHeight = '';
+    if (!narrow.matches) return;
+    const cur = banner;
+    let max = 0;
+    slides.forEach((s, i) => { banner = i; paintBanner(); max = Math.max(max, bannerEl.offsetHeight); });
+    banner = cur;
+    paintBanner();
+    bannerEl.style.minHeight = `${max}px`;
+  }
+  let fitWidth = 0;
+  new ResizeObserver(() => {
+    const w = bannerEl.clientWidth;
+    if (w !== fitWidth) { fitWidth = w; fitBannerHeight(); }
+  }).observe(bannerEl);
+  document.fonts?.ready.then(fitBannerHeight);
 
   // Mua theo thú cưng: hàng ô tròn ảnh to trượt ngang (circleRail() trong layout.js, dùng chung với Kiến thức).
   // Bấm 1 loài → trang danh sách của loài đó, có thanh Danh mục để chọn tiếp

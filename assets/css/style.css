@@ -319,7 +319,7 @@ p { margin: 0; }
 .logo__tagline { font-size: calc(11px * var(--fs)); color: var(--muted); }
 
 .search {
-  flex: 1 1 420px; min-width: 0; display: flex; align-items: center;
+  flex: 1 1 300px; min-width: 0; display: flex; align-items: center;
   height: 48px; border: 2px solid var(--green); border-radius: 999px; overflow: hidden; background: var(--surface);
 }
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0 20px; font-size: calc(16px * var(--fs)); color: var(--text); background: transparent; }
@@ -764,11 +764,15 @@ legend.filter-group__title { margin-bottom: 8px; }
   .mega__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .mega__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width: 900px) {
-  .header-top { gap: 12px; }
+@media (max-width: 1180px) {   /* logo + ô tìm + 4–5 nút không đủ 1 hàng: ô tìm xuống hàng riêng, logo và nút vẫn chung hàng trên */
   .search { order: 3; flex-basis: 100%; }
   .header-actions { margin-left: auto; }
+}
+@media (max-width: 900px) {
+  .header-top { gap: 12px; }
   .account-text__hello { display: none; }
+  /* 601–900px: logo + 5 nút vẫn 1 hàng → bỏ dòng phụ của logo, Hỗ trợ và tài khoản chỉ còn biểu tượng */
+  .logo__tagline, .account-text, #btn-help > span, #btn-help > .icon--xs { display: none; }
   .main-nav__inner { flex-direction: column; align-items: stretch; padding-bottom: 8px; }
   .main-nav__quick { justify-content: flex-start; }
   .hero__frame { height: 440px; }
@@ -777,10 +781,14 @@ legend.filter-group__title { margin-bottom: 8px; }
   .hero__content h1, .hero__title { font-size: calc(32px * var(--fs)); }
   .hero__title--long { font-size: calc(28px * var(--fs)); }
 }
-@media (max-width: 400px) {   /* màn rất hẹp (360px): bỏ icon của nút Đăng ký PetID để logo + 3 nút vẫn 1 dòng */
+@media (max-width: 440px) {   /* màn hẹp: bỏ icon của nút Đăng ký PetID, nút biểu tượng hẹp lại để logo + các nút vẫn 1 dòng */
   .header-top { column-gap: 8px; }
   .header-cta .icon { display: none; }
+  .header-actions .header-link--icon { width: 36px; }
 }
+/* Màn rất hẹp: chỉ giữ biểu tượng logo. Trang Petshop có thêm nút giỏ hàng nên cần sớm hơn */
+@media (max-width: 400px) { .header-top:has(#cart-link:not([hidden])) .logo__text { display: none; } }
+@media (max-width: 359px) { .logo__text { display: none; } }
 @media (max-width: 600px) {
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }
