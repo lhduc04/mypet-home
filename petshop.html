@@ -33,6 +33,7 @@
         <a class="btn btn--white" href="petshop-list.html" id="shop-banner-cta"></a>
       </div>
       <div class="shop-banner__img ph">Ảnh sản phẩm</div>
+      <div class="shop-banner__deals" id="shop-banner-deals" hidden></div><!-- slide Flash sale: 3 sản phẩm (petshop.js) -->
       <div class="shop-banner__dots" id="shop-banner-dots"></div>
     </div>
     <div class="shop-mini">
@@ -40,9 +41,18 @@
         <span class="eyebrow">MUA LẠI NHANH</span><strong>Đặt lại đơn cũ chỉ với 1 chạm</strong><span class="muted">Xem đơn đã mua →</span>
       </a>
       <!-- Mức miễn phí: petshop.js điền từ SHOP_SHIPPING.freeFrom. Điều kiện giao hàng nằm ở Điều khoản sử dụng -->
-      <a class="mini-banner" href="policies.html#dieu-khoan" style="background:var(--orange-bg)">
+      <a class="mini-banner" id="freeship-mini" href="policies.html#dieu-khoan" style="background:var(--orange-bg)">
         <span class="eyebrow eyebrow--orange">FREESHIP</span><strong>Miễn phí giao hàng cho đơn từ <span id="freeship-from">[X]đ</span></strong><span class="muted">Xem điều kiện →</span>
       </a>
+      <!-- Thẻ Flash sale (bố cục ?flash=the): đồng hồ + 2 sản phẩm giảm nhiều nhất, petshop.js điền -->
+      <section class="mini-banner flash-mini" id="flash-card" aria-labelledby="h-flash-card" hidden>
+        <div class="flash-mini__head">
+          <h2 class="eyebrow eyebrow--orange" id="h-flash-card">FLASH SALE</h2>
+          <span class="clock" aria-label="Thời gian còn lại"></span>
+        </div>
+        <ul class="flash-mini__list" id="flash-card-list"></ul>
+        <a class="link-strong flash-mini__more" href="#h-flash">Xem tất cả →</a>
+      </section>
     </div>
   </section>
 
@@ -51,7 +61,7 @@
     <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Nguồn gốc rõ ràng</strong><em>Hàng chính hãng, có hóa đơn</em></span></li>
     <li><svg class="icon" aria-hidden="true"><use href="#i-return"/></svg><span><strong>Đổi trả trong [X] ngày</strong><em>Theo chính sách đổi trả</em></span></li>
     <li><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span><strong>Thanh toán khi nhận hàng</strong><em>Hoặc chuyển khoản, ví điện tử</em></span></li>
-    <li><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Giao nhanh nội thành</strong><em>Thời gian theo khu vực</em></span></li>
+    <li id="promise-ship"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Giao nhanh nội thành</strong><em>Thời gian theo khu vực</em></span></li>
   </ul>
 
   </div><!-- /.shop-first-screen -->
@@ -68,7 +78,7 @@
   <section class="panel shop-sec flash" aria-labelledby="h-flash">
     <div class="shop-sec__head">
       <h2 class="shop-title shop-title--orange" id="h-flash">Flash sale</h2>
-      <span class="clock" aria-label="Thời gian còn lại">Kết thúc sau <b id="fs-h">00</b>:<b id="fs-m">00</b>:<b id="fs-s">00</b></span>
+      <span class="clock" aria-label="Thời gian còn lại">Kết thúc sau <b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b></span>
       <a class="link-strong" href="petshop-list.html">Xem tất cả →</a>
     </div>
     <div class="row-scroll" id="flash-list"></div>
@@ -99,6 +109,13 @@
   </section>
 
   <p class="legal-note">Website bán hàng do [TÊN PHÁP NHÂN] vận hành · Đã thông báo Bộ Công Thương: [SỐ / LINK XÁC NHẬN]</p>
+
+  <!-- DEMO: chọn bố cục Flash sale ở màn hình đầu (?flash=the|slide). Chốt xong thì xóa khối này -->
+  <div class="flash-demo" id="flash-demo" role="group" aria-label="Thử bố cục Flash sale">
+    <span>Thử bố cục Flash sale</span>
+    <button type="button" class="seg__btn" data-mode="the" aria-pressed="true">Thẻ bên phải</button>
+    <button type="button" class="seg__btn" data-mode="slide" aria-pressed="false">Slide banner</button>
+  </div>
 </main>
 
 <div id="site-footer"></div>

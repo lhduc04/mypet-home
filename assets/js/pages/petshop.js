@@ -40,45 +40,106 @@ const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)
 
 /* ---------- 2. TRANG CHỦ PETSHOP ---------- */
 if ($('#shop-home')) {
+  // Flash sale: 6 sản phẩm đang giảm giá. FLASH_TOP = xếp theo % giảm, dùng cho thẻ / slide ở màn hình đầu
+  const FLASH = PRODUCTS.filter((p) => p.sale).slice(0, 6);
+  const FLASH_TOP = [...FLASH].sort((a, b) => salePct(b) - salePct(a));
+  // Đồng hồ đếm ngược: mọi ô <b data-fs="h|m|s"> (mục Flash sale, thẻ bên phải, slide banner)
+  let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend
+  const pad = (n) => String(n).padStart(2, '0');
+  function paintClock() {
+    const t = { h: Math.floor(left / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 };
+    $$('[data-fs]').forEach((b) => { b.textContent = pad(t[b.dataset.fs]); });
+  }
+  const clockHtml = '<b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b>';
+
+  /* DEMO 2 bố cục đưa Flash sale lên màn hình đầu, chọn bằng ?flash= (khung "Thử bố cục" ở góc trái dưới):
+       the   (mặc định) thẻ Flash sale thay banner nhỏ Freeship; Freeship chuyển vào ô cam kết thứ 4
+       slide Flash sale là slide đầu của banner lớn
+     Chốt xong: xóa kiểu còn lại, khung #flash-demo (petshop.html) và .flash-demo (petshop.css). */
+  const FLASH_MODES = ['the', 'slide'];
+  let flashMode = FLASH_MODES.includes(new URLSearchParams(location.search).get('flash'))
+    ? new URLSearchParams(location.search).get('flash') : 'the';
+  const FLASH_SLIDE = { flash: true, bg: '#B42318', eyebrow: 'FLASH SALE', title: `Giảm đến ${salePct(FLASH_TOP[0])}% hôm nay`, cta: 'Săn deal ngay' };
+  const shipPromise = $('#promise-ship');
+  const shipText = [$('strong', shipPromise).textContent, $('em', shipPromise).textContent];
+
+  // Thẻ Flash sale (kiểu "the"): 3 sản phẩm giảm nhiều nhất (màn hình thấp chỉ hiện 2, xem petshop.css)
+  $('#flash-card .clock').insertAdjacentHTML('beforeend', clockHtml);
+  $('#flash-card-list').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
+    <li><a class="flash-mini__item" href="product.html?id=${p.id}">
+      <span class="flash-mini__img ph" style="background:${p.bg}"><span class="product-card__sale">-${salePct(p)}%</span></span>
+      <span class="flash-mini__text"><span class="flash-mini__name">${esc(p.name)}</span>
+        <span class="product-card__price">${shopMoney(p.price)} <s>${shopMoney(p.was)}</s></span></span>
+    </a></li>`).join('');
+  // Slide Flash sale (kiểu "slide"): 3 sản phẩm giảm nhiều nhất
+  $('#shop-banner-deals').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
+    <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${shopMoney(p.price)}, giảm ${salePct(p)}%">
+      <span class="banner-deal__img ph" style="background:${p.bg}"><span class="product-card__sale">-${salePct(p)}%</span></span>
+      <span class="banner-deal__price">${shopMoney(p.price)}</span>
+    </a>`).join('');
+
   // Banner: bấm gạch để đổi
   let banner = 0;
   const bannerEl = $('#shop-banner');
+  const slides = () => (flashMode === 'slide' ? [FLASH_SLIDE, ...SHOP_BANNERS] : SHOP_BANNERS);
   function paintBanner() {
-    const b = SHOP_BANNERS[banner];
+    const b = slides()[banner];
     bannerEl.style.background = b.bg;
+    bannerEl.classList.toggle('is-flash', !!b.flash);
+    $('#shop-banner-deals').hidden = !b.flash;
     $('#shop-banner-eyebrow').textContent = b.eyebrow;
     $('#shop-banner-title').textContent = b.title;
-    $('#shop-banner-desc').textContent = b.desc;
+    if (b.flash) $('#shop-banner-desc').innerHTML = `Kết thúc sau <span class="clock clock--light">${clockHtml}</span>`;
+    else $('#shop-banner-desc').textContent = b.desc;
     $('#shop-banner-cta').textContent = b.cta;
+    $('#shop-banner-cta').setAttribute('href', b.flash ? '#h-flash' : 'petshop-list.html');
     $$('.shop-banner__dot').forEach((d, i) => d.setAttribute('aria-current', String(i === banner)));
+    paintClock();
   }
-  $('#shop-banner-dots').innerHTML = SHOP_BANNERS.map((b, i) =>
-    `<button type="button" class="shop-banner__dot" data-i="${i}" aria-label="Banner ${i + 1}/${SHOP_BANNERS.length}"><span></span></button>`).join('');
+  function paintDots() {
+    const list = slides();
+    $('#shop-banner-dots').innerHTML = list.map((b, i) =>
+      `<button type="button" class="shop-banner__dot" data-i="${i}" aria-label="Banner ${i + 1}/${list.length}"><span></span></button>`).join('');
+  }
   $('#shop-banner-dots').addEventListener('click', (e) => {
     const d = e.target.closest('.shop-banner__dot');
     if (d) { banner = Number(d.dataset.i); paintBanner(); }
   });
-  paintBanner();
+
+  // Áp dụng bố cục: thẻ hay slide; ghi ?flash= vào link để tải lại vẫn giữ
+  function applyFlashMode() {
+    const card = flashMode === 'the';
+    $('#flash-card').hidden = !card;
+    $('#freeship-mini').hidden = card;
+    $('strong', shipPromise).textContent = card ? `Freeship từ ${shopMoney(SHOP_SHIPPING.freeFrom)}` : shipText[0];
+    $('em', shipPromise).textContent = card ? 'Giao nhanh nội thành' : shipText[1];
+    banner = 0;
+    paintDots();
+    paintBanner();
+    $$('#flash-demo .seg__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === flashMode)));
+  }
+  $('#flash-demo').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg__btn');
+    if (!b || b.dataset.mode === flashMode) return;
+    flashMode = b.dataset.mode;
+    const url = new URL(location.href);
+    url.searchParams.set('flash', flashMode);
+    history.replaceState(null, '', url);
+    applyFlashMode();
+  });
 
   // Mua theo thú cưng: hàng ô tròn ảnh to trượt ngang (circleRail() trong layout.js, dùng chung với Kiến thức).
   // Bấm 1 loài → trang danh sách của loài đó, có thanh Danh mục để chọn tiếp
   circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?loai=${p.id}` })), { labelledby: 'h-pets' });
 
-  // Flash sale: đồng hồ đếm ngược + thanh "đã bán"
-  let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend
-  const pad = (n) => String(n).padStart(2, '0');
-  function paintClock() {
-    $('#fs-h').textContent = pad(Math.floor(left / 3600));
-    $('#fs-m').textContent = pad(Math.floor((left % 3600) / 60));
-    $('#fs-s').textContent = pad(left % 60);
-  }
-  paintClock();
-  setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
-  $('#flash-list').innerHTML = PRODUCTS.filter((p) => p.sale).slice(0, 6).map((p) => `
+  // Mục Flash sale đầy đủ: đồng hồ + 6 thẻ + thanh "đã bán"
+  $('#flash-list').innerHTML = FLASH.map((p) => `
     <div class="flash-item">
       ${productCard(p, { sold: false })}
       <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán [N]</em></div>
     </div>`).join('');
+  applyFlashMode();
+  setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
   // Banner nhỏ Freeship: mức miễn phí giao hàng lấy từ SHOP_SHIPPING (cùng số với giỏ hàng, trang sản phẩm)
   $('#freeship-from').textContent = shopMoney(SHOP_SHIPPING.freeFrom);
