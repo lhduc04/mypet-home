@@ -264,12 +264,12 @@ const Account = {
   login() { try { localStorage.setItem(this.SESSION, '1'); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
   logout() { try { localStorage.removeItem(this.SESSION); } catch (e) { /* bỏ qua */ } },
   get() {
-    try { return JSON.parse(localStorage.getItem(this.OWNER)) || {}; } catch (e) { return {}; }
+    return readObj(this.OWNER);
   },
   // Chỉ ghi đè các ô được truyền vào, các ô khác giữ nguyên
   save(patch) {
     const data = { ...this.get(), ...patch };
-    try { localStorage.setItem(this.OWNER, JSON.stringify(data)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+    writeJSON(this.OWNER, data);
     return data;
   },
   // Tên gọi = chữ cuối của họ tên ("Nguyễn Văn An" → "An"); chữ cái đầu của tên gọi dùng làm ảnh đại diện tạm
@@ -360,14 +360,11 @@ function notifList() {
 }
 const NOTIF_READ_SEED = ['u-health', 'u-petid'];   // lần đầu: 2 thông báo cũ coi như đã đọc
 function notifRead() {
-  try {
-    const raw = localStorage.getItem(NOTIF_KEY);
-    if (raw === null) return new Set(NOTIF_READ_SEED);
-    const v = JSON.parse(raw);
-    return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
-  } catch (e) { return new Set(NOTIF_READ_SEED); }
+  const v = readJSON(NOTIF_KEY);   // null = chưa từng lưu (hoặc hỏng)
+  if (v === null) return new Set(NOTIF_READ_SEED);
+  return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 }
-function saveNotifRead(set) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify([...set])); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } }
+function saveNotifRead(set) { writeJSON(NOTIF_KEY, [...set]); }
 const notifWhen = (n) => (n.ago === 0 ? `Hôm nay ${n.at}` : n.ago === 1 ? `Hôm qua ${n.at}` : n.ago < 30 ? `${n.ago} ngày trước`
   : isoDayIn(-n.ago).split('-').reverse().join('/'));
 
@@ -751,13 +748,10 @@ const Cart = {
   // Mã dòng: "id|Nhóm=giá trị;…" (nhóm xếp theo chữ cái)
   line: (it) => `${it.id}|${Object.keys(it.opts).sort().map((k) => `${k}=${it.opts[k]}`).join(';')}`,
   items() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this.KEY));
-      return Array.isArray(v) ? v.filter((it) => this.ok(it)) : [];
-    } catch (e) { return []; }
+    return readList(this.KEY).filter((it) => this.ok(it));
   },
   save(list) {
-    try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch (e) { return false; }
+    if (!writeJSON(this.KEY, list)) return false;
     this.render();
     return true;
   },
@@ -830,16 +824,13 @@ const SEARCH_TILES = [
 ];
 const SEARCH_RECENT_KEY = 'mypet_search_recent';   // tối đa 5 chuỗi, mới nhất trước
 function searchRecent() {
-  try {
-    const v = JSON.parse(localStorage.getItem(SEARCH_RECENT_KEY));
-    return Array.isArray(v) ? v.filter((s) => typeof s === 'string' && s.trim() && s.length <= 60).slice(0, 5) : [];
-  } catch (e) { return []; }
+  return readList(SEARCH_RECENT_KEY).filter((s) => typeof s === 'string' && s.trim() && s.length <= 60).slice(0, 5);
 }
 function rememberSearch(q) {
   q = q.trim().slice(0, 60);
   if (!q) return;
   const list = [q, ...searchRecent().filter((s) => foldText(s) !== foldText(q))].slice(0, 5);
-  try { localStorage.setItem(SEARCH_RECENT_KEY, JSON.stringify(list)); } catch (e) { /* đầy bộ nhớ: bỏ qua */ }
+  writeJSON(SEARCH_RECENT_KEY, list);
 }
 // Mã dán vào ô: PetID MP-… hoặc số microchip 15 số (bỏ dấu cách, gạch, chấm) → trang Tra cứu (petid-lookup.html?code=)
 function searchCode(q) {

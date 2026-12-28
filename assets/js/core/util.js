@@ -20,3 +20,15 @@ const isoDayIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); retu
 
 // Tiền VND: 285000 → "285.000đ" (liền, không dấu cách)
 const money = (n) => `${Math.round(n).toLocaleString('vi-VN')}đ`;
+
+// localStorage dạng JSON. Chưa có / hỏng / trình duyệt chặn → giá trị dự phòng.
+// Kiểm tra từng phần tử (id hợp lệ, trạng thái có thật…) vẫn do từng kho tự làm sau khi đọc.
+function readJSON(key, fallback = null) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v === null ? fallback : v; } catch (e) { return fallback; }
+}
+const readList = (key) => { const v = readJSON(key); return Array.isArray(v) ? v : []; };
+const readObj = (key) => { const v = readJSON(key); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
+// false = trình duyệt không cho lưu (đầy bộ nhớ, chế độ riêng tư…): trang tự quyết có báo người dùng hay không
+function writeJSON(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+}

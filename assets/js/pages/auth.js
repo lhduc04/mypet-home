@@ -60,7 +60,7 @@ function nextUrl() {
 }
 // Thông tin người nuôi dùng chung (mypet_owner, cùng key với Account trong layout.js; trang này không nạp layout.js)
 function readOwner() {
-  try { const o = JSON.parse(localStorage.getItem('mypet_owner')); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (e) { return {}; }
+  return readObj('mypet_owner');
 }
 
 /* Đăng nhập / đăng ký bằng mạng xã hội (trang Đăng nhập và Đăng ký người nuôi).

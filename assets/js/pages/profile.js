@@ -87,10 +87,6 @@ const SHOP_FOR = { cho: 'cho', meo: 'meo', khac: 'thu-nho' };   // loài → tra
    (weights dạng cũ ['21/12', 28.2] được đổi sang dạng mới khi đọc)
    BACKEND: PATCH /api/pets/{id} · POST /api/pets/{id}/vaccines · POST /api/pets/{id}/weights · GET /api/pets/{id}/history */
 const PET_REC_KEY = 'mypet_pet_records';
-const readStore = (key) => {
-  try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
-};
-const writeStore = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
 // 1 lần cân → { id, date, kg }. Dạng cũ ['dd/mm', kg] (không có năm): lấy năm nay, nếu thành ngày tương lai thì năm trước.
 function normWeight(w, i) {
   const okKg = PetRules.kgOk;   // data.js
@@ -105,7 +101,7 @@ function normWeight(w, i) {
   return null;
 }
 function petRecord(id) {
-  const r = readStore(PET_REC_KEY)[id];
+  const r = readObj(PET_REC_KEY)[id];
   const ok = r && typeof r === 'object';
   const isoDay = /^\d{4}-\d{2}-\d{2}$/;
   return {   // dữ liệu hỏng thì bỏ phần hỏng, không làm vỡ trang
@@ -117,8 +113,8 @@ function petRecord(id) {
     remind: ok && r.remind && typeof r.remind === 'object' ? r.remind : null
   };
 }
-function savePetRecord(id, rec) { const all = readStore(PET_REC_KEY); all[id] = rec; writeStore(PET_REC_KEY, all); }
-function savePetEdit(id, fields) { const all = readStore(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeStore(PET_EDITS_KEY, all); }
+function savePetRecord(id, rec) { const all = readObj(PET_REC_KEY); all[id] = rec; writeJSON(PET_REC_KEY, all); }
+function savePetEdit(id, fields) { const all = readObj(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeJSON(PET_EDITS_KEY, all); }
 // Ảnh: cắt phần giữa thành hình vuông, thu về size × size (mặc định 520), nén JPEG để vừa bộ nhớ trình duyệt.
 // Dùng cho ảnh bé (320), ảnh nhật ký (520) ở trang hồ sơ và ảnh đại diện ở trang tạo hồ sơ.
 function squareJpeg(file, size = 520) {
@@ -379,8 +375,7 @@ if ($('[data-profile="detail"]')) {
   document.addEventListener('pointercancel', endDrag);
   $('#pp-sort-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    try { localStorage.setItem(PET_ORDER_KEY, JSON.stringify(sortIds)); }   // BACKEND: PUT /api/me/pets/order
-    catch (err) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }
+    if (!writeJSON(PET_ORDER_KEY, sortIds)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }   // BACKEND: PUT /api/me/pets/order
     applyPetOrder(sortIds);
     paintList();
     sortDlg.close();
@@ -411,7 +406,7 @@ if ($('[data-profile="detail"]')) {
 
   // 4b. Phần đầu hồ sơ: ảnh, tên, nhãn, mã PetID
   function pendingTransfer() {
-    try { const list = JSON.parse(localStorage.getItem('mypet_transfers')); return Array.isArray(list) ? list.find((t) => t && t.pet === pet.id) : null; } catch (e) { return null; }
+    return readList('mypet_transfers').find((t) => t && t.pet === pet.id);
   }
   function paintHead() {
     const photo = $('#pp-photo');
@@ -957,7 +952,7 @@ if ($('[data-profile="detail"]')) {
     if (picDraft === (pet.photo || '')) { picDlg.close(); $('#pp-photo').focus(); showToast('Chưa có thay đổi nào.'); return; }
     if (picDraft && !petPhotoOk(picDraft)) { showToast('Ảnh này quá lớn, bạn thử ảnh khác.'); return; }
     savePetEdit(pet.id, { photo: picDraft });
-    if ((readStore(PET_EDITS_KEY)[pet.id] || {}).photo !== picDraft) { showToast('Bộ nhớ trình duyệt đã đầy, chưa lưu được ảnh.'); return; }
+    if ((readObj(PET_EDITS_KEY)[pet.id] || {}).photo !== picDraft) { showToast('Bộ nhớ trình duyệt đã đầy, chưa lưu được ảnh.'); return; }
     applyPetEdit(pet, { photo: picDraft });
     addLog(picDraft ? 'Đổi ảnh đại diện' : 'Bỏ ảnh đại diện');
     saveRec();
@@ -1375,14 +1370,13 @@ if ($('[data-profile="detail"]')) {
   // 4l. Xóa hồ sơ bé (menu "Thêm"). Xóa cả dữ liệu riêng của bé, không hoàn tác được → hỏi lại trước (askConfirm).
   // Chưa cho xóa khi bé còn việc dở liên quan tới người khác (báo rõ phải làm gì trước), hoặc khi là bé duy nhất
   // (Lịch chăm sóc, Chi phí, Đặt lịch… cần ít nhất 1 bé). Bé mẫu chỉ bị ẩn (PetsDeleted ở data.js).
-  const readList = (key) => { try { const v = JSON.parse(localStorage.getItem(key)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
   function petBlockers(p) {
     const out = [];
     if (readList('mypet_adopt_my_posts').some((x) => x && x.fromPet === p.id)) {
       out.push('Tin cho nuôi đang đăng: bấm "Gỡ tin" ở trang tin (mục Nhận nuôi).');
     }
     // Tin báo mất cũ chưa lưu id bé (fromPet) → so theo tên
-    const lost = readStore('mypet_lost_mine').posts;
+    const lost = readObj('mypet_lost_mine').posts;
     if (Array.isArray(lost) && lost.some((x) => x && x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
       out.push('Tin báo mất chưa đóng: bấm "Đã tìm thấy bé" hoặc "Gỡ tin" ở trang tin (mục Thất lạc).');
     }
@@ -1400,16 +1394,16 @@ if ($('[data-profile="detail"]')) {
   // Dữ liệu riêng của bé lưu theo id. Tin, đơn, lịch hẹn đã được chặn ở trên nên không cần xóa ở đây.
   function wipePetData(id) {
     [PET_REC_KEY, CARE_KEY, PET_EDITS_KEY].forEach((key) => {
-      const all = readStore(key);
-      if (id in all) { delete all[id]; writeStore(key, all); }
+      const all = readObj(key);
+      if (id in all) { delete all[id]; writeJSON(key, all); }
     });
-    const ex = readStore(EXPENSE_KEY);
-    if (Array.isArray(ex.items)) { ex.items = ex.items.filter((x) => !x || x.pet !== id); writeStore(EXPENSE_KEY, ex); }
-    writeStore(PET_ORDER_KEY, readList(PET_ORDER_KEY).filter((x) => x !== id));
+    const ex = readObj(EXPENSE_KEY);
+    if (Array.isArray(ex.items)) { ex.items = ex.items.filter((x) => !x || x.pet !== id); writeJSON(EXPENSE_KEY, ex); }
+    writeJSON(PET_ORDER_KEY, readList(PET_ORDER_KEY).filter((x) => x !== id));
     const members = readList('mypet_members');   // quyền của từng thành viên theo bé (account.js mục 9)
     if (members.length) {
       members.forEach((m) => { if (m && m.perms && typeof m.perms === 'object') delete m.perms[id]; });
-      writeStore('mypet_members', members);
+      writeJSON('mypet_members', members);
     }
     if (lastPet() === id) { try { localStorage.removeItem(LAST_PET_KEY); } catch (e) { /* bỏ qua */ } }
   }
@@ -1767,8 +1761,8 @@ if ($('[data-profile="transfer"]')) {
     $('a', $('#tr-gate')).href = loginUrl('pet-transfer.html' + location.search);   // đăng nhập xong quay lại đúng bé
   }
 
-  const loadTransfers = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-  const saveTransfers = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
+  const loadTransfers = () => readList(KEY);
+  const saveTransfers = (list) => writeJSON(KEY, list);
   const today = isoDay();
   const maxDay = isoDay(new Date(Date.now() + 365 * 864e5));   // bàn giao trong vòng 1 năm
   const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');

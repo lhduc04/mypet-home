@@ -757,14 +757,11 @@ if (!Account.loggedIn()) {
     perms: { milo: { view: true, add: true }, mochi: { view: true } }
   }];
   function loadMembers() {
-    try {
-      const raw = localStorage.getItem(MB_KEY);
-      if (raw === null) return JSON.parse(JSON.stringify(SEED));   // chưa từng lưu → hiện thành viên mẫu
-      const v = JSON.parse(raw);
-      return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
-    } catch (e) { return []; }
+    const v = readJSON(MB_KEY);
+    if (v === null) return JSON.parse(JSON.stringify(SEED));   // chưa từng lưu (hoặc hỏng) → hiện thành viên mẫu
+    return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
   }
-  const saveMembers = () => { try { localStorage.setItem(MB_KEY, JSON.stringify(members)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
+  const saveMembers = () => { writeJSON(MB_KEY, members); };
   let members = loadMembers();
   let editing = null;   // id thành viên đang mở bảng quyền
   let draft = null;     // quyền đang sửa, chưa lưu

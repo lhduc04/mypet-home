@@ -30,13 +30,10 @@ const Appointments = {
       && Array.isArray(a.services) && typeof a.clinicName === 'string';
   },
   all() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this.KEY));
-      return Array.isArray(v) ? v.filter((a) => this.ok(a)) : [];
-    } catch (e) { return []; }
+    return readList(this.KEY).filter((a) => this.ok(a));
   },
   save(list) {
-    try { localStorage.setItem(this.KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+    return writeJSON(this.KEY, list);
   },
   // Mã yêu cầu LKyyMMdd-xxxx, không trùng mã đã có. Trả về bản ghi đã lưu, hoặc null nếu trình duyệt không cho lưu
   add(data) {

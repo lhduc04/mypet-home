@@ -149,8 +149,8 @@ const ADOPT_PETS = [
 // Đơn nhận nuôi của tài khoản – bản demo lưu trong trình duyệt (localStorage)
 const AdoptApps = {
   KEY: 'mypet_adopt_apps',
-  all() { try { return JSON.parse(localStorage.getItem(this.KEY)) || []; } catch (e) { return []; } },
-  save(list) { try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
+  all() { return readList(this.KEY); },
+  save(list) { writeJSON(this.KEY, list); },
   add(app) { this.save([app, ...this.all()]); },
   update(id, patch) { this.save(this.all().map((a) => (a.id === id ? { ...a, ...patch } : a))); },
   // Đơn còn hiệu lực (chưa đóng) cho 1 bé → không cho nộp trùng
@@ -167,9 +167,9 @@ const AdoptPosts = {
   valid: (p) => !!p && typeof p.id === 'string' && typeof p.name === 'string' && ['cho', 'meo', 'khac'].includes(p.species)
     && Array.isArray(p.monthly) && Array.isArray(p.medical) && Array.isArray(p.reqs) && !!p.care && !!p.temper,
   all() {
-    try { const v = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(v) ? v.filter(this.valid) : []; } catch (e) { return []; }
+    return readList(this.KEY).filter(this.valid);
   },
-  save(list) { try { localStorage.setItem(this.KEY, JSON.stringify(list)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
+  save(list) { writeJSON(this.KEY, list); },
   add(post) { this.save([post, ...this.all().filter((p) => p.id !== post.id)]); },
   remove(id) { this.save(this.all().filter((p) => p.id !== id)); },
   byPet(petId) { return this.all().find((p) => p.fromPet === petId); }

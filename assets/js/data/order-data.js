@@ -43,13 +43,10 @@ const Orders = {
       && typeof o.createdAt === 'string' && !Number.isNaN(Date.parse(o.createdAt));
   },
   all() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this.KEY));
-      return Array.isArray(v) ? v.filter((o) => this.ok(o)) : [];
-    } catch (e) { return []; }
+    return readList(this.KEY).filter((o) => this.ok(o));
   },
   save(list) {
-    try { localStorage.setItem(this.KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+    return writeJSON(this.KEY, list);
   },
   // Mã đơn DHyyMMdd-xxxx, không trùng mã đã có. Trả về đơn đã lưu, hoặc null nếu dữ liệu sai / trình duyệt không cho lưu
   add(data) {

@@ -322,7 +322,7 @@ if (ADOPT_PAGE === 'detail') {
 
     // Lưu tin (demo: nhớ trong trình duyệt) + Chia sẻ (sao chép link)
     const SAVED = 'mypet_adopt_saved';
-    const getSaved = () => { try { return JSON.parse(localStorage.getItem(SAVED)) || []; } catch (e) { return []; } };
+    const getSaved = () => readList(SAVED);
     const saveBtn = $('#d-save');
     const paintSave = () => {
       const on = getSaved().includes(p.id);
@@ -332,7 +332,7 @@ if (ADOPT_PAGE === 'detail') {
     saveBtn.addEventListener('click', () => {
       const list = getSaved();
       const on = !list.includes(p.id);
-      try { localStorage.setItem(SAVED, JSON.stringify(on ? [...list, p.id] : list.filter((x) => x !== p.id))); } catch (e) { /* bỏ qua */ }
+      writeJSON(SAVED, on ? [...list, p.id] : list.filter((x) => x !== p.id));
       paintSave();
       showToast(on ? `Đã lưu tin của ${p.name}.` : 'Đã bỏ lưu.');
     });

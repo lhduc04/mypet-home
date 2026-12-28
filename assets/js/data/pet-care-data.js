@@ -19,11 +19,11 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_MIN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 function careRead(key) {
-  try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+  return readObj(key);
 }
 // Trả về false khi trình duyệt không cho lưu (đầy bộ nhớ, chế độ riêng tư…) để trang báo cho người dùng
 function careWrite(key, v) {
-  try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; }
+  return writeJSON(key, v);
 }
 
 /* ---------- 2. NHẬT KÝ, NHẮC NHỞ, SỔ SỨC KHỎE (theo từng bé) ----------

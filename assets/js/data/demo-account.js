@@ -80,9 +80,7 @@ const DemoAccount = (() => {
 
   // Danh sách đang trống (chưa có / hỏng / mảng rỗng) thì mới ghi bản mẫu
   function seedList(key, list) {
-    let cur;
-    try { cur = JSON.parse(localStorage.getItem(key)); } catch (e) { cur = null; }
-    if (Array.isArray(cur) && cur.length) return;
+    if (readList(key).length) return;
     localStorage.setItem(key, JSON.stringify(list));
   }
 

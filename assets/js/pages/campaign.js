@@ -12,10 +12,7 @@ const CAMPAIGN_ID = 'thit-cho-meo';
 const CampaignSign = {
   KEY: 'mypet_campaign_signs',
   all() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this.KEY));
-      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-    } catch (e) { return {}; }
+    return readObj(this.KEY);
   },
   get() {
     const s = this.all()[CAMPAIGN_ID];
@@ -25,7 +22,7 @@ const CampaignSign = {
   set(rec) {
     const all = this.all();
     if (rec) all[CAMPAIGN_ID] = rec; else delete all[CAMPAIGN_ID];
-    try { localStorage.setItem(this.KEY, JSON.stringify(all)); return true; } catch (e) { return false; }
+    return writeJSON(this.KEY, all);
   }
 };
 

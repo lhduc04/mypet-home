@@ -7,10 +7,10 @@
 (function () {
   const KEY = 'mypet_declare_checklist';
   const boxes = $$('#gd-list input[type="checkbox"]');
-  const load = () => { try { const v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const load = () => readList(KEY);
   const save = () => {
     const keys = boxes.filter((b) => b.checked).map((b) => b.dataset.key);
-    try { localStorage.setItem(KEY, JSON.stringify(keys)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ }
+    writeJSON(KEY, keys);
   };
   function paint() {
     const done = boxes.filter((b) => b.checked).length;
