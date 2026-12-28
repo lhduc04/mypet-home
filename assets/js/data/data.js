@@ -437,7 +437,7 @@ const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
    Tra cứu PetID (petid-lookup.html). BACKEND: GET /api/me/pets
    animal    mã loài cụ thể (PET_SPECIES.id): 'cho', 'tho', 'hamster'…
    species   nhóm của loài đó (PET_SPECIES.group): 'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
-   petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU (trùng pet-data.js) để thử trang Tra cứu PetID.
+   petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU để thử trang Tra cứu PetID.
    birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
    color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID)
