@@ -997,7 +997,7 @@ $('#newsletter').addEventListener('submit', (e) => {
   e.preventDefault();
   const email = $('#nl-email').value.trim();
   const error = $('#nl-error');
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { error.textContent = 'Vui lòng nhập email hợp lệ.'; $('#nl-email').focus(); return; }
+  if (!isEmail(email)) { error.textContent = 'Vui lòng nhập email hợp lệ.'; $('#nl-email').focus(); return; }
   if (!$('#nl-consent').checked) { error.textContent = 'Vui lòng đồng ý với Chính sách bảo mật.'; $('#nl-consent').focus(); return; }
   error.textContent = '';
   e.target.reset();

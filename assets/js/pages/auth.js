@@ -21,11 +21,8 @@ function showToast(msg) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
 }
 
-// Kiểm tra định dạng
+// Kiểm tra SĐT / email: isPhone, isEmail, prettyPhone, PHONE_MSG ở util.js. onlyDigits: bỏ dấu cách, chấm, gạch (mã số thuế)
 const onlyDigits = (v) => v.replace(/[\s.-]/g, '');
-const isPhone = (v) => /^0\d{9}$/.test(onlyDigits(v));
-const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
-const prettyPhone = (v) => onlyDigits(v).replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');
 
 // Báo lỗi ngay dưới ô nhập (đọc được bằng trình đọc màn hình)
 function setError(input, errorEl, msg) {
@@ -279,7 +276,7 @@ if (PAGE === 'login') {
     let msg = '';
     if (!v) msg = state.email ? 'Vui lòng nhập email.' : 'Vui lòng nhập số điện thoại.';
     else if (state.email && !isEmail(v)) msg = 'Email chưa đúng định dạng.';
-    else if (!state.email && !isPhone(v)) msg = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.';
+    else if (!state.email && !isPhone(v)) msg = PHONE_MSG;
     if (!setError(idInput, $('#login-id-error'), msg)) return;
     if (!state.otp && !setError(pwInput, $('#login-pw-error'), pwInput.value ? '' : 'Vui lòng nhập mật khẩu.')) return;
     // BACKEND: POST /api/login (hoặc /api/otp/send) → nhận phiên đăng nhập
@@ -311,7 +308,7 @@ if (PAGE === 'register') {
 
   $('#send-otp').addEventListener('click', () => {
     const v = phone.value.trim();
-    const msg = !v ? 'Vui lòng nhập số điện thoại.' : isPhone(v) ? '' : 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.';
+    const msg = !v ? 'Vui lòng nhập số điện thoại.' : isPhone(v) ? '' : PHONE_MSG;
     if (!setError(phone, $('#reg-phone-error'), msg)) return;
     // BACKEND: POST /api/otp/send { phone }
     $('#phone-shown').textContent = prettyPhone(v);
@@ -391,7 +388,7 @@ if (PAGE === 'partner') {
     if ($('#type-error').textContent) { $('input[name="type"]').focus(); return; }
     const bad = $$('#partner-form [required]').find((f) => !f.value.trim());
     if (bad) { err.textContent = 'Vui lòng điền đủ các ô có dấu *.'; bad.focus(); return; }
-    if (!isPhone($('#p-phone').value)) { err.textContent = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.'; $('#p-phone').focus(); return; }
+    if (!isPhone($('#p-phone').value)) { err.textContent = PHONE_MSG; $('#p-phone').focus(); return; }
     if (!isEmail($('#p-email').value)) { err.textContent = 'Email chưa đúng định dạng.'; $('#p-email').focus(); return; }
     const tax = onlyDigits($('#p-tax').value);
     if (tax && !/^(\d{10}|\d{13})$/.test(tax)) { err.textContent = 'Mã số thuế gồm 10 hoặc 13 chữ số.'; $('#p-tax').focus(); return; }

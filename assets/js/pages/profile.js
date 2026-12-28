@@ -1776,9 +1776,6 @@ if ($('[data-profile="transfer"]')) {
   const today = isoLocal(new Date());
   const maxDay = isoLocal(new Date(Date.now() + 365 * 864e5));   // bàn giao trong vòng 1 năm
   const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
-  const digits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
-  const prettyPhone = (v) => digits(v).replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');
-  const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 
   // 6a. Thẻ chọn bé. Bé đang có yêu cầu chờ xác nhận thì ghi chú rõ.
   const waiting = {};
@@ -1803,7 +1800,7 @@ if ($('[data-profile="transfer"]')) {
   //      (chỉ trả tên đã che, không lộ thông tin người khác).
   const DEMO_USERS = { '0987654321': 'Trần Minh Châu', '0912345678': 'Nguyễn Thu Hà' };
   const maskName = (n) => n.replace(/(\S)\S*$/, '$1***');   // "Trần Minh Châu" → "Trần Minh C***"
-  const lookupPhone = (v) => (/^0\d{9}$/.test(v) && !(me.ownerPhone && v === digits(me.ownerPhone))
+  const lookupPhone = (v) => (isPhone(v) && !(me.ownerPhone && v === phoneDigits(me.ownerPhone))
     ? { valid: true, user: DEMO_USERS[v] ? maskName(DEMO_USERS[v]) : '' } : { valid: false, user: '' });
 
   // 6b. Kiểm tra từng ô: trả về câu báo lỗi, '' = hợp lệ
@@ -1811,10 +1808,10 @@ if ($('[data-profile="transfer"]')) {
     pet: () => (F.pet.value ? '' : 'Chọn bé cần chuyển.'),
     name: () => (F.name.value.trim().length >= 2 ? '' : 'Nhập họ và tên chủ mới.'),
     phone: () => {
-      const v = digits(F.phone.value);
+      const v = phoneDigits(F.phone.value);
       if (!v) return 'Nhập số điện thoại của chủ mới.';
-      if (!/^0\d{9}$/.test(v)) return 'Số điện thoại gồm 10 số, bắt đầu bằng 0. VD: 0987 654 321';
-      if (me.ownerPhone && v === digits(me.ownerPhone)) return 'Đây là số của bạn. Nhập số điện thoại của chủ mới.';
+      if (!isPhone(v)) return ` VD: 0987 654 321`;
+      if (me.ownerPhone && v === phoneDigits(me.ownerPhone)) return 'Đây là số của bạn. Nhập số điện thoại của chủ mới.';
       return '';
     },
     email: () => {
@@ -1873,7 +1870,7 @@ if ($('[data-profile="transfer"]')) {
   // 6d. Khung "Xem trước yêu cầu" (bên phải) + bảng xem lại ở bước 3
   const data = () => {
     const pet = accountPet(F.pet.value);
-    const phone = digits(F.phone.value);
+    const phone = phoneDigits(F.phone.value);
     const found = lookupPhone(phone);
     return {
       pet,
@@ -1908,7 +1905,7 @@ if ($('[data-profile="transfer"]')) {
     $('#tr-pv-info').textContent = d.pet ? `${d.pet.speciesLabel} · ${d.pet.breed}` : 'Chưa chọn bé';
     $('#tr-pv-list').innerHTML =
       row('Chủ mới', d.name ? esc(d.name) : '—') +
-      row('Liên hệ', /^0\d{9}$/.test(d.phone) ? prettyPhone(d.phone) : '—') +
+      row('Liên hệ', isPhone(d.phone) ? prettyPhone(d.phone) : '—') +
       row('Gửi qua', via(d, false)) +
       row('Bàn giao', d.date ? vnDate(d.date) : '—');
   }

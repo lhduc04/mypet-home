@@ -620,10 +620,9 @@ if ($('[data-vets="booking"]')) {
       else if (!f.slot.value) errs.slot = 'Chọn một khung giờ còn trống.';
     }
     if (i === 3) {
-      const phone = f.phone.value.replace(/[\s.-]/g, '');
       if (!f.fullName.value.trim()) errs.fullName = 'Nhập họ và tên.';
-      if (!phone) errs.phone = 'Nhập số điện thoại.';
-      else if (!/^0\d{9}$/.test(phone)) errs.phone = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.';
+      if (!f.phone.value.trim()) errs.phone = 'Nhập số điện thoại.';
+      else if (!isPhone(f.phone.value)) errs.phone = PHONE_MSG;
     }
     return errs;
   }
@@ -664,7 +663,7 @@ if ($('[data-vets="booking"]')) {
       estimate: estimateText(),
       pet: pet ? `${pet.name} · ${petInfo(pet)}` : (f.pet.value === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
       time: [f.slot.value, iso ? `${WEEKDAYS[weekdayIndex(dayOf(iso))]} ${viDate(iso)}` : ''].filter(Boolean).join(', '),
-      contact: [f.fullName.value.trim(), f.phone.value.trim()].filter(Boolean).join(' · '),
+      contact: [f.fullName.value.trim(), prettyPhone(f.phone.value)].filter(Boolean).join(' · '),
       note: f.note.value.trim()
     };
   }
@@ -707,7 +706,7 @@ if ($('[data-vets="booking"]')) {
         services: s.services, estimate: s.estimate, pet: s.pet,
         petId: accountPet(f.pet.value) ? f.pet.value : '',   // pet-profile chặn xóa bé còn lịch hẹn
         date: f.date.value, slot: f.slot.value, time: s.time,
-        fullName: f.fullName.value.trim(), phone: f.phone.value.trim(), note: s.note
+        fullName: f.fullName.value.trim(), phone: prettyPhone(f.phone.value), note: s.note
       });
       if (!rec) {
         btn.disabled = false;
@@ -724,7 +723,7 @@ if ($('[data-vets="booking"]')) {
     $('#done-mine').href = Account.loggedIn() ? 'account.html?muc=lich-hen' : loginUrl('account.html?muc=lich-hen');
     $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
       .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-    $('#done-phone').textContent = f.phone.value.trim();
+    $('#done-phone').textContent = prettyPhone(f.phone.value);
     $('#done-clinic').href = `vet-detail.html?id=${s.clinic.id}`;
     form.hidden = true;
     $('#booking-aside').hidden = true;

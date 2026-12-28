@@ -6,3 +6,10 @@
 
 // Bỏ dấu tiếng Việt, chữ thường, bỏ khoảng trắng 2 đầu: "Đà Nẵng " → "da nang". Dùng để tìm kiếm không cần dấu.
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+
+// Số điện thoại VN: bỏ dấu cách, chấm, gạch; +84 → 0. "+84 912.345.678" → "0912345678"
+const phoneDigits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
+const isPhone = (v) => /^0\d{9}$/.test(phoneDigits(v));
+const prettyPhone = (v) => phoneDigits(v).replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');   // 0912345678 → 0912 345 678
+const PHONE_MSG = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.';   // câu báo lỗi chung cho mọi form
+const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());

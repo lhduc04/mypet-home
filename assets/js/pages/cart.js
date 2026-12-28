@@ -114,7 +114,6 @@ if ($('#cart-page')) {
 /* ---------- 3. TRANG THANH TOÁN ---------- */
 if ($('#co-form')) {
   const form = $('#co-form');
-  const phoneDigits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
   let lines = [];
 
   function paintSummary() {
@@ -161,7 +160,7 @@ if ($('#co-form')) {
 
   const RULES = {
     name: (v) => (!v ? 'Vui lòng nhập họ và tên người nhận.' : v.length < 2 ? 'Họ tên quá ngắn.' : ''),
-    phone: (v) => (!v ? 'Vui lòng nhập số điện thoại.' : /^0\d{9}$/.test(phoneDigits(v)) ? '' : 'Số điện thoại gồm 10 số, bắt đầu bằng 0.'),
+    phone: (v) => (!v ? 'Vui lòng nhập số điện thoại.' : isPhone(v) ? '' : PHONE_MSG),
     province: (v) => (v ? '' : 'Vui lòng nhập tỉnh / thành phố.'),
     ward: (v) => (v ? '' : 'Vui lòng nhập phường / xã.'),
     street: (v) => (v ? '' : 'Vui lòng nhập số nhà, tên đường.')

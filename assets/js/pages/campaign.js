@@ -8,9 +8,6 @@
             DELETE /api/campaigns/{id}/signatures/me
    ========================================================= */
 const CAMPAIGN_ID = 'thit-cho-meo';
-const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const phoneDigits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
-const isPhone = (v) => /^0\d{9}$/.test(phoneDigits(v));
 
 const CampaignSign = {
   KEY: 'mypet_campaign_signs',
@@ -54,7 +51,7 @@ if (Account.loggedIn()) {
 
 const RULES = {
   name: (v) => (!v ? 'Vui lòng nhập họ và tên.' : v.length < 2 ? 'Họ tên quá ngắn.' : ''),
-  contact: (v) => (!v ? 'Vui lòng nhập email hoặc số điện thoại.' : isEmail(v) || isPhone(v) ? '' : 'Email hoặc số điện thoại (10 số, bắt đầu bằng 0) chưa đúng.'),
+  contact: (v) => (!v ? 'Vui lòng nhập email hoặc số điện thoại.' : isEmail(v) || isPhone(v) ? '' : 'Email hoặc số điện thoại (10 chữ số, bắt đầu bằng 0) chưa đúng.'),
   province: (v) => (v ? '' : 'Vui lòng nhập tỉnh / thành phố.'),
   consent: (v, el) => (el.checked ? '' : 'Vui lòng đồng ý để MyPet lưu thông tin chữ ký.')
 };

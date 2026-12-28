@@ -15,10 +15,6 @@
    ========================================================= */
 
 /* ---------- 1. TIỆN ÍCH ---------- */
-const phoneDigits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
-const isPhone = (v) => /^0\d{9}$/.test(phoneDigits(v));
-const prettyPhone = (v) => phoneDigits(v).replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');   // 0912345678 → 0912 345 678
-const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
 const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const GENDERS = { nam: 'Nam', nu: 'Nữ', khac: 'Khác', 'khong-noi': 'Không muốn nói' };
@@ -142,7 +138,7 @@ if (!Account.loggedIn()) {
           emergencyName: any && !v.emergencyName ? 'Vui lòng nhập họ tên người liên hệ.' : '',
           emergencyPhone: !any ? ''
             : !v.emergencyPhone ? 'Vui lòng nhập số điện thoại.'
-            : !isPhone(v.emergencyPhone) ? 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.'
+            : !isPhone(v.emergencyPhone) ? PHONE_MSG
             : mine && phoneDigits(v.emergencyPhone) === mine ? 'Nên là số của người khác, không phải số của bạn.' : ''
         };
       },
@@ -258,7 +254,7 @@ if (!Account.loggedIn()) {
     const v = newPhone.value.trim();
     const mine = phoneDigits(Account.get().ownerPhone);
     const msg = !v ? 'Vui lòng nhập số điện thoại mới.'
-      : !isPhone(v) ? 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.'
+      : !isPhone(v) ? PHONE_MSG
       : phoneDigits(v) === mine ? 'Đây đang là số của bạn.' : '';
     setErr(newPhone, msg);
     if (msg) { newPhone.focus(); return; }

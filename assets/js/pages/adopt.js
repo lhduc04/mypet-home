@@ -40,7 +40,7 @@ function aCard(p, still = false) {
 //   data-check (+ data-bad): kiểm tra định dạng, cả với câu không bắt buộc (chỉ khi đã điền) · data-min: số ký tự tối thiểu.
 //   Câu đang ẩn (hoặc nằm trong khối ẩn) thì bỏ qua.
 const Q_CHECKS = {
-  phone: (v) => /^0\d{9}$/.test(v.replace(/[\s.-]/g, '').replace(/^\+84/, '0')),
+  phone: isPhone,
   year: (v) => /^\d{4}$/.test(v) && Number(v) >= 1920 && Number(v) <= new Date().getFullYear(),
   money: (v) => /^\d+$/.test(v.replace(/[.,\s]/g, '')) && Number(v.replace(/[.,\s]/g, '')) <= 5000000
 };
