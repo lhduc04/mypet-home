@@ -11,8 +11,7 @@
 const CARE_KEY = 'mypet_pet_care';      // { milo: { diary: [], reminders: [], health: [] } }
 const EXPENSE_KEY = 'mypet_expenses';   // { items: [khoản tự ghi], hidden: [id khoản mẫu đã xóa / đã sửa] }
 
-const careDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // giờ máy, không lệch UTC
-const careNow = (d = new Date()) => `${careDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const careNow = (d = new Date()) => `${isoDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const careId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const careDate = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
 const careStamp = (iso) => `${careDate(iso)} · ${String(iso).slice(11, 16)}`;
@@ -20,11 +19,11 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_MIN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 function careRead(key) {
-  try { const v = JSON.parse(localStorage.getItem(key)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
+  return readObj(key);
 }
 // Trả về false khi trình duyệt không cho lưu (đầy bộ nhớ, chế độ riêng tư…) để trang báo cho người dùng
 function careWrite(key, v) {
-  try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; }
+  return writeJSON(key, v);
 }
 
 /* ---------- 2. NHẬT KÝ, NHẮC NHỞ, SỔ SỨC KHỎE (theo từng bé) ----------
@@ -57,7 +56,7 @@ function savePetCare(id, care) {
 }
 
 // Dữ liệu mẫu (không gắn nhãn trên giao diện, không sửa / xóa được). Ngày tính lùi từ hôm nay để bản demo lúc nào cũng có nội dung.
-function daysAgo(n, hm = '08:30') { const d = new Date(); d.setDate(d.getDate() - n); return `${careDay(d)}T${hm}`; }
+function daysAgo(n, hm = '08:30') { return `${isoDayIn(-n)}T${hm}`; }
 const CARE_SAMPLE = {
   milo: {
     diary: [
@@ -91,7 +90,6 @@ const EXPENSE_CATS = [
 ];
 const expenseCat = (id) => EXPENSE_CATS.find((c) => c.id === id) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
 const catSlot = (id) => Math.max(0, EXPENSE_CATS.findIndex((c) => c.id === id)) + 1;
-const vnd = (n) => `${Math.round(n).toLocaleString('vi-VN')} đ`;
 const monthKey = (iso) => String(iso).slice(0, 7);   // 'yyyy-mm'
 const monthLabel = (key, long = false) => { const [y, m] = key.split('-'); return long ? `Tháng ${Number(m)}/${y}` : `T${Number(m)}/${y}`; };
 function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
@@ -116,7 +114,7 @@ const EXPENSE_PLAN = [
 ];
 function sampleExpenses() {
   const now = new Date();
-  const thisMonth = monthKey(careDay(now));
+  const thisMonth = monthKey(isoDay(now));
   const out = [];
   for (let back = 0; back < 6; back += 1) {
     const key = shiftMonth(thisMonth, -back);

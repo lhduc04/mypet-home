@@ -5,7 +5,7 @@
    Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
    → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost)
    → appointment-data.js (Appointments, APPT_STATUS, apptBadge cho mục Lịch hẹn thú y)
-   → shop-data.js (shopMoney, shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
+   → shop-data.js (shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
    Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
    form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
    Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
@@ -15,12 +15,7 @@
    ========================================================= */
 
 /* ---------- 1. TIỆN ÍCH ---------- */
-const phoneDigits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
-const isPhone = (v) => /^0\d{9}$/.test(phoneDigits(v));
-const prettyPhone = (v) => phoneDigits(v).replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');   // 0912345678 → 0912 345 678
-const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
-const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const GENDERS = { nam: 'Nam', nu: 'Nữ', khac: 'Khác', 'khong-noi': 'Không muốn nói' };
 const EMPTY = '<span class="acc-empty">Chưa cập nhật</span>';
 const show = (v) => (v ? esc(v) : EMPTY);
@@ -103,7 +98,7 @@ if (!Account.loggedIn()) {
       ],
       check: (v) => ({
         ownerName: !v.ownerName ? 'Vui lòng nhập họ và tên.' : v.ownerName.length < 2 ? 'Họ tên quá ngắn.' : '',
-        ownerBirthday: v.ownerBirthday && (v.ownerBirthday > todayISO() || v.ownerBirthday < '1900-01-01') ? 'Ngày sinh chưa hợp lệ.' : ''
+        ownerBirthday: v.ownerBirthday && (v.ownerBirthday > isoDay() || v.ownerBirthday < '1900-01-01') ? 'Ngày sinh chưa hợp lệ.' : ''
       })
     },
     contact: {
@@ -142,7 +137,7 @@ if (!Account.loggedIn()) {
           emergencyName: any && !v.emergencyName ? 'Vui lòng nhập họ tên người liên hệ.' : '',
           emergencyPhone: !any ? ''
             : !v.emergencyPhone ? 'Vui lòng nhập số điện thoại.'
-            : !isPhone(v.emergencyPhone) ? 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.'
+            : !isPhone(v.emergencyPhone) ? PHONE_MSG
             : mine && phoneDigits(v.emergencyPhone) === mine ? 'Nên là số của người khác, không phải số của bạn.' : ''
         };
       },
@@ -204,7 +199,7 @@ if (!Account.loggedIn()) {
     });
     paint();
   });
-  $('#f-birthday').max = todayISO();
+  $('#f-birthday').max = isoDay();
 
   /* ---------- 5. ĐỔI SỐ ĐIỆN THOẠI (mã OTP) ----------
      SĐT là tài khoản đăng nhập nên phải xác minh số mới: nhập số → gửi mã 6 số → nhập mã → đổi. */
@@ -258,7 +253,7 @@ if (!Account.loggedIn()) {
     const v = newPhone.value.trim();
     const mine = phoneDigits(Account.get().ownerPhone);
     const msg = !v ? 'Vui lòng nhập số điện thoại mới.'
-      : !isPhone(v) ? 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.'
+      : !isPhone(v) ? PHONE_MSG
       : phoneDigits(v) === mine ? 'Đây đang là số của bạn.' : '';
     setErr(newPhone, msg);
     if (msg) { newPhone.focus(); return; }
@@ -430,12 +425,12 @@ if (!Account.loggedIn()) {
           <span class="app-badge ord--${st.cls}">${st.label}</span>
         </div>
         <ul class="ord-items">
-          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${shopMoney(it.price * it.qty)}</strong></li>`).join('')}
+          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${money(it.price * it.qty)}</strong></li>`).join('')}
         </ul>
         <dl class="ord-meta">
           <dt>Giao tới</dt><dd>${esc(o.receiver.name)} · ${esc(o.receiver.phone)} · ${esc(o.receiver.address)}</dd>
           <dt>Thanh toán</dt><dd>${esc(PAY_METHODS[o.pay].label)} · <strong>${PAY_STATUS[o.payStatus]}</strong></dd>
-          <dt>Tổng cộng</dt><dd><strong class="ord-total">${shopMoney(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? shopMoney(o.ship) : 'miễn phí'})</span></dd>
+          <dt>Tổng cộng</dt><dd><strong class="ord-total">${money(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? money(o.ship) : 'miễn phí'})</span></dd>
         </dl>
         <div class="app-card__btns">
           <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
@@ -535,7 +530,7 @@ if (!Account.loggedIn()) {
       </article>`;
   }
   function paintAppts() {
-    const today = todayISO();
+    const today = isoDay();
     const all = Appointments.all();
     const key = (a) => `${a.date} ${a.slot}`;
     const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => key(x).localeCompare(key(y)));
@@ -762,14 +757,11 @@ if (!Account.loggedIn()) {
     perms: { milo: { view: true, add: true }, mochi: { view: true } }
   }];
   function loadMembers() {
-    try {
-      const raw = localStorage.getItem(MB_KEY);
-      if (raw === null) return JSON.parse(JSON.stringify(SEED));   // chưa từng lưu → hiện thành viên mẫu
-      const v = JSON.parse(raw);
-      return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
-    } catch (e) { return []; }
+    const v = readJSON(MB_KEY);
+    if (v === null) return JSON.parse(JSON.stringify(SEED));   // chưa từng lưu (hoặc hỏng) → hiện thành viên mẫu
+    return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
   }
-  const saveMembers = () => { try { localStorage.setItem(MB_KEY, JSON.stringify(members)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } };
+  const saveMembers = () => { writeJSON(MB_KEY, members); };
   let members = loadMembers();
   let editing = null;   // id thành viên đang mở bảng quyền
   let draft = null;     // quyền đang sửa, chưa lưu

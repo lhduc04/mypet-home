@@ -1,13 +1,13 @@
 /* =========================================================
    CHI PHÍ NUÔI THÚ CƯNG – pet-expenses.html
-   Dữ liệu + hàm tính: pet-care-data.js mục 3 (readExpenses, saveExpenses, sumByCat, vnd…).
+   Dữ liệu + hàm tính: pet-care-data.js mục 3 (readExpenses, saveExpenses, sumByCat…); định dạng tiền: money() ở util.js.
    Header/footer, $, $$, esc, showToast lấy từ layout.js. Bé lấy từ ACCOUNT_PETS (data.js).
    1. Trạng thái + link      3. Vẽ trang                 4. Hộp thêm / sửa khoản chi
    2. Thanh tháng, lọc bé
    ========================================================= */
 if ($('[data-profile="expenses"]')) {
   /* ---------- 1. TRẠNG THÁI (ghi lên link để tải lại / chia sẻ vẫn giữ) ---------- */
-  const CURRENT = monthKey(careDay());
+  const CURRENT = monthKey(isoDay());
   const q = new URLSearchParams(location.search);
   const state = {
     month: /^\d{4}-\d{2}$/.test(q.get('thang') || '') && q.get('thang') <= CURRENT ? q.get('thang') : CURRENT,
@@ -68,23 +68,23 @@ if ($('[data-profile="expenses"]')) {
     const total = sumOf(period);
     const who = state.pet === 'all' ? '' : ` cho ${petName(state.pet)}`;
     $('#ex-total-label').textContent = state.all ? `Tổng chi toàn bộ thời gian${who}` : `Tổng chi ${monthLabel(state.month, true).toLowerCase()}${who}`;
-    $('#ex-total').textContent = vnd(total);
+    $('#ex-total').textContent = money(total);
     if (state.all) {
       const months = new Set(petItems.map((x) => monthKey(x.date))).size;
-      $('#ex-delta').textContent = months ? `Trung bình ${vnd(total / months)} / tháng · ${months} tháng có ghi chép` : '';
+      $('#ex-delta').textContent = months ? `Trung bình ${money(total / months)} / tháng · ${months} tháng có ghi chép` : '';
     } else {
       const prev = sumOf(petItems.filter((x) => monthKey(x.date) === shiftMonth(state.month, -1)));
       const d = prev ? Math.round(((total - prev) / prev) * 100) : null;
       $('#ex-delta').innerHTML = d === null ? 'Tháng trước chưa có khoản chi để so sánh'
         : total === prev ? 'Bằng tháng trước'
-        : d === 0 ? `Gần bằng tháng trước (${vnd(prev)})`
-          : `<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${vnd(prev)})`;
+        : d === 0 ? `Gần bằng tháng trước (${money(prev)})`
+          : `<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${money(prev)})`;
     }
     const cats = sumByCat(period);
     $('#ex-seg').innerHTML = cats.map((c) => `<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`).join('');
     $('#ex-seg').hidden = !cats.length;
     $('#ex-cats').innerHTML = cats.length ? cats.map((c) => `
-      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><em>${pct(c.total, total)}%</em><strong>${vnd(c.total)}</strong></li>`).join('')
+      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><em>${pct(c.total, total)}%</em><strong>${money(c.total)}</strong></li>`).join('')
       : '<li class="pp-empty">Chưa có khoản chi nào trong khoảng này.</li>';
   }
 
@@ -98,8 +98,8 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-trend').innerHTML = `<div class="ex-cols">${months.map((m, i) => {
       const sel = !state.all && m === state.month;
       return `
-      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${vnd(sums[i])}">
-        <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? vnd(sums[i]).replace(' đ', '') : ''}</span>
+      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${money(sums[i])}">
+        <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? money(sums[i]).replace('đ', '') : ''}</span>
         <span class="ex-col__bar" style="height:${sums[i] ? Math.max(2, Math.round((sums[i] / max) * 100)) : 0}%"></span>
       </button>`;
     }).join('')}</div>
@@ -127,7 +127,7 @@ if ($('[data-profile="expenses"]')) {
     const rows = ACCOUNT_PETS.map((p) => ({ p, sum: sumOf(period.filter((x) => x.pet === p.id)) })).sort((a, b) => b.sum - a.sum);
     const max = Math.max(...rows.map((r) => r.sum), 1);
     $('#ex-bypet').innerHTML = rows.map(({ p, sum }) => `
-      <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${vnd(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
+      <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${money(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
         ${petPic(p, 'ex-dot')}
         <span class="ex-meter__name">${esc(p.name)}</span>
         <span class="ex-meter__track" aria-hidden="true"><i style="width:${sum ? Math.max(1, Math.round((sum / max) * 100)) : 0}%"></i></span>
@@ -182,7 +182,7 @@ if ($('[data-profile="expenses"]')) {
             <span class="ex-row__title"><strong>${esc(x.title)}</strong></span>
             <span class="ex-row__meta">${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
           </span>
-          <strong class="ex-row__amount">${vnd(x.amount)}</strong>
+          <strong class="ex-row__amount">${money(x.amount)}</strong>
           <button type="button" class="btn-link" data-edit="${esc(x.id)}" aria-label="Sửa khoản: ${esc(x.title)}">Sửa</button>
         </li>`).join('')}</ul>`;
     if (pages < 2) return;
@@ -261,7 +261,7 @@ if ($('[data-profile="expenses"]')) {
   const RULES = {
     amount: () => { const n = parseAmount(F.amount.value); return !n ? 'Nhập số tiền, VD: 250.000' : n < 1000 ? 'Số tiền tối thiểu 1.000 đ.' : n > 100000000 ? 'Số tiền tối đa 100.000.000 đ.' : ''; },
     title: () => (F.title.value.trim() ? '' : 'Nhập nội dung, VD: Hạt khô túi 8 kg.'),
-    date: () => (!F.date.value ? 'Chọn ngày chi.' : F.date.value > careDay() ? 'Ngày chi không được sau hôm nay.' : F.date.value < '2000-01-01' ? 'Ngày chưa đúng, bạn kiểm tra lại năm.' : '')
+    date: () => (!F.date.value ? 'Chọn ngày chi.' : F.date.value > isoDay() ? 'Ngày chi không được sau hôm nay.' : F.date.value < '2000-01-01' ? 'Ngày chưa đúng, bạn kiểm tra lại năm.' : '')
   };
   const setErr = (k, msg) => { $(`#ex-err-${k}`).textContent = msg; F[k].setAttribute('aria-invalid', msg ? 'true' : 'false'); };
   $('#ex-form').addEventListener('input', (e) => { const k = e.target.name; if (RULES[k] && e.target.getAttribute('aria-invalid') === 'true') setErr(k, RULES[k]()); });
@@ -278,8 +278,8 @@ if ($('[data-profile="expenses"]')) {
     F.title.value = item ? item.title : '';
     F.cat.value = item ? item.cat : EXPENSE_CATS[0].id;
     F.pet.value = item ? item.pet : (state.pet !== 'all' ? state.pet : ACCOUNT_PETS[0].id);
-    F.date.value = item ? item.date : careDay();
-    F.date.max = careDay();
+    F.date.value = item ? item.date : isoDay();
+    F.date.max = isoDay();
     F.note.value = item ? item.note || '' : '';
     Object.keys(RULES).forEach((k) => setErr(k, ''));
     dlg.showModal();
@@ -299,7 +299,7 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-dlg-title').textContent = 'Thêm khoản chi';
     $('#ex-delete').hidden = true;
     $('#ex-repeat').hidden = true;
-    F.date.value = careDay();
+    F.date.value = isoDay();
     setErr('date', '');
     F.amount.focus();
     F.amount.select();
@@ -324,7 +324,7 @@ if ($('[data-profile="expenses"]')) {
     }
     const moved = !state.all && monthKey(item.date) !== state.month;
     if (moved) state.month = monthKey(item.date);   // khoản thuộc tháng khác → chuyển sang tháng đó để thấy ngay
-    persist(own, hidden, `${editing ? 'Đã lưu' : 'Đã thêm'} ${vnd(item.amount)} cho ${petName(item.pet)}${moved ? ` · đang xem ${monthLabel(state.month, true).toLowerCase()}` : ''}.`);
+    persist(own, hidden, `${editing ? 'Đã lưu' : 'Đã thêm'} ${money(item.amount)} cho ${petName(item.pet)}${moved ? ` · đang xem ${monthLabel(state.month, true).toLowerCase()}` : ''}.`);
     $('#ex-add').focus();
   });
   $('#ex-delete').addEventListener('click', () => {
@@ -344,7 +344,7 @@ if ($('[data-profile="expenses"]')) {
       else if (raw && !mine.some((x) => x.id === gone.id)) mine.splice(Math.min(at, mine.length), 0, raw);
       if (persist(mine, back, `Đã khôi phục "${gone.title}".`)) $('#ex-add').focus();
     };
-    if (persist(own, hidden, `Đã xóa "${gone.title}" (${vnd(gone.amount)}).`, { undo })) $('#ex-add').focus();
+    if (persist(own, hidden, `Đã xóa "${gone.title}" (${money(gone.amount)}).`, { undo })) $('#ex-add').focus();
   });
 
   update();

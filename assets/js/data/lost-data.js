@@ -123,14 +123,14 @@ const LostMine = {
   okPos: (n) => Number.isFinite(n) && n >= 0 && n <= 100,
   read() {
     try {
-      const v = JSON.parse(localStorage.getItem(this.KEY)) || {};
+      const v = readObj(this.KEY);
       return { posts: Array.isArray(v.posts) ? v.posts.filter((p) => p && this.ID.test(p.id) && LOST_STATUS[p.status]
           && /^#[0-9a-f]{6}$/i.test(p.bg) && this.okPos(p.x) && this.okPos(p.y)) : [],
         claims: Array.isArray(v.claims) ? v.claims.filter((c) => c && this.ID.test(c.id) && strayNotice(c.noticeId)
           && (CLAIM_STEPS.some((s) => s.id === c.status) || c.status === CLAIM_CLOSED.id)) : [] };
     } catch (e) { return { posts: [], claims: [] }; }
   },
-  write(data) { try { localStorage.setItem(this.KEY, JSON.stringify(data)); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
+  write(data) { writeJSON(this.KEY, data); },
   posts() { return this.read().posts; },
   claims() { return this.read().claims; },
   addPost(p) { const d = this.read(); d.posts.unshift(p); this.write(d); },

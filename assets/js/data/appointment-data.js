@@ -30,19 +30,16 @@ const Appointments = {
       && Array.isArray(a.services) && typeof a.clinicName === 'string';
   },
   all() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this.KEY));
-      return Array.isArray(v) ? v.filter((a) => this.ok(a)) : [];
-    } catch (e) { return []; }
+    return readList(this.KEY).filter((a) => this.ok(a));
   },
   save(list) {
-    try { localStorage.setItem(this.KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+    return writeJSON(this.KEY, list);
   },
   // Mã yêu cầu LKyyMMdd-xxxx, không trùng mã đã có. Trả về bản ghi đã lưu, hoặc null nếu trình duyệt không cho lưu
   add(data) {
     const list = this.all();
     const d = new Date();
-    const day = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const day = isoDay(d).slice(2).replace(/-/g, '');   // yyMMdd
     let id;
     do { id = `LK${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((a) => a.id === id));
     const rec = { ...data, id, clinicId: String(data.clinicId), status: 'cho-xac-nhan', createdAt: d.toISOString() };

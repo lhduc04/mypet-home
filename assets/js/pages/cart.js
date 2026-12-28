@@ -1,7 +1,7 @@
 /* =========================================================
    GIỎ HÀNG + THANH TOÁN – cart.html (mục 2) · checkout.html (mục 3)
-   Nạp sau: layout.js (Cart, Account, showToast, askConfirm, loginUrl) → shop-data.js (shopProduct, shopOpts, shopTotals,
-   shopMoney) → order-data.js (Orders, PAY_METHODS, PAY_STATUS, PayMock).
+   Nạp sau: layout.js (Cart, Account, showToast, askConfirm, loginUrl) → shop-data.js (shopProduct, shopOpts, shopTotals)
+   → order-data.js (Orders, PAY_METHODS, PAY_STATUS, PayMock).
    Giỏ chỉ lưu id + số lượng + phân loại; giá, tên, Freeship luôn lấy lại từ shop-data.js. BACKEND: giỏ + giá từ API.
    1. Đọc giỏ     2. Trang giỏ hàng     3. Trang thanh toán
    ========================================================= */
@@ -24,9 +24,9 @@ function cartLines() {
 }
 // Các dòng Tạm tính · Phí giao · Tổng (giá mẫu)
 const totalsHTML = (t) => `
-  <dt>Tạm tính (${t.count} sản phẩm)</dt><dd>${shopMoney(t.subtotal)}</dd>
-  <dt>Phí giao hàng <span class="tag tag--sample">Giá mẫu</span></dt><dd>${t.ship ? shopMoney(t.ship) : 'Miễn phí'}</dd>
-  <dt class="sum-total">Tổng cộng</dt><dd class="sum-total">${shopMoney(t.total)}</dd>`;
+  <dt>Tạm tính (${t.count} sản phẩm)</dt><dd>${money(t.subtotal)}</dd>
+  <dt>Phí giao hàng <span class="tag tag--sample">Giá mẫu</span></dt><dd>${t.ship ? money(t.ship) : 'Miễn phí'}</dd>
+  <dt class="sum-total">Tổng cộng</dt><dd class="sum-total">${money(t.total)}</dd>`;
 
 /* ---------- 2. TRANG GIỎ HÀNG ---------- */
 if ($('#cart-page')) {
@@ -40,14 +40,14 @@ if ($('#cart-page')) {
         <div class="cart-line__info">
           <a class="cart-line__name" href="product.html?id=${l.p.id}">${name}</a>
           ${Object.keys(l.opts).length ? `<span class="muted">${esc(optsText(l.opts))}</span>` : ''}
-          <span class="cart-line__unit">${shopMoney(l.price)}${l.p.was > l.price ? ` <s>${shopMoney(l.p.was)}</s>` : ''}${l.freeship ? ' <span class="ptag ptag--line">Freeship</span>' : ''}</span>
+          <span class="cart-line__unit">${money(l.price)}${l.p.was > l.price ? ` <s>${money(l.p.was)}</s>` : ''}${l.freeship ? ' <span class="ptag ptag--line">Freeship</span>' : ''}</span>
         </div>
         <div class="qty qty--sm" role="group" aria-label="Số lượng ${name}">
           <button type="button" data-qty="-1" aria-label="Giảm số lượng ${name}"${l.qty <= 1 ? ' disabled' : ''}>−</button>
           <span aria-live="polite">${l.qty}</span>
           <button type="button" data-qty="1" aria-label="Tăng số lượng ${name}"${l.qty >= Cart.MAX ? ' disabled' : ''}>+</button>
         </div>
-        <strong class="cart-line__sum">${shopMoney(l.price * l.qty)}</strong>
+        <strong class="cart-line__sum">${money(l.price * l.qty)}</strong>
         <button type="button" class="text-btn cart-line__rm" data-rm aria-label="Xóa ${name} khỏi giỏ">Xóa</button>
       </li>`;
   }
@@ -61,11 +61,11 @@ if ($('#cart-page')) {
     const t = shopTotals(lines);
     $('#cart-totals').innerHTML = totalsHTML(t);
     const gap = SHOP_SHIPPING.freeFrom - t.subtotal;
-    $('#cart-free').textContent = t.ship && gap > 0 ? `Mua thêm ${shopMoney(gap)} để được miễn phí giao hàng.` : '';
+    $('#cart-free').textContent = t.ship && gap > 0 ? `Mua thêm ${money(gap)} để được miễn phí giao hàng.` : '';
     // Chưa đăng nhập → nút dẫn tới Đăng nhập, xong quay lại thẳng trang thanh toán
     const go = $('#cart-go');
     go.href = Account.loggedIn() ? 'checkout.html' : loginUrl('checkout.html');
-    go.textContent = Account.loggedIn() ? `Thanh toán · ${shopMoney(t.total)}` : 'Đăng nhập để thanh toán';
+    go.textContent = Account.loggedIn() ? `Thanh toán · ${money(t.total)}` : 'Đăng nhập để thanh toán';
   }
 
   box.addEventListener('click', (e) => {
@@ -114,16 +114,15 @@ if ($('#cart-page')) {
 /* ---------- 3. TRANG THANH TOÁN ---------- */
 if ($('#co-form')) {
   const form = $('#co-form');
-  const phoneDigits = (v) => String(v || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
   let lines = [];
 
   function paintSummary() {
     lines = cartLines();
     $('#co-items').innerHTML = lines.map((l) => `
-      <li><span>${esc(l.p.name)}${Object.keys(l.opts).length ? `<em>${esc(optsText(l.opts))}</em>` : ''}<em>× ${l.qty}</em></span><strong>${shopMoney(l.price * l.qty)}</strong></li>`).join('');
+      <li><span>${esc(l.p.name)}${Object.keys(l.opts).length ? `<em>${esc(optsText(l.opts))}</em>` : ''}<em>× ${l.qty}</em></span><strong>${money(l.price * l.qty)}</strong></li>`).join('');
     const t = shopTotals(lines);
     $('#co-totals').innerHTML = totalsHTML(t);
-    $('#co-submit').textContent = `Đặt hàng · ${shopMoney(t.total)}`;
+    $('#co-submit').textContent = `Đặt hàng · ${money(t.total)}`;
     return t;
   }
 
@@ -161,7 +160,7 @@ if ($('#co-form')) {
 
   const RULES = {
     name: (v) => (!v ? 'Vui lòng nhập họ và tên người nhận.' : v.length < 2 ? 'Họ tên quá ngắn.' : ''),
-    phone: (v) => (!v ? 'Vui lòng nhập số điện thoại.' : /^0\d{9}$/.test(phoneDigits(v)) ? '' : 'Số điện thoại gồm 10 số, bắt đầu bằng 0.'),
+    phone: (v) => (!v ? 'Vui lòng nhập số điện thoại.' : isPhone(v) ? '' : PHONE_MSG),
     province: (v) => (v ? '' : 'Vui lòng nhập tỉnh / thành phố.'),
     ward: (v) => (v ? '' : 'Vui lòng nhập phường / xã.'),
     street: (v) => (v ? '' : 'Vui lòng nhập số nhà, tên đường.')
@@ -218,7 +217,7 @@ if ($('#co-form')) {
     // Màn hình đặt xong
     form.hidden = true;
     $('#done-id').textContent = order.id;
-    $('#done-total').textContent = shopMoney(order.total);
+    $('#done-total').textContent = money(order.total);
     $('#done-pay').textContent = {
       cod: 'Thanh toán khi nhận hàng. MyPet sẽ gọi xác nhận đơn trước khi giao.',
       bank: 'Chuyển khoản theo thông tin dưới đây. Đơn được xác nhận sau khi MyPet nhận được tiền.',
@@ -226,7 +225,7 @@ if ($('#co-form')) {
     }[pay];
     if (pay === 'bank') {
       const b = PayMock.bankInfo(order);
-      $('#done-bank').innerHTML = [['Ngân hàng', b.bank], ['Số tài khoản', b.account], ['Chủ tài khoản', b.holder], ['Số tiền', shopMoney(order.total)], ['Nội dung', b.memo]]
+      $('#done-bank').innerHTML = [['Ngân hàng', b.bank], ['Số tài khoản', b.account], ['Chủ tài khoản', b.holder], ['Số tiền', money(order.total)], ['Nội dung', b.memo]]
         .map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
       $('#done-bank').hidden = false;
     }

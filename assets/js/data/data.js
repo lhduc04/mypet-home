@@ -491,7 +491,6 @@ const PetRules = {
   MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19 },   // microchip 19 = 15 số + dấu cách
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
   BIRTH_MIN: '1990-01-01',
-  today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
   kgOk: (n) => typeof n === 'number' && n > 0 && n < 200,
   kg(v) {
     const s = String(v ?? '').trim();
@@ -503,13 +502,13 @@ const PetRules = {
   msg: {
     name: (v) => (v.trim() ? '' : 'Nhập tên bé.'),
     breed: (v) => (v.trim() ? '' : 'Nhập giống. Không rõ thì ghi "Lai" hoặc "Chưa rõ".'),
-    birth: (v) => (!v ? '' : v > PetRules.today() ? 'Ngày sinh không được sau hôm nay.'
+    birth: (v) => (!v ? '' : v > isoDay() ? 'Ngày sinh không được sau hôm nay.'
       : v < PetRules.BIRTH_MIN ? 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.' : ''),
     // required: bé đã có cân nặng thì không xóa được (hộp Sửa hồ sơ); bé chưa có thì để trống được
     weight: (v, required) => (!v.trim() ? (required ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '')
       : PetRules.kg(v) ? '' : 'Nhập cân nặng hợp lệ (kg, dưới 200), VD: 28,2'),
     microchip: (v) => (/^(\d{15})?$/.test(PetRules.chip(v)) ? '' : 'Số microchip gồm đúng 15 chữ số.'),
-    vacDate: (v) => (v && v > PetRules.today() ? 'Ngày tiêm không được sau hôm nay.' : '')
+    vacDate: (v) => (v && v > isoDay() ? 'Ngày tiêm không được sau hôm nay.' : '')
   },
   field(k, v) {
     const M = PetRules.MAX;
@@ -569,12 +568,12 @@ const PetsCreated = {
     return { ...rest, animal: s.id };
   },
   all() {
-    try { const v = JSON.parse(localStorage.getItem(PET_CREATED_KEY)); return Array.isArray(v) ? v.map((x) => this.legacy(x)).filter((x) => this.ok(x)) : []; } catch (e) { return []; }
+    return readList(PET_CREATED_KEY).map((x) => this.legacy(x)).filter((x) => this.ok(x));
   },
   // false = dữ liệu sai dạng hoặc trình duyệt không cho lưu (đầy bộ nhớ…): chưa tạo
   add(x) {
     if (!this.ok(x)) return false;
-    try { localStorage.setItem(PET_CREATED_KEY, JSON.stringify(this.all().concat(x))); return true; } catch (e) { return false; }
+    return writeJSON(PET_CREATED_KEY, this.all().concat(x));
   },
   // Bản ghi đã lưu → 1 bé trong ACCOUNT_PETS (tuổi tính ở bước dưới, theo ngày sinh)
   toAccountPet(x) {
@@ -595,7 +594,7 @@ PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(Pets
 const PetsDeleted = {
   KEY: 'mypet_pets_deleted',
   ids() {
-    try { const v = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []; } catch (e) { return []; }
+    return readList(this.KEY).filter((x) => typeof x === 'string');
   },
   // false = trình duyệt không cho lưu: chưa xóa
   add(id) {
@@ -617,9 +616,7 @@ ACCOUNT_PETS.forEach((p) => {
   if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; }   // có ngày sinh mẫu → tuổi tính theo hôm nay
 });
 (function loadPetEdits() {
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem(PET_EDITS_KEY)); } catch (e) { saved = null; }
-  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;   // dữ liệu hỏng: bỏ qua, dùng dữ liệu mẫu
+  const saved = readObj(PET_EDITS_KEY);   // dữ liệu hỏng → {}: dùng dữ liệu mẫu
   ACCOUNT_PETS.forEach((p) => { if (saved[p.id] && typeof saved[p.id] === 'object') applyPetEdit(p, saved[p.id]); });
 })();
 
@@ -633,7 +630,6 @@ function applyPetOrder(ids) {
   ACCOUNT_PETS.sort((a, b) => at(a) - at(b));   // sort ổn định: bé ngoài danh sách giữ nguyên thứ tự gốc
 }
 (function loadPetOrder() {
-  let ids;
-  try { ids = JSON.parse(localStorage.getItem(PET_ORDER_KEY)); } catch (e) { ids = null; }
-  if (Array.isArray(ids)) applyPetOrder(ids.filter((x) => typeof x === 'string'));
+  const ids = readList(PET_ORDER_KEY).filter((x) => typeof x === 'string');
+  if (ids.length) applyPetOrder(ids);
 })();

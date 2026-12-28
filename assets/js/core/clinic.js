@@ -88,6 +88,3 @@ function sortClinics(list, sort) {
     return (a[key] - b[key]) * dir;
   });
 }
-
-// Bỏ dấu, chữ thường: "Cầu Giấy" → "cau giay" (gõ không dấu vẫn tìm được)
-const plainText = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');

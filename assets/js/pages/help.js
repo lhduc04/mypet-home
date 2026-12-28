@@ -7,8 +7,7 @@
 if ($('#help-groups')) {
   const groups = $('#help-groups');
   const input = $('#help-q');
-  // "Đổi lịch" và "doi lich" tìm ra cùng câu: bỏ dấu, đ → d, chữ thường
-  const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+  // "Đổi lịch" và "doi lich" tìm ra cùng câu: so bằng foldText (util.js)
 
   /* 1. Vẽ */
   $('#help-topics').innerHTML = HELP_TOPICS.map((t) => `<a class="chip" href="#chu-de-${t.id}">${esc(t.label)}</a>`).join('');
@@ -16,7 +15,7 @@ if ($('#help-groups')) {
     <section class="help-group" id="chu-de-${t.id}" aria-labelledby="h-${t.id}">
       <h2 class="help-group__title" id="h-${t.id}">${esc(t.label)}</h2>
       ${t.items.map((it) => `
-      <details class="help-item" id="${it.id}" data-text="${esc(fold(`${it.q} ${t.label}`))}">
+      <details class="help-item" id="${it.id}" data-text="${esc(foldText(`${it.q} ${t.label}`))}">
         <summary>${esc(it.q)}${icon('i-chev', 'icon icon--sm')}</summary>
         <div class="help-item__body">
           <p>${esc(orTodo(it.a, '[Câu trả lời: MyPet cung cấp]'))}</p>
@@ -34,7 +33,7 @@ if ($('#help-groups')) {
   /* 2. Lọc */
   // Khớp khi câu hỏi chứa MỌI từ đã gõ, không cần liền nhau: "doi lich" ra "Đổi hoặc hủy lịch hẹn"
   function filter() {
-    const q = fold(input.value);
+    const q = foldText(input.value);
     const words = q.split(/\s+/).filter(Boolean);
     let shown = 0;
     $$('.help-group', groups).forEach((g) => {

@@ -504,10 +504,9 @@ if ($('#stray-detail')) {
     $('#claim-files').textContent = e.target.files.length ? `Đã chọn ${e.target.files.length} ảnh` : 'Chưa chọn ảnh';
   });
   // Ngày đến nhận: từ hôm nay tới hạn nhận lại
-  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  form.pickupDate.min = ymd(new Date());
-  form.pickupDate.max = ymd(deadline);
-  form.pickupDate.value = ymd(new Date(Date.now() + 864e5) > deadline ? new Date() : new Date(Date.now() + 864e5));
+  form.pickupDate.min = isoDay();
+  form.pickupDate.max = isoDay(deadline);
+  form.pickupDate.value = isoDay(new Date(Date.now() + 864e5) > deadline ? new Date() : new Date(Date.now() + 864e5));
   form.phone.value = Account.get().ownerPhone || '';
 
   form.addEventListener('submit', (e) => {

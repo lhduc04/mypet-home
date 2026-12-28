@@ -43,19 +43,16 @@ const Orders = {
       && typeof o.createdAt === 'string' && !Number.isNaN(Date.parse(o.createdAt));
   },
   all() {
-    try {
-      const v = JSON.parse(localStorage.getItem(this.KEY));
-      return Array.isArray(v) ? v.filter((o) => this.ok(o)) : [];
-    } catch (e) { return []; }
+    return readList(this.KEY).filter((o) => this.ok(o));
   },
   save(list) {
-    try { localStorage.setItem(this.KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+    return writeJSON(this.KEY, list);
   },
   // Mã đơn DHyyMMdd-xxxx, không trùng mã đã có. Trả về đơn đã lưu, hoặc null nếu dữ liệu sai / trình duyệt không cho lưu
   add(data) {
     const list = this.all();
     const d = new Date();
-    const day = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const day = isoDay(d).slice(2).replace(/-/g, '');   // yyMMdd
     let id;
     do { id = `DH${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((o) => o.id === id));
     const rec = { ...data, id, status: 'cho-xac-nhan', createdAt: d.toISOString() };
