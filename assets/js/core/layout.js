@@ -448,6 +448,12 @@ const SPRITE_HTML = `
   <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></g></symbol>
   <symbol id="i-rows" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="5" height="5" rx="1"/><rect x="3.5" y="14.5" width="5" height="5" rx="1"/><path d="M12 6h8.5M12 8.5h5M12 16h8.5M12 18.5h5"/></g></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></symbol>
+  <!-- Ô dịch vụ trong bảng tìm kiếm: Spa, Pet Hotel, TT Cứu hộ, Cộng đồng, Pet Cafe -->
+  <symbol id="i-spa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="15" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="18.5" cy="16" r="1.5"/><path d="M6 3v3M4.5 4.5h3"/></g></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4zM10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="M12 15.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/></g></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.3.2 3.9 1.9 4.5 4.5"/></g></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 `;
 
@@ -466,15 +472,14 @@ const HEADER_HTML = `
 
     <form class="search" id="search-form" role="search" aria-label="Tìm trên MyPet">
       <label for="search-input" class="visually-hidden">Tìm kiếm</label>
-      <input id="search-input" type="search" placeholder="Tìm cơ sở thú y, sản phẩm, bài viết, thú cưng thất lạc…" autocomplete="off">
-      <button type="button" class="search__location" id="btn-location">
-        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>
-        <span id="location-label">Hà Nội</span>
-      </button>
+      <input id="search-input" type="search" placeholder="Tên thú cưng, PetID, cơ sở thú y, dịch vụ…" autocomplete="off"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-panel" aria-keyshortcuts="/">
       <button type="submit" class="search__submit" aria-label="Tìm">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       </button>
     </form>
+    <!-- Bảng gợi ý của ô tìm (mục 6): ngoài form vì form bo tròn + overflow hidden; JS đặt vị trí ngay dưới ô -->
+    <div class="ssearch" id="search-panel" role="listbox" aria-label="Gợi ý tìm kiếm" hidden></div>
 
     <div class="header-actions">
       <div class="dropdown dropdown--help">
@@ -649,6 +654,7 @@ function renderMega(menu) {
 
 function openMenu(id) {
   closeDropdowns();
+  closeSearch();
   openMenuId = id;
   mega.innerHTML = renderMega(MEGA_MENUS[id]);
   mega.hidden = false;
@@ -702,6 +708,7 @@ dropdowns.forEach(({ btn, menu }) => {
     const willOpen = menu.hidden;
     closeMenu();
     closeDropdowns();
+    closeSearch();   // bảng gợi ý tìm kiếm (mục 6): mở menu khác thì đóng
     menu.hidden = !willOpen;
     btn.setAttribute('aria-expanded', String(willOpen));
   });
@@ -802,20 +809,190 @@ if (PAGE === 'petshop') { $('#cart-link').hidden = false; Cart.render(); }
 window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) Cart.render(); });
 
 /* ---------- 6. TÌM KIẾM, NHẬN TIN, LINK DEMO ---------- */
-// Trang nào tự xử lý ô tìm kiếm / nút khu vực trên header thì gán hàm vào đây.
-// VD vets.html: tìm → lọc danh sách cơ sở; bấm "Hà Nội" → mở hộp chọn khu vực (xem assets/js/pages/vets.js).
-const SiteSearch = { onSearch: null, onLocation: null };
-$('#search-form').addEventListener('submit', (e) => {
+// Trang nào tự xử lý Enter ở ô tìm trên header thì gán hàm vào đây.
+// VD vets.html: tìm → lọc danh sách cơ sở (xem assets/js/pages/vets.js). Chọn tỉnh / thành nằm ngay trên trang đó.
+const SiteSearch = { onSearch: null };
+
+/* Bảng gợi ý khi bấm vào ô tìm (đồng bộ màn "Tìm kiếm trên MyPet" của app):
+   ô trống → Bé của tôi (đã đăng nhập) · Tìm gần đây · 8 ô dịch vụ
+   đang gõ → tra cứu mã (PetID / số microchip 15 số) · bé khớp tên / PetID · cơ sở thú y · ô dịch vụ khớp
+   Gõ không cần dấu. ↑↓ chọn, Enter mở, Esc đóng. Chỉ dùng dữ liệu data.js (trang nào cũng nạp).
+   Enter khi chưa chọn dòng nào: trang có SiteSearch.onSearch tự xử lý (VD vets.html lọc danh sách), không thì mở dòng đầu. */
+const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
+// Ô dịch vụ (cùng thứ tự app). Web chưa có trang thì trỏ trang gần nhất; Pet Cafe chưa có gì → "Sắp có"
+const SEARCH_TILES = [
+  { label: 'Thú y', icon: 'i-steth', href: 'vets.html', keys: 'phong kham benh vien bac si cap cuu tiem phong xet nghiem' },
+  { label: 'Spa', icon: 'i-spa', href: 'vets.html?service=spa', keys: 'grooming tam cat tia long lam dep' },
+  { label: 'Pet Hotel', icon: 'i-home', href: 'vets.html?stay=1', keys: 'khach san luu tru gui trong' },
+  { label: 'TT Cứu hộ', icon: 'i-shield-heart', href: 'adopt.html', keys: 'trung tam cuu ho nhan nuoi' },
+  { label: 'Cộng đồng', icon: 'i-users', href: 'lost.html', keys: 'that lac mat tim thay tha rong' },
+  { label: 'Kiến thức', icon: 'i-book', href: 'knowledge.html', keys: 'blog bai viet cam nang' },
+  { label: 'Pet Shop', icon: 'i-bag', href: 'petshop.html', keys: 'petshop cua hang mua thuc an hat pate do choi phu kien' },
+  { label: 'Pet Cafe', icon: 'i-cup', soon: true, keys: 'cafe ca phe' }
+];
+const SEARCH_RECENT_KEY = 'mypet_search_recent';   // tối đa 5 chuỗi, mới nhất trước
+function searchRecent() {
+  try {
+    const v = JSON.parse(localStorage.getItem(SEARCH_RECENT_KEY));
+    return Array.isArray(v) ? v.filter((s) => typeof s === 'string' && s.trim() && s.length <= 60).slice(0, 5) : [];
+  } catch (e) { return []; }
+}
+function rememberSearch(q) {
+  q = q.trim().slice(0, 60);
+  if (!q) return;
+  const list = [q, ...searchRecent().filter((s) => foldText(s) !== foldText(q))].slice(0, 5);
+  try { localStorage.setItem(SEARCH_RECENT_KEY, JSON.stringify(list)); } catch (e) { /* đầy bộ nhớ: bỏ qua */ }
+}
+// Mã dán vào ô: PetID MP-… hoặc số microchip 15 số (bỏ dấu cách, gạch, chấm) → trang Tra cứu (petid-lookup.html?code=)
+function searchCode(q) {
+  const c = q.replace(/\s+/g, '').toUpperCase();
+  if (/^MP-[0-9A-F]{32}$/.test(c)) return { code: c, label: 'Tra cứu mã PetID' };
+  const d = c.replace(/[.\-:/*_]/g, '');
+  if (/^\d{15}$/.test(d)) return { code: d, label: 'Tra cứu số microchip' };
+  return null;
+}
+
+const sForm = $('#search-form');
+const sInput = $('#search-input');
+const sPanel = $('#search-panel');
+let sActive = -1;   // dòng đang chọn bằng phím ↑↓ (-1 = chưa chọn)
+const sItems = () => $$('[data-sr]', sPanel);
+const sGroup = (title, body, extra = '') =>
+  `<div class="ssearch__group" role="group" aria-label="${esc(title)}"><div class="ssearch__head"><span>${esc(title)}</span>${extra}</div>${body}</div>`;
+const sRow = (href, iconHtml, title, sub = '') => `
+  <a class="ssearch__row" role="option" data-sr href="${href}">${iconHtml}
+    <span class="ssearch__text"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${icon('i-chev', 'icon icon--xs ssearch__go')}</a>`;
+const sBadge = (id) => `<span class="ssearch__ico">${icon(id)}</span>`;
+const sTile = (t) => t.soon
+  ? `<button type="button" class="ssearch__tile" role="option" data-sr data-soon="${esc(t.label)}">${icon(t.icon)}<span>${esc(t.label)}</span><em>Sắp có</em></button>`
+  : `<a class="ssearch__tile" role="option" data-sr href="${t.href}">${icon(t.icon)}<span>${esc(t.label)}</span></a>`;
+const sWords = (q) => foldText(q).split(/\s+/).filter(Boolean);
+const sHit = (words, ...fields) => { const hay = foldText(fields.join(' ')); return words.every((w) => hay.includes(w)); };
+// Ô dịch vụ: mỗi chữ gõ phải là đầu 1 từ khóa ("mi" không khớp "grooming")
+const sHitStart = (words, ...fields) => { const list = foldText(fields.join(' ')).split(/\s+/); return words.every((w) => list.some((k) => k.startsWith(w))); };
+
+function renderSearch() {
+  const q = sInput.value.trim();
+  const words = sWords(q);
+  const pets = Account.loggedIn() ? ACCOUNT_PETS : [];
+  const petRow = (p) => sRow(`pet-profile.html?pet=${encodeURIComponent(p.id)}`, petPic(p, 'ssearch__pet'), p.name, p.petId);
+  let html = '';
+  if (!words.length) {
+    if (pets.length) {
+      const more = pets.length > 4 ? `<a class="ssearch__link" href="my-pets.html">Xem tất cả ${pets.length} bé</a>` : '';
+      html += sGroup('Bé của tôi', pets.slice(0, 4).map(petRow).join(''), more);
+    } else if (!Account.loggedIn()) {
+      html += sGroup('Bé của tôi', sRow(loginUrl(location.pathname.split('/').pop() + location.search), sBadge('i-paw'), 'Đăng nhập để xem nhanh hồ sơ các bé'));
+    }
+    const recent = searchRecent();
+    if (recent.length) {
+      html += sGroup('Tìm gần đây', `<div class="ssearch__chips">${recent.map((s) =>
+        `<button type="button" class="ssearch__chip" role="option" data-sr data-recent="${esc(s)}">${icon('i-clock', 'icon icon--xs')}${esc(s)}</button>`).join('')}</div>`,
+      '<button type="button" class="ssearch__link" data-recent-clear>Xóa</button>');
+    }
+    html += sGroup('Dịch vụ', `<div class="ssearch__tiles">${SEARCH_TILES.map(sTile).join('')}</div>`);
+  } else {
+    const code = searchCode(q);
+    if (code) html += sGroup('Tra cứu', sRow(`petid-lookup.html?code=${encodeURIComponent(code.code)}`, sBadge('i-qr'), code.label, code.code));
+    const myPets = pets.filter((p) => sHit(words, p.name, p.petId, p.breed || '', p.speciesLabel || ''));
+    if (myPets.length) html += sGroup('Bé của tôi', myPets.slice(0, 5).map(petRow).join(''));
+    // Khớp tên / quận luôn tính và xếp trước; khớp địa chỉ / tỉnh chỉ khi gõ từ 3 ký tự (gõ "mi" không ra cả loạt "Hồ Chí Minh")
+    const byName = (c) => sHit(words, c.name, c.district || '');
+    const wide = words.join('').length >= 3;
+    const clinics = CLINICS.filter((c) => byName(c) || (wide && sHit(words, c.name, c.address || '', c.district || '', c.province || '')))
+      .sort((a, b) => byName(b) - byName(a));
+    if (clinics.length) {
+      // vets.html lọc theo 1 tỉnh: "Xem tất cả" mở tỉnh có nhiều cơ sở khớp nhất
+      const count = {};
+      clinics.forEach((c) => { count[c.province] = (count[c.province] || 0) + 1; });
+      const [prov, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
+      const all = `<a class="ssearch__link" href="vets.html?q=${encodeURIComponent(q)}&province=${encodeURIComponent(prov)}">Xem ${n} cơ sở${Object.keys(count).length > 1 ? ` ở ${esc(prov)}` : ''}</a>`;
+      html += sGroup('Cơ sở thú y', clinics.slice(0, 4).map((c) => sRow(`vet-detail.html?id=${encodeURIComponent(c.id)}`, sBadge('i-steth'), c.name, c.address || c.province)).join(''), all);
+    }
+    const tiles = SEARCH_TILES.filter((t) => sHitStart(words, t.label, t.keys));
+    if (tiles.length) html += sGroup('Dịch vụ', `<div class="ssearch__tiles">${tiles.map(sTile).join('')}</div>`);
+    if (!html) html = `<p class="ssearch__empty">Chưa thấy kết quả cho “${esc(q)}”. Thử tên bé, mã PetID, tên hoặc quận của cơ sở thú y.</p>`;
+  }
+  sPanel.innerHTML = html;
+  sItems().forEach((el, i) => { el.id = `ss-${i}`; });
+  sActive = -1;
+  sInput.removeAttribute('aria-activedescendant');
+}
+function placeSearch() {
+  const r = sForm.getBoundingClientRect();
+  const narrow = innerWidth <= 600;
+  const left = narrow ? 12 : r.left;
+  const width = narrow ? innerWidth - 24 : Math.min(Math.max(r.width, 440), innerWidth - left - 12);
+  const top = Math.round(r.bottom + 8);
+  Object.assign(sPanel.style, { top: `${top}px`, left: `${Math.round(left)}px`, width: `${Math.round(width)}px`, maxHeight: `${innerHeight - top - 12}px` });
+}
+function openSearch() {
+  if (sPanel.hidden) { closeMenu(); closeDropdowns(); renderSearch(); }
+  sPanel.hidden = false;
+  sInput.setAttribute('aria-expanded', 'true');
+  placeSearch();
+}
+function closeSearch() {
+  if (!sPanel || sPanel.hidden) return;
+  sPanel.hidden = true;
+  sInput.setAttribute('aria-expanded', 'false');
+  sInput.removeAttribute('aria-activedescendant');
+  sActive = -1;
+}
+function moveSearch(step) {
+  const items = sItems();
+  if (!items.length) return;
+  items[sActive]?.classList.remove('is-active');
+  sActive = ((sActive + 1 + step + items.length + 1) % (items.length + 1)) - 1;   // đi vòng, qua cả "chưa chọn" (-1)
+  if (sActive < 0) { sInput.removeAttribute('aria-activedescendant'); return; }
+  items[sActive].classList.add('is-active');
+  items[sActive].scrollIntoView({ block: 'nearest' });
+  sInput.setAttribute('aria-activedescendant', items[sActive].id);
+}
+
+sInput.addEventListener('focus', openSearch);
+sInput.addEventListener('click', openSearch);   // đã đóng bằng Esc mà con trỏ vẫn trong ô → bấm lại là mở
+sInput.addEventListener('input', () => { renderSearch(); openSearch(); });
+sInput.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (sPanel.hidden) openSearch();
+    moveSearch(e.key === 'ArrowDown' ? 1 : -1);
+  } else if (e.key === 'Escape' && !sPanel.hidden) {
+    e.preventDefault();   // đóng bảng, giữ chữ đã gõ (Esc lần nữa mới xóa ô như mặc định)
+    closeSearch();
+  }
+});
+sPanel.addEventListener('mousedown', (e) => { if (e.target.closest('[data-sr], button, a')) e.preventDefault(); });   // bấm dòng không làm ô mất con trỏ
+sPanel.addEventListener('click', (e) => {
+  const clear = e.target.closest('[data-recent-clear]');
+  if (clear) { try { localStorage.removeItem(SEARCH_RECENT_KEY); } catch (err) { /* bỏ qua */ } renderSearch(); sInput.focus(); return; }
+  const recent = e.target.closest('[data-recent]');
+  if (recent) { sInput.value = recent.dataset.recent; renderSearch(); sInput.focus(); return; }
+  const soon = e.target.closest('[data-soon]');
+  if (soon) { showToast(`${soon.dataset.soon}: tính năng đang phát triển.`); return; }
+  if (e.target.closest('a[href]')) { rememberSearch(sInput.value); closeSearch(); }
+});
+sForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  const q = $('#search-input').value.trim();
-  if (SiteSearch.onSearch) { SiteSearch.onSearch(q); return; }
-  if (!q) { $('#search-input').focus(); return; }
-  showToast(`Tìm "${q}" cần backend: tra cứu cơ sở, sản phẩm và bài viết trong database.`);
+  const items = sItems();
+  if (!sPanel.hidden && items[sActive]) { items[sActive].click(); return; }
+  const q = sInput.value.trim();
+  if (!q) { sInput.focus(); openSearch(); return; }
+  rememberSearch(q);
+  const code = searchCode(q);
+  if (code) { location.assign(`petid-lookup.html?code=${encodeURIComponent(code.code)}`); return; }
+  if (SiteSearch.onSearch) { closeSearch(); SiteSearch.onSearch(q); return; }
+  renderSearch();
+  openSearch();
+  const first = sItems().find((el) => el.matches('a[href]'));
+  if (first) location.assign(first.href);
 });
-$('#btn-location').addEventListener('click', () => {
-  if (SiteSearch.onLocation) { SiteSearch.onLocation(); return; }
-  showToast('Chọn khu vực: bản demo đang cố định Hà Nội.');
-});
+document.addEventListener('click', (e) => { if (!e.target.closest('#search-panel, #search-form')) closeSearch(); });
+sForm.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('#search-panel, #search-form')) closeSearch(); });
+sPanel.addEventListener('focusout', (e) => { if (e.relatedTarget && !e.relatedTarget.closest('#search-panel, #search-form')) closeSearch(); });
+window.addEventListener('resize', () => { if (!sPanel.hidden) placeSearch(); });
+window.addEventListener('scroll', () => { if (!sPanel.hidden) placeSearch(); }, { passive: true });
 
 $('#newsletter').addEventListener('submit', (e) => {
   e.preventDefault();
