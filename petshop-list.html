@@ -31,9 +31,17 @@
   <div class="quick quick--expand" id="list-cats" role="group" aria-label="Danh mục"></div>
 
   <div class="list-layout" id="shop-list">
-    <!-- Bộ lọc (220px) -->
+    <!-- Bộ lọc (220px). Màn hẹp ≤760 (bộ lọc nằm trên danh sách): thu gọn sẵn, bấm "Bộ lọc" để mở (petshop.js) -->
     <aside class="panel shop-filter" id="shop-filter" aria-label="Bộ lọc">
-      <div class="shop-filter__head"><strong><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg> Bộ lọc</strong><button type="button" class="text-btn" id="filter-clear">Xóa lọc</button></div>
+      <div class="shop-filter__head">
+        <button type="button" class="shop-filter__toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-body">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg> Bộ lọc
+          <span class="shop-filter__count" id="filter-count" hidden></span>
+          <svg class="icon icon--xs shop-filter__chev" aria-hidden="true"><use href="#i-chev"/></svg>
+        </button>
+        <button type="button" class="text-btn" id="filter-clear">Xóa lọc</button>
+      </div>
+      <div class="shop-filter__body" id="filter-body">
       <label class="fit-toggle"><input type="checkbox" id="fit-only"><span><strong>Hợp với Milo</strong><em>Theo hồ sơ thú cưng</em></span></label>
       <div id="filter-groups"></div>
       <fieldset class="fgroup fgroup--price">
@@ -42,6 +50,7 @@
         <label class="field field--sm">Đến<input type="text" inputmode="numeric" placeholder="₫ Đến"></label>
         <button type="button" class="btn btn--primary btn--sm" id="price-apply">Áp dụng</button>
       </fieldset>
+      </div>
     </aside>
 
     <section class="list-main" aria-label="Sản phẩm">
