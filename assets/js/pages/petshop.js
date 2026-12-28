@@ -52,7 +52,7 @@ if ($('#shop-home')) {
   }
   const clockHtml = '<b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b>';
 
-  /* DEMO 2 bố cục đưa Flash sale lên màn hình đầu, chọn bằng ?flash= (khung "Thử bố cục" ở góc trái dưới):
+  /* DEMO 2 bố cục đưa Flash sale lên màn hình đầu, chọn bằng ?flash= (khung "Bố cục Flash sale" ở góc trái dưới):
        the   (mặc định) thẻ Flash sale thay banner nhỏ Freeship; Freeship chuyển vào ô cam kết thứ 4
        slide Flash sale là slide đầu của banner lớn
      Chốt xong: xóa kiểu còn lại, khung #flash-demo (petshop.html) và .flash-demo (petshop.css). */
