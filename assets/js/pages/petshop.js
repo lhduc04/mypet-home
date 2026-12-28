@@ -7,14 +7,16 @@
    ========================================================= */
 
 /* ---------- 1. THẺ SẢN PHẨM DÙNG CHUNG ---------- */
-// Cờ fit (shop-data.js) là dữ liệu mẫu chọn cho Milo (chó Golden trưởng thành). Milo đã xóa hồ sơ (PetsDeleted ở data.js)
-// → ẩn mọi phần "Hợp với Milo". Tên lấy từ hồ sơ vì chủ nuôi có thể đã đổi tên bé. BACKEND: gợi ý theo bé đang chọn.
-const FIT_PET = accountPet('milo');
+// Cờ fit (shop-data.js) là dữ liệu mẫu chọn cho Milo (chó Golden trưởng thành). Chưa đăng nhập, hoặc Milo đã xóa hồ sơ
+// (PetsDeleted ở data.js) → ẩn mọi phần "Hợp với Milo". Tên lấy từ hồ sơ vì chủ nuôi có thể đã đổi tên bé.
+// BACKEND: gợi ý theo bé đang chọn.
+const FIT_PET = Account.loggedIn() ? accountPet('milo') : null;
 const fitsPet = (p) => !!FIT_PET && !!p.fit;
 const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 
-// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ
-function productCard(p) {
+// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ.
+// sold: false → bỏ "Đã bán" ở dòng cuối (Flash sale đã có thanh "đã bán" ngay dưới thẻ)
+function productCard(p, { sold = true } = {}) {
   const pct = salePct(p);
   return `
     <a class="product-card" href="product.html?id=${p.id}">
@@ -30,58 +32,82 @@ function productCard(p) {
           <span class="ptag ptag--sample">Giá mẫu</span>
         </span>
         <span class="product-card__price">${shopMoney(p.price)} ${pct ? `<s>${shopMoney(p.was)}</s>` : ''}</span>
-        <span class="product-card__meta">★ [Điểm] · Đã bán [N]</span>
+        <span class="product-card__meta">★ [Điểm]${sold ? ' · Đã bán [N]' : ''}</span>
       </span>
     </a>`;
 }
-const renderGrid = (el, list) => { el.innerHTML = list.map(productCard).join(''); };
+const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)).join(''); };
 
 /* ---------- 2. TRANG CHỦ PETSHOP ---------- */
 if ($('#shop-home')) {
+  // Flash sale: 6 sản phẩm đang giảm giá. FLASH_TOP = xếp theo % giảm, dùng cho slide Flash sale ở banner
+  const FLASH = PRODUCTS.filter((p) => p.sale).slice(0, 6);
+  const FLASH_TOP = [...FLASH].sort((a, b) => salePct(b) - salePct(a));
+  // Đồng hồ đếm ngược: mọi ô <b data-fs="h|m|s"> (mục Flash sale, slide banner)
+  let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend
+  const pad = (n) => String(n).padStart(2, '0');
+  function paintClock() {
+    const t = { h: Math.floor(left / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 };
+    $$('[data-fs]').forEach((b) => { b.textContent = pad(t[b.dataset.fs]); });
+  }
+  const clockHtml = '<b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b>';
+
+  // Slide đầu của banner là Flash sale: % giảm cao nhất, đồng hồ, 3 sản phẩm giảm nhiều nhất; nút → mục Flash sale bên dưới
+  const FLASH_SLIDE = { flash: true, bg: '#B42318', eyebrow: 'FLASH SALE', title: `Giảm đến ${salePct(FLASH_TOP[0])}% hôm nay`, cta: 'Săn deal ngay' };
+  $('#shop-banner-deals').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
+    <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${shopMoney(p.price)}, giảm ${salePct(p)}%">
+      <span class="banner-deal__img ph" style="background:${p.bg}"><span class="product-card__sale">-${salePct(p)}%</span></span>
+      <span class="banner-deal__price">${shopMoney(p.price)}</span>
+    </a>`).join('');
+
   // Banner: bấm gạch để đổi
   let banner = 0;
   const bannerEl = $('#shop-banner');
+  const slides = [FLASH_SLIDE, ...SHOP_BANNERS];
   function paintBanner() {
-    const b = SHOP_BANNERS[banner];
+    const b = slides[banner];
     bannerEl.style.background = b.bg;
+    bannerEl.classList.toggle('is-flash', !!b.flash);
+    $('#shop-banner-deals').hidden = !b.flash;
     $('#shop-banner-eyebrow').textContent = b.eyebrow;
     $('#shop-banner-title').textContent = b.title;
-    $('#shop-banner-desc').textContent = b.desc;
+    if (b.flash) $('#shop-banner-desc').innerHTML = `Kết thúc sau <span class="clock clock--light">${clockHtml}</span>`;
+    else $('#shop-banner-desc').textContent = b.desc;
     $('#shop-banner-cta').textContent = b.cta;
+    $('#shop-banner-cta').setAttribute('href', b.flash ? '#h-flash' : 'petshop-list.html');
     $$('.shop-banner__dot').forEach((d, i) => d.setAttribute('aria-current', String(i === banner)));
+    paintClock();
   }
-  $('#shop-banner-dots').innerHTML = SHOP_BANNERS.map((b, i) =>
-    `<button type="button" class="shop-banner__dot" data-i="${i}" aria-label="Banner ${i + 1}/${SHOP_BANNERS.length}"><span></span></button>`).join('');
+  $('#shop-banner-dots').innerHTML = slides.map((b, i) =>
+    `<button type="button" class="shop-banner__dot" data-i="${i}" aria-label="Banner ${i + 1}/${slides.length}"><span></span></button>`).join('');
   $('#shop-banner-dots').addEventListener('click', (e) => {
     const d = e.target.closest('.shop-banner__dot');
     if (d) { banner = Number(d.dataset.i); paintBanner(); }
   });
-  paintBanner();
 
   // Mua theo thú cưng: hàng ô tròn ảnh to trượt ngang (circleRail() trong layout.js, dùng chung với Kiến thức).
   // Bấm 1 loài → trang danh sách của loài đó, có thanh Danh mục để chọn tiếp
   circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?loai=${p.id}` })), { labelledby: 'h-pets' });
 
-  // Flash sale: đồng hồ đếm ngược + thanh "đã bán"
-  let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend
-  const pad = (n) => String(n).padStart(2, '0');
-  function paintClock() {
-    $('#fs-h').textContent = pad(Math.floor(left / 3600));
-    $('#fs-m').textContent = pad(Math.floor((left % 3600) / 60));
-    $('#fs-s').textContent = pad(left % 60);
-  }
-  paintClock();
-  setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
-  $('#flash-list').innerHTML = PRODUCTS.filter((p) => p.sale).slice(0, 6).map((p) => `
+  // Mục Flash sale đầy đủ: đồng hồ + 6 thẻ + thanh "đã bán"
+  $('#flash-list').innerHTML = FLASH.map((p) => `
     <div class="flash-item">
-      ${productCard(p)}
+      ${productCard(p, { sold: false })}
       <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán [N]</em></div>
     </div>`).join('');
+  paintBanner();
+  setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
-  // Gợi ý cho Milo (ẩn cả mục khi Milo đã xóa hồ sơ) + thương hiệu
+  // Banner nhỏ Freeship: mức miễn phí giao hàng lấy từ SHOP_SHIPPING (cùng số với giỏ hàng, trang sản phẩm)
+  $('#freeship-from').textContent = shopMoney(SHOP_SHIPPING.freeFrom);
+
+  // Gợi ý cho Milo (ẩn cả mục khi chưa đăng nhập / Milo đã xóa hồ sơ) + thương hiệu.
+  // 6 sản phẩm, lưới .product-grid--row chỉ hiện đủ 1 hàng theo số cột (petshop.css).
+  // Không loại sản phẩm đã có ở Flash sale: dữ liệu mẫu chỉ có 12 sản phẩm. BACKEND: gợi ý không trùng các mục phía trên.
   if (FIT_PET) {
     $('#h-milo').textContent = `Gợi ý cho ${FIT_PET.name}`;
-    renderGrid($('#milo-list'), PRODUCTS.filter(fitsPet).slice(0, 4));
+    $('#milo-basis').textContent = `Dựa trên hồ sơ: ${[FIT_PET.speciesLabel && FIT_PET.speciesLabel.toLowerCase(), FIT_PET.breed, FIT_PET.age].filter(Boolean).join(' · ')}`;
+    renderGrid($('#milo-list'), PRODUCTS.filter(fitsPet).slice(0, 6));
   } else $('#milo-list').closest('section').hidden = true;
   $('#brand-list').innerHTML = SHOP_BRANDS.map((b) =>
     `<a class="brand-tile" href="petshop-list.html"><strong>[Thương hiệu]</strong><span>${esc(b)}</span></a>`).join('');

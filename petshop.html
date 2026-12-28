@@ -33,14 +33,16 @@
         <a class="btn btn--white" href="petshop-list.html" id="shop-banner-cta"></a>
       </div>
       <div class="shop-banner__img ph">Ảnh sản phẩm</div>
+      <div class="shop-banner__deals" id="shop-banner-deals" hidden></div><!-- slide Flash sale: 3 sản phẩm (petshop.js) -->
       <div class="shop-banner__dots" id="shop-banner-dots"></div>
     </div>
     <div class="shop-mini">
-      <a class="mini-banner" href="petshop-list.html" style="background:var(--mint)">
+      <a class="mini-banner" href="account.html?muc=don-hang" style="background:var(--mint)">
         <span class="eyebrow">MUA LẠI NHANH</span><strong>Đặt lại đơn cũ chỉ với 1 chạm</strong><span class="muted">Xem đơn đã mua →</span>
       </a>
-      <a class="mini-banner" href="petshop-list.html" style="background:var(--orange-bg)">
-        <span class="eyebrow eyebrow--orange">FREESHIP</span><strong>Miễn phí giao hàng cho đơn từ [X]đ</strong><span class="muted">Xem điều kiện →</span>
+      <!-- Mức miễn phí: petshop.js điền từ SHOP_SHIPPING.freeFrom. Điều kiện giao hàng nằm ở Điều khoản sử dụng -->
+      <a class="mini-banner" href="policies.html#dieu-khoan" style="background:var(--orange-bg)">
+        <span class="eyebrow eyebrow--orange">FREESHIP</span><strong>Miễn phí giao hàng cho đơn từ <span id="freeship-from">[X]đ</span></strong><span class="muted">Xem điều kiện →</span>
       </a>
     </div>
   </section>
@@ -67,7 +69,7 @@
   <section class="panel shop-sec flash" aria-labelledby="h-flash">
     <div class="shop-sec__head">
       <h2 class="shop-title shop-title--orange" id="h-flash">Flash sale</h2>
-      <span class="clock" aria-label="Thời gian còn lại">Kết thúc sau <b id="fs-h">00</b>:<b id="fs-m">00</b>:<b id="fs-s">00</b></span>
+      <span class="clock" aria-label="Thời gian còn lại">Kết thúc sau <b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b></span>
       <a class="link-strong" href="petshop-list.html">Xem tất cả →</a>
     </div>
     <div class="row-scroll" id="flash-list"></div>
@@ -77,10 +79,10 @@
   <section class="panel shop-sec" aria-labelledby="h-milo">
     <div class="shop-sec__head">
       <h2 class="shop-title" id="h-milo">Gợi ý cho Milo</h2>
-      <span class="muted">Dựa trên hồ sơ: chó · [Giống] · [Tuổi]</span>
+      <span class="muted" id="milo-basis"></span>
       <a class="link-strong" href="petshop-list.html">Xem thêm →</a>
     </div>
-    <div class="product-grid product-grid--4" id="milo-list"></div>
+    <div class="product-grid product-grid--row" id="milo-list"></div>
   </section>
 
   <section class="panel shop-sec" aria-labelledby="h-brand">
