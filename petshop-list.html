@@ -46,8 +46,8 @@
       <div id="filter-groups"></div>
       <fieldset class="fgroup fgroup--price">
         <legend>Khoảng giá</legend>
-        <label class="field field--sm">Từ<input type="text" inputmode="numeric" placeholder="₫ Từ"></label>
-        <label class="field field--sm">Đến<input type="text" inputmode="numeric" placeholder="₫ Đến"></label>
+        <label class="field field--sm">Từ<input type="text" inputmode="numeric" id="price-min" placeholder="₫ Từ"></label>
+        <label class="field field--sm">Đến<input type="text" inputmode="numeric" id="price-max" placeholder="₫ Đến"></label>
         <button type="button" class="btn btn--primary btn--sm" id="price-apply">Áp dụng</button>
       </fieldset>
       </div>
@@ -57,11 +57,11 @@
       <div class="sort-bar" id="sort-wrap">
         <span class="muted">Sắp xếp theo</span>
         <div class="seg" id="sort-bar">
-          <button type="button" class="seg__btn" aria-pressed="true">Phổ biến</button>
-          <button type="button" class="seg__btn" aria-pressed="false">Mới nhất</button>
-          <button type="button" class="seg__btn" aria-pressed="false">Bán chạy</button>
-          <button type="button" class="seg__btn" aria-pressed="false">Giá thấp → cao</button>
-          <button type="button" class="seg__btn" aria-pressed="false">Giá cao → thấp</button>
+          <button type="button" class="seg__btn" data-sort="pho-bien" aria-pressed="true">Phổ biến</button>
+          <button type="button" class="seg__btn" data-sort="moi-nhat" aria-pressed="false">Mới nhất</button>
+          <button type="button" class="seg__btn" data-sort="ban-chay" aria-pressed="false">Bán chạy</button>
+          <button type="button" class="seg__btn" data-sort="gia-tang" aria-pressed="false">Giá thấp → cao</button>
+          <button type="button" class="seg__btn" data-sort="gia-giam" aria-pressed="false">Giá cao → thấp</button>
         </div>
         <span class="grow"></span>
         <!-- Kiểu xem Lưới / Hàng dọc: web nhớ lựa chọn (layoutToggle() trong layout.js) -->
@@ -73,7 +73,7 @@
       <div class="active-filters" id="active-filters"></div>
       <div class="product-grid product-grid--list" id="list-grid"></div>
       <nav class="pager" id="pager" aria-label="Phân trang">
-        <button type="button" data-page="1" aria-current="page">1</button><button type="button" data-page="2">2</button><button type="button" data-page="3">3</button><span>…</span><button type="button" data-page="8">8</button>
+
       </nav>
     </section>
   </div>
