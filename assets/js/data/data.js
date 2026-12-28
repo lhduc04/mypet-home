@@ -452,14 +452,14 @@ const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID)
    Bé chủ nuôi tự tạo ở add-pet.html được nối vào cuối danh sách khi nạp (PetsCreated, bên dưới). */
 const ACCOUNT_PETS = [
-  { id: 'milo', name: 'Milo', animal: 'cho', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
+  { id: 'milo', name: 'Milo', photo: 'assets/images/pets/cho-golden.jpg', animal: 'cho', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
     weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '2024-09-14', microchip: '', health: '',
     bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
-  { id: 'mochi', name: 'Mochi', animal: 'meo', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
+  { id: 'mochi', name: 'Mochi', photo: 'assets/images/pets/meo-xam.jpg', animal: 'meo', species: 'meo', speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Cái', age: '1 tuổi', ageMonths: 12,
     weightKg: 4.2, weight: '4,2 kg', color: 'Xám xanh', marks: '', birth: '2025-11-28', microchip: '', health: '',
     bg: '#E6EEF8', petId: 'MP-2553A3E542D098B28E4C818FEA25CA21' },
-  { id: 'bong', name: 'Bông', animal: 'tho', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
-    weightKg: 1.6, weight: '1,6 kg', color: 'Trắng xám', marks: '', birth: '2026-04-12', microchip: '', health: '',
+  { id: 'bong', name: 'Bông', photo: 'assets/images/pets/tho-trang-nau.jpg', animal: 'tho', species: 'khac', speciesLabel: 'Thỏ', breed: 'Hà Lan', sex: 'Cái', age: '8 tháng', ageMonths: 8,
+    weightKg: 1.6, weight: '1,6 kg', color: 'Trắng nâu', marks: '', birth: '2026-04-12', microchip: '', health: '',
     bg: '#FBE7E1', petId: 'MP-675BB5B75047379FF9113E89394F60C1' }
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
@@ -469,7 +469,7 @@ const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
    Ảnh có sẵn: assets/images/pets/, Unsplash License (nguồn từng ảnh ghi ở README). BACKEND: PUT /api/pets/{id}/photo */
 const PET_STOCK = [
   ['cho-golden', 'cho', 'Chó Golden'], ['cho-corgi', 'cho', 'Chó Corgi'], ['cho-pug', 'cho', 'Chó Pug'], ['cho-nho', 'cho', 'Chó nhỏ lông xù'],
-  ['meo-trang-nau', 'meo', 'Mèo trắng nâu'], ['meo-cam', 'meo', 'Mèo cam'], ['meo-den-trang', 'meo', 'Mèo đen trắng'],
+  ['meo-trang-nau', 'meo', 'Mèo trắng nâu'], ['meo-cam', 'meo', 'Mèo cam'], ['meo-den-trang', 'meo', 'Mèo đen trắng'], ['meo-xam', 'meo', 'Mèo xám'],
   ['tho-xam', 'khac', 'Thỏ xám'], ['tho-trang-nau', 'khac', 'Thỏ tai cụp'], ['hamster', 'khac', 'Hamster'], ['bo-u', 'khac', 'Bọ ú'], ['vet', 'khac', 'Vẹt']
 ].map(([id, species, label]) => ({ id, species, label, src: `assets/images/pets/${id}.jpg` }));
 const PET_PHOTO_MAX = 150000;   // ký tự data URL (ảnh 320 × 320 nén JPEG thường 15–40 KB)
