@@ -16,7 +16,6 @@
 
 /* ---------- 1. TIỆN ÍCH ---------- */
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
-const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const GENDERS = { nam: 'Nam', nu: 'Nữ', khac: 'Khác', 'khong-noi': 'Không muốn nói' };
 const EMPTY = '<span class="acc-empty">Chưa cập nhật</span>';
 const show = (v) => (v ? esc(v) : EMPTY);
@@ -99,7 +98,7 @@ if (!Account.loggedIn()) {
       ],
       check: (v) => ({
         ownerName: !v.ownerName ? 'Vui lòng nhập họ và tên.' : v.ownerName.length < 2 ? 'Họ tên quá ngắn.' : '',
-        ownerBirthday: v.ownerBirthday && (v.ownerBirthday > todayISO() || v.ownerBirthday < '1900-01-01') ? 'Ngày sinh chưa hợp lệ.' : ''
+        ownerBirthday: v.ownerBirthday && (v.ownerBirthday > isoDay() || v.ownerBirthday < '1900-01-01') ? 'Ngày sinh chưa hợp lệ.' : ''
       })
     },
     contact: {
@@ -200,7 +199,7 @@ if (!Account.loggedIn()) {
     });
     paint();
   });
-  $('#f-birthday').max = todayISO();
+  $('#f-birthday').max = isoDay();
 
   /* ---------- 5. ĐỔI SỐ ĐIỆN THOẠI (mã OTP) ----------
      SĐT là tài khoản đăng nhập nên phải xác minh số mới: nhập số → gửi mã 6 số → nhập mã → đổi. */
@@ -531,7 +530,7 @@ if (!Account.loggedIn()) {
       </article>`;
   }
   function paintAppts() {
-    const today = todayISO();
+    const today = isoDay();
     const all = Appointments.all();
     const key = (a) => `${a.date} ${a.slot}`;
     const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => key(x).localeCompare(key(y)));

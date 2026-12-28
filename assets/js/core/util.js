@@ -13,3 +13,7 @@ const isPhone = (v) => /^0\d{9}$/.test(phoneDigits(v));
 const prettyPhone = (v) => phoneDigits(v).replace(/^(\d{4})(\d{3})(\d{3})$/, '$1 $2 $3');   // 0912345678 → 0912 345 678
 const PHONE_MSG = 'Số điện thoại cần 10 chữ số, bắt đầu bằng 0.';   // câu báo lỗi chung cho mọi form
 const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim());
+
+// Ngày yyyy-mm-dd theo GIỜ MÁY. Không dùng toISOString(): đó là giờ UTC, trước 7h sáng ở VN sẽ ra ngày hôm qua.
+const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoDayIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };   // hôm nay + n ngày (n âm = lùi lại)

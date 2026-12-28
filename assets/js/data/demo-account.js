@@ -26,8 +26,7 @@ const DemoAccount = (() => {
   const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];   // theo getDay()
   const pad = (n) => String(n).padStart(2, '0');
   const dayFrom = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
-  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const code = (d) => `${String(d.getFullYear()).slice(2)}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;   // yyMMdd trong mã LK / DH
+  const code = (d) => isoDay(d).slice(2).replace(/-/g, '');   // yyMMdd trong mã LK / DH
   const when = (slot, d) => `${slot}, ${WEEKDAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 
   function appointments() {
@@ -36,7 +35,7 @@ const DemoAccount = (() => {
       const b = dayFrom(booked);
       return {
         id: `LK${code(b)}-${pad(clinicId)}${pad(Math.abs(n) % 100)}`, clinicId: String(clinicId), clinicName, clinicAddress,
-        services, estimate: '', pet, petId, date: iso(d), slot, time: when(slot, d),
+        services, estimate: '', pet, petId, date: isoDay(d), slot, time: when(slot, d),
         fullName: NAME, phone: PHONE, note, status, createdAt: b.toISOString(),
         ...(cancelled !== undefined ? { cancelledAt: dayFrom(cancelled).toISOString() } : {})
       };

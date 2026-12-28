@@ -414,11 +414,9 @@ if ($('[data-vets="booking"]')) {
   // Thú cưng của tôi: các bé trong tài khoản (ACCOUNT_PETS ở data.js, gồm bé tự tạo, bỏ bé đã xóa). BACKEND: GET /api/me/pets
   const petInfo = (p) => [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ');
   const SLOTS = [['Buổi sáng', ['08:00', '09:00', '10:00', '11:00']], ['Buổi chiều', ['14:00', '15:00', '16:00', '17:00']], ['Buổi tối', ['18:00', '19:00', '20:00']]];
-  const pad = (n) => String(n).padStart(2, '0');
-  const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const viDate = (iso) => iso.split('-').reverse().join('/');   // 2026-12-09 → 09/12/2026
   const dayOf = (iso) => new Date(`${iso}T00:00`);
-  const TODAY = isoDate(new Date());
+  const TODAY = isoDay();
 
   /* 4a. Bước 1: cơ sở + dịch vụ */
   if (clinicFixed) {

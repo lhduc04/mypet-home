@@ -11,8 +11,7 @@
 const CARE_KEY = 'mypet_pet_care';      // { milo: { diary: [], reminders: [], health: [] } }
 const EXPENSE_KEY = 'mypet_expenses';   // { items: [khoản tự ghi], hidden: [id khoản mẫu đã xóa / đã sửa] }
 
-const careDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;   // giờ máy, không lệch UTC
-const careNow = (d = new Date()) => `${careDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+const careNow = (d = new Date()) => `${isoDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const careId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const careDate = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
 const careStamp = (iso) => `${careDate(iso)} · ${String(iso).slice(11, 16)}`;
@@ -57,7 +56,7 @@ function savePetCare(id, care) {
 }
 
 // Dữ liệu mẫu (không gắn nhãn trên giao diện, không sửa / xóa được). Ngày tính lùi từ hôm nay để bản demo lúc nào cũng có nội dung.
-function daysAgo(n, hm = '08:30') { const d = new Date(); d.setDate(d.getDate() - n); return `${careDay(d)}T${hm}`; }
+function daysAgo(n, hm = '08:30') { return `${isoDayIn(-n)}T${hm}`; }
 const CARE_SAMPLE = {
   milo: {
     diary: [
@@ -116,7 +115,7 @@ const EXPENSE_PLAN = [
 ];
 function sampleExpenses() {
   const now = new Date();
-  const thisMonth = monthKey(careDay(now));
+  const thisMonth = monthKey(isoDay(now));
   const out = [];
   for (let back = 0; back < 6; back += 1) {
     const key = shiftMonth(thisMonth, -back);

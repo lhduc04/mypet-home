@@ -7,7 +7,7 @@
    ========================================================= */
 if ($('[data-profile="expenses"]')) {
   /* ---------- 1. TRẠNG THÁI (ghi lên link để tải lại / chia sẻ vẫn giữ) ---------- */
-  const CURRENT = monthKey(careDay());
+  const CURRENT = monthKey(isoDay());
   const q = new URLSearchParams(location.search);
   const state = {
     month: /^\d{4}-\d{2}$/.test(q.get('thang') || '') && q.get('thang') <= CURRENT ? q.get('thang') : CURRENT,
@@ -261,7 +261,7 @@ if ($('[data-profile="expenses"]')) {
   const RULES = {
     amount: () => { const n = parseAmount(F.amount.value); return !n ? 'Nhập số tiền, VD: 250.000' : n < 1000 ? 'Số tiền tối thiểu 1.000 đ.' : n > 100000000 ? 'Số tiền tối đa 100.000.000 đ.' : ''; },
     title: () => (F.title.value.trim() ? '' : 'Nhập nội dung, VD: Hạt khô túi 8 kg.'),
-    date: () => (!F.date.value ? 'Chọn ngày chi.' : F.date.value > careDay() ? 'Ngày chi không được sau hôm nay.' : F.date.value < '2000-01-01' ? 'Ngày chưa đúng, bạn kiểm tra lại năm.' : '')
+    date: () => (!F.date.value ? 'Chọn ngày chi.' : F.date.value > isoDay() ? 'Ngày chi không được sau hôm nay.' : F.date.value < '2000-01-01' ? 'Ngày chưa đúng, bạn kiểm tra lại năm.' : '')
   };
   const setErr = (k, msg) => { $(`#ex-err-${k}`).textContent = msg; F[k].setAttribute('aria-invalid', msg ? 'true' : 'false'); };
   $('#ex-form').addEventListener('input', (e) => { const k = e.target.name; if (RULES[k] && e.target.getAttribute('aria-invalid') === 'true') setErr(k, RULES[k]()); });
@@ -278,8 +278,8 @@ if ($('[data-profile="expenses"]')) {
     F.title.value = item ? item.title : '';
     F.cat.value = item ? item.cat : EXPENSE_CATS[0].id;
     F.pet.value = item ? item.pet : (state.pet !== 'all' ? state.pet : ACCOUNT_PETS[0].id);
-    F.date.value = item ? item.date : careDay();
-    F.date.max = careDay();
+    F.date.value = item ? item.date : isoDay();
+    F.date.max = isoDay();
     F.note.value = item ? item.note || '' : '';
     Object.keys(RULES).forEach((k) => setErr(k, ''));
     dlg.showModal();
@@ -299,7 +299,7 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-dlg-title').textContent = 'Thêm khoản chi';
     $('#ex-delete').hidden = true;
     $('#ex-repeat').hidden = true;
-    F.date.value = careDay();
+    F.date.value = isoDay();
     setErr('date', '');
     F.amount.focus();
     F.amount.select();

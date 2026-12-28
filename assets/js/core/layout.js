@@ -345,14 +345,13 @@ function accountHeaderHTML() {
    Đã đọc lưu trong trình duyệt: mypet_notif_read = [id…]. Bấm 1 thông báo = đã đọc rồi mở link.
    BACKEND: GET /api/me/notifications · POST /api/me/notifications/read { ids | all } */
 const NOTIF_KEY = 'mypet_notif_read';
-const notifDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const notifDue = (n) => `hạn ${notifDay(n).slice(8, 10)}/${notifDay(n).slice(5, 7)} · còn ${n} ngày`;
+const notifDue = (n) => `hạn ${isoDayIn(n).slice(8, 10)}/${isoDayIn(n).slice(5, 7)} · còn ${n} ngày`;
 // group: 'care' = Lịch chăm sóc sắp tới · 'update' = Cập nhật MyPet. pet: id bé (nếu thông báo về 1 bé). ago: cách đây mấy ngày (0 = hôm nay), at: giờ
 function notifList() {
   return [
-    { id: 'c-milo-dai', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(6)}&pet=milo` },
-    { id: 'c-mochi-giun', pet: 'mochi', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(12)}&pet=mochi` },
-    { id: 'c-bong-kham', pet: 'bong', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?ngay=${notifDay(14)}&pet=bong` },
+    { id: 'c-milo-dai', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(6)}&pet=milo` },
+    { id: 'c-mochi-giun', pet: 'mochi', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(12)}&pet=mochi` },
+    { id: 'c-bong-kham', pet: 'bong', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(14)}&pet=bong` },
     { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Người cùng chăm giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?muc=thanh-vien' },
     { id: 'u-lost', group: 'update', icon: 'i-alert', title: 'Có bé thất lạc gần bạn', sub: 'Chó Poodle nâu, vòng cổ đỏ · Cầu Giấy', ago: 3, at: '07:15', href: 'lost.html' },
     { id: 'u-health', pet: 'milo', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
@@ -370,7 +369,7 @@ function notifRead() {
 }
 function saveNotifRead(set) { try { localStorage.setItem(NOTIF_KEY, JSON.stringify([...set])); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } }
 const notifWhen = (n) => (n.ago === 0 ? `Hôm nay ${n.at}` : n.ago === 1 ? `Hôm qua ${n.at}` : n.ago < 30 ? `${n.ago} ngày trước`
-  : notifDay(-n.ago).split('-').reverse().join('/'));
+  : isoDayIn(-n.ago).split('-').reverse().join('/'));
 
 function notifHeaderHTML() {
   if (!Account.loggedIn()) return '';

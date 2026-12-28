@@ -42,7 +42,7 @@ const Appointments = {
   add(data) {
     const list = this.all();
     const d = new Date();
-    const day = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const day = isoDay(d).slice(2).replace(/-/g, '');   // yyMMdd
     let id;
     do { id = `LK${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((a) => a.id === id));
     const rec = { ...data, id, clinicId: String(data.clinicId), status: 'cho-xac-nhan', createdAt: d.toISOString() };

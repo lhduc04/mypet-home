@@ -491,7 +491,6 @@ const PetRules = {
   MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19 },   // microchip 19 = 15 số + dấu cách
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
   BIRTH_MIN: '1990-01-01',
-  today() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
   kgOk: (n) => typeof n === 'number' && n > 0 && n < 200,
   kg(v) {
     const s = String(v ?? '').trim();
@@ -503,13 +502,13 @@ const PetRules = {
   msg: {
     name: (v) => (v.trim() ? '' : 'Nhập tên bé.'),
     breed: (v) => (v.trim() ? '' : 'Nhập giống. Không rõ thì ghi "Lai" hoặc "Chưa rõ".'),
-    birth: (v) => (!v ? '' : v > PetRules.today() ? 'Ngày sinh không được sau hôm nay.'
+    birth: (v) => (!v ? '' : v > isoDay() ? 'Ngày sinh không được sau hôm nay.'
       : v < PetRules.BIRTH_MIN ? 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.' : ''),
     // required: bé đã có cân nặng thì không xóa được (hộp Sửa hồ sơ); bé chưa có thì để trống được
     weight: (v, required) => (!v.trim() ? (required ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '')
       : PetRules.kg(v) ? '' : 'Nhập cân nặng hợp lệ (kg, dưới 200), VD: 28,2'),
     microchip: (v) => (/^(\d{15})?$/.test(PetRules.chip(v)) ? '' : 'Số microchip gồm đúng 15 chữ số.'),
-    vacDate: (v) => (v && v > PetRules.today() ? 'Ngày tiêm không được sau hôm nay.' : '')
+    vacDate: (v) => (v && v > isoDay() ? 'Ngày tiêm không được sau hôm nay.' : '')
   },
   field(k, v) {
     const M = PetRules.MAX;
