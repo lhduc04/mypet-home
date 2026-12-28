@@ -19,7 +19,8 @@ GSAP, html5-qrcode and qrcode-generator load from a CDN. If one fails, the page 
 ## Demo shortcuts
 
 - `?dangnhap=1` on any URL logs you in, `?dangnhap=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password, or with the Google button. Google sign-in is a mock: a dialog lets you pick a sample account or type an email and name. The sample account (`an.nguyen.demo@gmail.com`, `data/demo-account.js`) comes with a full profile, three vet appointments and three shop orders. It only fills fields and lists that are still empty. The real flow needs a Google client ID and a backend endpoint, see the `BACKEND` note in `auth.js`.
-- Sample PetID: `MP-6FB9E274928FF98F670CFF6AA342BBB8` (Milo). `petid-lookup.html` has a button that fills it in.
+- `?demo=1` on any URL turns on presenter mode until `?demo=0` or the "Tắt" button on the badge. It shows the "Demo: …" buttons that stand in for the other side (a clinic confirming, the shop shipping an order) and the notes on how to drive the mock. Without it they stay hidden, so the site reads like the product. Mark anything presenter-only with `class="demo-only"`.
+- Sample PetID: `MP-6FB9E274928FF98F670CFF6AA342BBB8` (Milo). In presenter mode `petid-lookup.html` has a button that fills it in.
 - Sample microchips:
   - `985141004567891` registered on MyPet
   - `956000012345678` registered somewhere else
@@ -83,7 +84,9 @@ The header search box opens a suggestion panel: your pets, matching clinics, the
 - Deleting your own stuff (an expense, a diary entry, a vaccine) happens instantly with an Undo toast. Anything that affects another person, like withdrawing an application or removing a member, asks first with `askConfirm`.
 - Every pet on an account has a PetID, created together with the profile.
 - In sample data, government offices are labelled "(đơn vị mẫu)" and fines are never stated as fact. Medical text stays `[placeholder]` until a vet has checked it.
-- Business info we don't have yet is written as `[ … ]`.
+- Company contact and legal lines (name, address, hotline, email, Zalo, socials, Bộ Công Thương notice) live in `SITE_CONTACT` in `data.js`. A line only shows once its value is set. Don't put sample values there, it's a real company.
+- Clinics are real businesses, so a field we don't have (hours, distance, doctors, website…) is hidden, never filled in. Shop ratings and sold counts are sample numbers, like the "Giá mẫu" prices.
+- Other business info we don't have yet is still written as `[ … ]` on the secondary pages (policies, campaign, ambassadors).
 
 ## Backend
 
