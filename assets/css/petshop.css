@@ -84,8 +84,10 @@
 .sold-bar em { display: block; font-size: calc(12px * var(--fs)); font-style: normal; font-weight: 700; color: var(--orange-text); }
 
 /* Thẻ sản phẩm */
+/* Lưới thẻ: 6 cột (máy tính, ảnh ~195px như Flash sale) → 5 (≤1180px) → 4 (≤1024px) → 2 (điện thoại), xem mục Responsive.
+   --row: chỉ hiện đủ 1 hàng theo số cột (điện thoại 2 hàng), dùng cho "Gợi ý cho Milo" */
 .product-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
-.product-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.product-grid--row > :nth-child(n+7) { display: none; }
 .product-grid--list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .product-card { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; color: var(--text); text-decoration: none; transition: border-color .15s, box-shadow .15s; }
 .product-card:hover { box-shadow: 0 6px 18px rgba(14,46,92,.08); }
@@ -244,9 +246,12 @@ fieldset.co-sec { border: 1px solid var(--line); }
 
 /* Responsive */
 @media (max-width: 1280px) {
-  .product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .product-grid--list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1180px) {
+  .product-grid:not(.product-grid--list) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .product-grid--row > :nth-child(n+6) { display: none; }
 }
 @media (max-width: 1024px) {
   .shop-top, .product-layout, .cart-layout { grid-template-columns: 1fr; }
@@ -254,7 +259,9 @@ fieldset.co-sec { border: 1px solid var(--line); }
   .shop-mini { grid-template-columns: 1fr 1fr; }
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pd { grid-template-columns: 1fr; }
-  .product-grid, .product-grid--list, .product-grid--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-grid:not(.product-grid--list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .product-grid--list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-grid--row > :nth-child(n+5) { display: none; }
 }
 @media (max-width: 760px) {
   .list-layout { grid-template-columns: 1fr; }
@@ -262,8 +269,14 @@ fieldset.co-sec { border: 1px solid var(--line); }
   .shop-banner { padding: 24px; min-height: 260px; }
   .shop-banner h1 { font-size: calc(26px * var(--fs)); }
   .shop-banner__img { display: none; }
-  .shop-mini, .promises { grid-template-columns: 1fr; }
-  .product-grid, .product-grid--list, .product-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-mini { grid-template-columns: 1fr; }
+  /* Cam kết: lưới 2 × 2 gọn, bỏ dòng phụ, để hàng "Mua theo thú cưng" lên gần màn hình đầu */
+  .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .promises li { gap: 8px; padding: 10px 12px; }
+  .promises .icon { width: 22px; height: 22px; }
+  .promises span { font-size: calc(13px * var(--fs)); line-height: 1.3; }
+  .promises em { display: none; }
+  .product-grid:not(.product-grid--list), .product-grid--list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pd { padding: 16px; }
   .pd__rows { grid-template-columns: 1fr; gap: 6px; }
