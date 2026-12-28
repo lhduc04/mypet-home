@@ -5,6 +5,15 @@
    Giá trị null = chưa có dữ liệu thật → giao diện hiện [placeholder].
    ========================================================= */
 
+/* ---------- Liên hệ & pháp lý của MyPet ----------
+   null = chưa có thông tin thật → dòng đó không hiện (footer, menu Hỗ trợ, help.html, dòng pháp lý ở petshop).
+   Không điền số mẫu: đây là thông tin pháp lý của công ty thật. socials: tên mạng → URL. */
+const SITE_CONTACT = {
+  company: null, address: null, hotline: null, email: null, zalo: null,
+  bct: null,   // số / link xác nhận đã thông báo Bộ Công Thương (website bán hàng)
+  socials: { Facebook: null, Zalo: null, YouTube: null, TikTok: null }
+};
+
 /* ---------- Menu tầng 2 ---------- */
 const NAV_ITEMS = [
   { id: 'petid', label: 'PetID', main: true, icon: 'i-qr' },

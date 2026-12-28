@@ -41,13 +41,13 @@
     </div>
 
     <aside class="layout-2col__side help-side">
-      <section class="panel help-card" aria-labelledby="h-contact">
+      <section class="panel help-card" aria-labelledby="h-contact" data-contact-card>
         <h2 id="h-contact">Vẫn cần hỗ trợ?</h2>
         <p class="muted">Đội ngũ MyPet trả lời qua các kênh sau.</p>
         <ul class="help-contact">
-          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>Hotline</strong>[SỐ HOTLINE]</span></li>
-          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"/></svg><span><strong>Zalo</strong>[LINK ZALO OA]</span></li>
-          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"/></svg><span><strong>Email</strong>[EMAIL]</span></li>
+          <li data-contact-row><svg class="icon icon--sm" aria-hidden="true"><use href="#i-phone"/></svg><span><strong>Hotline</strong><span data-contact="hotline"></span></span></li>
+          <li data-contact-row><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"/></svg><span><strong>Zalo</strong><span data-contact="zalo"></span></span></li>
+          <li data-contact-row><svg class="icon icon--sm" aria-hidden="true"><use href="#i-mail"/></svg><span><strong>Email</strong><span data-contact="email"></span></span></li>
         </ul>
       </section>
       <section class="panel help-card" aria-labelledby="h-health">
