@@ -255,7 +255,23 @@ if ($('#shop-list')) {
     $('#active-filters').innerHTML = chips.length
       ? '<span class="muted">Đang lọc:</span>' + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
       : '';
+    $('#filter-count').hidden = !chips.length;   // số bộ lọc đang bật, hiện cả khi bảng lọc đang thu gọn
+    $('#filter-count').textContent = chips.length;
   }
+
+  // Màn hẹp ≤760: bảng lọc nằm trên danh sách → thu gọn sẵn, bấm "Bộ lọc" để mở / đóng.
+  // Màn rộng: cột trái luôn mở (CSS bỏ qua .is-collapsed, nút không làm gì).
+  const filterBox = $('#shop-filter');
+  const narrowList = matchMedia('(max-width: 760px)');
+  const setFilterOpen = (open) => {
+    filterBox.classList.toggle('is-collapsed', !open);
+    $('#filter-toggle').setAttribute('aria-expanded', String(open || !narrowList.matches));
+  };
+  setFilterOpen(!narrowList.matches);
+  narrowList.addEventListener('change', () => setFilterOpen(!narrowList.matches));
+  $('#filter-toggle').addEventListener('click', () => {
+    if (narrowList.matches) setFilterOpen(filterBox.classList.contains('is-collapsed'));
+  });
 
   // Ô "Hợp với Milo": ẩn khi Milo đã xóa hồ sơ
   if (FIT_PET) $('#fit-only + span strong').textContent = fitLabel;
@@ -286,7 +302,8 @@ if ($('#shop-list')) {
     if (!b) return;
     $$('#pager button[data-page]').forEach((x) => x.removeAttribute('aria-current'));
     b.setAttribute('aria-current', 'page');
-    window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
+    // Trang mới: cuộn về thanh "Sắp xếp theo" ngay trên ảnh sản phẩm (không lên tận đầu trang); CSS scroll-margin chừa chỗ cho header
+    $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   });
   paint();
 }
