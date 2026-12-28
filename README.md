@@ -50,7 +50,6 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
 | Policies | `policies.html` (`#bao-mat`, `#dieu-khoan`, `#du-lieu`) |
 | Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|lich-hen\|don-hang\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
-| Unlinked experiments | `pet-profile-experimental.html`, `account-members.html` |
 
 ## Code layout
 

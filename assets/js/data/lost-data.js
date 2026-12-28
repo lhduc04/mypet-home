@@ -1,7 +1,7 @@
 /* =========================================================
    DỮ LIỆU MẪU – THẤT LẠC, THẢ RÔNG & TIN CỦA TÔI
    Dùng cho lost.html (3 tab), lost-detail.html, stray-detail.html, lost-report.html, found-report.html
-   và account.html?muc=tin-that-lac. Cần nạp sau layout.js (esc, icon) và pet-data.js (PetDemoData).
+   và account.html?muc=tin-that-lac. Cần nạp sau layout.js (esc, icon).
    1. Tin thất lạc mẫu        3. Tin của tôi (LostMine, lưu trong trình duyệt)
    2. Thông báo thả rông      4. Hiển thị dùng chung (thẻ tin, thẻ thông báo, danh sách "Tin của tôi")
    Vị trí chỉ hiện gần đúng (phường/quận) để bảo vệ chủ nuôi. Thời gian tính lùi từ lúc mở trang.
