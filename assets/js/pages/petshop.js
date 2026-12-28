@@ -33,7 +33,7 @@ function productCard(p, { sold = true } = {}) {
           ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
         </span>
         <span class="product-card__price">${money(p.price)}${pct ? `<s>${money(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
-        <span class="product-card__meta">★ [Điểm]${sold ? ' · Đã bán [N]' : ''}</span>
+        <span class="product-card__meta">★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}</span>
       </span>
     </a>`;
 }
@@ -114,7 +114,7 @@ if ($('#shop-home')) {
   $('#flash-list').innerHTML = FLASH.map((p) => `
     <div class="flash-item">
       ${productCard(p, { sold: false })}
-      <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán [N]</em></div>
+      <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán ${soldText(p.soldN)}</em></div>
     </div>`).join('');
   paintBanner();
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
@@ -131,7 +131,8 @@ if ($('#shop-home')) {
     renderGrid($('#milo-list'), PRODUCTS.filter(fitsPet).slice(0, 6));
   } else $('#milo-list').closest('section').hidden = true;
   $('#brand-list').innerHTML = SHOP_BRANDS.map((b) =>
-    `<a class="brand-tile" href="petshop-list.html"><strong>[Thương hiệu]</strong><span>${esc(b)}</span></a>`).join('');
+    `<a class="brand-tile" href="petshop-list.html"><strong>${esc(b.name)}</strong><span>${esc(b.note || '')}</span></a>`).join('');
+  $('#brand-list').closest('section').hidden = !SHOP_BRANDS.length;
 
   // Gợi ý hôm nay: tab + xem thêm
   const TABS = [['Tất cả', null], ['Cho chó', 'cho'], ['Cho mèo', 'meo'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
@@ -324,13 +325,14 @@ if (pdProduct) {
   const pct = salePct(p);
   document.title = `${p.name} – MyPet Petshop`;
   $('#pd-name').textContent = p.name;
+  $('#pd-meta').textContent = `★ ${p.rate.toFixed(1)} · ${p.reviews} đánh giá · Đã bán ${soldText(p.soldN)}`;
   // Đường dẫn: sản phẩm của trang danh sách Chó (DOG_FOOD có cat) → link về đúng danh mục
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
   $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=cho&amp;danh-muc=${cat.id}">${esc(cat.label)} cho chó</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
   $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}<span class="tag tag--sample">Giá mẫu</span>`;
   $('#pd-ship').innerHTML = p.freeship
-    ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong> · Dự kiến [ngày]'
-    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)}) · Dự kiến [ngày]`;
+    ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong>'
+    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 
