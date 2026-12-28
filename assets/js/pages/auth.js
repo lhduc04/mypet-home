@@ -72,8 +72,9 @@ function readOwner() {
      → { session, isNew, user: { name, email, emailVerified: true, phone: string | null } }
      Email trùng tài khoản MyPet đã có thì backend gộp vào tài khoản đó, không tạo tài khoản mới.
      Tài khoản mới: không hỏi SĐT ở đây; trang Tài khoản nhắc thêm số (xác minh bằng OTP ở đó). */
-// Tài khoản mẫu trong hộp chọn: DemoAccount ở data/demo-account.js (điền sẵn hồ sơ, lịch hẹn, đơn hàng)
-const GOOGLE_DEMO = { name: DemoAccount.NAME, email: DemoAccount.EMAIL };
+// Tài khoản mẫu trong hộp chọn: DemoAccount ở data/demo-account.js (điền sẵn hồ sơ, lịch hẹn, đơn hàng).
+// Chỉ Đăng nhập / Đăng ký nạp file đó, nên chỉ đọc khi mở hộp Google: đọc ở đầu file sẽ làm hỏng Quên mật khẩu, Đối tác.
+const googleDemo = () => ({ name: DemoAccount.NAME, email: DemoAccount.EMAIL });
 // Đăng nhập xong: ghi phiên + email Google (ownerGoogle: email đã được Google xác minh). Không ghi đè tên / email chủ nuôi đã có.
 function googleSignIn({ name, email }) {
   try {
@@ -94,6 +95,7 @@ function googleSignIn({ name, email }) {
 function googleDialog() {
   let dlg = $('#g-dlg');
   if (dlg) return dlg;
+  const demo = googleDemo();
   dlg = document.createElement('dialog');
   dlg.id = 'g-dlg';
   dlg.className = 'ask-dlg g-dlg';
@@ -105,8 +107,8 @@ function googleDialog() {
       <fieldset class="g-accs">
         <legend class="g-accs__legend">Chọn tài khoản</legend>
         <label class="g-acc"><input type="radio" name="gacc" value="demo" checked>
-          <span class="g-acc__pic" aria-hidden="true">${GOOGLE_DEMO.name.split(' ').pop()[0]}</span>
-          <span class="g-acc__text"><strong>${GOOGLE_DEMO.name}</strong><span>${GOOGLE_DEMO.email}</span></span></label>
+          <span class="g-acc__pic" aria-hidden="true">${demo.name.split(' ').pop()[0]}</span>
+          <span class="g-acc__text"><strong>${demo.name}</strong><span>${demo.email}</span></span></label>
         <label class="g-acc"><input type="radio" name="gacc" value="other">
           <span class="g-acc__pic" aria-hidden="true">+</span>
           <span class="g-acc__text"><strong>Dùng tài khoản khác</strong><span>Nhập email Google và họ tên</span></span></label>
@@ -141,7 +143,7 @@ function googleDialog() {
   $('[data-g-cancel]', dlg).addEventListener('click', () => dlg.close());
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!other()) { googleSignIn(GOOGLE_DEMO); return; }
+    if (!other()) { googleSignIn(demo); return; }
     const v = email.value.trim().toLowerCase();
     const n = name.value.trim().replace(/\s+/g, ' ');
     // Báo lỗi ô dưới trước, ô trên sau → con trỏ dừng ở ô sai đầu tiên
@@ -157,7 +159,7 @@ $$('[data-social]').forEach((b) => b.addEventListener('click', () => {
     return;
   }
   const dlg = googleDialog();
-  if (!dlg.showModal) { googleSignIn(GOOGLE_DEMO); return; }   // trình duyệt quá cũ không có <dialog>
+  if (!dlg.showModal) { googleSignIn(googleDemo()); return; }   // trình duyệt quá cũ không có <dialog>
   if (!dlg.open) dlg.showModal();
 }));
 
