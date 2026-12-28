@@ -268,6 +268,7 @@ fieldset.co-sec { border: 1px solid var(--line); }
 }
 @media (max-width: 1024px) {
   .shop-top, .product-layout, .cart-layout { grid-template-columns: 1fr; }
+  .shop-banner { padding-bottom: 56px; }   /* banner thấp hơn: chừa chỗ cho gạch đổi slide (đáy 16px + cao 24px), không đè nút */
   .cart-sum { position: static; }
   .shop-mini { grid-template-columns: 1fr 1fr; }
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -279,11 +280,11 @@ fieldset.co-sec { border: 1px solid var(--line); }
 @media (max-width: 760px) {
   .list-layout { grid-template-columns: 1fr; }
   .shop-filter { position: static; max-height: none; overflow: visible; }
-  .shop-banner { padding: 24px; min-height: 260px; }
+  .shop-banner { padding: 24px 24px 52px; min-height: 260px; }   /* đáy 52px: chỗ riêng cho gạch đổi slide */
   .shop-banner h1 { font-size: calc(26px * var(--fs)); }
   .shop-banner__img { display: none; }
   /* Slide Flash sale: 3 sản phẩm xuống dưới chữ, chừa chỗ cho gạch đổi slide */
-  .shop-banner.is-flash { flex-direction: column; align-items: stretch; gap: 16px; padding-bottom: 48px; }
+  .shop-banner.is-flash { flex-direction: column; align-items: stretch; gap: 16px; }
   .shop-banner.is-flash .shop-banner__content { max-width: none; }
   .shop-banner__deals { position: static; transform: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shop-mini { grid-template-columns: 1fr; }
