@@ -488,6 +488,10 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .field input, .field select, .field textarea { height: 46px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px; font: inherit; font-size: calc(16px * var(--fs)); font-weight: 400; color: var(--text); background: var(--surface); }   /* ô nhập ≥16px: iPhone không tự phóng to khi bấm vào */
 .field textarea { height: auto; padding: 12px 14px; resize: vertical; }
 .ph { display: grid; place-items: center; color: var(--muted); font-size: calc(13px * var(--fs)); }   /* ô giữ chỗ cho ảnh */
+/* Ảnh thật trong ô giữ chỗ (shopImg() ở shop-data.js): phủ kín ô, nhãn (giảm giá, Giá mẫu) đặt sau ảnh nên nằm trên */
+.ph-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.product-card__img, .banner-deal__img, .cart-line__img, .pd__main, .kt-prod__img { position: relative; overflow: hidden; }
+.shop-banner__img { overflow: hidden; }   /* đã position: absolute ở petshop.css: không đổi sang relative */
 /* Ô tải ảnh tròn (ảnh thú cưng ở add-pet.html, ảnh chân dung ở ambassadors.html).
    JS gán ảnh đã chọn làm nền + thêm class has-img để ẩn chữ "+ Ảnh…" */
 .avatar-up { position: relative; align-self: center; width: 110px; height: 110px; border-radius: 50%; border: 2px dashed var(--disabled); background: var(--bg) center / cover no-repeat; display: grid; place-items: center; cursor: pointer; color: var(--text-2); font-size: calc(13px * var(--fs)); font-weight: 700; text-align: center; }

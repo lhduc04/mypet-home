@@ -36,7 +36,7 @@ if ($('#cart-page')) {
     const name = esc(l.p.name);
     return `
       <li class="cart-line" data-line="${esc(l.key)}">
-        <a class="cart-line__img ph" href="product.html?id=${l.p.id}" style="background:${l.p.bg}" tabindex="-1" aria-hidden="true">Ảnh</a>
+        <a class="cart-line__img ph" href="product.html?id=${l.p.id}" style="background:${l.p.bg}" tabindex="-1" aria-hidden="true">${shopImg(l.p) || 'Ảnh'}</a>
         <div class="cart-line__info">
           <a class="cart-line__name" href="product.html?id=${l.p.id}">${name}</a>
           ${Object.keys(l.opts).length ? `<span class="muted">${esc(optsText(l.opts))}</span>` : ''}
