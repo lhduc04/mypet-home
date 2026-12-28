@@ -53,8 +53,8 @@ if ($('[data-vets="list"]')) {
   const labelsOf = (list, ids) => ids.map((id) => optionLabel(list, id));
   function matches(c) {
     if (state.q) {
-      const text = plainText([c.name, c.address, c.district, typeLabel(c), ...c.services].join(' '));
-      if (!plainText(state.q).split(/\s+/).every((word) => text.includes(word))) return false;
+      const text = foldText([c.name, c.address, c.district, typeLabel(c), ...c.services].join(' '));
+      if (!foldText(state.q).split(/\s+/).every((word) => text.includes(word))) return false;
     }
     if (c.province !== state.province) return false;
     if (state.district && c.district !== state.district) return false;

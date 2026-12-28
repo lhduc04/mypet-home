@@ -818,7 +818,6 @@ const SiteSearch = { onSearch: null };
    đang gõ → tra cứu mã (PetID / số microchip 15 số) · bé khớp tên / PetID · cơ sở thú y · ô dịch vụ khớp
    Gõ không cần dấu. ↑↓ chọn, Enter mở, Esc đóng. Chỉ dùng dữ liệu data.js (trang nào cũng nạp).
    Enter khi chưa chọn dòng nào: trang có SiteSearch.onSearch tự xử lý (VD vets.html lọc danh sách), không thì mở dòng đầu. */
-const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 // Ô dịch vụ (cùng thứ tự app). Web chưa có trang thì trỏ trang gần nhất; Pet Cafe chưa có gì → "Sắp có"
 const SEARCH_TILES = [
   { label: 'Thú y', icon: 'i-steth', href: 'vets.html', keys: 'phong kham benh vien bac si cap cuu tiem phong xet nghiem' },

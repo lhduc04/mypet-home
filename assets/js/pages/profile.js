@@ -1454,15 +1454,14 @@ if ($('[data-profile="detail"]')) {
 function breedPicker(input, speciesOf) {
   const box = input.closest('.bp');
   const list = $('[role="listbox"]', box);
-  const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
   let shown = [];   // các lựa chọn đang hiện, đúng thứ tự trên màn hình
   let active = -1;
 
   const optionsFor = (sp) => (BREEDS[sp] || []).concat(BREED_EXTRA.map((b) => [b[0], b[1], b[2], null]));
   function render(query) {
-    const q = fold(query);
+    const q = foldText(query);
     const all = optionsFor(speciesOf());
-    const hit = q ? all.filter(([name, , alias]) => fold(name).includes(q) || fold(alias || '').includes(q)) : all;
+    const hit = q ? all.filter(([name, , alias]) => foldText(name).includes(q) || foldText(alias || '').includes(q)) : all;
     const groups = q
       ? [['Kết quả', hit]]
       : [['Phổ biến ở Việt Nam', hit.filter((b) => b[3] === true)],
@@ -1472,7 +1471,7 @@ function breedPicker(input, speciesOf) {
     list.innerHTML = groups.filter((g) => g[1].length).map(([label, items], gi) => `
       <div role="group" aria-labelledby="${list.id}-g${gi}"><div class="bp__group" id="${list.id}-g${gi}">${label}</div>${items.map(([name, note]) => {
         const i = shown.push(name) - 1;
-        return `<div class="bp__opt" role="option" id="${list.id}-o${i}" data-i="${i}" aria-selected="${fold(name) === fold(input.value)}"><span>${esc(name)}</span><em>${esc(note)}</em></div>`;
+        return `<div class="bp__opt" role="option" id="${list.id}-o${i}" data-i="${i}" aria-selected="${foldText(name) === foldText(input.value)}"><span>${esc(name)}</span><em>${esc(note)}</em></div>`;
       }).join('')}</div>`).join('') ||
       `<p class="bp__none">Không có "${esc(query.trim())}" trong danh sách. Cứ để nguyên, hồ sơ sẽ ghi đúng tên bạn gõ.</p>`;
     setActive(-1);
@@ -1540,8 +1539,8 @@ function breedPicker(input, speciesOf) {
   return function speciesChanged() {
     const sp = speciesOf();
     if (sp === lastSp) return;
-    const old = optionsFor(lastSp).some((b) => fold(b[0]) === fold(input.value));
-    const keep = BREED_EXTRA.some((b) => fold(b[0]) === fold(input.value));
+    const old = optionsFor(lastSp).some((b) => foldText(b[0]) === foldText(input.value));
+    const keep = BREED_EXTRA.some((b) => foldText(b[0]) === foldText(input.value));
     if (old && !keep) input.value = '';
     lastSp = sp;
     close();
