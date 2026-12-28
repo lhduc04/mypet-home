@@ -1,8 +1,6 @@
-# MyPet web prototype
+# MyPet
 
-A clickable web version of the [MyPet app](https://mypet.com.vn/app). Front end only: plain HTML, CSS and JS, nothing to build or install. All data is fake and lives in localStorage. Anything that should call a real API later is marked `BACKEND:` in the code.
-
-The UI is in Vietnamese.
+A web version of the [MyPet app](https://mypet.com.vn/app).
 
 Demo: https://lhduc04.github.io/mypet-home/
 
