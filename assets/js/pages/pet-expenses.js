@@ -1,6 +1,6 @@
 /* =========================================================
    CHI PHÍ NUÔI THÚ CƯNG – pet-expenses.html
-   Dữ liệu + hàm tính: pet-care-data.js mục 3 (readExpenses, saveExpenses, sumByCat, vnd…).
+   Dữ liệu + hàm tính: pet-care-data.js mục 3 (readExpenses, saveExpenses, sumByCat…); định dạng tiền: money() ở util.js.
    Header/footer, $, $$, esc, showToast lấy từ layout.js. Bé lấy từ ACCOUNT_PETS (data.js).
    1. Trạng thái + link      3. Vẽ trang                 4. Hộp thêm / sửa khoản chi
    2. Thanh tháng, lọc bé
@@ -68,23 +68,23 @@ if ($('[data-profile="expenses"]')) {
     const total = sumOf(period);
     const who = state.pet === 'all' ? '' : ` cho ${petName(state.pet)}`;
     $('#ex-total-label').textContent = state.all ? `Tổng chi toàn bộ thời gian${who}` : `Tổng chi ${monthLabel(state.month, true).toLowerCase()}${who}`;
-    $('#ex-total').textContent = vnd(total);
+    $('#ex-total').textContent = money(total);
     if (state.all) {
       const months = new Set(petItems.map((x) => monthKey(x.date))).size;
-      $('#ex-delta').textContent = months ? `Trung bình ${vnd(total / months)} / tháng · ${months} tháng có ghi chép` : '';
+      $('#ex-delta').textContent = months ? `Trung bình ${money(total / months)} / tháng · ${months} tháng có ghi chép` : '';
     } else {
       const prev = sumOf(petItems.filter((x) => monthKey(x.date) === shiftMonth(state.month, -1)));
       const d = prev ? Math.round(((total - prev) / prev) * 100) : null;
       $('#ex-delta').innerHTML = d === null ? 'Tháng trước chưa có khoản chi để so sánh'
         : total === prev ? 'Bằng tháng trước'
-        : d === 0 ? `Gần bằng tháng trước (${vnd(prev)})`
-          : `<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${vnd(prev)})`;
+        : d === 0 ? `Gần bằng tháng trước (${money(prev)})`
+          : `<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${money(prev)})`;
     }
     const cats = sumByCat(period);
     $('#ex-seg').innerHTML = cats.map((c) => `<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`).join('');
     $('#ex-seg').hidden = !cats.length;
     $('#ex-cats').innerHTML = cats.length ? cats.map((c) => `
-      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><em>${pct(c.total, total)}%</em><strong>${vnd(c.total)}</strong></li>`).join('')
+      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><em>${pct(c.total, total)}%</em><strong>${money(c.total)}</strong></li>`).join('')
       : '<li class="pp-empty">Chưa có khoản chi nào trong khoảng này.</li>';
   }
 
@@ -98,8 +98,8 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-trend').innerHTML = `<div class="ex-cols">${months.map((m, i) => {
       const sel = !state.all && m === state.month;
       return `
-      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${vnd(sums[i])}">
-        <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? vnd(sums[i]).replace(' đ', '') : ''}</span>
+      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${money(sums[i])}">
+        <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? money(sums[i]).replace('đ', '') : ''}</span>
         <span class="ex-col__bar" style="height:${sums[i] ? Math.max(2, Math.round((sums[i] / max) * 100)) : 0}%"></span>
       </button>`;
     }).join('')}</div>
@@ -127,7 +127,7 @@ if ($('[data-profile="expenses"]')) {
     const rows = ACCOUNT_PETS.map((p) => ({ p, sum: sumOf(period.filter((x) => x.pet === p.id)) })).sort((a, b) => b.sum - a.sum);
     const max = Math.max(...rows.map((r) => r.sum), 1);
     $('#ex-bypet').innerHTML = rows.map(({ p, sum }) => `
-      <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${vnd(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
+      <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${money(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
         ${petPic(p, 'ex-dot')}
         <span class="ex-meter__name">${esc(p.name)}</span>
         <span class="ex-meter__track" aria-hidden="true"><i style="width:${sum ? Math.max(1, Math.round((sum / max) * 100)) : 0}%"></i></span>
@@ -182,7 +182,7 @@ if ($('[data-profile="expenses"]')) {
             <span class="ex-row__title"><strong>${esc(x.title)}</strong></span>
             <span class="ex-row__meta">${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
           </span>
-          <strong class="ex-row__amount">${vnd(x.amount)}</strong>
+          <strong class="ex-row__amount">${money(x.amount)}</strong>
           <button type="button" class="btn-link" data-edit="${esc(x.id)}" aria-label="Sửa khoản: ${esc(x.title)}">Sửa</button>
         </li>`).join('')}</ul>`;
     if (pages < 2) return;
@@ -324,7 +324,7 @@ if ($('[data-profile="expenses"]')) {
     }
     const moved = !state.all && monthKey(item.date) !== state.month;
     if (moved) state.month = monthKey(item.date);   // khoản thuộc tháng khác → chuyển sang tháng đó để thấy ngay
-    persist(own, hidden, `${editing ? 'Đã lưu' : 'Đã thêm'} ${vnd(item.amount)} cho ${petName(item.pet)}${moved ? ` · đang xem ${monthLabel(state.month, true).toLowerCase()}` : ''}.`);
+    persist(own, hidden, `${editing ? 'Đã lưu' : 'Đã thêm'} ${money(item.amount)} cho ${petName(item.pet)}${moved ? ` · đang xem ${monthLabel(state.month, true).toLowerCase()}` : ''}.`);
     $('#ex-add').focus();
   });
   $('#ex-delete').addEventListener('click', () => {
@@ -344,7 +344,7 @@ if ($('[data-profile="expenses"]')) {
       else if (raw && !mine.some((x) => x.id === gone.id)) mine.splice(Math.min(at, mine.length), 0, raw);
       if (persist(mine, back, `Đã khôi phục "${gone.title}".`)) $('#ex-add').focus();
     };
-    if (persist(own, hidden, `Đã xóa "${gone.title}" (${vnd(gone.amount)}).`, { undo })) $('#ex-add').focus();
+    if (persist(own, hidden, `Đã xóa "${gone.title}" (${money(gone.amount)}).`, { undo })) $('#ex-add').focus();
   });
 
   update();

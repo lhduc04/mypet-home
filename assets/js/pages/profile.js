@@ -503,10 +503,10 @@ if ($('[data-profile="detail"]')) {
     const diff = prev ? Math.round(((total - prev) / prev) * 100) : null;
     const diffText = diff === null ? 'Tháng trước chưa ghi' : total === prev ? 'Bằng tháng trước' : diff === 0 ? 'Gần bằng tháng trước' : `${diff > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(diff)}% so với tháng trước`;
     $('#pp-cost').innerHTML = `
-      <p class="pp-cost__total"><strong>${vnd(total)}</strong><span>${diffText}</span></p>
+      <p class="pp-cost__total"><strong>${money(total)}</strong><span>${diffText}</span></p>
       <div class="seg-bar" aria-hidden="true">${cats.map((c) => `<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`).join('')}</div>
       <ul class="cost-legend">${cats.map((c) => `
-        <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><strong>${vnd(c.total)}</strong></li>`).join('')}</ul>`;
+        <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><strong>${money(c.total)}</strong></li>`).join('')}</ul>`;
   }
 
   // Việc chưa xong: nhắc nhở tự tạo (theo giờ) rồi việc gợi ý (gần hạn trước). Việc đã xong gom vào nút "Đã xong (N)".
@@ -1634,7 +1634,7 @@ if ($('[data-profile="add"]')) {
 
   // Giá thẻ đeo QR = giá sản phẩm id 5 ở Petshop (shop-data.js, giá mẫu). Không có dữ liệu shop → không hiện giá.
   const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
-  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(shopMoney(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
+  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
 
   // Ô Giống: danh sách theo loài đang chọn
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);

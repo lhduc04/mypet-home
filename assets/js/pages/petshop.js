@@ -32,7 +32,7 @@ function productCard(p, { sold = true } = {}) {
           ${p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : ''}
           ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
         </span>
-        <span class="product-card__price">${shopMoney(p.price)}${pct ? `<s>${shopMoney(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
+        <span class="product-card__price">${money(p.price)}${pct ? `<s>${money(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
         <span class="product-card__meta">★ [Điểm]${sold ? ' · Đã bán [N]' : ''}</span>
       </span>
     </a>`;
@@ -56,9 +56,9 @@ if ($('#shop-home')) {
   // Slide đầu của banner là Flash sale: % giảm cao nhất, đồng hồ, 3 sản phẩm giảm nhiều nhất; nút → mục Flash sale bên dưới
   const FLASH_SLIDE = { flash: true, bg: '#B42318', eyebrow: 'FLASH SALE', title: `Giảm đến ${salePct(FLASH_TOP[0])}% hôm nay`, cta: 'Săn deal ngay' };
   $('#shop-banner-deals').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
-    <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${shopMoney(p.price)}, giảm ${salePct(p)}%">
+    <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${money(p.price)}, giảm ${salePct(p)}%">
       <span class="banner-deal__img ph" style="background:${p.bg}"><span class="product-card__sale">-${salePct(p)}%</span></span>
-      <span class="banner-deal__price">${shopMoney(p.price)}</span>
+      <span class="banner-deal__price">${money(p.price)}</span>
     </a>`).join('');
 
   // Banner: bấm gạch để đổi
@@ -120,7 +120,7 @@ if ($('#shop-home')) {
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
   // Banner nhỏ Freeship: mức miễn phí giao hàng lấy từ SHOP_SHIPPING (cùng số với giỏ hàng, trang sản phẩm)
-  $('#freeship-from').textContent = shopMoney(SHOP_SHIPPING.freeFrom);
+  $('#freeship-from').textContent = money(SHOP_SHIPPING.freeFrom);
 
   // Gợi ý cho Milo (ẩn cả mục khi chưa đăng nhập / Milo đã xóa hồ sơ) + thương hiệu.
   // 6 sản phẩm, lưới .product-grid--row chỉ hiện đủ 1 hàng theo số cột (petshop.css).
@@ -327,10 +327,10 @@ if (pdProduct) {
   // Đường dẫn: sản phẩm của trang danh sách Chó (DOG_FOOD có cat) → link về đúng danh mục
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
   $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=cho&amp;danh-muc=${cat.id}">${esc(cat.label)} cho chó</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
-  $('#pd-price').innerHTML = `<strong>${shopMoney(p.price)}</strong>${pct ? `<s>${shopMoney(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}<span class="tag tag--sample">Giá mẫu</span>`;
+  $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}<span class="tag tag--sample">Giá mẫu</span>`;
   $('#pd-ship').innerHTML = p.freeship
     ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong> · Dự kiến [ngày]'
-    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${shopMoney(SHOP_SHIPPING.fee)} (miễn phí từ ${shopMoney(SHOP_SHIPPING.freeFrom)}) · Dự kiến [ngày]`;
+    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)}) · Dự kiến [ngày]`;
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 

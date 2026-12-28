@@ -87,7 +87,6 @@ const LIST_FILTERS = [
 ];
 
 /* ---------- GIÁ, PHÍ GIAO, TÌM SẢN PHẨM (dùng chung: thẻ sản phẩm, trang chi tiết, giỏ hàng, thanh toán, đơn hàng) ---------- */
-const shopMoney = (n) => `${Math.round(n).toLocaleString('vi-VN')}đ`;   // 285000 → 285.000đ
 const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || null;
 const salePct = (p) => (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
 // Phí giao MẪU: 30.000đ, miễn phí khi tạm tính từ 300.000đ hoặc mọi món trong đơn đều Freeship. BACKEND: phí thật tính theo địa chỉ.

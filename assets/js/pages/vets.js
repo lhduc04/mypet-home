@@ -475,7 +475,6 @@ if ($('[data-vets="booking"]')) {
   // Nhập checkbox ẩn giữ tương thích validation/form hiện có; người dùng chọn qua thẻ so sánh.
 
   // Giá 1 dịch vụ ở cơ sở đang chọn → { text: chữ hiện, range: [thấp, cao] hoặc null nếu chưa có số }
-  const money = (n) => `${n.toLocaleString('vi-VN')}đ`;   // 150000 → 150.000đ
   const moneyRange = ([lo, hi]) => (lo === hi ? money(lo) : `${lo.toLocaleString('vi-VN')} – ${money(hi)}`);
   function priceOf(id) {
     const g = SERVICE_GUIDE[id] || {};

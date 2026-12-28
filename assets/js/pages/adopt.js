@@ -30,7 +30,7 @@ function aCard(p, still = false) {
         <span class="acard__meta">${esc(p.kind)} · ${p.sex} · ${p.age}</span>
         <span class="acard__meta">${icon('i-pin', 'icon icon--xs')}${esc(aArea(p))}</span>
         ${ticks.length ? `<span class="acard__ticks">${ticks.map((t) => `<span>✓ ${t}</span>`).join('')}</span>` : ''}
-        <span class="acard__cost">≈ ${esc(p.monthlyTotal)}/tháng · ${p.fee ? `Phí hỗ trợ ${adoptMoney(p.fee)}` : 'Không phí hỗ trợ'}</span>
+        <span class="acard__cost">≈ ${esc(p.monthlyTotal)}/tháng · ${p.fee ? `Phí hỗ trợ ${money(p.fee)}` : 'Không phí hỗ trợ'}</span>
       </span>
     </${tag}>`;
 }
@@ -248,7 +248,7 @@ if (ADOPT_PAGE === 'detail') {
         <p class="know__note">Chưa gồm chi phí khám chữa khi bé ốm.</p>`,
       'y-te': `
         <ul class="know__list">${p.medical.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
-        <p class="fee"><strong>${p.fee ? `Phí hỗ trợ đề xuất: ${adoptMoney(p.fee)}` : 'Không có phí hỗ trợ'}</strong>${p.fee ? `<span>Gồm: ${esc(p.feeNote)}</span>` : ''}</p>
+        <p class="fee"><strong>${p.fee ? `Phí hỗ trợ đề xuất: ${money(p.fee)}` : 'Không có phí hỗ trợ'}</strong>${p.fee ? `<span>Gồm: ${esc(p.feeNote)}</span>` : ''}</p>
         ${p.fee ? '<p class="know__note">Hai bên tự thỏa thuận khi trao đổi; MyPet không thu hộ khoản này. Nên nhận biên nhận khi thanh toán.</p>' : ''}`,
       've-sinh': `
         <dl class="know__dl">
@@ -410,7 +410,7 @@ function setupApply(p) {
     <div class="req-mini"><strong>Điều kiện bắt buộc</strong><ul>${p.reqs.map((r) => `<li>${esc(REQ[r].text)}</li>`).join('')}</ul></div>
     <dl>
       <dt>Chi phí</dt><dd>≈ ${esc(p.monthlyTotal)} / tháng</dd>
-      <dt>Phí hỗ trợ</dt><dd>${p.fee ? `${adoptMoney(p.fee)} (hai bên thỏa thuận)` : 'Không có'}</dd>
+      <dt>Phí hỗ trợ</dt><dd>${p.fee ? `${money(p.fee)} (hai bên thỏa thuận)` : 'Không có'}</dd>
       <dt>Đăng bởi</dt><dd>${esc(poster.name)}</dd>
     </dl>
     <a class="a-link" href="${detailUrl(p)}">Xem lại tin của ${esc(p.name)} →</a>`;
@@ -426,7 +426,7 @@ function setupApply(p) {
   $('#ap-neuter').hidden = p.neutered;   // bé đã triệt sản thì không cần cam kết này
   $('#ap-poster').textContent = poster.name;
   $('#ap-fee-note').innerHTML = `${icon('i-shield', 'icon icon--sm')}<span>${p.fee
-    ? `Phí hỗ trợ của ${esc(p.name)}: <strong>${adoptMoney(p.fee)}</strong> (bên cho nuôi đề xuất, gồm ${esc(p.feeNote)}). Hai bên tự thỏa thuận khi trao đổi, MyPet không thu hộ. Nên nhận biên nhận khi thanh toán.`
+    ? `Phí hỗ trợ của ${esc(p.name)}: <strong>${money(p.fee)}</strong> (bên cho nuôi đề xuất, gồm ${esc(p.feeNote)}). Hai bên tự thỏa thuận khi trao đổi, MyPet không thu hộ. Nên nhận biên nhận khi thanh toán.`
     : `${esc(p.name)} không có phí hỗ trợ.`}</span>`;
   // Đính kèm PetID: các bé trong tài khoản (ACCOUNT_PETS ở data.js, bé nào cũng có PetID; bé đã xóa không còn ở đây)
   const withId = ACCOUNT_PETS.filter((x) => x.petId);

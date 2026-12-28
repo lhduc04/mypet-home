@@ -17,3 +17,6 @@ const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').trim())
 // Ngày yyyy-mm-dd theo GIỜ MÁY. Không dùng toISOString(): đó là giờ UTC, trước 7h sáng ở VN sẽ ra ngày hôm qua.
 const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const isoDayIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };   // hôm nay + n ngày (n âm = lùi lại)
+
+// Tiền VND: 285000 → "285.000đ" (liền, không dấu cách)
+const money = (n) => `${Math.round(n).toLocaleString('vi-VN')}đ`;

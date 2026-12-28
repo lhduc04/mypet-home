@@ -184,4 +184,3 @@ const AdoptPosts = {
 }());
 
 const adoptPet = (id) => ADOPT_PETS.find((p) => p.id === id);
-const adoptMoney = (n) => `${n.toLocaleString('vi-VN')}đ`;   // 300000 → 300.000đ

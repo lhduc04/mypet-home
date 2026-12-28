@@ -5,7 +5,7 @@
    Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
    → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost)
    → appointment-data.js (Appointments, APPT_STATUS, apptBadge cho mục Lịch hẹn thú y)
-   → shop-data.js (shopMoney, shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
+   → shop-data.js (shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
    Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
    form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
    Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
@@ -425,12 +425,12 @@ if (!Account.loggedIn()) {
           <span class="app-badge ord--${st.cls}">${st.label}</span>
         </div>
         <ul class="ord-items">
-          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${shopMoney(it.price * it.qty)}</strong></li>`).join('')}
+          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${money(it.price * it.qty)}</strong></li>`).join('')}
         </ul>
         <dl class="ord-meta">
           <dt>Giao tới</dt><dd>${esc(o.receiver.name)} · ${esc(o.receiver.phone)} · ${esc(o.receiver.address)}</dd>
           <dt>Thanh toán</dt><dd>${esc(PAY_METHODS[o.pay].label)} · <strong>${PAY_STATUS[o.payStatus]}</strong></dd>
-          <dt>Tổng cộng</dt><dd><strong class="ord-total">${shopMoney(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? shopMoney(o.ship) : 'miễn phí'})</span></dd>
+          <dt>Tổng cộng</dt><dd><strong class="ord-total">${money(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? money(o.ship) : 'miễn phí'})</span></dd>
         </dl>
         <div class="app-card__btns">
           <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
