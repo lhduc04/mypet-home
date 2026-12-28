@@ -433,7 +433,7 @@ if ($('[data-vets="booking"]')) {
     $('#vb-crumb').innerHTML = `<a href="vet-detail.html?id=${clinic.id}">${esc(clinic.name)}</a> › `;
     $('#vb-clinic').innerHTML = `
       <div class="vb-clinic">
-        <span class="vb-clinic__img ph">Ảnh</span>
+        <span class="vb-clinic__img ph clinic-cover" aria-hidden="true">${icon('i-steth')}</span>
         <span class="vb-clinic__text"><strong>${esc(clinic.name)}</strong><span class="muted">${esc(clinic.address)}</span></span>
         <a class="link-strong" href="vets.html">Đổi cơ sở</a>
       </div>`;
