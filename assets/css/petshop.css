@@ -52,7 +52,19 @@
 .promises em { font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
 
 /* Mua theo thú cưng: hàng ô tròn trượt ngang dùng chung (.circles trong style.css).
+   Ở Petshop đây chỉ là lối tắt chọn loài nên thu nhỏ hơn Kiến thức: ô 96px (điện thoại 72px), chữ và khoảng cách gọn hơn.
    Danh mục (trang của từng loài): thanh lối tắt có mũi tên kéo ra (.quick--expand trong style.css) */
+.shop .circles { --circle: 96px; }
+.shop .circles__track { gap: 24px; }
+.shop .circle-card { gap: 6px; }
+.shop .circle-card__img { font-size: calc(11px * var(--fs)); }
+.shop .circle-card__name { font-size: calc(14px * var(--fs)); }
+.shop .shop-title + .circles { margin-top: -4px; }   /* tiêu đề sát hàng ô hơn (16px → 12px) */
+@media (max-width: 760px) {
+  .shop .circles { --circle: 72px; }
+  .shop .circles__track { gap: 14px; }
+  .shop .circle-card__name { font-size: calc(13px * var(--fs)); }
+}
 
 /* Thương hiệu */
 .brand-tile:hover, .product-card:hover { border-color: var(--green); }
