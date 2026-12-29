@@ -1,0 +1,41 @@
+/* =========================================================
+   GIỚI THIỆU (about.html)
+   Khung .panel, .eyebrow, .section-title, .btn lấy từ style.css. File này chỉ chứa phần riêng.
+   ========================================================= */
+.about { display: flex; flex-direction: column; gap: 40px; }
+.about h3 { font-size: calc(18px * var(--fs)); color: var(--navy); }
+.about-lead { max-width: 760px; margin-top: 8px; color: var(--text-2); line-height: 1.65; }
+
+.about-hero { max-width: 860px; display: flex; flex-direction: column; gap: 12px; }
+.about-hero h1 { font-size: calc(40px * var(--fs)); line-height: 1.12; letter-spacing: -0.02em; color: var(--navy); }
+.about-hero p { font-size: calc(17px * var(--fs)); color: var(--text-2); line-height: 1.65; }
+
+.about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.about-card { padding: 22px; display: flex; flex-direction: column; gap: 8px; color: inherit; }
+.about-card:hover { text-decoration: none; border-color: var(--green-line-2); }
+.about-card p, .about-steps p { color: var(--text-2); line-height: 1.6; }
+.about-card__icon { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--mint); color: var(--green-darker); }
+.about-card__icon .icon { width: 22px; height: 22px; }
+
+.about-steps { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
+.about-steps li { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+.about-steps__num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: #fff; font-weight: 800; }
+
+.about-promise { margin-top: 20px; padding: 22px 22px 22px 44px; display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
+.about-promise li { color: var(--text-2); line-height: 1.6; }
+.about-promise li::marker { color: var(--green); }
+
+.about-cta { padding: 28px; border-radius: var(--radius, 20px); background: var(--btn); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.about-cta h2 { font-size: calc(24px * var(--fs)); color: #fff; }
+.about-cta p { margin-top: 6px; color: rgba(255, 255, 255, .88); }
+.about-cta .btn { flex: none; }
+
+@media (max-width: 900px) {
+  .about-grid, .about-steps { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .about { gap: 28px; }
+  .about-hero h1 { font-size: calc(28px * var(--fs)); }
+  .about-hero p { font-size: calc(15px * var(--fs)); }
+  .about-cta { flex-direction: column; align-items: flex-start; padding: 22px; }
+}

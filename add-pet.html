@@ -77,6 +77,19 @@
           </div>
           <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="2" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
         </details>
+        <!-- Nơi đang nuôi: 4 ô không bắt buộc, điền 1 phần cũng được (PetRules.PLACE ở data.js). Tỉnh + hình thức nuôi: profile.js đổ lựa chọn.
+             Chỉ chủ nuôi xem (tab Hồ sơ & giấy tờ), không hiện khi tra cứu PetID -->
+        <details class="more-fields" id="place-fields">
+          <summary><strong>Nơi đang nuôi</strong> <span class="muted">(không bắt buộc) · địa điểm thực tế đang chăm sóc bé</span></summary>
+          <p class="place-copy" id="place-copy-row" hidden><button type="button" class="btn-link" id="place-copy">Dùng địa chỉ chủ nuôi</button></p>
+          <div class="grid-2">
+            <label class="field">Tỉnh / Thành phố<select name="placeProvince"><option value="">Chọn tỉnh / thành phố</option></select></label>
+            <label class="field">Phường / Xã<input name="placeWard" autocomplete="off" placeholder="VD: Phường Giảng Võ"></label>
+          </div>
+          <label class="field">Địa chỉ chi tiết<input name="placeAddress" autocomplete="off" placeholder="VD: Số 12 Kim Mã"></label>
+          <label class="field">Hình thức nuôi<select name="placeKind"><option value="">Chọn hình thức nuôi</option></select></label>
+          <p class="place-note muted">Bé ở nơi khác địa chỉ chủ nuôi? Ghi địa chỉ thực tế để tiện quản lý và chăm sóc. Chỉ bạn xem được mục này.</p>
+        </details>
       </fieldset>
 
       <!-- Bước 2 (cuối): sức khỏe không bắt buộc + PetID (luôn cấp khi tạo hồ sơ) + xác nhận -->

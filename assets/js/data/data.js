@@ -11,6 +11,7 @@
 const SITE_CONTACT = {
   company: null, address: null, hotline: null, email: null, zalo: null,
   bct: null,   // số / link xác nhận đã thông báo Bộ Công Thương (website bán hàng)
+  app: null,   // link tải app MyPet (trang tải / App Store / Google Play). null → menu Hỗ trợ không có dòng "Tải app MyPet"
   socials: { Facebook: null, Zalo: null, YouTube: null, TikTok: null }
 };
 
@@ -26,7 +27,7 @@ const NAV_ITEMS = [
 /* Nội dung mega menu của từng mục.
    type 'cols'  = các cột link + 1 thẻ nổi bật bên phải
    type 'cards' = 4 thẻ dịch vụ + 1 hàng link nhanh
-   Mỗi link là chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang. */
+   Mỗi link là { label, href } khi đã có trang, hoặc { label, soon: true } khi chưa có (nhãn "Sắp có", bấm hiện thông báo). */
 const MEGA_MENUS = {
   petid: {
     type: 'cards',
@@ -49,7 +50,7 @@ const MEGA_MENUS = {
       { title: 'Tìm cơ sở thú y', desc: 'Lọc theo dịch vụ, loài chữa được và đánh giá.', cta: 'Mở bản đồ', href: 'vets.html?view=map' },
       { title: 'Đặt lịch khám', desc: 'Chọn cơ sở, giờ khám và hồ sơ của bé.', cta: 'Đặt lịch', href: 'vet-booking.html' },
       { title: 'Cấp cứu 24/7', desc: 'Cơ sở đang mở cửa, gần bạn nhất.', cta: 'Tìm ngay', href: 'vets.html?emergency=1' },
-      { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm' }
+      { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm', href: 'article.html?id=11' }
     ],
     linksLabel: 'Theo dịch vụ:',
     links: [
@@ -59,7 +60,8 @@ const MEGA_MENUS = {
       { label: 'Xét nghiệm', href: 'vets.html?service=xet-nghiem' },
       { label: 'Pet hotel', href: 'vets.html?stay=1' },
       { label: 'Spa / Grooming', href: 'vets.html?service=spa' },
-      'Dinh dưỡng', 'Huấn luyện'
+      { label: 'Dinh dưỡng', href: 'knowledge-list.html?chu-de=dinh-duong' },
+      { label: 'Huấn luyện', href: 'knowledge-list.html?chu-de=hanh-vi' }
     ]
   },
   // Kiến thức không có mega menu: bấm "Kiến thức" là sang thẳng knowledge.html (xem NAV_ITEMS)
@@ -72,7 +74,7 @@ const MEGA_MENUS = {
       { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ', href: 'ambassadors.html' }
     ],
     linksLabel: 'Khác:',
-    links: ['Mua / bán vật nuôi', 'Hỏi đáp', 'Nhóm theo khu vực']
+    links: [{ label: 'Mua / bán vật nuôi', soon: true }, { label: 'Hỏi đáp', href: 'help.html' }, { label: 'Nhóm theo khu vực', soon: true }]
   }
 };
 
@@ -346,6 +348,13 @@ const FILTER_OPTIONS = {
     'Hưng Yên', 'Khánh Hòa', 'Quảng Trị', 'Tây Ninh', 'Tuyên Quang', 'Vĩnh Long']
 };
 
+// 34 tỉnh / thành phố (sau sắp xếp 01/7/2025). Dùng cho ô "Nơi đang nuôi" của hồ sơ bé (add-pet.html, hộp Sửa hồ sơ).
+// Khác FILTER_OPTIONS.provinces ở trên: danh sách đó chỉ gồm tỉnh đã có cơ sở thú y trong CLINICS.
+const VN_PROVINCES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Cần Thơ', 'Huế',
+  'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh',
+  'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình', 'Phú Thọ', 'Quảng Ngãi',
+  'Quảng Ninh', 'Quảng Trị', 'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa', 'Tuyên Quang', 'Vĩnh Long'];
+
 /* Chi tiết từng dịch vụ – hiện khi người nuôi tích dịch vụ trong form đặt lịch (vet-booking.html).
    Quy trình + chuẩn bị là phần CHUNG cho mọi cơ sở; giá thì riêng từng cơ sở (CLINICS[].prices).
    NỘI DUNG NHÁP: bác sĩ MyPet cần duyệt lại trước khi đưa lên bản thật.
@@ -450,6 +459,7 @@ const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
    birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
    color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
    microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID)
+   placeProvince, placeWard, placeAddress, placeKind: "Nơi đang nuôi", không bắt buộc, chỉ chủ nuôi xem. Bé mẫu chưa có (undefined)
    Bé chủ nuôi tự tạo ở add-pet.html được nối vào cuối danh sách khi nạp (PetsCreated, bên dưới). */
 const ACCOUNT_PETS = [
   { id: 'milo', name: 'Milo', photo: 'assets/images/pets/cho-golden.jpg', animal: 'cho', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
@@ -497,8 +507,12 @@ function petAge(birth) {
    msg.*     câu nhắc cho form, '' = hợp lệ
    field(k, v) giá trị ĐÃ LƯU có đúng dạng không (localStorage có thể bị sửa tay → kiểm tra khi đọc) */
 const PetRules = {
-  MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19 },   // microchip 19 = 15 số + dấu cách
+  MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19,   // microchip 19 = 15 số + dấu cách
+    placeWard: 60, placeAddress: 120 },
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
+  // "Nơi đang nuôi": 4 ô đều không bắt buộc, điền 1 phần cũng được. Tỉnh chọn từ VN_PROVINCES, phường / xã gõ tay
+  PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
+  PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
   BIRTH_MIN: '1990-01-01',
   kgOk: (n) => typeof n === 'number' && n > 0 && n < 200,
   kg(v) {
@@ -528,19 +542,27 @@ const PetRules = {
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
       case 'weightKg': return v === null || PetRules.kgOk(v);   // null = chưa ghi cân nặng
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
+      case 'placeProvince': return v === '' || VN_PROVINCES.includes(v);
+      case 'placeKind': return v === '' || PetRules.PLACE_KINDS.includes(v);
+      case 'placeWard': case 'placeAddress': return typeof v === 'string' && v.length <= M[k];
       default: return false;
     }
   },
   // { name: input, breed: input… } → đặt maxlength theo MAX
-  limit(els) { Object.keys(els).forEach((k) => { if (els[k] && PetRules.MAX[k]) els[k].maxLength = PetRules.MAX[k]; }); }
+  limit(els) { Object.keys(els).forEach((k) => { if (els[k] && PetRules.MAX[k]) els[k].maxLength = PetRules.MAX[k]; }); },
+  // Nơi đang nuôi thành 1 dòng: "Số 12 Kim Mã, Phường Giảng Võ, Hà Nội · Nuôi tại nhà". Chưa ghi gì → ''
+  placeText(p) {
+    const addr = [p.placeAddress, p.placeWard, p.placeProvince].filter(Boolean).join(', ');
+    return [addr, p.placeKind].filter(Boolean).join(' · ');
+  }
 };
 
 // Chỗ sửa ở trang Hồ sơ thú cưng (nút "Sửa hồ sơ", ô ghi cân nặng) lưu tạm trong trình duyệt:
-// mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health, photo } }  (photo '' = bỏ ảnh)
+// mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health, place…, photo } }  (photo '' = bỏ ảnh)
 // Gộp vào ACCOUNT_PETS ngay khi nạp → mọi trang dùng ACCOUNT_PETS thấy tên, cân nặng… mới.
 // BACKEND: PATCH /api/pets/{id}
 const PET_EDITS_KEY = 'mypet_pet_edits';
-const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health'];
+const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
 function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];
@@ -556,7 +578,8 @@ function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 
 
 /* Bé chủ nuôi tự tạo ở add-pet.html, bản demo lưu trong trình duyệt:
    mypet_pets_created = [{ id: 'p-…', name, animal (PET_SPECIES.id), speciesLabel, breed, sex, birth, weightKg (số | null),
-                           color, marks, microchip, health, petId: 'MP-' + 32 hex, photo?, createdAt }]
+                           color, marks, microchip, health, placeProvince, placeWard, placeAddress, placeKind,
+                           petId: 'MP-' + 32 hex, photo?, createdAt }]   (4 ô place… có thể thiếu ở bản ghi cũ)
    species (nhóm) và bg suy ra từ PET_SPECIES, không lưu. Bản ghi cũ (trước khi có animal: lưu species + bg) đọc được nhờ legacy().
    Nối vào cuối ACCOUNT_PETS khi nạp, TRƯỚC khi áp mypet_pet_edits / mypet_pet_order → sửa, sắp xếp được như bé mẫu.
    id, petId, photo được chèn thẳng vào HTML (href, src) → chỉ nhận đúng dạng ở đây. BACKEND: POST /api/pets */
@@ -566,6 +589,7 @@ const PetsCreated = {
     return !!x && typeof x === 'object' && typeof x.id === 'string' && /^p-[a-z0-9]{6,24}$/.test(x.id)
       && !!petSpecies(x.animal)
       && ['name', 'speciesLabel', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health'].every((k) => PetRules.field(k, x[k]))
+      && PetRules.PLACE.every((k) => x[k] === undefined || PetRules.field(k, x[k]))
       && /^MP-[0-9A-F]{32}$/.test(x.petId)
       && (x.photo === undefined || petPhotoOk(x.photo));
   },
@@ -590,6 +614,7 @@ const PetsCreated = {
     const p = { id: x.id, name: x.name, animal: s.id, species: s.group, speciesLabel: x.speciesLabel, breed: x.breed, sex: x.sex,
       age: 'Chưa rõ tuổi', ageMonths: null, weightKg: x.weightKg, weight: petWeightText(x.weightKg), color: x.color, marks: x.marks,
       birth: x.birth, microchip: x.microchip, health: x.health, bg: s.bg, petId: x.petId };
+    PetRules.PLACE.forEach((k) => { p[k] = x[k] || ''; });
     if (x.photo) p.photo = x.photo;
     return p;
   }

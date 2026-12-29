@@ -364,6 +364,11 @@ if ($('#product-page') && !pdProduct) {
   $('#pd-crumb').insertAdjacentHTML('beforeend', ' › <span aria-current="page">Không tìm thấy</span>');
   document.title = 'Không tìm thấy sản phẩm – MyPet Petshop';
 }
+// Nút "Tư vấn qua Zalo": chỉ hiện khi SITE_CONTACT.zalo (data.js) đã có link Zalo OA
+if ($('#pd-zalo') && SITE_CONTACT.zalo) {
+  $('#pd-zalo').href = SITE_CONTACT.zalo;
+  $('#pd-zalo').hidden = false;
+}
 if (pdProduct) {
   const p = pdProduct;
   const pct = salePct(p);

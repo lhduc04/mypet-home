@@ -491,7 +491,7 @@ const HEADER_HTML = `
           ${SITE_CONTACT.zalo || SITE_CONTACT.hotline ? '<hr>' : ''}
           <a href="help.html">Trung tâm trợ giúp</a>
           <a href="account.html?muc=lich-hen">Tra cứu lịch hẹn</a>
-          <a href="#">Tải app MyPet</a>
+          ${SITE_CONTACT.app ? `<a href="${esc(SITE_CONTACT.app)}" target="_blank" rel="noopener">Tải app MyPet</a>` : '' }
         </div>
       </div>
       <a class="btn btn--primary btn--sm header-cta" href="add-pet.html">
@@ -547,7 +547,7 @@ const FOOTER_HTML = `
     </div>
     <nav class="footer-col" aria-label="Về MyPet">
       <h3>Về MyPet</h3>
-      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
+      <a href="about.html">Giới thiệu</a><a href="knowledge.html">Blog</a><a href="lost.html">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>
@@ -599,6 +599,23 @@ function updateHeaderHeight() {
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
 
+// Màn ≤900 (header 4 hàng): cuộn xuống thì ẩn hàng menu + 2 nút nhanh, chỉ còn logo và ô tìm; cuộn lên là hiện lại.
+// Header vẫn giữ nguyên chiều cao trong trang (phần dưới chỉ trong suốt, xem .is-compact trong style.css)
+// → nội dung không nhảy, --header-h không đổi. Đang mở menu / thả xuống / bảng tìm (aria-expanded="true") thì không thu.
+const compactMq = matchMedia('(max-width: 900px)');
+let lastY = scrollY, compactTick = false;
+function updateCompact() {
+  compactTick = false;
+  const y = scrollY, dy = y - lastY;
+  const busy = !!siteHeader.querySelector('[aria-expanded="true"]');
+  if (!compactMq.matches || busy || y < siteHeader.offsetHeight) siteHeader.classList.remove('is-compact');
+  else if (dy > 4) siteHeader.classList.add('is-compact');
+  else if (dy < -8) siteHeader.classList.remove('is-compact');
+  if (Math.abs(dy) > 4) lastY = y;
+}
+addEventListener('scroll', () => { if (!compactTick) { compactTick = true; requestAnimationFrame(updateCompact); } }, { passive: true });
+compactMq.addEventListener('change', updateCompact);
+siteHeader.addEventListener('focusin', (e) => { if (e.target.closest('.main-nav')) siteHeader.classList.remove('is-compact'); });
 /* ---------- 3. MENU + MEGA MENU ---------- */
 const navList = $('#nav-list');
 const mega = $('#mega');
@@ -620,9 +637,23 @@ navList.innerHTML = NAV_ITEMS.map((item) => `
 $$('[data-nav]').forEach((el) => {
   if (el.dataset.nav === PAGE) { el.classList.add('is-active'); el.setAttribute('aria-current', el.tagName === 'A' ? 'page' : 'true'); }
 });
+// Màn hẹp: hàng menu kéo ngang. Mép phải mờ dần khi còn mục phía sau (bỏ khi đã kéo tới cuối);
+// mục đang ở nằm khuất bên phải (VD Petshop) thì kéo hàng menu tới đó lúc mở trang
+const navFade = () => navList.classList.toggle('is-end', navList.scrollLeft + navList.clientWidth >= navList.scrollWidth - 2);
+const navActive = $('.nav-btn.is-active', navList);
+if (navActive) {
+  const r = navActive.getBoundingClientRect(), box = navList.getBoundingClientRect();
+  if (r.right > box.right) navList.scrollLeft += r.right - box.right + 24;
+}
+navList.addEventListener('scroll', navFade, { passive: true });
+new ResizeObserver(navFade).observe(navList);
+navFade();
 
-// Link trong mega menu: chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang
-const megaLink = (l) => (typeof l === 'string' ? `<a href="#">${esc(l)}</a>` : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
+// Link trong mega menu: { label, href } khi đã có trang, { label, soon: true } khi chưa có
+// (nhãn "Sắp có"; bấm thì handler href="#" chung hiện toast data-demo)
+const megaLink = (l) => (l.soon
+  ? `<a href="#" class="is-soon" data-demo="${esc(l.label)} sắp ra mắt.">${esc(l.label)} <span class="soon">Sắp có</span></a>`
+  : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
 
 function renderMega(menu) {
   if (menu.type === 'cols') {
@@ -876,7 +907,7 @@ function renderSearch() {
   const q = sInput.value.trim();
   const words = sWords(q);
   const pets = Account.loggedIn() ? ACCOUNT_PETS : [];
-  const petRow = (p) => sRow(`pet-profile.html?pet=${encodeURIComponent(p.id)}`, petPic(p, 'ssearch__pet'), p.name, p.petId);
+  const petRow = (p) => sRow(`pet-profile.html?pet=${encodeURIComponent(p.id)}`, petPic(p, 'ssearch__pet'), p.name, shortPetId(p.petId));
   let html = '';
   if (!words.length) {
     if (pets.length) {

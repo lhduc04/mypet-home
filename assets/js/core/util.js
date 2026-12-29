@@ -20,6 +20,8 @@ const isoDayIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); retu
 
 // Tiền VND: 285000 → "285.000đ" (liền, không dấu cách)
 const money = (n) => `${Math.round(n).toLocaleString('vi-VN')}đ`;
+// Mã PetID rút gọn để hiển thị: "MP-6FB9E274…42BBB8" → "MP-6FB9…BBB8". Chỉ để đọc lướt: lưu, sao chép, QR, tra cứu luôn dùng mã đầy đủ.
+const shortPetId = (id) => { const s = String(id || ''); return /^MP-[0-9A-F]{9,}$/i.test(s) ? `${s.slice(0, 7)}…${s.slice(-4)}` : s; };
 
 // localStorage dạng JSON. Chưa có / hỏng / trình duyệt chặn → giá trị dự phòng.
 // Kiểm tra từng phần tử (id hợp lệ, trạng thái có thật…) vẫn do từng kho tự làm sau khi đọc.
