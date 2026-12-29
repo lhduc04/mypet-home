@@ -14,7 +14,8 @@ const FIT_PET = Account.loggedIn() ? accountPet('milo') : null;
 const fitsPet = (p) => !!FIT_PET && !!p.fit;
 const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 
-// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" trên mọi thẻ, đặt ở góc ảnh để hàng nhãn không dài thêm.
+// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" ở góc ảnh để hàng nhãn không dài thêm. Sản phẩm thật (p.real, CAT_SHOP) không có nhãn này,
+// và chưa có đánh giá → dòng cuối hiện tên nhà cung cấp thay cho ★ / Đã bán.
 // Giá cũ luôn chiếm 1 dòng (trống nếu không giảm) → giá các thẻ cùng hàng thẳng nhau.
 // sold: false → bỏ "Đã bán" ở dòng cuối (Flash sale đã có thanh "đã bán" ngay dưới thẻ)
 function productCard(p, { sold = true } = {}) {
@@ -24,7 +25,7 @@ function productCard(p, { sold = true } = {}) {
       <span class="product-card__img ph" style="background:${p.bg}">
         ${shopImg(p) || 'Ảnh sản phẩm'}
         ${pct ? `<span class="product-card__sale">-${pct}%</span>` : ''}
-        <span class="ptag ptag--sample product-card__sample">Giá mẫu</span>
+        ${p.real ? '' : '<span class="ptag ptag--sample product-card__sample">Giá mẫu</span>'}
       </span>
       <span class="product-card__body">
         <span class="product-card__name">${esc(p.name)}</span>
@@ -33,7 +34,7 @@ function productCard(p, { sold = true } = {}) {
           ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
         </span>
         <span class="product-card__price">${money(p.price)}${pct ? `<s>${money(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
-        <span class="product-card__meta">★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}</span>
+        <span class="product-card__meta">${p.rate ? `★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}` : esc(p.brand || '')}</span>
       </span>
     </a>`;
 }
@@ -143,7 +144,7 @@ if ($('#shop-home')) {
     `<button type="button" role="tab" class="seg__btn" data-i="${i}" aria-selected="${i === 0}">${esc(label)}</button>`).join('');
   function paintFeed() {
     const key = TABS[tab][1];
-    const pool = PRODUCTS.filter((p) => !key || (key === 'fit' ? fitsPet(p) : p.kind === key || p.kind === 'all'));
+    const pool = PRODUCTS.concat(CAT_SHOP).filter((p) => !key || (key === 'fit' ? fitsPet(p) : p.kind === key || p.kind === 'all'));
     let list = [];
     while (list.length < shown && pool.length) list = list.concat(pool);   // dữ liệu mẫu ít nên lặp lại
     renderGrid($('#feed-list'), list.slice(0, shown));
@@ -163,15 +164,15 @@ if ($('#shop-list')) {
   const qs = new URLSearchParams(location.search);
   const pet = SHOP_PETS.find((p) => p.id === qs.get('loai')) || SHOP_PETS[0];
   const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // danh mục của loài này
-  // Sản phẩm mẫu: bản demo mới có cho Chó (DOG_FOOD). Loài khác: ẩn bộ lọc, sắp xếp, phân trang và báo chưa có sản phẩm mẫu
-  const source = pet.id === 'cho' ? DOG_FOOD : [];
+  // Sản phẩm: Chó = mẫu (DOG_FOOD), Mèo = sản phẩm thật (CAT_SHOP). Loài khác: ẩn bộ lọc, sắp xếp, phân trang và báo chưa có sản phẩm
+  const source = { cho: DOG_FOOD, meo: CAT_SHOP }[pet.id] || [];
   const state = { fitOnly: false, checked: {}, sort: 'pho-bien', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
   const PAGE_SIZE = 8;
   // Sắp xếp (nút data-sort ở thanh "Sắp xếp theo"). Phổ biến = thứ tự gốc của dữ liệu; Mới nhất = id lớn trước
   const SORTS = {
     'pho-bien': null,
     'moi-nhat': (a, b) => b.id - a.id,
-    'ban-chay': (a, b) => b.soldN - a.soldN,
+    'ban-chay': (a, b) => (b.soldN || 0) - (a.soldN || 0),   // sản phẩm thật chưa có số đã bán → xếp sau
     'gia-tang': (a, b) => a.price - b.price,
     'gia-giam': (a, b) => b.price - a.price
   };
@@ -223,7 +224,7 @@ if ($('#shop-list')) {
   }
 
   // Bộ lọc bên trái (nhóm thu gọn được bằng <details>)
-  $('#filter-groups').innerHTML = LIST_FILTERS.map((g) => `
+  $('#filter-groups').innerHTML = LIST_FILTERS.filter((g) => !g.pets || g.pets.includes(pet.id)).map((g) => `
     <details class="fgroup" ${g.open ? 'open' : ''}>
       <summary>${esc(g.title)}</summary>
       <div class="fgroup__items">
@@ -373,11 +374,18 @@ if (pdProduct) {
   const pct = salePct(p);
   document.title = `${p.name} – MyPet Petshop`;
   $('#pd-name').textContent = p.name;
-  $('#pd-meta').textContent = `★ ${p.rate.toFixed(1)} · ${p.reviews} đánh giá · Đã bán ${soldText(p.soldN)}`;
-  // Đường dẫn: sản phẩm của trang danh sách Chó (DOG_FOOD có cat) → link về đúng danh mục
+  $('#pd-meta').textContent = p.rate ? `★ ${p.rate.toFixed(1)} · ${p.reviews} đánh giá · Đã bán ${soldText(p.soldN)}`
+    : [p.brand && `Nhà cung cấp ${p.brand}`, p.sku && `Mã ${p.sku}`, 'Chưa có đánh giá'].filter(Boolean).join(' · ');
+  // Đường dẫn: sản phẩm của trang danh sách Chó / Mèo (DOG_FOOD, CAT_SHOP có cat) → link về đúng danh mục
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
-  $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=cho&amp;danh-muc=${cat.id}">${esc(cat.label)} cho chó</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
-  $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}<span class="tag tag--sample">Giá mẫu</span>`;
+  const listPet = p.kind === 'meo' ? ['meo', 'mèo'] : ['cho', 'chó'];
+  $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=${listPet[0]}&amp;danh-muc=${cat.id}">${esc(cat.label)} cho ${listPet[1]}</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
+  $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}${p.real ? '' : '<span class="tag tag--sample">Giá mẫu</span>'}`;
+  // Sản phẩm thật: mô tả + thông số chép từ trang nguồn (shop-data.js) thay cho chữ giữ chỗ trong product.html
+  if (p.real) {
+    $('#p-desc').innerHTML = `<p>${esc(p.desc)}</p><p class="muted">Nguồn: <a href="${esc(p.src)}" target="_blank" rel="noopener">trang sản phẩm trên mypet.com.vn</a></p>`;
+    $('#p-ing').innerHTML = `<dl class="pd-specs">${[['Mã sản phẩm', p.sku], ...p.specs].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  }
   $('#pd-ship').innerHTML = p.freeship
     ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong>'
     : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
@@ -488,5 +496,8 @@ if (pdProduct) {
     });
   });
 
-  renderGrid($('#similar-list'), PRODUCTS.filter((x) => x.id !== p.id && x.kind !== 'meo').slice(0, 6));
+  // Tương tự: sản phẩm mèo thật → các sản phẩm mèo thật khác; còn lại giữ như cũ
+  const similar = p.real ? CAT_SHOP.filter((x) => x.id !== p.id) : PRODUCTS.filter((x) => x.id !== p.id && x.kind !== 'meo');
+  renderGrid($('#similar-list'), similar.slice(0, 6));
+  if (p.real) $('#pd-similar .link-strong').href = 'petshop-list.html?loai=meo';
 }

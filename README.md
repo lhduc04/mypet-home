@@ -43,7 +43,7 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Lost & found | `lost.html?tab=tha-rong\|cua-toi`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
 | Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` |
-| Shop | `petshop.html`, `petshop-list.html`, `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment) |
+| Shop | `petshop.html`, `petshop-list.html`, `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?loai=meo` holds the real products from mypet.com.vn) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` (the footer "Blog" link goes here too) |
 | Community | `ambassadors.html`, `campaign.html` (petition, one signature per browser) |
 | About | `about.html` (copy follows mypet.com.vn/gioi-thieu; edit it there first) |
@@ -120,4 +120,4 @@ Branch off `main` (`feature/…`, `fix/…`, `docs/…`) and open a PR back into
 
 ## Photo credits
 
-Pet and shop photos in `assets/images/pets/` and `assets/images/shop/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license), which allows free commercial use without attribution. They're cropped to 320×320 (pets) or 480×480 (shop). Shop photos show the kind of product, never a real brand. The PetID tag image is drawn from our own QR card, not a stock photo. The per-file list of photographers and links was dropped from this README; it is in git history (commit 340f65d). When you add a photo, put its Unsplash link in the commit message.
+Pet and shop photos in `assets/images/pets/` and `assets/images/shop/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license), which allows free commercial use without attribution. They're cropped to 320×320 (pets) or 480×480 (shop). Those sample shop photos show the kind of product, never a real brand. The `pb-*.webp` files are the exception: they are the real PetBite product photos from mypet.com.vn/petshop, used with the real names, prices and descriptions in `CAT_SHOP` (shop-data.js). The PetID tag image is drawn from our own QR card, not a stock photo. The per-file list of photographers and links was dropped from this README; it is in git history (commit 340f65d). When you add a photo, put its Unsplash link in the commit message.

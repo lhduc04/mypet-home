@@ -5,6 +5,7 @@
    rate (điểm ★), reviews (số đánh giá), soldN (số đã bán) là SỐ MẪU cho bản trình diễn. sold = % thanh "đã bán" của Flash sale.
    need: nhu cầu đặc biệt (bộ lọc ở trang danh sách). Chưa có thương hiệu thật → không hiện thương hiệu.
    img: ảnh MINH HỌA (Unsplash, nguồn ở README › Photo credits), không phải ảnh sản phẩm thật. Không có img → ô màu bg + chữ.
+   Riêng CAT_SHOP (bên dưới) là sản phẩm THẬT của MyPet Petshop: tên, giá, ảnh, mô tả chép từ mypet.com.vn/petshop.
    options: phân loại phải chọn khi mua (VD cỡ vòng cổ), cùng một giá. Giỏ hàng lưu lựa chọn theo đúng chữ ở values.
    Khi có backend: thay bằng fetch('/api/products').
    ========================================================= */
@@ -42,6 +43,70 @@ const DOG_FOOD = [
   { id: 32, name: 'Hạt kiểm soát cân nặng cho chó, túi 2 kg', bg: '#E5F0FB', img: 'assets/images/shop/sp-32.jpg', price: 330000, age: 'Chó lớn tuổi', size: 'Giống lớn', cat: 'hat', need: 'Kiểm soát cân nặng', rate: 3.9, reviews: 28, soldN: 95 }
 ];
 
+// Sản phẩm THẬT đang có trên mypet.com.vn/petshop (nhà cung cấp PetBite, đồ cho mèo), chép ngày 29/12/2026.
+// Trang danh sách Mèo (petshop-list.html?loai=meo) và tab "Mèo" ở trang chủ Petshop dùng danh sách này.
+// real: true → giá, ảnh, mô tả là thật: không gắn nhãn "Giá mẫu". Trang nguồn ghi "Chưa có đánh giá" → không có rate / reviews / soldN,
+//   thẻ sản phẩm hiện tên nhà cung cấp thay cho sao và số đã bán. Trang nguồn đang ghi "Chưa khả dụng" (chưa bán);
+//   bản demo vẫn cho thêm vào giỏ để thử luồng mua.
+// sku, desc, specs [[nhãn, nội dung]]: chép nguyên từ trang chi tiết (src). Ảnh: assets/images/shop/pb-*.webp, tải từ trang nguồn.
+// BACKEND: lấy từ /api/products như các sản phẩm khác.
+const CAT_SHOP = [
+  { id: 41, real: true, brand: 'PetBite', name: 'Bát ăn kết hợp bình nước cho mèo Pet Bite 2 trong 1 tiện lợi', bg: '#E6EEF8', img: 'assets/images/shop/pb-bat-an.webp',
+    price: 69960, was: 159000, sale: true, kind: 'meo', cat: 'bat-an', sku: 'BAKHBN-2IN1',
+    desc: 'Bát ăn và bình cấp nước tích hợp trong cùng một đế. Bình trong suốt giúp quan sát mực nước còn lại.',
+    specs: [['Chất liệu bát', 'Inox 304 theo thông tin nhà cung cấp'], ['Cấu tạo', 'Một bát ăn và một bình nước tự cấp vào khay uống.'],
+      ['Cách dùng', 'Đặt trên mặt phẳng, đổ nước sạch vào bình, lắp bình và kiểm tra nước chảy xuống khay.'], ['Vệ sinh', 'Thay nước và rửa bát, khay thường xuyên.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/bat-an-ket-hop-binh-nuoc-cho-meo-pet-bite' },
+  { id: 42, real: true, brand: 'PetBite', name: 'Cát than hoạt tính', bg: '#EEF3E6', img: 'assets/images/shop/pb-cat-than.webp',
+    price: 100000, was: 179999, sale: true, kind: 'meo', cat: 'cat-ve-sinh', sku: 'CTHT',
+    desc: 'Cát vệ sinh mèo từ bentonite kết hợp than hoạt tính. Hạt tạo cụm khi gặp ẩm; than hoạt tính được bổ sung để hỗ trợ kiểm soát mùi.',
+    specs: [['Dung tích', '9 lít'], ['Thành phần', 'Bentonite, than hoạt tính, khoáng chất và thành phần hỗ trợ khử mùi.'],
+      ['Công dụng', 'Dùng cho khay vệ sinh; hấp thụ ẩm và tạo cụm để dễ xúc dọn.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/cat-than-hoat-tinh' },
+  { id: 43, real: true, brand: 'PetBite', name: 'Cát đất sét', bg: '#F4E9D8', img: 'assets/images/shop/pb-cat-dat-set.webp',
+    price: 96000, was: 169000, sale: true, kind: 'meo', cat: 'cat-ve-sinh', sku: 'BTN9L',
+    desc: 'Cát vệ sinh cho mèo từ khoáng bentonite tự nhiên. Hạt hút ẩm, gom thành cụm chắc để dễ xúc bỏ.',
+    specs: [['Dung tích', '9 lít'], ['Thành phần', 'Bentonite, khoáng chất tự nhiên và thành phần hỗ trợ khử mùi.'],
+      ['Đặc điểm', 'Ít bụi theo công bố của PetBite; dùng cho khay vệ sinh mèo.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/cat-dat-set-von-cuc-nhanh-khu-mui-hieu-qua' },
+  { id: 44, real: true, brand: 'PetBite', name: 'Cát đậu nành hương sữa', bg: '#F6EFD9', img: 'assets/images/shop/pb-cat-dau-nanh-sua.webp',
+    price: 125000, was: 192500, sale: true, kind: 'meo', cat: 'cat-ve-sinh', sku: 'CDN-HS',
+    desc: 'Cát đậu nành cho khay vệ sinh mèo, phiên bản hương sữa. Kết cấu hạt giúp gom cát ẩm thành cụm khi dọn.',
+    specs: [['Dung tích', '6 lít theo thông tin nhà cung cấp'], ['Hương', 'Sữa'],
+      ['Thành phần', 'Sợi từ đậu nành, tinh bột ngô và nguyên liệu nguồn gốc tự nhiên.'], ['Đối tượng', 'Dùng cho khay vệ sinh mèo']],
+    src: 'https://mypet.com.vn/petshop/san-pham/cat-dau-nanh-huong-sua' },
+  { id: 45, real: true, brand: 'PetBite', name: 'Cát đậu nành hương trà xanh', bg: '#EAF5E4', img: 'assets/images/shop/pb-cat-dau-nanh-tra-xanh.webp',
+    price: 125000, was: 192500, sale: true, kind: 'meo', cat: 'cat-ve-sinh', sku: 'CDN-TS',
+    desc: 'Cát đậu nành cho khay vệ sinh mèo, phiên bản hương trà xanh. Hạt hút ẩm và kết thành cụm để dễ dọn.',
+    specs: [['Dung tích', '6 lít theo thông tin nhà cung cấp'], ['Hương', 'Trà xanh'],
+      ['Thành phần', 'Sợi từ đậu nành, tinh bột ngô và nguyên liệu nguồn gốc tự nhiên.'], ['Đối tượng', 'Dùng cho khay vệ sinh mèo']],
+    src: 'https://mypet.com.vn/petshop/san-pham/cat-dau-nanh-huong-tra-xanh' },
+  { id: 46, real: true, brand: 'PetBite', name: 'Hạt SP1 - Siêu mix topping', bg: '#FBE7E1', img: 'assets/images/shop/pb-hat-sp1.webp',
+    price: 132000, was: 175000, sale: true, kind: 'meo', cat: 'hat', sku: 'SP1-SM',
+    desc: 'Dòng SP1 dạng hạt khô phối vị bò và gà, có bổ sung nguồn dầu cá. Hàm lượng protein thô công bố là 28%.',
+    specs: [['Đạm thô', '28%'], ['Dạng', 'Hạt khô phối vị'],
+      ['Thành phần', 'Gà (25%), bò (20%), dầu cá, mỡ gà, men bia, tim gà, trứng, linh lăng, rong biển, bông cải xanh, omega‑3, bồ công anh, yucca, nam việt quất, táo và inulin.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/hat-cho-meo-sp1-sieu-mix-topping' },
+  { id: 47, real: true, brand: 'PetBite', name: 'SP2 - Hạt mix ruốc chim câu', bg: '#EDE6F5', img: 'assets/images/shop/pb-hat-sp2.webp',
+    price: 140000, was: 189000, sale: true, kind: 'meo', cat: 'hat', sku: 'SP2-MCC',
+    desc: 'Thức ăn hạt khô dành cho mèo, phối ruốc gà và chim câu. PetBite công bố hàm lượng protein thô 30%.',
+    specs: [['Dòng sản phẩm', 'SP2'], ['Dạng sản phẩm', 'Hạt khô'], ['Protein thô', '30%'], ['Đối tượng', 'Mèo ở các giai đoạn phát triển, theo thông tin nhà cung cấp'],
+      ['Thành phần', 'Thịt gà (30%), cá (20%), chim câu (10%), mỡ gà, sữa dê, củ dền, dầu cá, protein huyết thanh, cà chua, việt quất, rau chân vịt, tảo xoắn, yucca, men bia, omega‑3, mã đề và kỷ tử đen.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/hat-sp2-dinh-duong-mix-ruoc-chim-cau' },
+  { id: 48, real: true, brand: 'PetBite', name: 'SP3 - Hạt đơn 30% protein', bg: '#E3F0F1', img: 'assets/images/shop/pb-hat-sp3.webp',
+    price: 129000, was: 169000, sale: true, kind: 'meo', cat: 'hat', sku: 'SP3-HD',
+    desc: 'Dòng SP3 hạt khô đơn cho mèo, với hàm lượng đạm thô PetBite công bố tới 30%.',
+    specs: [['Đạm thô', 'Tới 30%'], ['Dạng', 'Hạt đơn, khô'],
+      ['Thành phần', 'Gà (30%), cá (20%), bồ câu (10%), mỡ gà, sữa dê, củ dền, dầu cá, protein huyết thanh, cà chua, việt quất, rau chân vịt, tảo xoắn, yucca, men bia, omega‑3, mã đề và kỷ tử đen.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/hat-cho-meo-sp3-pet-bite' },
+  { id: 49, real: true, brand: 'PetBite', name: 'Combo ăn ngon sống khỏe cho Boss', bg: '#FFF3D6', img: 'assets/images/shop/pb-combo.webp',
+    price: 339999, was: 439999, sale: true, kind: 'meo', sku: 'CB-ANSK',
+    desc: 'Combo dành cho mèo gồm các nhóm đồ ăn, cát vệ sinh và phụ kiện chăm sóc hằng ngày.',
+    specs: [['Thức ăn', 'Danh mục giới thiệu ba dòng hạt SP1, SP2 và SP3.'], ['Nhóm cát', 'Cát đậu nành, bentonite hoặc than hoạt tính được giới thiệu trên trang nguồn.'],
+      ['Nhóm phụ kiện', 'Bát ăn, bình nước và các vật dụng chăm sóc.'], ['Quy cách', 'Trang nguồn không nêu số lượng từng món trong combo.']],
+    src: 'https://mypet.com.vn/petshop/san-pham/combo-an-ngon-song-khoe-danh-cho-boss' }
+];
+
 const SHOP_BANNERS = [
   { bg: '#0E2E5C', eyebrow: 'MÙA LẠNH', title: 'Ấm áp cho bé suốt mùa đông', desc: 'Nệm, chăn và áo giữ ấm cho chó mèo.', cta: 'Mua ngay', img: 'assets/images/shop/sp-7.jpg' },
   { bg: '#05603C', eyebrow: 'PETID', title: 'Thẻ đeo QR PetID – đeo là yên tâm', desc: 'Người nhặt được quét mã là liên hệ được với bạn.', cta: 'Xem thẻ PetID', img: 'assets/images/shop/sp-5.jpg' },
@@ -57,6 +122,7 @@ const SHOP_CATEGORIES = [
   { id: 'pate', label: 'Pate & thức ăn ướt', bg: '#E6EEF8', pets: ['cho', 'meo'] },
   { id: 'banh-thuong', label: 'Bánh thưởng', bg: '#F6EFD9', pets: ['cho', 'meo', 'thu-nho'] },
   { id: 'cat-ve-sinh', label: 'Cát vệ sinh', bg: '#EEF3E6', pets: ['meo', 'thu-nho'] },
+  { id: 'bat-an', label: 'Bát ăn & bình nước', bg: '#E6EEF8', pets: ['cho', 'meo', 'thu-nho'] },
   { id: 'vong-co', label: 'Vòng cổ & dây dắt', bg: '#FBE7E1', pets: ['cho', 'meo'] },
   { id: 'chuong-nem', label: 'Chuồng & nệm', bg: '#EDE6F5', pets: ['cho', 'meo', 'chim', 'bo-sat', 'thu-nho'] },
   { id: 'do-choi', label: 'Đồ chơi', bg: '#FFF3D6', pets: ['cho', 'meo', 'chim', 'thu-nho'] },
@@ -82,15 +148,16 @@ const SHOP_PETS = [
 const SHOP_BRANDS = [];
 
 const LIST_FILTERS = [
-  { title: 'Độ tuổi', key: 'age', open: true, items: ['Chó con', 'Chó trưởng thành', 'Chó lớn tuổi'] },
-  { title: 'Kích cỡ giống', key: 'size', open: true, items: ['Giống nhỏ', 'Giống vừa', 'Giống lớn'] },
-  { title: 'Nhu cầu đặc biệt', key: 'need', items: ['Da, lông nhạy cảm', 'Kiểm soát cân nặng', 'Tiêu hóa'] },
+  // pets: nhóm chỉ hiện ở trang của các loài này (sản phẩm mèo chưa có dữ liệu tuổi / cỡ / nhu cầu). Không ghi = mọi loài
+  { title: 'Độ tuổi', key: 'age', open: true, pets: ['cho'], items: ['Chó con', 'Chó trưởng thành', 'Chó lớn tuổi'] },
+  { title: 'Kích cỡ giống', key: 'size', open: true, pets: ['cho'], items: ['Giống nhỏ', 'Giống vừa', 'Giống lớn'] },
+  { title: 'Nhu cầu đặc biệt', key: 'need', pets: ['cho'], items: ['Da, lông nhạy cảm', 'Kiểm soát cân nặng', 'Tiêu hóa'] },
 
   { title: 'Ưu đãi', key: 'deal', items: ['Freeship', 'Đang giảm giá', 'Từ 4★ trở lên'] }
 ];
 
 /* ---------- GIÁ, PHÍ GIAO, TÌM SẢN PHẨM (dùng chung: thẻ sản phẩm, trang chi tiết, giỏ hàng, thanh toán, đơn hàng) ---------- */
-const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || null;
+const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || CAT_SHOP.find((p) => p.id === id) || null;
 const salePct = (p) => (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
 // Phí giao MẪU: 30.000đ, miễn phí khi tạm tính từ 300.000đ hoặc mọi món trong đơn đều Freeship. BACKEND: phí thật tính theo địa chỉ.
 const SHOP_SHIPPING = { fee: 30000, freeFrom: 300000 };

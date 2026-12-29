@@ -206,6 +206,11 @@
 .side-list strong { display: block; color: var(--navy); font-size: calc(14px * var(--fs)); }
 .pd-tabs { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .pd-tab { font-size: calc(15px * var(--fs)); line-height: 1.7; color: var(--text-2); display: flex; flex-direction: column; gap: 8px; }
+/* Thông số sản phẩm thật (CAT_SHOP): nhãn | nội dung; màn hẹp xếp dọc */
+.pd-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 0; }
+.pd-specs dt { color: var(--muted); font-weight: 600; }
+.pd-specs dd { margin: 0; }
+@media (max-width: 600px) { .pd-specs { grid-template-columns: minmax(0, 1fr); gap: 2px; } .pd-specs dd + dt { margin-top: 8px; } }
 .legal-note { text-align: center; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .ptag--sample { background: var(--warn-bg); color: var(--warn-text); }
 .qty button:disabled { opacity: .4; cursor: not-allowed; }
