@@ -71,11 +71,13 @@ Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `la
 
 Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Run any text through `esc()` before putting it into HTML.
 
-util.js has the plain helpers every page can use, auth pages included: `foldText` (strip Vietnamese accents for search), `isPhone`, `phoneDigits`, `prettyPhone`, `PHONE_MSG`, `isEmail`, `isoDay` / `isoDayIn` (dates on the device clock, never `toISOString()`), `money`, and `readJSON` / `readList` / `readObj` / `writeJSON` for localStorage. A store still checks each item it reads. Add a helper there instead of copying it into a page script.
+util.js has the plain helpers every page can use, auth pages included: `foldText` (strip Vietnamese accents for search), `isPhone`, `phoneDigits`, `prettyPhone`, `PHONE_MSG`, `isEmail`, `isoDay` / `isoDayIn` (dates on the device clock, never `toISOString()`), `money`, `shortPetId` (shows `MP-6FB9…BBB8`; storage, copy, QR and lookup always use the full code), and `readJSON` / `readList` / `readObj` / `writeJSON` for localStorage. A store still checks each item it reads. Add a helper there instead of copying it into a page script.
 
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
 The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js does to filter its list.
+
+At 900px and below the header has four rows, so layout.js hides the menu row and the two pills while you scroll down and brings them back when you scroll up. The header keeps its height in the page (the lower part just goes transparent), so content doesn't jump and `--header-h` stays the same. It stays open while a menu, dropdown or the search panel is open.
 
 ## Conventions
 

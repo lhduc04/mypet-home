@@ -422,7 +422,7 @@ if ($('[data-profile="detail"]')) {
       '<span class="tag tag--mint">✓ PetID đã kích hoạt</span>' +   // mọi bé đều có PetID (cấp khi tạo hồ sơ)
       (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '') +
       (tr ? `<span class="tag tag--orange">Đang chờ chủ mới xác nhận · ${esc(String(tr.code))}</span>` : '');
-    $('#pp-id').innerHTML = `<span>Mã PetID</span><span class="pp-code">${esc(pet.petId)}</span><button type="button" class="btn-link" data-copy-id>Sao chép</button>`;
+    $('#pp-id').innerHTML = `<span>Mã PetID</span><span class="pp-code" title="${esc(pet.petId)}">${esc(shortPetId(pet.petId))}</span><button type="button" class="btn-link" data-copy-id aria-label="Sao chép mã PetID đầy đủ">Sao chép</button>`;
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
