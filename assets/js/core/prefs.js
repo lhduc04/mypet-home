@@ -2,6 +2,171 @@
    localStorage 'mypet_ui' = { theme: 'light' | 'dark' | 'system' (follow OS), font: 'small' | 'medium' | 'large', motion: true = reduced, accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
    Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?section=settings (account.js section 8).
    BACKEND: save per account (PATCH /api/me/preferences) */
+/* Stored data from before the English codes (2026-12-29) used Vietnamese slugs ('cho', 'cho-xac-nhan', …).
+   This renames them once, before any script reads storage; mypet_codes_v = '1' marks it done.
+   Corrupt or unreadable entries are left alone: each store validates what it reads. */
+(function migrateCodes() {
+  const DONE = 'mypet_codes_v';
+  let ls;
+  try { ls = localStorage; if (ls.getItem(DONE) === '1') return; } catch (e) { return; }
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const to = (map) => (v) => (typeof v === 'string' && has(map, v) ? map[v] : v);
+  const list = (fn) => (v) => (Array.isArray(v) ? v.map(fn) : v);
+  const rows = (fn) => (v) => (Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' ? fn(x) : x)) : v);
+  const keys = (map) => (o) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    const out = {};
+    Object.keys(o).forEach((k) => { out[has(map, k) ? map[k] : k] = o[k]; });
+    return out;
+  };
+  // field → converter, for one object
+  const fields = (spec) => (o) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    const out = { ...o };
+    Object.keys(spec).forEach((k) => { if (has(out, k)) out[k] = spec[k](out[k]); });
+    return out;
+  };
+
+  const SPECIES = to({ cho: 'dog', meo: 'cat', khac: 'other', chim: 'bird', tho: 'rabbit', ca: 'fish', bou: 'guinea-pig', bosat: 'reptile' });
+  const STOCK = { 'cho-golden': 'dog-golden', 'cho-corgi': 'dog-corgi', 'cho-pug': 'dog-pug', 'cho-nho': 'dog-fluffy',
+    'meo-trang-nau': 'cat-white-brown', 'meo-cam': 'cat-orange', 'meo-den-trang': 'cat-black-white', 'meo-xam': 'cat-grey',
+    'tho-xam': 'rabbit-grey', 'tho-trang-nau': 'rabbit-lop', 'bo-u': 'guinea-pig', vet: 'parrot' };
+  const PHOTO = (v) => (typeof v === 'string'
+    ? v.replace(/^assets\/images\/pets\/([a-z-]+)\.jpg$/, (m, id) => `assets/images/pets/${has(STOCK, id) ? STOCK[id] : id}.jpg`) : v);
+  const MINE = (v) => (typeof v === 'string' && v.startsWith('toi-') ? `mine-${v.slice(4)}` : v);
+  const HOME = to({ 'thu-y': 'vets', 'that-lac': 'lost', 'khai-bao': 'registration', 'cong-dong': 'community', 'bai-viet': 'articles' });
+  const SHORTCUT = to({ 'dat-lich': 'booking', 'thu-y': 'vets', 'that-lac': 'lost', 'mua-sam': 'shop', 'kien-thuc': 'knowledge',
+    'nhan-nuoi': 'adopt', 'thu-cung': 'my-pets', 'nhat-duoc': 'found', 'dai-su': 'ambassadors' });
+  const CAMPAIGN = { 'thit-cho-meo': 'dog-cat-meat', 'lo-mo': 'slaughterhouse' };
+
+  const STORES = {
+    mypet_ui: fields({
+      theme: to({ sang: 'light', toi: 'dark', may: 'system' }),
+      font: to({ nho: 'small', vua: 'medium', lon: 'large' }),
+      accent: to({ xanh: 'green', bien: 'blue', tim: 'purple', hong: 'pink' }),
+      homeOrder: list(HOME), homeHidden: list(HOME), shortcuts: list(SHORTCUT),
+      views: (v) => {
+        const o = keys({ 'nhan-nuoi': 'adopt', 'kien-thuc': 'knowledge', 'that-lac': 'lost', 'thu-y': 'vets' })(v);
+        if (o && typeof o === 'object') Object.keys(o).forEach((k) => { o[k] = to({ luoi: 'grid', hang: 'list' })(o[k]); });
+        return o;
+      }
+    }),
+    mypet_owner: fields({ ownerGender: to({ nam: 'male', nu: 'female', khac: 'other', 'khong-noi': 'unspecified' }) }),
+    mypet_pets_created: rows(fields({ animal: SPECIES, species: SPECIES, photo: PHOTO })),
+    mypet_pet_edits: (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o)
+      .map(([id, ed]) => [id, ed && typeof ed === 'object' ? fields({ photo: PHOTO })(ed) : ed])) : o),
+    mypet_pet_care: (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o)
+      .map(([id, c]) => [id, c && typeof c === 'object'
+        ? fields({ health: rows(fields({ type: to({ tiem: 'vaccination', kham: 'visit', thuoc: 'medicine', 'xet-nghiem': 'lab-test' }) })) })(c) : c])) : o),
+    mypet_expenses: fields({ items: rows(fields({ cat: to({ an: 'food', yte: 'vet-care', vesinh: 'grooming', phukien: 'accessories', dichvu: 'services', khac: 'other' }) })) }),
+    mypet_appointments: rows(fields({ status: to({ 'cho-xac-nhan': 'pending', 'da-xac-nhan': 'confirmed', 'da-hoan-thanh': 'completed', 'da-huy': 'cancelled', 'tu-choi': 'rejected' }) })),
+    mypet_orders: rows(fields({
+      status: to({ 'cho-xac-nhan': 'pending', 'dang-giao': 'shipping', 'da-giao': 'delivered', 'da-huy': 'cancelled' }),
+      payStatus: to({ 'cho-thanh-toan': 'awaiting-payment', 'da-thanh-toan': 'paid', 'cho-hoan-tien': 'refund-pending', 'khong-thu': 'not-charged' })
+    })),
+    mypet_adopt_apps: rows(fields({
+      petId: MINE,
+      status: to({ 'cho-xem-xet': 'in-review', 'dang-trao-doi': 'in-talks', 'duoc-chap-nhan': 'accepted', 'da-hoan-tat': 'completed', 'da-dong': 'closed' })
+    })),
+    mypet_adopt_my_posts: rows(fields({
+      id: MINE, species: SPECIES, poster: to({ toi: 'me' }),
+      status: to({ 'san-sang': 'ready', 'dieu-tri': 'in-treatment', 'da-co-chu': 'adopted' }),
+      reqs: list(to({ luoi: 'screens', rao: 'fence', dongY: 'consent', tiemNha: 'vaccinatedPets', oNha: 'someoneHome' })),
+      temper: (t) => (t && typeof t === 'object' ? fields(Object.fromEntries(['kids', 'cats', 'dogs']
+        .map((k) => [k, to({ co: 'yes', khong: 'no', 'chua-ro': 'unknown' })])))(t) : t)
+    })),
+    mypet_adopt_saved: list(MINE),
+    mypet_lost_mine: fields({
+      posts: rows(fields({ species: SPECIES })),
+      claims: rows(fields({ status: to({ 'cho-duyet': 'under-review', 'hen-nhan': 'pickup-set', 'da-nhan': 'collected', 'da-dong': 'closed' }) }))
+    }),
+    mypet_members: rows(fields({ status: to({ cho: 'pending', 'da-nhan': 'accepted' }) })),
+    mypet_campaign_signs: keys(CAMPAIGN),
+    mypet_campaign_votes: keys(CAMPAIGN),
+    mypet_declare_checklist: list(to({ anh: 'photo', chu: 'owner', diachi: 'address', loai: 'species', ma: 'code', nguon: 'source', tiem: 'vaccination' })),
+    mypet_notif_read: list(to({ 'c-milo-dai': 'c-milo-rabies', 'c-mochi-giun': 'c-mochi-deworm', 'c-bong-kham': 'c-bong-checkup' }))
+  };
+  const run = (store, key, fn) => {
+    try {
+      const raw = store.getItem(key);
+      if (raw !== null) store.setItem(key, JSON.stringify(fn(JSON.parse(raw))));
+    } catch (e) { /* corrupt JSON or storage full: leave this key as it is */ }
+  };
+  Object.keys(STORES).forEach((k) => run(ls, k, STORES[k]));
+  try { run(sessionStorage, 'mypet_vote_pending', fields({ id: to(CAMPAIGN) })); } catch (e) { }
+  try { ls.setItem(DONE, '1'); } catch (e) { }
+})();
+
+/* Old links (bookmarks, shared posts, QR prints) use the Vietnamese params and anchors,
+   e.g. account.html?muc=lich-hen or policies.html#bao-mat. Rewritten in place before any
+   script reads location. Values of pet, code, q and role are user data and never touched. */
+(function redirectOldLinks() {
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const PARAM = { muc: 'section', loai: 'species', nhom: 'group', 'chu-de': 'topic', 'danh-muc': 'category', 'khu-vuc': 'area',
+    tuoi: 'age', gioi: 'sex', 'suc-khoe': 'health', hop: 'fit', phi: 'fee', 'tat-ca': 'all', 'go-tin': 'removed', dangnhap: 'login',
+    xem: 'view', ngay: 'day', nhac: 'remind', thang: 'month', them: 'add' };
+  const VALUE = {
+    // account sections, lost tabs, views
+    'thanh-vien': 'members', 'don-nhan-nuoi': 'adoptions', 'lich-hen': 'appointments', 'don-hang': 'orders', 'tin-that-lac': 'lost-posts',
+    'cai-dat-chung': 'settings', 'that-lac': 'lost', 'tha-rong': 'stray', 'cua-toi': 'mine', 'ban-do': 'map', tuan: 'week', thang: 'month',
+    // vets
+    'phong-kham': 'clinic', 'benh-vien': 'hospital', 'tiem-phong': 'vaccination', 'xet-nghiem': 'lab-test', loi: 'error',
+    // species, knowledge groups and topics
+    cho: 'dog', meo: 'cat', khac: 'other', chim: 'bird', tho: 'rabbit', ca: 'fish', bou: 'guinea-pig', bosat: 'reptile', 'bo-sat': 'reptile',
+    'thu-nho': 'small-pet', 'moi-nuoi': 'new-pet', 'dinh-duong': 'nutrition', 'hanh-vi': 'behavior', 'suc-khoe': 'health', 'so-cuu': 'first-aid',
+    giong: 'breeds', 'nghia-vu': 'owner-duties', 'du-lich': 'travel', 'con-non': 'young', 'truong-thanh': 'adult', 'lon-tuoi': 'senior',
+    // shop categories
+    hat: 'dry-food', pate: 'wet-food', 'banh-thuong': 'treats', 'bat-an': 'bowls', 'cat-ve-sinh': 'litter', 'vong-co': 'collars',
+    'chuong-nem': 'beds', 'do-choi': 'toys', 'sua-tam': 'grooming-care', balo: 'carriers',
+    // campaigns
+    'thit-cho-meo': 'dog-cat-meat', 'lo-mo': 'slaughterhouse'
+  };
+  const AGE = { non: 'young', lon: 'adult', gia: 'senior' };   // adopt.html ?tuoi=
+  const HASH = { 'trang-chu': 'home-settings', 'dang-ky': 'signup', 'dai-su': 'ambassadors', 'chung-nhan': 'certificate', 'bao-mat': 'privacy',
+    'dieu-khoan': 'terms', 'du-lieu': 'data-protection', 'ky-ten': 'sign', 'chinh-sach': 'policy', 'cho-be': 'for-your-pet',
+    // help.html topics and questions
+    'petid-la-gi': 'what-is-petid', 'the-qr-deo-o-dau': 'where-qr-tag', 'mat-the': 'lost-tag', 'phi-petid': 'petid-fee',
+    'quet-qr-thay-gi': 'what-scan-shows', 'tra-cuu-petid': 'petid-lookup', 'that-lac': 'lost', 'be-di-lac': 'pet-missing', 'nhat-duoc': 'found',
+    'tha-rong': 'stray', 'nhan-nuoi': 'adopt', 'nop-don': 'apply', 'phi-nhan-nuoi': 'adoption-fee', 'tim-chu-moi': 'rehome', 'thu-y': 'vets',
+    'dat-lich': 'booking', 'doi-lich': 'reschedule', 'gia-kham': 'prices', 'ho-so': 'profile', 'chuyen-chu': 'transfer', 'cung-cham': 'co-carers',
+    'khai-bao': 'registration', 'giao-hang': 'delivery', 'thanh-toan': 'payment', 'doi-tra': 'returns', 'tai-khoan': 'account',
+    'quen-mat-khau': 'forgot-password', 'doi-sdt': 'change-phone', 'xoa-tai-khoan': 'delete-account' };
+  const KEEP = ['pet', 'code', 'q', 'role'];
+
+  function hash(h) {
+    const id = h.slice(1);
+    if (has(HASH, id)) return `#${HASH[id]}`;
+    let m = /^chu-de-(.+)$/.exec(id);
+    if (m) return `#topic-${has(HASH, m[1]) ? HASH[m[1]] : m[1]}`;
+    m = /^muc-(\d+)$/.exec(id);
+    return m ? `#section-${m[1]}` : h;
+  }
+  // Returns the rewritten URL string, or null when nothing changed. Also used on ?next=.
+  function rewrite(href) {
+    let url;
+    try { url = new URL(href, location.href); } catch (e) { return null; }
+    const out = new URLSearchParams();
+    let changed = false;
+    url.searchParams.forEach((v, k) => {
+      const name = has(PARAM, k) ? PARAM[k] : k;
+      let val = v;
+      if (name === 'next') val = rewrite(v) || v;
+      else if (name === 'age') val = v.split(',').map((x) => (has(AGE, x) ? AGE[x] : x)).join(',');
+      else if (!KEEP.includes(name)) val = v.split(',').map((x) => (has(VALUE, x) ? VALUE[x] : x)).join(',');
+      if (name !== k || val !== v) changed = true;
+      out.append(name, val);
+    });
+    const h = url.hash ? hash(url.hash) : '';
+    if (!changed && h === url.hash) return null;
+    // Untouched queries keep their own encoding
+    const search = !changed ? url.search : out.toString() ? `?${out}` : '';
+    const rel = /^https?:/.test(href) ? url.origin + url.pathname : url.pathname.split('/').pop();
+    return rel + search + h;
+  }
+  const now = rewrite(location.href);
+  if (now) try { history.replaceState(history.state, '', now); } catch (e) { /* file:// in some browsers: keep the old URL */ }
+})();
+
 const UIPrefs = (() => {
   const KEY = 'mypet_ui';
   const ACCENTS = ['green', 'blue', 'purple', 'pink'];
