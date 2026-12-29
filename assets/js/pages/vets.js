@@ -343,19 +343,23 @@ if ($('[data-vets="detail"]')) {
     $('#vd-crumb').textContent = c.name;
     $('#vd-name').textContent = c.name;
     $('#vd-address').textContent = c.address;
+    $('.vhead__cover').insertAdjacentHTML('beforeend', clinicPhoto(c));
 
     // Nhãn: loại hình, xác minh, cấp cứu 24/7, dữ liệu mẫu
     const badges = [`<span class="tag">${esc(typeLabel(c))}</span>`];
     if (c.verified === true) badges.push(`<span class="tag tag--ok">✓ Đã xác minh</span>`);
 
     if (c.emergency247 === true) badges.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
+    if (c.partner) badges.push('<span class="tag tag--ok">Đối tác MyPet</span>');
     if (c.sample) badges.push('<span class="tag tag--sample">Dữ liệu mẫu</span>');
     $('#vd-badges').innerHTML = badges.join('');
 
     const today = hoursOn(c);
     // Chưa có giờ mở cửa → ẩn dòng "Hôm nay"
-    $('#vd-today').hidden = !today;
+    // Chỉ có giờ dạng chữ (hoursText) → hiện nguyên văn, không khẳng định đang mở hay đóng
+    $('#vd-today').hidden = !today && !hoursTextLine(c);
     if (today) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>Hôm nay (${WEEKDAYS[weekdayIndex()]}): ${esc(formatHours(today))} · ${openStatus(c)}</span>`;
+    else if (hoursTextLine(c)) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>${hoursTextLine(c)}</span>`;
 
     // Quay lại danh sách: đến từ vets.html thì quay về đúng bộ lọc đang chọn
     let back = 'vets.html';
@@ -392,9 +396,11 @@ if ($('[data-vets="detail"]')) {
         <td>${esc(formatHours(c.hours[i]))}</td>
       </tr>`).join('') : '';
     $('#vd-hours').closest('table').hidden = !c.hours;
+    $('#vd-hours-text').textContent = c.hoursText || '';
+    $('#vd-hours-text').hidden = !c.hoursText;
     $('#vd-emergency').textContent = c.emergencyNote || '';
     $('#vd-emergency').closest('.hint').hidden = !c.emergencyNote;
-    $('#vd-hours').closest('.detail-sec').hidden = !c.hours && !c.emergencyNote;
+    $('#vd-hours').closest('.detail-sec').hidden = !c.hours && !c.hoursText && !c.emergencyNote;
 
     // Bản đồ & liên hệ
     $('#vd-map-link').href = directionsUrl(c);
@@ -433,7 +439,7 @@ if ($('[data-vets="booking"]')) {
     $('#vb-crumb').innerHTML = `<a href="vet-detail.html?id=${clinic.id}">${esc(clinic.name)}</a> › `;
     $('#vb-clinic').innerHTML = `
       <div class="vb-clinic">
-        <span class="vb-clinic__img ph clinic-cover" aria-hidden="true">${icon('i-steth')}</span>
+        <span class="vb-clinic__img ph clinic-cover" aria-hidden="true">${icon('i-steth')}${clinicPhoto(clinic)}</span>
         <span class="vb-clinic__text"><strong>${esc(clinic.name)}</strong><span class="muted">${esc(clinic.address)}</span></span>
         <a class="link-strong" href="vets.html">Đổi cơ sở</a>
       </div>`;
