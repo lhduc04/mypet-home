@@ -205,6 +205,11 @@
       <div class="pp-f--wide"><label class="field"><span>Số microchip <span class="muted">(15 chữ số, không bắt buộc)</span></span><input name="microchip" inputmode="numeric" autocomplete="off" aria-describedby="pe-err-microchip"></label><p class="f-err" id="pe-err-microchip"></p></div>
       <div class="pp-f--wide"><label class="field"><span>Đặc điểm nhận dạng <span class="muted">(không bắt buộc)</span></span><textarea name="marks" rows="2" placeholder="VD: đốm trắng ở ngực, tai cụp"></textarea></label></div>
       <div class="pp-f--wide"><label class="field"><span>Dị ứng, bệnh nền, thuốc đang dùng <span class="muted">(không bắt buộc)</span></span><textarea name="health" rows="2"></textarea></label></div>
+      <!-- Nơi đang nuôi (không bắt buộc): lựa chọn tỉnh + hình thức nuôi do profile.js đổ từ VN_PROVINCES / PetRules.PLACE_KINDS -->
+      <div><label class="field"><span>Nơi đang nuôi: tỉnh / thành phố <span class="muted">(không bắt buộc)</span></span><select name="placeProvince"><option value="">Chưa chọn</option></select></label></div>
+      <div><label class="field"><span>Phường / Xã <span class="muted">(không bắt buộc)</span></span><input name="placeWard" autocomplete="off" placeholder="VD: Phường Giảng Võ"></label></div>
+      <div><label class="field"><span>Địa chỉ chi tiết <span class="muted">(không bắt buộc)</span></span><input name="placeAddress" autocomplete="off" placeholder="VD: Số 12 Kim Mã"></label></div>
+      <div><label class="field"><span>Hình thức nuôi <span class="muted">(không bắt buộc)</span></span><select name="placeKind"><option value="">Chưa chọn</option></select></label></div>
     </div>
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>

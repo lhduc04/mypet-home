@@ -773,7 +773,8 @@ if ($('[data-profile="detail"]')) {
       row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
-      row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE);
+      row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
+      row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : NONE);
     const remind = rec.remind || sample().remind;
     $$('[data-remind]').forEach((cb) => { cb.checked = !!remind[cb.dataset.remind]; });
     $$('#doc-grid .doc').forEach((d) => d.remove());
@@ -850,10 +851,14 @@ if ($('[data-profile="detail"]')) {
     weightKg: () => PetRules.msg.weight(EF.weightKg.value, !!pet.weightKg),
     microchip: () => PetRules.msg.microchip(EF.microchip.value)
   });
-  PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.microchip, marks: EF.marks, health: EF.health });
+  PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.microchip, marks: EF.marks, health: EF.health,
+    placeWard: EF.placeWard, placeAddress: EF.placeAddress });
+  EF.placeProvince.insertAdjacentHTML('beforeend', VN_PROVINCES.map((v) => `<option>${esc(v)}</option>`).join(''));
+  EF.placeKind.insertAdjacentHTML('beforeend', PetRules.PLACE_KINDS.map((v) => `<option>${esc(v)}</option>`).join(''));
   // Ô Giống: danh sách theo mã loài cụ thể của bé (pet.animal, cùng mã với BREEDS). Loài không có danh sách (bò sát…) → ô nhập thường.
   if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
+  PetRules.PLACE.forEach((k) => { FIELD_LABEL[k] = 'nơi đang nuôi'; });   // 4 ô cùng 1 chữ, ghi lịch sử 1 lần
   $('#pp-edit-open').addEventListener('click', () => {
     if (!editDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp sửa nhanh.'); return; }
     $('#pp-edit-title').textContent = `Sửa hồ sơ ${pet.name}`;
@@ -869,6 +874,7 @@ if ($('[data-profile="detail"]')) {
     EF.microchip.value = pet.microchip || '';
     EF.marks.value = pet.marks || '';
     EF.health.value = pet.health || '';
+    PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // bé mẫu chưa có → trống
     EDIT.clear();
     editDlg.showModal();
     EF.name.focus();
@@ -880,14 +886,16 @@ if ($('[data-profile="detail"]')) {
       name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
       weightKg: parseKg(EF.weightKg.value) || null,   // null = vẫn chưa ghi cân nặng (chỉ xảy ra khi bé chưa có cân nặng)
       color: EF.color.value.trim(), microchip: PetRules.chip(EF.microchip.value),
-      marks: EF.marks.value.trim(), health: EF.health.value.trim()
+      marks: EF.marks.value.trim(), health: EF.health.value.trim(),
+      placeProvince: EF.placeProvince.value, placeWard: EF.placeWard.value.trim(),
+      placeAddress: EF.placeAddress.value.trim(), placeKind: EF.placeKind.value
     };
     const asText = (v) => (v == null ? '' : String(v));
     const changed = PET_EDIT_FIELDS.filter((k) => asText(next[k]) !== asText(pet[k]));
     editDlg.close();
     $('#pp-edit-open').focus();
     if (!changed.length) { showToast('Chưa có thay đổi nào.'); return; }
-    const words = changed.filter((k) => FIELD_LABEL[k]).map((k) => FIELD_LABEL[k]);
+    const words = [...new Set(changed.filter((k) => FIELD_LABEL[k]).map((k) => FIELD_LABEL[k]))];
     const parts = [];
     if (changed.includes('name')) parts.push(`Đổi tên: ${pet.name} → ${next.name}`);
     if (changed.includes('weightKg')) parts.push(`Cân nặng: ${pet.weight} → ${vnNum(next.weightKg)} kg`);
@@ -1564,6 +1572,7 @@ if ($('[data-profile="add"]')) {
     const me = Account.get();
     $('#owner-line').innerHTML = `<span>Chủ nuôi: <strong>${esc(me.ownerName || 'Chưa có tên')}</strong> · ${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span><a href="account.html">Sửa trong Tài khoản</a>`;
     $('#phone-warn').hidden = !!me.ownerPhone;
+    $('#place-copy-row').hidden = !(me.ownerProvince || me.ownerWard || me.ownerStreet);
   }
   paintOwner();
   window.addEventListener('storage', (e) => { if (e.key === Account.OWNER || e.key === null) paintOwner(); });
@@ -1577,7 +1586,23 @@ if ($('[data-profile="add"]')) {
   }
   // Luật dữ liệu: PetRules ở data.js (dùng chung với hộp Sửa hồ sơ). Độ dài tối đa đặt ở đây, không ghi trong HTML.
   PetRules.limit({ name: form.petName, breed: form.breed, speciesLabel: form.wildName, color: form.color,
-    microchip: form.chip, marks: form.marks, health: form.allergy });
+    microchip: form.chip, marks: form.marks, health: form.allergy, placeWard: form.placeWard, placeAddress: form.placeAddress });
+  // Nơi đang nuôi: lựa chọn từ VN_PROVINCES + PetRules.PLACE_KINDS (data.js)
+  const optionsHTML = (list) => list.map((v) => `<option>${esc(v)}</option>`).join('');
+  form.placeProvince.insertAdjacentHTML('beforeend', optionsHTML(VN_PROVINCES));
+  form.placeKind.insertAdjacentHTML('beforeend', optionsHTML(PetRules.PLACE_KINDS));
+  // "Dùng địa chỉ chủ nuôi": chép tỉnh / phường / địa chỉ từ Tài khoản (mypet_owner). Tỉnh ở Tài khoản là chữ gõ tay
+  // ("Thành phố Hà Nội", "ha noi"…) → so không dấu với VN_PROVINCES, không khớp tỉnh nào thì để trống ô tỉnh
+  $('#place-copy').addEventListener('click', () => {
+    const me = Account.get();
+    const typed = foldText(me.ownerProvince || '').replace(/^(thanh pho|tp\.?|tinh)\s+/, '');
+    const prov = typed ? VN_PROVINCES.find((p) => foldText(p).replace(/^tp\.\s*/, '') === typed) : '';
+    form.placeProvince.value = prov || '';
+    form.placeWard.value = (me.ownerWard || '').slice(0, PetRules.MAX.placeWard);
+    form.placeAddress.value = (me.ownerStreet || '').slice(0, PetRules.MAX.placeAddress);
+    if (!form.placeKind.value) form.placeKind.value = 'Nuôi tại nhà';
+    showToast(prov || !me.ownerProvince ? 'Đã điền theo địa chỉ chủ nuôi.' : 'Đã điền phường và địa chỉ. Bạn chọn lại tỉnh / thành phố.');
+  });
   form.birth.min = PetRules.BIRTH_MIN;
   form.birth.max = isoDay();
   const vacDates = $$('.vac-row input[type="date"]');
@@ -1691,6 +1716,10 @@ if ($('[data-profile="add"]')) {
       marks: form.marks.value.trim(),
       microchip: PetRules.chip(form.chip.value),
       health: form.allergy.value.trim(),
+      placeProvince: form.placeProvince.value,
+      placeWard: form.placeWard.value.trim(),
+      placeAddress: form.placeAddress.value.trim(),
+      placeKind: form.placeKind.value,
       petId: `MP-${hex}`,
       createdAt: new Date().toISOString()
     };
@@ -1731,6 +1760,7 @@ if ($('[data-profile="add"]')) {
     setAvatar('');
     $$('.vac-row input[type="date"]').forEach((d) => { d.hidden = true; });
     $('#more-fields').open = false;
+    $('#place-fields').open = false;
     form.hidden = false;
     $('#report-aside').hidden = false;
     $('#report-done').hidden = true;
