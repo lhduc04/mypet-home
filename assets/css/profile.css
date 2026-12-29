@@ -590,7 +590,7 @@ html[data-theme="dark"] {
 .pet-gate h1 { font-size: calc(24px * var(--fs)); }
 #pet-form .choice:has(input:checked), #tr-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 in a row, 3 × 3 at 760px and below */
+.sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 in a row; 5 + 4 smaller cards at 760px and below */
 .sp-card { position: relative; min-height: 88px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; text-align: center; }
 .sp-card input { position: absolute; opacity: 0; }
 .sp-card:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
@@ -632,9 +632,11 @@ html[data-theme="dark"] {
 .bp__opt[aria-selected="true"] span { font-weight: 700; color: var(--green-dark); }
 .bp__opt[aria-selected="true"] span::after { content: " ✓"; }
 .bp__none { margin: 0; padding: 12px 10px; font-size: calc(14px * var(--fs)); color: var(--muted); }
-.vac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
+/* Vaccine log on add-pet: 2 per row; a ticked row shows its date input */
+.vac-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: start; }
+.vac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); }
 .vac-row:has(input:checked) { border-color: var(--green-dark); background: var(--mint-soft); }
-.vac-row .check { flex: 1 1 260px; font-weight: 600; }
+.vac-row .check { flex: 1 1 160px; font-weight: 600; }
 .vac-row input[type="date"] { height: 40px; border: 1px solid var(--line-2); border-radius: 10px; padding: 0 10px; font: inherit; font-size: calc(16px * var(--fs)); }
 .check--box { padding: 14px 16px; border-radius: 14px; background: var(--mint); line-height: 1.5; }
 .check--box strong { color: var(--green-darker); }
@@ -653,7 +655,10 @@ html[data-theme="dark"] {
 @media (max-width: 760px) {
   .page-title { font-size: calc(26px * var(--fs)); }
   .choice-grid--2 { grid-template-columns: 1fr; }
-  .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+  .sp-card { min-height: 66px; padding: 6px 2px; border-radius: 12px; font-size: calc(12px * var(--fs)); }
+  .sp-card__dot { width: 34px; height: 34px; }
+  .vac-grid { grid-template-columns: 1fr; }
   .pet-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .avatar-up--sm { width: 80px; height: 80px; margin-top: 0; justify-self: center; }
   .pet-head__fields { grid-template-columns: minmax(0, 1fr); }
