@@ -213,7 +213,19 @@ if ($('#shop-list')) {
   const catItems = [{ id: '', label: 'Tất cả' }, ...cats];
   catBox.hidden = !source.length;
   catBox.innerHTML = catItems.map((c) => `<button type="button" class="cat-chip" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
-  sideCats.innerHTML = catItems.map((c) => `<button type="button" class="side-cat" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
+  // Cột lọc: hiện 6 dòng đầu ("Tất cả" + 5 danh mục), còn lại sau nút "Xem thêm". Danh mục chọn sẵn ở phần ẩn → mở sẵn
+  const SIDE_SHOWN = 6;
+  const moreN = catItems.length - SIDE_SHOWN;
+  sideCats.innerHTML = catItems.map((c, i) => `<button type="button" class="side-cat"${i >= SIDE_SHOWN ? ' data-more' : ''} data-cat="${c.id}">${esc(c.label)}</button>`).join('')
+    + (moreN > 0 ? `<button type="button" class="side-cats__more" id="side-cats-more" aria-expanded="false" aria-controls="side-cats"></button>` : '');
+  const setSideOpen = (open) => {
+    if (moreN <= 0) return;
+    sideCats.classList.toggle('is-open', open);
+    $('#side-cats-more').setAttribute('aria-expanded', String(open));
+    $('#side-cats-more').textContent = open ? 'Thu gọn' : `Xem thêm ${moreN} danh mục`;
+  };
+  setSideOpen(catItems.findIndex((c) => c.id === state.cat) >= SIDE_SHOWN);
+  sideCats.addEventListener('click', (e) => { if (e.target.closest('#side-cats-more')) setSideOpen(!sideCats.classList.contains('is-open')); });
   const catButtons = () => $$('[data-cat]', catBox).concat($$('[data-cat]', sideCats));
   const visibleCat = (id) => catButtons().find((b) => b.dataset.cat === id && b.offsetParent);
   // Điện thoại (1 hàng vuốt ngang): danh mục chọn sẵn từ link nằm trong khung nhìn

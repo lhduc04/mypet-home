@@ -195,8 +195,12 @@
 .fgroup--cats { border-top: 1px solid var(--line); padding-top: 10px; }
 .fgroup__title { margin: 0 0 6px; font-size: calc(13.5px * var(--fs)); font-weight: 700; color: var(--navy); }
 .side-cats { display: flex; flex-direction: column; gap: 2px; }
-.side-cat { display: block; width: 100%; padding: 5px 10px; border: 0; border-radius: 8px; background: none; color: var(--text-2); text-align: left;
-  font: inherit; font-size: calc(13.5px * var(--fs)); cursor: pointer; }
+.side-cat { display: block; width: 100%; padding: 4px 10px; border: 0; border-radius: 8px; background: none; color: var(--text-2); text-align: left;
+  font: inherit; font-size: calc(13px * var(--fs)); cursor: pointer; }
+.side-cats:not(.is-open) .side-cat[data-more] { display: none; }
+.side-cats__more { align-self: flex-start; margin-top: 2px; padding: 4px 10px; border: 0; background: none; color: var(--green-dark); font: inherit;
+  font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; }
+.side-cats__more:hover { text-decoration: underline; }
 .side-cat:hover { background: var(--surface-2); color: var(--text); }
 .side-cat[aria-pressed="true"] { background: var(--mint); color: var(--green-darker); font-weight: 700; }
 .cat-chips { display: none; gap: 8px; margin: 4px 0 16px; }
