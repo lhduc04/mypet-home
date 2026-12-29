@@ -4,7 +4,7 @@
 /* 1. Variables */
 :root {
   --green: #0FA36B;
-  --green-dark: #078553;     /* contrast with white text */
+  --green-dark: #067B4D;     /* ≥4.5:1 with white text and as text on --bg / --ok-bg-2 */
   --green-darker: #05603C;
   --mint: #ECFAF4;
   --mint-2: #DFF2E8;
@@ -30,7 +30,7 @@
   --ph-warm-text: #6B5A52;
   --disabled: #9AAABC;
   --muted-bg: #5E6B7E;
-  --btn: #078553;            /* button background; green text uses --green-dark */
+  --btn: #067B4D;            /* button background; green text uses --green-dark */
   --btn-hover: #05603C;
   --navy-bg: #0E2E5C;
   --footer-bg: #0E2E5C;
@@ -57,11 +57,11 @@
   --focus: #2F6FEB;
   --fs: 1;                   /* font scale from Settings: 0.9 / 1 / 1.125 */
   /* Fixed "ok / safe" green (logo, Ready / Vaccinated / Has PetID). Ignores the accent (1c). */
-  --ok: #0FA36B; --ok-dark: #078553; --ok-darker: #05603C; --ok-bg: #ECFAF4; --ok-bg-2: #DFF2E8;
-  --ok-line: #CBEBDC; --ok-line-2: #9ED9BE; --ok-btn: #078553; --ok-btn-hover: #05603C;
+  --ok: #0FA36B; --ok-dark: #067B4D; --ok-darker: #05603C; --ok-bg: #ECFAF4; --ok-bg-2: #DFF2E8;
+  --ok-line: #CBEBDC; --ok-line-2: #9ED9BE; --ok-btn: #067B4D; --ok-btn-hover: #05603C;
   /* Light versions of --green-dark / --green-darker for text
      on pastel backgrounds in dark mode. Accents override both. */
-  --green-dark-l: #078553; --green-darker-l: #05603C;
+  --green-dark-l: #067B4D; --green-darker-l: #05603C;
 
   --radius-sm: 12px;
   --radius: 20px;
