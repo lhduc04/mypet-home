@@ -5,7 +5,7 @@
    count = số liệu chụp ngày countAt, không phải số thật theo thời gian thực.
    body / CAMPAIGN_POLICY là HTML hằng do repo viết (không phải dữ liệu người dùng) → chèn thẳng.
    Chính sách trên trang nguồn bị cắt giữa Điều 8 ("Lựa chọn…"): chỉ chép tới đó, dẫn link nguồn.
-   Đại sứ chiến dịch trên nguồn là hồ sơ demo (demo_amb_*) → không chép, trỏ sang ambassadors.html.
+   Đại sứ chiến dịch (4 người trên trang nguồn) không lặp lại ở đây: họ nằm trong AMBASSADORS (ambassador-data.js) trên ambassadors.html.
    BACKEND: GET /api/campaigns, GET /api/campaigns/{id}
    ========================================================= */
 const CAMPAIGN_SOURCE = 'https://mypet.com.vn/chien-dich';

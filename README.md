@@ -45,7 +45,7 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` (clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
 | Shop | `petshop.html`, `petshop-list.html?loai=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?loai=meo` holds the real products from mypet.com.vn) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` (the footer "Blog" link goes here too) |
-| Community | `ambassadors.html`, `campaign.html` lists the 2 campaigns from `mypet.com.vn/chien-dich`, `campaign.html?id=…` shows one (text, dates and counts copied from the source on 2026-12-29, data in `data/campaigns.js`). Signing needs no login and works once per browser; voting needs login, one vote per account |
+| Community | `ambassadors.html` (the 10 ambassadors, their portraits and Facebook links are copied from `mypet.com.vn/dai-su`), `campaign.html` lists the 2 campaigns from `mypet.com.vn/chien-dich`, `campaign.html?id=…` shows one (text, dates and counts copied from the source on 2026-12-29, data in `data/campaigns.js`). Signing needs no login and works once per browser; voting needs login, one vote per account |
 | About | `about.html` (copy follows mypet.com.vn/gioi-thieu; edit it there first) |
 | Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
 | Policies | `policies.html` (`#bao-mat`, `#dieu-khoan`, `#du-lieu`) |
@@ -63,7 +63,7 @@ assets/
     core/           util.js, prefs.js, layout.js, clinic.js
     data/           fake data + mock API adapters
     pages/          one script per area
-  images/           banners/, campaigns/, pets/, shop/, vets/
+  images/           ambassadors/, banners/, campaigns/, pets/, shop/, vets/
 ```
 
 Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `util.js` and `auth.js`.
