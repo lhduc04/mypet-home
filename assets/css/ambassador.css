@@ -61,70 +61,121 @@
 /* Tờ giấy chứng nhận (khổ A4 nằm ngang 297 × 210 mm)
    .cert-frame là "container": 1cqi = 1% bề ngang khung. Cỡ chữ gốc của .cert = 1.6% bề ngang,
    mọi kích thước bên trong tính bằng em → khung to nhỏ thế nào thì cả tờ giấy phóng to / thu nhỏ theo, không vỡ bố cục.
-   VD: khung rộng 1000px → chữ gốc 16px; khung rộng 500px → chữ gốc 8px. */
+   VD: khung rộng 1000px → chữ gốc 16px; khung rộng 500px → chữ gốc 8px.
+   Màu: mỗi nhóm một màu riêng (--cert-c, theo data-cert = id nhóm trong AMB_ROLES). Các màu khác viết cứng
+   để giấy luôn giống bản in: chế độ tối hay màu chủ đề của trang không đổi tờ giấy. */
 .cert-frame { container-type: inline-size; }
 .cert {
+  --cert-c: #0F6B47;
+  --cert-ink: #1E2430; --cert-soft: #5A6270; --cert-gold: #B8954A;
   position: relative; overflow: hidden; aspect-ratio: 297 / 210;
   font-size: calc(12px * var(--fs)); font-size: 1.6cqi;                       /* dòng đầu: dự phòng cho trình duyệt cũ không hiểu cqi */
-  line-height: 1.35; text-align: center; color: var(--navy);
-  background: #FFFDF6;                                      /* màu kem cho giống giấy */
-  border: .5em solid var(--green-dark); padding: .5em;      /* viền ngoài dày */
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  line-height: 1.4; text-align: center; color: var(--cert-ink);
+  padding: 1.25em;
+  /* Viền ngoài màu nhóm + hoa văn guilloche: các vòng đồng tâm từ 3 điểm chồng lên nhau, kiểu giấy tờ có giá trị */
+  background-color: var(--cert-c);
+  background-image:
+    repeating-radial-gradient(circle at 0 0, rgba(255, 255, 255, .22) 0 1px, transparent 1px 6px),
+    repeating-radial-gradient(circle at 100% 0, rgba(255, 255, 255, .22) 0 1px, transparent 1px 6px),
+    repeating-radial-gradient(circle at 50% 120%, rgba(255, 255, 255, .18) 0 1px, transparent 1px 6px);
 }
-/* Chế độ tối: tờ giấy vẫn màu kem, chữ vẫn đậm như bản in → trả các màu về bản sáng */
-html[data-theme="dark"] .cert {
-  --navy: #0E2E5C; --text-2: #3D4F68; --muted: #5E6B7E;
-  --green: #0FA36B; --green-dark: #078553; --mint: #ECFAF4;
+.cert[data-cert="cong-dong"] { --cert-c: #0F6B47; }        /* xanh lá */
+.cert[data-cert="chuyen-mon"] { --cert-c: #1B2A4A; }       /* xanh than */
+.cert[data-cert="du-lich"] { --cert-c: #0E5C8A; }          /* xanh biển */
+.cert[data-cert="sang-tao"] { --cert-c: #7A1F3D; }         /* đỏ rượu */
+.cert p { margin: 0; }
+.cert__gold { height: 100%; padding: .1875em; background: linear-gradient(135deg, #A9873A, #EBD593 40%, #B8954A 60%, #E2C67C); }   /* chỉ vàng */
+.cert__paper {
+  position: relative; height: 100%; overflow: hidden; padding: 1em 1.375em;
+  background: #FDFBF5;                                      /* màu kem cho giống giấy */
+  background-image: radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--cert-c) 7%, transparent) 0, rgba(253, 251, 245, 0) 62%);
 }
-.cert__inner {
+.cert__inner {                                              /* khung trong: 1 nét màu nhóm + viền đôi vàng bên ngoài */
   position: relative; height: 100%;
-  border: .3em double var(--green);                         /* viền trong: 2 đường mảnh */
-  padding: 1.6em 3.5em 1.4em;
-  display: flex; flex-direction: column; justify-content: space-between;
+  border: 1px solid var(--cert-c); outline: .1875em double var(--cert-gold); outline-offset: .25em;
+  padding: 1.25em 2.875em 1.125em;
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
 }
-.cert__corner { position: absolute; width: 1.75em; height: 1.75em; color: var(--green); opacity: .5; }
-.cert__corner--tl { top: .6em; left: .6em; transform: rotate(-30deg); }
-.cert__corner--tr { top: .6em; right: .6em; transform: rotate(30deg); }
-.cert__corner--bl { bottom: .6em; left: .6em; transform: rotate(-150deg); }
-.cert__corner--br { bottom: .6em; right: .6em; transform: rotate(150deg); }
+.cert__micro {                                              /* dòng chữ siêu nhỏ chạy dọc mép (microtext) */
+  position: absolute; left: 1.667em; right: 1.667em; overflow: hidden; white-space: nowrap;
+  font-size: .375em; font-weight: 600; letter-spacing: .25em; color: var(--cert-c); opacity: .55;
+}
+.cert__micro--top { top: .667em; }
+.cert__micro--bottom { bottom: .667em; }
 .cert__watermark {                                          /* chữ "BẢN MẪU" mờ in chéo */
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
-  font-size: 7em; font-weight: 800; letter-spacing: .12em; white-space: nowrap;
-  color: rgba(14, 46, 92, .07); transform: rotate(-16deg);
+  font-family: 'Playfair Display', Georgia, serif; font-size: 7em; font-weight: 700; letter-spacing: .107em; white-space: nowrap;
+  color: rgba(30, 36, 48, .045); transform: rotate(-16deg);
 }
+.cert__top, .cert__head, .cert__body, .cert__foot { position: relative; }
 
-.cert__top { display: flex; justify-content: space-between; align-items: center; font-size: .875em; color: var(--text-2); }
-.cert__logo { display: inline-flex; align-items: center; gap: .25em; font-size: 1.6em; font-weight: 800; letter-spacing: -.02em; color: var(--green-dark); }
-.cert__logo svg { width: 1.1em; height: 1.1em; color: var(--green); }
-.cert__title { font-size: 2.75em; font-weight: 800; letter-spacing: .06em; line-height: 1.1; }
-.cert__subtitle { margin-top: .2em; font-size: 1.5em; font-weight: 700; letter-spacing: .25em; color: var(--green-dark); }
-.cert__divider { display: flex; align-items: center; justify-content: center; gap: .6em; margin-top: .5em; color: var(--green); }
-.cert__divider::before, .cert__divider::after { content: ''; width: 6em; height: max(1px, .08em); background: currentColor; opacity: .6; }
-.cert__divider svg { width: 1.25em; height: 1.25em; }
+.cert__top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: .75em; color: var(--cert-soft); }
+.cert__no, .cert__grp { width: 16.667em; letter-spacing: .04em; }
+.cert__no { text-align: left; }
+.cert__no strong { color: var(--cert-ink); }
+.cert__grp { text-align: right; }
+.cert__grp strong { color: var(--cert-c); }
+.cert__logo { display: inline-flex; align-items: center; gap: .318em; font-size: 1.833em; font-weight: 700; color: var(--cert-c); }
+.cert__logo svg { width: 1.09em; height: 1.09em; }
 
-.cert__body { display: flex; flex-direction: column; align-items: center; gap: .4em; font-size: 1.125em; }
-.cert__lead { font-style: italic; color: var(--text-2); }
-.cert__name { margin: .25em 0; font-size: 1.35em; font-weight: 700; }
-.cert__reason { max-width: 32em; color: var(--text-2); }
-/* Chỗ để trống: dòng chấm chấm, độ dài theo nội dung sẽ điền */
-.cert__blank { display: inline-block; width: 8em; height: 1em; border-bottom: max(1px, .09em) dotted currentColor; }
-.cert__blank--xs { width: 2.2em; }
-.cert__blank--sm { width: 5em; }
-.cert__blank--md { width: 12em; }
-.cert__blank--lg { width: 18em; }
+.cert__head { display: flex; flex-direction: column; align-items: center; gap: .125em; }
+.cert__title { font-family: 'Playfair Display', Georgia, serif; font-size: 3.125em; line-height: 1.1; font-weight: 700; letter-spacing: .12em; }
+.cert__en { font-size: .6875em; font-weight: 600; letter-spacing: .45em; color: #8A6B2A; }
+.cert__group { display: flex; align-items: center; gap: .5em; margin-top: .357em; font-family: 'Playfair Display', Georgia, serif; font-size: 1.75em; font-weight: 600; color: var(--cert-c); }
+.cert__group::before, .cert__group::after { content: ''; width: 3.214em; height: 1px; background: linear-gradient(90deg, transparent, var(--cert-gold)); }   /* 2 nét vàng hai bên tên nhóm */
+.cert__group::after { background: linear-gradient(90deg, var(--cert-gold), transparent); }
+.cert__tag { font-family: 'Playfair Display', Georgia, serif; font-style: italic; color: var(--cert-soft); }
 
-.cert__foot { display: flex; justify-content: space-between; align-items: flex-end; }
-.cert__seal {                                               /* huy hiệu tròn như con dấu */
-  flex: none; width: 7.5em; height: 7.5em; border-radius: 50%;
-  border: .3em double var(--green-dark); background: var(--mint); color: var(--green-dark);
+.cert__body { display: flex; flex-direction: column; align-items: center; gap: .5em; line-height: 1.55; }
+.cert__lead { font-style: italic; color: var(--cert-soft); }
+.cert__name { font-family: 'Playfair Display', Georgia, serif; font-size: 1.75em; font-weight: 600; }
+.cert__desc { max-width: 40em; color: #3C4452; }
+/* Chỗ để trống: 1 đường kẻ liền, độ dài theo nội dung sẽ điền */
+.cert__blank { display: inline-block; vertical-align: baseline; border-bottom: 1px solid var(--cert-ink); }
+.cert__blank--name { width: 16.43em; }
+.cert__blank--area { width: 15em; }
+
+.cert__foot { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; }
+.cert__verify { display: flex; align-items: flex-end; gap: 1.09em; text-align: left; font-size: .6875em; color: var(--cert-soft); }
+.cert__verify strong { color: var(--cert-ink); }
+.cert__qr {                                                 /* ô mã xác thực (giả lập, chưa phải QR thật) */
+  flex: none; width: 5.818em; height: 5.818em; box-sizing: border-box; padding: .364em; border: 1px solid var(--cert-ink); opacity: .8;
+  background-image: linear-gradient(90deg, var(--cert-ink) 50%, transparent 50%), linear-gradient(var(--cert-ink) 50%, transparent 50%);
+  background-size: .727em .727em; background-clip: content-box;
+}
+.cert__meta { line-height: 1.6; }
+/* Dấu niêm vàng ở giữa + 2 dải ruy băng màu nhóm */
+.cert__seal-wrap { position: relative; height: 8em; display: flex; justify-content: center; }
+.cert__ribbon {
+  position: absolute; top: 5.25em; width: 1.5em; height: 2.75em; background: var(--cert-c);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);   /* đuôi cắt chữ V */
+}
+.cert__ribbon--l { left: calc(50% - 1.875em); transform: rotate(16deg); }
+.cert__ribbon--r { left: calc(50% + .375em); transform: rotate(-16deg); }
+.cert__seal {
+  position: relative; width: 7em; height: 7em; border-radius: 50%; display: grid; place-items: center;
+  background: repeating-conic-gradient(#C9A452 0 6deg, #E9D38D 6deg 12deg);   /* mép răng cưa */
+  box-shadow: 0 .19em .5em rgba(30, 36, 48, .25);
+}
+.cert__seal-core { width: 5.625em; height: 5.625em; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #F6E3A8, #C9A452 60%, #9C7A32); }
+.cert__seal-ring {
+  width: 4.625em; height: 4.625em; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255, 246, 218, .9);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em;
-  font-size: .9em; font-weight: 800; letter-spacing: .1em; transform: rotate(-10deg);
+  color: #4A3810; font-size: .46875em; font-weight: 700; letter-spacing: .16em; line-height: 1.2;
 }
-.cert__seal svg { width: 1.8em; height: 1.8em; color: var(--green); }
-.cert__sign { min-width: 20em; display: flex; flex-direction: column; align-items: center; gap: .2em; font-size: .95em; }
-.cert__date { font-style: italic; color: var(--text-2); }
-.cert__role { font-weight: 800; letter-spacing: .08em; }
-.cert__signspace { height: 3.6em; font-size: .8em; color: var(--muted); }   /* chừa chỗ ký */
+.cert__seal-ring > * { font-size: inherit; }
+.cert__emblem { display: block; width: 3.467em; height: 3.467em; }
+.cert__emblem svg { display: block; width: 100%; height: 100%; }
+.cert__seal-name { padding-left: .16em; }                   /* bù letter-spacing để chữ nằm giữa */
 
+.cert__sign { display: flex; flex-direction: column; align-items: center; gap: .167em; font-size: .75em; color: var(--cert-soft); }
+.cert__role { font-weight: 700; letter-spacing: .125em; color: var(--cert-ink); }
+.cert__note { font-style: italic; }
+.cert__signer { margin-top: 3em; width: 15.83em; padding-top: .333em; border-top: 1px solid var(--cert-ink); }   /* chừa chỗ ký */
+
+/* Chọn mẫu theo nhóm (trên tờ giấy mẫu) */
+.cert-tabs { justify-content: center; }
 /* Hộp nổi "Xem cỡ lớn" (thẻ <dialog>) */
 .cert-dialog { width: min(1120px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; box-shadow: var(--shadow-lg); color: var(--text); overflow: auto; }
 .cert-dialog::backdrop { background: rgba(14, 46, 92, .55); }

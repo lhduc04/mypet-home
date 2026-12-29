@@ -190,9 +190,9 @@ html[data-theme="dark"][data-accent="hong"] {
   --green-line: #7A2C50; --green-line-2: #A33C6C; --btn: #BE185D; --btn-hover: #9D174D;
 }
 /* Nhãn mang nghĩa "đạt / an toàn" LUÔN XANH dù chọn màu nào: trả họ biến xanh về bộ --ok-* cho khối đó.
-   Logo MyPet thì ĐỔI theo màu chủ đạo (người dùng yêu cầu); riêng giấy chứng nhận Đại sứ (.cert) giữ xanh như bản in.
+   Logo MyPet thì ĐỔI theo màu chủ đạo (người dùng yêu cầu). Giấy chứng nhận Đại sứ (.cert) có màu riêng theo nhóm (ambassador.css).
    Thêm nhãn mới cùng nghĩa (VD "Đã xác minh") thì thêm tên class vào danh sách này. */
-.cert, .badge--green, .tag--ok, .open-st--on, .acc-ok, .app-badge--duoc-chap-nhan, .app-badge--da-hoan-tat,
+.badge--green, .tag--ok, .open-st--on, .acc-ok, .app-badge--duoc-chap-nhan, .app-badge--da-hoan-tat,
 .a-ok, .ast--ok, .acard__ticks, .ainfo__ticks .is-ok, .ptag--mint, .st--home, .pin--home, .rules li.ok,
 .done__icon, .done-icon, .tag--mint, .vac-table .ok-mark {
   --green: var(--ok); --green-dark: var(--ok-dark); --green-darker: var(--ok-darker);

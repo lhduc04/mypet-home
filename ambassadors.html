@@ -6,7 +6,7 @@
   <title>Đại sứ MyPet – MyPet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/ambassador.css">
@@ -141,48 +141,62 @@
         <p>Sau khi hoàn thành buổi tập huấn, mỗi đại sứ nhận một giấy chứng nhận như mẫu này.</p>
         <ul class="amb-cert__list">
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Ghi họ tên, nhóm đại sứ và khu vực của bạn</li>
-          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Có số chứng nhận riêng, đại diện MyPet ký tên</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Mỗi nhóm một màu, một dấu niêm và danh hiệu riêng</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Có số hiệu riêng, đại diện MyPet ký tên</li>
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>[Bản điện tử / bản in: MyPet quyết định]</li>
         </ul>
       </div>
 
       <figure class="amb-cert__figure">
+        <!-- Mỗi nhóm đại sứ một mẫu: cùng bố cục, khác màu viền / ruy băng, biểu tượng dấu niêm, danh hiệu, tiền tố số hiệu.
+             Nội dung theo nhóm lấy từ AMB_ROLES[].cert (ambassador-data.js); ambassador.js điền vào các class cert__*. -->
+        <div class="chips cert-tabs" id="cert-tabs" role="group" aria-label="Xem mẫu giấy chứng nhận theo nhóm đại sứ"></div>
         <!-- Bấm (hoặc Tab tới rồi nhấn Enter) vào tờ giấy để mở cỡ lớn -->
         <div class="cert-frame amb-cert__sample" id="cert-sample" role="button" tabindex="0" aria-label="Xem cỡ lớn mẫu giấy chứng nhận Đại sứ MyPet">
-          <div class="cert" role="img" aria-label="Mẫu giấy chứng nhận Đại sứ MyPet: Ông/Bà (để trống) là Đại sứ MyPet thuộc nhóm (để trống), khu vực (để trống), đại diện MyPet ký tên, ngày tháng để trống, có chữ BẢN MẪU in chéo.">
-            <div class="cert__inner">
-              <svg class="cert__corner cert__corner--tl"><use href="#i-paw"/></svg>
-              <svg class="cert__corner cert__corner--tr"><use href="#i-paw"/></svg>
-              <svg class="cert__corner cert__corner--bl"><use href="#i-paw"/></svg>
-              <svg class="cert__corner cert__corner--br"><use href="#i-paw"/></svg>
-              <span class="cert__watermark">BẢN MẪU</span>
+          <div class="cert" data-cert="cong-dong" role="img" aria-label="">
+            <div class="cert__gold">
+              <div class="cert__paper">
+                <div class="cert__inner">
+                  <span class="cert__micro cert__micro--top" aria-hidden="true">MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET</span>
+                  <span class="cert__micro cert__micro--bottom" aria-hidden="true">MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET · MYPET AMBASSADOR · MYPET · ĐẠI SỨ MYPET</span>
+                  <span class="cert__watermark" aria-hidden="true">BẢN MẪU</span>
 
-              <div class="cert__top">
-                <span class="cert__logo"><svg><use href="#i-paw"/></svg>MyPet</span>
-                <span>Số: DS-<span class="cert__blank cert__blank--sm"></span></span>
-              </div>
+                  <div class="cert__top">
+                    <span class="cert__no">Số hiệu: <strong><span class="cert__code"></span>-........</strong></span>
+                    <span class="cert__logo"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><ellipse cx="5.5" cy="9.5" rx="2.2" ry="2.8"/><ellipse cx="9.8" cy="5" rx="2.2" ry="2.8"/><ellipse cx="14.2" cy="5" rx="2.2" ry="2.8"/><ellipse cx="18.5" cy="9.5" rx="2.2" ry="2.8"/><path d="M12 11c-3.5 0-6.5 4-6.5 6.5 0 2 1.6 3 3.3 3 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.7 0 3.3-1 3.3-3C18.5 15 15.5 11 12 11z"/></svg>MyPet</span>
+                    <span class="cert__grp">Nhóm: <strong class="cert__short"></strong></span>
+                  </div>
 
-              <div>
-                <p class="cert__title">GIẤY CHỨNG NHẬN</p>
-                <p class="cert__subtitle">ĐẠI SỨ MYPET</p>
-                <span class="cert__divider"><svg><use href="#i-paw"/></svg></span>
-              </div>
+                  <div class="cert__head">
+                    <p class="cert__title">GIẤY CHỨNG NHẬN</p>
+                    <p class="cert__en">CERTIFICATE OF AMBASSADORSHIP</p>
+                    <p class="cert__group"><span class="cert__group-name"></span></p>
+                    <p class="cert__tag">Danh hiệu “<span class="cert__tag-name"></span>”</p>
+                  </div>
 
-              <div class="cert__body">
-                <p class="cert__lead">MyPet trân trọng chứng nhận</p>
-                <p class="cert__name">Ông/Bà <span class="cert__blank cert__blank--lg"></span></p>
-                <p>là <strong>ĐẠI SỨ MYPET</strong> thuộc nhóm <span class="cert__blank cert__blank--md"></span></p>
-                <p>khu vực <span class="cert__blank cert__blank--md"></span></p>
-                <p class="cert__reason">vì những đóng góp trong việc lan tỏa yêu thương và nuôi thú cưng có trách nhiệm tại cộng đồng.</p>
-              </div>
+                  <div class="cert__body">
+                    <p class="cert__lead">MyPet trân trọng chứng nhận</p>
+                    <p class="cert__name">Ông/Bà <span class="cert__blank cert__blank--name"></span></p>
+                    <p>khu vực <span class="cert__blank cert__blank--area"></span></p>
+                    <p class="cert__desc"></p>
+                  </div>
 
-              <div class="cert__foot">
-                <span class="cert__seal">ĐẠI SỨ<svg><use href="#i-paw"/></svg>MYPET</span>
-                <div class="cert__sign">
-                  <p class="cert__date"><span class="cert__blank cert__blank--sm"></span>, ngày <span class="cert__blank cert__blank--xs"></span> tháng <span class="cert__blank cert__blank--xs"></span> năm <span class="cert__blank cert__blank--sm"></span></p>
-                  <p class="cert__role">ĐẠI DIỆN MYPET</p>
-                  <p class="cert__signspace">(Ký tên, đóng dấu)</p>
-                  <p>[Họ tên, chức vụ]</p>
+                  <div class="cert__foot">
+                    <div class="cert__verify">
+                      <span class="cert__qr" aria-hidden="true"></span>
+                      <span class="cert__meta">Ngày cấp: <strong>.. / .. / ....</strong><br>Hiệu lực: <strong>[thời hạn]</strong><br>Quét mã để xác thực</span>
+                    </div>
+                    <div class="cert__seal-wrap" aria-hidden="true">
+                      <span class="cert__ribbon cert__ribbon--l"></span>
+                      <span class="cert__ribbon cert__ribbon--r"></span>
+                      <span class="cert__seal"><span class="cert__seal-core"><span class="cert__seal-ring"><span class="cert__emblem"></span><span class="cert__seal-name"></span></span></span></span>
+                    </div>
+                    <div class="cert__sign">
+                      <span class="cert__role">ĐẠI DIỆN MYPET</span>
+                      <span class="cert__note">(Ký, ghi rõ họ tên và đóng dấu)</span>
+                      <span class="cert__signer">[Họ tên, chức vụ]</span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -254,7 +268,7 @@
   </div><!-- /.home-rest -->
 </main>
 
-<!-- Hộp nổi "Xem cỡ lớn" giấy chứng nhận. Khung trống, ambassador.js chép tờ giấy mẫu vào lúc mở lần đầu.
+<!-- Hộp nổi "Xem cỡ lớn" giấy chứng nhận. Khung trống, ambassador.js chép tờ giấy mẫu (đúng nhóm đang xem) vào mỗi lần mở.
      Đóng: nút X, phím Esc, hoặc bấm ra nền tối bên ngoài -->
 <dialog class="cert-dialog" id="cert-dialog" aria-labelledby="cert-dialog-title">
   <div class="cert-dialog__head">
