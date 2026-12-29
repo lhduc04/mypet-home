@@ -422,7 +422,7 @@ if ($('#shop-list')) {
     $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   };
 
-  // Sort and paging. BACKEND: call the API with ?sap-xep=&trang= once there are many products
+  // Sort and paging. BACKEND: call the API with ?sort=&page= once there are many products
   const setSort = (key) => {
     $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.sort === key)));
     $('#sort-select').value = key;
