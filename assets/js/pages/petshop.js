@@ -22,7 +22,7 @@ function productCard(p, { sold = true } = {}) {
   return `
     <a class="product-card" href="product.html?id=${p.id}">
       <span class="product-card__img ph" style="background:${p.bg}">
-        Ảnh sản phẩm
+        ${shopImg(p) || 'Ảnh sản phẩm'}
         ${pct ? `<span class="product-card__sale">-${pct}%</span>` : ''}
         <span class="ptag ptag--sample product-card__sample">Giá mẫu</span>
       </span>
@@ -57,7 +57,7 @@ if ($('#shop-home')) {
   const FLASH_SLIDE = { flash: true, bg: '#B42318', eyebrow: 'FLASH SALE', title: `Giảm đến ${salePct(FLASH_TOP[0])}% hôm nay`, cta: 'Săn deal ngay' };
   $('#shop-banner-deals').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
     <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${money(p.price)}, giảm ${salePct(p)}%">
-      <span class="banner-deal__img ph" style="background:${p.bg}"><span class="product-card__sale">-${salePct(p)}%</span></span>
+      <span class="banner-deal__img ph" style="background:${p.bg}">${shopImg(p)}<span class="product-card__sale">-${salePct(p)}%</span></span>
       <span class="banner-deal__price">${money(p.price)}</span>
     </a>`).join('');
 
@@ -75,6 +75,7 @@ if ($('#shop-home')) {
     if (b.flash) $('#shop-banner-desc').innerHTML = `Kết thúc sau <span class="clock clock--light">${clockHtml}</span>`;
     else $('#shop-banner-desc').textContent = b.desc;
     $('#shop-banner-cta').textContent = b.cta;
+    $('#shop-banner-img').innerHTML = b.img ? shopImg(b) : 'Ảnh sản phẩm';
     $('#shop-banner-cta').setAttribute('href', b.flash ? '#h-flash' : 'petshop-list.html');
     $$('.shop-banner__dot').forEach((d, i) => d.setAttribute('aria-current', String(i === banner)));
     paintClock();
@@ -378,8 +379,10 @@ if (pdProduct) {
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 
-  // Ảnh: bấm ảnh nhỏ để đổi ảnh lớn (ảnh đầu dùng màu của sản phẩm, đang là ô màu + chữ)
-  const IMGS = [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
+  // Ảnh: có ảnh minh họa (p.img) → 1 ảnh lớn, ẩn dãy ảnh nhỏ. Chưa có → 5 ô màu + chữ, bấm ảnh nhỏ để đổi ảnh lớn
+  $('#main-img').style.background = p.bg;
+  if (p.img) { $('#main-img').innerHTML = shopImg(p); $('#thumbs').hidden = true; }
+  const IMGS = p.img ? [] : [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
   $('#thumbs').innerHTML = IMGS.map(([bg, label], i) =>
     `<button type="button" class="thumb" data-i="${i}" style="background:${bg}" aria-label="Xem ${label.toLowerCase()}" aria-pressed="${i === 0}"></button>`).join('');
   const showImg = (i) => {
@@ -388,7 +391,7 @@ if (pdProduct) {
     $('#main-img').textContent = label;
     $$('#thumbs .thumb').forEach((x) => x.setAttribute('aria-pressed', String(Number(x.dataset.i) === i)));
   };
-  showImg(0);
+  if (IMGS.length) showImg(0);
   $('#thumbs').addEventListener('click', (e) => {
     const t = e.target.closest('.thumb');
     if (t) showImg(Number(t.dataset.i));

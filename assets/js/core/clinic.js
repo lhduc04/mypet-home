@@ -59,7 +59,7 @@ function clinicCard(c) {
   const detail = `vet-detail.html?id=${c.id}`;
   return `
     <article class="card">
-      <div class="card__img">Ảnh cơ sở</div>
+      <div class="card__img clinic-cover" aria-hidden="true">${icon('i-steth')}</div>
       <div class="card__body">
         <span class="card__type">${esc(typeLabel(c))}</span>
         <h3 class="card__title"><a href="${detail}">${esc(c.name)}</a></h3>
