@@ -71,7 +71,7 @@ Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `la
 
 Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Run any text through `esc()` before putting it into HTML.
 
-util.js has the plain helpers every page can use, auth pages included: `foldText` (strip Vietnamese accents for search), `isPhone`, `phoneDigits`, `prettyPhone`, `PHONE_MSG`, `isEmail`, `isoDay` / `isoDayIn` (dates on the device clock, never `toISOString()`), `money`, and `readJSON` / `readList` / `readObj` / `writeJSON` for localStorage. A store still checks each item it reads. Add a helper there instead of copying it into a page script.
+util.js has the plain helpers every page can use, auth pages included: `foldText` (strip Vietnamese accents for search), `isPhone`, `phoneDigits`, `prettyPhone`, `PHONE_MSG`, `isEmail`, `isoDay` / `isoDayIn` (dates on the device clock, never `toISOString()`), `money`, `shortPetId` (shows `MP-6FB9…BBB8`; storage, copy, QR and lookup always use the full code), and `readJSON` / `readList` / `readObj` / `writeJSON` for localStorage. A store still checks each item it reads. Add a helper there instead of copying it into a page script.
 
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 

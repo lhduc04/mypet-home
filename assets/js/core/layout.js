@@ -904,7 +904,7 @@ function renderSearch() {
   const q = sInput.value.trim();
   const words = sWords(q);
   const pets = Account.loggedIn() ? ACCOUNT_PETS : [];
-  const petRow = (p) => sRow(`pet-profile.html?pet=${encodeURIComponent(p.id)}`, petPic(p, 'ssearch__pet'), p.name, p.petId);
+  const petRow = (p) => sRow(`pet-profile.html?pet=${encodeURIComponent(p.id)}`, petPic(p, 'ssearch__pet'), p.name, shortPetId(p.petId));
   let html = '';
   if (!words.length) {
     if (pets.length) {
