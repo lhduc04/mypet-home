@@ -53,7 +53,7 @@
 
 /* Mua theo thú cưng: hàng ô tròn trượt ngang dùng chung (.circles trong style.css).
    Ở Petshop đây chỉ là lối tắt chọn loài nên thu nhỏ hơn Kiến thức: ô 96px (điện thoại 72px), chữ và khoảng cách gọn hơn.
-   Danh mục (trang của từng loài): thanh lối tắt có mũi tên kéo ra (.quick--expand trong style.css) */
+   Danh mục (trang của từng loài): hàng nút nhỏ .cat-chips (bên dưới) */
 .shop .circles { --circle: 96px; }
 .shop .circles__track { gap: 24px; }
 .shop .circle-card { gap: 6px; }
@@ -177,6 +177,31 @@
 @media (max-width: 760px) { .shop-search { flex-basis: 100%; margin-left: 0; } }
 .sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; scroll-margin-top: calc(var(--header-h, 130px) + 12px); }   /* đổi trang cuộn tới đây, không bị header che */
 .sort-bar .seg__btn { height: 34px; font-size: calc(13px * var(--fs)); padding: 0 12px; }
+/* Ô chọn sắp xếp: chỉ hiện khi khung danh sách hẹp (< 620px), thay cho 5 nút; nút Lưới / Hàng chỉ còn icon */
+.list-main { container-type: inline-size; }
+.sort-select { display: none; }
+.sort-select select { height: 34px; padding: 0 30px 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; }
+@container (max-width: 620px) {
+  .sort-bar { flex-wrap: nowrap; padding: 8px 10px; }
+  .sort-bar #sort-bar { display: none; }
+  .sort-select { display: block; min-width: 0; }
+  .sort-select select { max-width: 100%; }
+  .sort-bar .seg--view .seg__btn { width: 38px; padding: 0; font-size: 0; gap: 0; }
+}
+@container (max-width: 360px) { .sort-bar__label { display: none; } }
+
+/* Danh mục: nút nhỏ, xuống dòng trên màn rộng, 1 hàng vuốt ngang trên điện thoại */
+.cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 16px; }
+.cat-chips[hidden] { display: none; }
+.cat-chip { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text);
+  font: inherit; font-size: calc(13.5px * var(--fs)); font-weight: 700; white-space: nowrap; cursor: pointer; }
+.cat-chip:hover { border-color: var(--green-dark); }
+.cat-chip[aria-pressed="true"] { background: var(--navy-bg); border-color: var(--navy-bg); color: var(--white); }
+@media (max-width: 760px) {
+  .cat-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter); }
+  .cat-chips::-webkit-scrollbar { display: none; }
+}
 .active-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .active-filters:empty { display: none; }
 .fchip { font-size: calc(12.5px * var(--fs)); font-weight: 600; background: var(--mint); color: var(--green-darker); border-radius: 999px; padding: 4px 10px; }

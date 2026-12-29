@@ -206,13 +206,14 @@ if ($('#shop-list')) {
   }
   layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // nút Lưới / Hàng dọc ở thanh Sắp xếp (layout.js)
 
-  // Thanh Danh mục: 5 mục + mũi tên kéo ra phần còn lại (quickExpand() trong layout.js). Bấm để lọc, bấm lại để bỏ
+  // Thanh Danh mục: "Tất cả" + từng danh mục. Bấm để lọc, bấm lại danh mục đang chọn (hoặc "Tất cả") để bỏ
   const catBox = $('#list-cats');
-  const openMoreCats = quickExpand(catBox, cats.map((c) => `
-    <button type="button" class="quick__item" data-cat="${c.id}">
-      <span class="quick__dot ph" style="background:${c.bg}">Ảnh</span>${esc(c.label)}
-    </button>`), { label: 'danh mục' });
-  openMoreCats(cats.slice(5).some((c) => c.id === state.cat));   // link chọn sẵn danh mục ở hàng ẩn → mở sẵn
+  catBox.hidden = !source.length;
+  catBox.innerHTML = [{ id: '', label: 'Tất cả' }, ...cats].map((c) =>
+    `<button type="button" class="cat-chip" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
+  const activeChip = () => $(`[data-cat="${state.cat}"]`, catBox);
+  // Điện thoại (1 hàng vuốt ngang): danh mục chọn sẵn từ link nằm trong khung nhìn
+  if (state.cat) catBox.scrollLeft = Math.max(0, activeChip().offsetLeft - 16);
   catBox.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cat]');
     if (!b) return;
@@ -397,13 +398,17 @@ if ($('#shop-list')) {
   };
 
   // Sắp xếp + phân trang. BACKEND: gọi API với ?sap-xep=&trang= khi có nhiều sản phẩm
+  const setSort = (key) => {
+    $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.sort === key)));
+    $('#sort-select').value = key;
+    state.sort = key; state.page = 1;
+    paint();
+  };
   $('#sort-bar').addEventListener('click', (e) => {
     const b = e.target.closest('.seg__btn[data-sort]');
-    if (!b) return;
-    $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    state.sort = b.dataset.sort; state.page = 1;
-    paint();
+    if (b) setSort(b.dataset.sort);
   });
+  $('#sort-select').addEventListener('change', (e) => setSort(e.target.value));
   $('#pager').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-page]');
     if (!b) return;

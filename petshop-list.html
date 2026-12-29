@@ -32,9 +32,9 @@
     </form>
   </div>
 
-  <!-- Danh mục của loài đang xem: thanh lối tắt, 5 mục + mũi tên nhỏ ở mép dưới kéo ra phần còn lại
-       (quickExpand() trong layout.js). Bấm 1 danh mục để lọc, bấm lại để bỏ lọc. -->
-  <div class="quick quick--expand" id="list-cats" role="group" aria-label="Danh mục"></div>
+  <!-- Danh mục của loài đang xem: 1 hàng nút nhỏ "Tất cả" + từng danh mục (petshop.js).
+       Màn rộng: xuống dòng khi không đủ chỗ. Điện thoại: 1 hàng, vuốt ngang. Bấm lại danh mục đang chọn để bỏ lọc. -->
+  <div class="cat-chips" id="list-cats" role="group" aria-label="Danh mục"></div>
 
   <div class="list-layout" id="shop-list">
     <!-- Bộ lọc (220px). Màn hẹp ≤760 (bộ lọc nằm trên danh sách): thu gọn sẵn, bấm "Bộ lọc" để mở (petshop.js) -->
@@ -61,7 +61,14 @@
 
     <section class="list-main" aria-label="Sản phẩm">
       <div class="sort-bar" id="sort-wrap">
-        <span class="muted">Sắp xếp theo</span>
+        <span class="muted sort-bar__label">Sắp xếp theo</span>
+        <!-- Khung hẹp (bảng lọc nằm trên, điện thoại): ô chọn thay cho 5 nút. Hai bên luôn cùng giá trị (petshop.js) -->
+        <label class="sort-select"><span class="visually-hidden">Sắp xếp theo</span>
+          <select id="sort-select">
+            <option value="pho-bien">Phổ biến</option><option value="moi-nhat">Mới nhất</option><option value="ban-chay">Bán chạy</option>
+            <option value="gia-tang">Giá thấp → cao</option><option value="gia-giam">Giá cao → thấp</option>
+          </select>
+        </label>
         <div class="seg" id="sort-bar">
           <button type="button" class="seg__btn" data-sort="pho-bien" aria-pressed="true">Phổ biến</button>
           <button type="button" class="seg__btn" data-sort="moi-nhat" aria-pressed="false">Mới nhất</button>
