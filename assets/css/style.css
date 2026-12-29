@@ -421,6 +421,8 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .main-nav__inner { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .main-nav__list { display: flex; align-items: center; overflow-x: auto; scrollbar-width: none; }
 .main-nav__list::-webkit-scrollbar { display: none; }
+/* Hàng menu tràn ngang (màn hẹp): mép phải mờ dần để báo còn mục; layout.js gắn .is-end khi đã kéo tới cuối / không tràn */
+.main-nav__list:not(.is-end) { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
 .main-nav__quick { display: flex; gap: 8px; flex: none; }
 .nav-sep { width: 1px; height: 24px; background: var(--line-2); margin: 0 8px; flex: none; }
 .nav-btn {
@@ -819,6 +821,14 @@ legend.filter-group__title { margin-bottom: 8px; }
   .main-nav__inner { flex-direction: column; align-items: stretch; padding-bottom: 8px; }
   .main-nav__quick { justify-content: flex-start; }
   .hero__frame { height: 440px; }
+  /* Header thu gọn khi cuộn xuống (layout.js gắn .is-compact): hàng menu trượt lên nằm dưới hàng logo + ô tìm.
+     Header giữ nguyên chiều cao trong trang, phần dưới trong suốt và không bắt chuột → nội dung không nhảy */
+  .header-top { position: relative; z-index: 2; background: var(--surface); }
+  .main-nav { position: relative; z-index: 1; background: var(--surface); transition: transform .25s ease, opacity .2s ease, visibility .25s; }
+  .site-header { transition: border-color .2s; }
+  .site-header.is-compact { background: transparent; border-bottom-color: transparent; pointer-events: none; }
+  .site-header.is-compact .header-top { pointer-events: auto; box-shadow: 0 1px 0 var(--line), 0 6px 16px rgba(14, 46, 92, .06); }
+  .site-header.is-compact .main-nav { transform: translateY(-100%); opacity: 0; visibility: hidden; }
   .hero__slide::after { background: linear-gradient(0deg, rgba(4, 36, 40, .9) 0%, rgba(4, 36, 40, .55) 60%, rgba(4, 36, 40, .25) 100%); }
   .hero__content { justify-content: flex-end; padding: 28px 24px 56px; }
   .hero__content h1, .hero__title { font-size: calc(32px * var(--fs)); }
@@ -846,6 +856,11 @@ legend.filter-group__title { margin-bottom: 8px; }
   .logo__icon { width: 30px; height: 30px; }
   .logo__name { font-size: calc(22px * var(--fs)); }
   .header-actions .btn--primary { padding: 0 12px; }
+  /* Header gọn hơn: bớt khoảng trên dưới, ô tìm và hàng menu thấp hơn */
+  .header-top { padding-top: 8px; padding-bottom: 10px; row-gap: 8px; }
+  .search { height: 44px; }
+  .nav-btn { height: 42px; padding: 0 12px; }
+  .main-nav__inner { gap: 4px; }
   .mega__cols, .mega__cards { grid-template-columns: 1fr; }
   .section-title { font-size: calc(24px * var(--fs)); }
   .section-title--lg { font-size: calc(28px * var(--fs)); }

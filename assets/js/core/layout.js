@@ -599,6 +599,23 @@ function updateHeaderHeight() {
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
 
+// Màn ≤900 (header 4 hàng): cuộn xuống thì ẩn hàng menu + 2 nút nhanh, chỉ còn logo và ô tìm; cuộn lên là hiện lại.
+// Header vẫn giữ nguyên chiều cao trong trang (phần dưới chỉ trong suốt, xem .is-compact trong style.css)
+// → nội dung không nhảy, --header-h không đổi. Đang mở menu / thả xuống / bảng tìm (aria-expanded="true") thì không thu.
+const compactMq = matchMedia('(max-width: 900px)');
+let lastY = scrollY, compactTick = false;
+function updateCompact() {
+  compactTick = false;
+  const y = scrollY, dy = y - lastY;
+  const busy = !!siteHeader.querySelector('[aria-expanded="true"]');
+  if (!compactMq.matches || busy || y < siteHeader.offsetHeight) siteHeader.classList.remove('is-compact');
+  else if (dy > 4) siteHeader.classList.add('is-compact');
+  else if (dy < -8) siteHeader.classList.remove('is-compact');
+  if (Math.abs(dy) > 4) lastY = y;
+}
+addEventListener('scroll', () => { if (!compactTick) { compactTick = true; requestAnimationFrame(updateCompact); } }, { passive: true });
+compactMq.addEventListener('change', updateCompact);
+siteHeader.addEventListener('focusin', (e) => { if (e.target.closest('.main-nav')) siteHeader.classList.remove('is-compact'); });
 /* ---------- 3. MENU + MEGA MENU ---------- */
 const navList = $('#nav-list');
 const mega = $('#mega');
@@ -620,6 +637,17 @@ navList.innerHTML = NAV_ITEMS.map((item) => `
 $$('[data-nav]').forEach((el) => {
   if (el.dataset.nav === PAGE) { el.classList.add('is-active'); el.setAttribute('aria-current', el.tagName === 'A' ? 'page' : 'true'); }
 });
+// Màn hẹp: hàng menu kéo ngang. Mép phải mờ dần khi còn mục phía sau (bỏ khi đã kéo tới cuối);
+// mục đang ở nằm khuất bên phải (VD Petshop) thì kéo hàng menu tới đó lúc mở trang
+const navFade = () => navList.classList.toggle('is-end', navList.scrollLeft + navList.clientWidth >= navList.scrollWidth - 2);
+const navActive = $('.nav-btn.is-active', navList);
+if (navActive) {
+  const r = navActive.getBoundingClientRect(), box = navList.getBoundingClientRect();
+  if (r.right > box.right) navList.scrollLeft += r.right - box.right + 24;
+}
+navList.addEventListener('scroll', navFade, { passive: true });
+new ResizeObserver(navFade).observe(navList);
+navFade();
 
 // Link trong mega menu: chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang
 const megaLink = (l) => (typeof l === 'string' ? `<a href="#">${esc(l)}</a>` : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
