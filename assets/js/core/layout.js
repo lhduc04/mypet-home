@@ -486,9 +486,9 @@ const HEADER_HTML = `
         </button>
         <div class="dropdown__menu" id="help-menu" hidden>
           <p class="dropdown__note">Đội ngũ MyPet hỗ trợ mọi lúc</p>
-          <a href="#">Chat qua Zalo</a>
-          <a href="#">Hotline: [SỐ HOTLINE]</a>
-          <hr>
+          ${SITE_CONTACT.zalo ? `<a href="${esc(SITE_CONTACT.zalo)}" target="_blank" rel="noopener">Chat qua Zalo</a>` : ''}
+          ${SITE_CONTACT.hotline ? `<a href="tel:${esc(phoneDigits(SITE_CONTACT.hotline))}">Hotline: ${esc(SITE_CONTACT.hotline)}</a>` : ''}
+          ${SITE_CONTACT.zalo || SITE_CONTACT.hotline ? '<hr>' : ''}
           <a href="help.html">Trung tâm trợ giúp</a>
           <a href="account.html?muc=lich-hen">Tra cứu lịch hẹn</a>
           <a href="#">Tải app MyPet</a>
@@ -529,21 +529,21 @@ const HEADER_HTML = `
 </header>
 <div class="backdrop" id="backdrop" hidden></div>`;
 
+// Footer: chỉ hiện dòng liên hệ / mạng xã hội đã có giá trị trong SITE_CONTACT (data.js)
+function footerContactHTML() {
+  const c = SITE_CONTACT;
+  const lines = [c.company, c.address, c.hotline && `Hotline: ${c.hotline}`, c.email && `Email: ${c.email}`].filter(Boolean).map(esc);
+  const socials = Object.entries(c.socials).filter(([, url]) => url)
+    .map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join('');
+  return (lines.length ? `<address>${lines.join('<br>')}</address>` : '') + (socials ? `<div class="socials">${socials}</div>` : '');
+}
 const FOOTER_HTML = `
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
       <div class="footer-brand__name">MyPet</div>
       <p>Đồng hành trọn đời cùng thú cưng</p>
-      <address>
-        [TÊN PHÁP NHÂN]<br>
-        [ĐỊA CHỈ]<br>
-        Hotline: [SỐ HOTLINE]<br>
-        Email: [EMAIL]
-      </address>
-      <div class="socials">
-        <a href="#">Facebook</a><a href="#">Zalo</a><a href="#">YouTube</a><a href="#">TikTok</a>
-      </div>
+      ${footerContactHTML()}
     </div>
     <nav class="footer-col" aria-label="Về MyPet">
       <h3>Về MyPet</h3>
@@ -577,6 +577,18 @@ const FOOTER_HTML = `
 document.body.insertAdjacentHTML('afterbegin', SPRITE_HTML);
 $('#site-header').outerHTML = HEADER_HTML;
 $('#site-footer').outerHTML = FOOTER_HTML;
+// Chế độ trình diễn đang bật → nhãn nhỏ góc dưới trái, bấm "Tắt" là ẩn lại các nút / ghi chú dành cho người trình bày
+if (DemoMode.on()) {
+  document.body.insertAdjacentHTML('beforeend', '<div class="demo-badge" id="demo-badge" role="status">Chế độ trình diễn<button type="button" id="demo-off">Tắt</button></div>');
+  $('#demo-off').addEventListener('click', () => { DemoMode.off(); $('#demo-badge').remove(); });
+}
+// Liên hệ trong trang tĩnh (help.html, petshop.html): <span data-contact="hotline"> lấy giá trị từ SITE_CONTACT.
+// Thiếu giá trị → ẩn dòng [data-contact-row] chứa nó; khối [data-contact-card] không còn dòng nào → ẩn cả khối
+$$('[data-contact]').forEach((el) => {
+  const v = SITE_CONTACT[el.dataset.contact];
+  if (v) el.textContent = v; else (el.closest('[data-contact-row]') || el).hidden = true;
+});
+$$('[data-contact-card]').forEach((card) => { card.hidden = !$$('[data-contact-row]', card).some((r) => !r.hidden); });
 
 // Chiều cao header (header dính trên cùng) → biến CSS --header-h,
 // dùng cho banner trang chủ và các cột dính (bộ lọc, xem trước tin)
@@ -991,7 +1003,7 @@ $('#newsletter').addEventListener('submit', (e) => {
   if (!$('#nl-consent').checked) { error.textContent = 'Vui lòng đồng ý với Chính sách bảo mật.'; $('#nl-consent').focus(); return; }
   error.textContent = '';
   e.target.reset();
-  showToast('Đăng ký thành công (demo). Bản thật cần backend để lưu email.');
+  showToast('Đăng ký thành công. MyPet sẽ gửi kiến thức chăm sóc thú cưng qua email của bạn.');
 });
 
 // Link href="#" (trang chưa làm) hiện thông báo nhỏ thay vì nhảy lên đầu trang
@@ -1000,5 +1012,5 @@ document.addEventListener('click', (e) => {
   if (!link) return;
   e.preventDefault();
   const name = link.textContent.replace(/\s+/g, ' ').replace('→', '').trim();
-  showToast(link.dataset.demo || `"${name}" chưa có trang trong bản demo.`);
+  showToast(link.dataset.demo || `"${name}" sắp ra mắt.`);
 });

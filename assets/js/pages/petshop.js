@@ -33,7 +33,7 @@ function productCard(p, { sold = true } = {}) {
           ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
         </span>
         <span class="product-card__price">${money(p.price)}${pct ? `<s>${money(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
-        <span class="product-card__meta">★ [Điểm]${sold ? ' · Đã bán [N]' : ''}</span>
+        <span class="product-card__meta">★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}</span>
       </span>
     </a>`;
 }
@@ -114,7 +114,7 @@ if ($('#shop-home')) {
   $('#flash-list').innerHTML = FLASH.map((p) => `
     <div class="flash-item">
       ${productCard(p, { sold: false })}
-      <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán [N]</em></div>
+      <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán ${soldText(p.soldN)}</em></div>
     </div>`).join('');
   paintBanner();
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
@@ -131,7 +131,8 @@ if ($('#shop-home')) {
     renderGrid($('#milo-list'), PRODUCTS.filter(fitsPet).slice(0, 6));
   } else $('#milo-list').closest('section').hidden = true;
   $('#brand-list').innerHTML = SHOP_BRANDS.map((b) =>
-    `<a class="brand-tile" href="petshop-list.html"><strong>[Thương hiệu]</strong><span>${esc(b)}</span></a>`).join('');
+    `<a class="brand-tile" href="petshop-list.html"><strong>${esc(b.name)}</strong><span>${esc(b.note || '')}</span></a>`).join('');
+  $('#brand-list').closest('section').hidden = !SHOP_BRANDS.length;
 
   // Gợi ý hôm nay: tab + xem thêm
   const TABS = [['Tất cả', null], ['Cho chó', 'cho'], ['Cho mèo', 'meo'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
@@ -163,7 +164,16 @@ if ($('#shop-list')) {
   const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // danh mục của loài này
   // Sản phẩm mẫu: bản demo mới có cho Chó (DOG_FOOD). Loài khác: ẩn bộ lọc, sắp xếp, phân trang và báo chưa có sản phẩm mẫu
   const source = pet.id === 'cho' ? DOG_FOOD : [];
-  const state = { fitOnly: false, checked: {}, sort: 0, page: 1, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
+  const state = { fitOnly: false, checked: {}, sort: 'pho-bien', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
+  const PAGE_SIZE = 8;
+  // Sắp xếp (nút data-sort ở thanh "Sắp xếp theo"). Phổ biến = thứ tự gốc của dữ liệu; Mới nhất = id lớn trước
+  const SORTS = {
+    'pho-bien': null,
+    'moi-nhat': (a, b) => b.id - a.id,
+    'ban-chay': (a, b) => b.soldN - a.soldN,
+    'gia-tang': (a, b) => a.price - b.price,
+    'gia-giam': (a, b) => b.price - a.price
+  };
   if (!source.length) {
     $('#shop-filter').hidden = true;
     $('#shop-list').classList.add('list-layout--full');
@@ -182,6 +192,7 @@ if ($('#shop-list')) {
     const b = e.target.closest('[data-cat]');
     if (!b) return;
     state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat;
+    state.page = 1;
     paint();
   });
   // Nút "Bỏ chọn danh mục" (khi danh mục đang chọn không có sản phẩm): bỏ lọc, đưa con trỏ về ô vừa bỏ
@@ -189,6 +200,7 @@ if ($('#shop-list')) {
     if (!e.target.closest('#cat-clear')) return;
     const prev = state.cat;
     state.cat = '';
+    state.page = 1;
     paint();
     $(`[data-cat="${prev}"]`, catBox).focus();
   });
@@ -228,21 +240,33 @@ if ($('#shop-list')) {
       if (key === 'deal') {
         if (values.includes('Freeship') && !p.freeship) return false;
         if (values.includes('Đang giảm giá') && !p.sale) return false;
-        if (values.includes('Từ 4★ trở lên')) return false;   // chưa có dữ liệu đánh giá
+        if (values.includes('Từ 4★ trở lên') && !(p.rate >= 4)) return false;
       }
-      if (key === 'need' || key === 'brand') return false;    // chưa có dữ liệu
+      if (key === 'need' && !values.includes(p.need)) return false;
     }
+    if (state.min !== null && p.price < state.min) return false;
+    if (state.max !== null && p.price > state.max) return false;
     return true;
+  }
+
+  // Dãy số trang: chỉ hiện khi nhiều hơn 1 trang
+  function paintPager(pages) {
+    $('#pager').hidden = pages < 2;
+    $('#pager').innerHTML = Array.from({ length: pages }, (_, i) =>
+      `<button type="button" data-page="${i + 1}"${i + 1 === state.page ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('');
   }
 
   function paint() {
     paintHead();
     const list = source.filter(matches);
+    if (SORTS[state.sort]) list.sort(SORTS[state.sort]);
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    state.page = Math.min(state.page, pages);
     $('#list-count').textContent = `${list.length} sản phẩm`;
-    $('#pager').hidden = !list.length;                   // không có sản phẩm thì ẩn dãy số trang
-    if (list.length) renderGrid($('#list-grid'), list);
+    paintPager(list.length ? pages : 0);
+    if (list.length) renderGrid($('#list-grid'), list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE));
     else if (!source.length) {
-      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Chưa có sản phẩm mẫu cho ${esc(pet.label.toLowerCase())}</strong><p class="muted">Bản demo mới có sản phẩm mẫu cho Chó. Bản thật lấy sản phẩm từ hệ thống.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
+      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
       $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
     } else {
@@ -252,6 +276,7 @@ if ($('#shop-list')) {
     const chips = [];
     if (state.fitOnly) chips.push(fitLabel);
     Object.values(state.checked).forEach((v) => chips.push(...v));
+    if (state.min !== null || state.max !== null) chips.push(`Giá ${state.min !== null ? money(state.min) : '0đ'} – ${state.max !== null ? money(state.max) : 'trở lên'}`);
     $('#active-filters').innerHTML = chips.length
       ? '<span class="muted">Đang lọc:</span>' + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
       : '';
@@ -276,32 +301,50 @@ if ($('#shop-list')) {
   // Ô "Hợp với Milo": ẩn khi Milo đã xóa hồ sơ
   if (FIT_PET) $('#fit-only + span strong').textContent = fitLabel;
   else $('#fit-only').closest('.fit-toggle').hidden = true;
-  $('#fit-only').addEventListener('change', (e) => { state.fitOnly = e.target.checked; paint(); });
+  // Đổi bộ lọc → về trang 1
+  $('#fit-only').addEventListener('change', (e) => { state.fitOnly = e.target.checked; state.page = 1; paint(); });
   $('#filter-groups').addEventListener('change', (e) => {
     const key = e.target.dataset.key;
     state.checked[key] = $$(`#filter-groups input[data-key="${key}"]:checked`).map((i) => i.value);
+    state.page = 1;
     paint();
   });
   $('#filter-clear').addEventListener('click', () => {
-    state.fitOnly = false; state.checked = {};
+    state.fitOnly = false; state.checked = {}; state.min = null; state.max = null; state.page = 1;
     $$('#shop-filter input[type="checkbox"]').forEach((i) => { i.checked = false; });
     $$('#shop-filter input[inputmode="numeric"]').forEach((i) => { i.value = ''; });
     paint();
   });
 
-  $('#price-apply').addEventListener('click', () => showToast('Lọc theo giá cần dữ liệu giá thật từ backend.'));
+  // Khoảng giá: nhận "100000", "100.000", "100k"; ô trống = không giới hạn. BACKEND: lọc giá ở API khi có nhiều sản phẩm
+  const priceOf = (v) => {
+    const t = String(v).trim().toLowerCase().replace(/[.\s,đ₫]/g, '');
+    if (!t) return null;
+    const m = t.match(/^(\d{1,9})(k?)$/);
+    return m ? Number(m[1]) * (m[2] ? 1000 : 1) : NaN;
+  };
+  $('#price-apply').addEventListener('click', () => {
+    const min = priceOf($('#price-min').value);
+    const max = priceOf($('#price-max').value);
+    if (Number.isNaN(min) || Number.isNaN(max)) { showToast('Giá chỉ gồm chữ số, VD 100.000 hoặc 100k.'); return; }
+    if (min !== null && max !== null && min > max) { showToast('Giá "Từ" cần nhỏ hơn hoặc bằng giá "Đến".'); return; }
+    state.min = min; state.max = max; state.page = 1;
+    paint();
+  });
 
-  // Sắp xếp + phân trang (bản demo chỉ đổi trạng thái nút; bản thật gọi API)
+  // Sắp xếp + phân trang. BACKEND: gọi API với ?sap-xep=&trang= khi có nhiều sản phẩm
   $('#sort-bar').addEventListener('click', (e) => {
-    const b = e.target.closest('.seg__btn');
+    const b = e.target.closest('.seg__btn[data-sort]');
     if (!b) return;
     $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    state.sort = b.dataset.sort; state.page = 1;
+    paint();
   });
   $('#pager').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-page]');
     if (!b) return;
-    $$('#pager button[data-page]').forEach((x) => x.removeAttribute('aria-current'));
-    b.setAttribute('aria-current', 'page');
+    state.page = Number(b.dataset.page);
+    paint();
     // Trang mới: cuộn về thanh "Sắp xếp theo" ngay trên ảnh sản phẩm (không lên tận đầu trang); CSS scroll-margin chừa chỗ cho header
     $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   });
@@ -324,13 +367,14 @@ if (pdProduct) {
   const pct = salePct(p);
   document.title = `${p.name} – MyPet Petshop`;
   $('#pd-name').textContent = p.name;
+  $('#pd-meta').textContent = `★ ${p.rate.toFixed(1)} · ${p.reviews} đánh giá · Đã bán ${soldText(p.soldN)}`;
   // Đường dẫn: sản phẩm của trang danh sách Chó (DOG_FOOD có cat) → link về đúng danh mục
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
   $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=cho&amp;danh-muc=${cat.id}">${esc(cat.label)} cho chó</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
   $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}<span class="tag tag--sample">Giá mẫu</span>`;
   $('#pd-ship').innerHTML = p.freeship
-    ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong> · Dự kiến [ngày]'
-    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)}) · Dự kiến [ngày]`;
+    ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong>'
+    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 

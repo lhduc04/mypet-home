@@ -36,14 +36,13 @@
 
       <div class="pd__info">
         <h1 class="pd__name" id="pd-name"></h1>
-        <p class="pd__meta">★ [Điểm] · [N] đánh giá · Đã bán [N] · <span class="muted">Thương hiệu: [Thương hiệu]</span></p>
+        <p class="pd__meta" id="pd-meta"></p>
         <div class="price-box" id="pd-price"></div>
 
         <dl class="pd__rows" id="pd-rows">
-          <dt>Mã giảm giá</dt><dd><span class="voucher">Giảm [X]đ</span><span class="voucher">Freeship [X]đ</span></dd>
           <dt>Vận chuyển</dt><dd><svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg> <span class="pd-ship" id="pd-ship"></span></dd>
           <dt id="pd-qty-label">Số lượng</dt>
-          <dd><div class="qty" role="group" aria-labelledby="pd-qty-label"><button type="button" id="qty-dec" aria-label="Giảm số lượng">−</button><span id="qty" aria-live="polite">1</span><button type="button" id="qty-inc" aria-label="Tăng số lượng">+</button></div><span class="muted">Còn [N] sản phẩm</span></dd>
+          <dd><div class="qty" role="group" aria-labelledby="pd-qty-label"><button type="button" id="qty-dec" aria-label="Giảm số lượng">−</button><span id="qty" aria-live="polite">1</span><button type="button" id="qty-inc" aria-label="Tăng số lượng">+</button></div></dd>
         </dl>
         <p class="f-err" id="pd-opt-err" role="alert"></p>
 
@@ -60,7 +59,7 @@
         <h2 class="side-title">Mua tại MyPet Petshop</h2>
         <ul class="side-list">
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Giao hàng</strong>Nội thành nhanh, toàn quốc qua đối tác</span></li>
-          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-return"/></svg><span><strong>Đổi trả</strong>Trong [X] ngày nếu lỗi từ nhà sản xuất</span></li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-return"/></svg><span><strong>Đổi trả</strong>Khi sản phẩm lỗi từ nhà sản xuất</span></li>
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-card"/></svg><span><strong>Thanh toán linh hoạt</strong>COD, chuyển khoản, ví điện tử</span></li>
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Nguồn gốc</strong>Hóa đơn, hạn dùng rõ ràng</span></li>
         </ul>
@@ -79,8 +78,8 @@
     </div>
     <div class="pd-tab" role="tabpanel" id="p-desc" aria-labelledby="t-desc"><p>[Mô tả sản phẩm do MyPet cung cấp: công dụng, đối tượng phù hợp, cách bảo quản.]</p></div>
     <div class="pd-tab" role="tabpanel" id="p-ing" aria-labelledby="t-ing" hidden><p>[Thông số do MyPet cung cấp: thành phần và chỉ số dinh dưỡng (thức ăn), chất liệu và kích thước (phụ kiện).]</p><p class="muted">Thức ăn: khẩu phần theo cân nặng xem bảng của nhà sản xuất. Hỏi bác sĩ thú y nếu bé có bệnh lý.</p></div>
-    <div class="pd-tab" role="tabpanel" id="p-rev" aria-labelledby="t-rev" hidden><div class="empty-state"><strong>Chưa có đánh giá</strong><p class="muted">Đánh giá chỉ hiện từ người đã mua (cần backend).</p></div></div>
-    <div class="pd-tab" role="tabpanel" id="p-qa" aria-labelledby="t-qa" hidden><div class="empty-state"><strong>Chưa có câu hỏi</strong><a class="btn btn--outline btn--sm" href="#" data-demo="Gửi câu hỏi cần backend.">Đặt câu hỏi</a></div></div>
+    <div class="pd-tab" role="tabpanel" id="p-rev" aria-labelledby="t-rev" hidden><div class="empty-state"><strong>Chưa có đánh giá</strong><p class="muted">Đánh giá chỉ hiện từ người đã mua.</p></div></div>
+    <div class="pd-tab" role="tabpanel" id="p-qa" aria-labelledby="t-qa" hidden><div class="empty-state"><strong>Chưa có câu hỏi</strong><a class="btn btn--outline btn--sm" href="#" data-demo="Tính năng hỏi đáp sản phẩm sắp ra mắt.">Đặt câu hỏi</a></div></div>
   </section>
 
   <section class="shop-sec shop-sec--plain" aria-labelledby="h-similar" id="pd-similar">

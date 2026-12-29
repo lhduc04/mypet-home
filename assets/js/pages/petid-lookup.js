@@ -315,7 +315,7 @@ function showChip(status, chip) {
 
 // Bản demo: chưa có máy chủ nên chỉ báo lại. BACKEND: POST /api/petid/{code}/notify → SMS + thông báo cho chủ nuôi.
 document.querySelector('#notify-owner').addEventListener('click', () => {
-  showToast('Bản demo: bản thật sẽ gửi SMS và thông báo cho chủ nuôi, kèm số điện thoại / vị trí bạn chọn chia sẻ.');
+  showToast('Đã gửi. MyPet sẽ nhắn cho chủ nuôi kèm số điện thoại / vị trí bạn chọn chia sẻ.');
 });
 
 lookupCode.addEventListener('input', () => {

@@ -74,8 +74,8 @@ const Orders = {
 //          kết quả về qua webhook của cổng thanh toán, máy chủ đổi payStatus. Trình duyệt không tự báo "đã trả".
 const PayMock = {
   start: (method) => (method === 'cod' ? 'cod' : 'cho-thanh-toan'),
-  // Thông tin chuyển khoản hiện ở màn hình "Đặt hàng thành công": để [placeholder] tới khi MyPet có tài khoản nhận tiền
-  bankInfo: (order) => ({ bank: '[TÊN NGÂN HÀNG]', account: '[SỐ TÀI KHOẢN]', holder: '[CHỦ TÀI KHOẢN]', memo: order.id }),
+  // Thông tin chuyển khoản ở màn hình "Đặt hàng thành công". null tới khi MyPet có tài khoản nhận tiền thật → cart.js ẩn dòng đó
+  bankInfo: (order) => ({ bank: null, account: null, holder: null, memo: order.id }),
   // Hủy đơn: đã trả thì chờ hoàn tiền, chưa trả thì không thu
   afterCancel: (payStatus) => (payStatus === 'da-thanh-toan' ? 'cho-hoan-tien' : 'khong-thu')
 };

@@ -100,7 +100,7 @@ function googleDialog() {
   dlg.innerHTML = `
     <form class="auth-form" id="g-form" novalidate>
       <h2 class="g-dlg__title" id="g-title">Tiếp tục với Google</h2>
-      <p class="note">Bản demo: chưa nối với Google. Bản thật mở cửa sổ đăng nhập của Google để bạn chọn tài khoản.</p>
+      <p class="note demo-only">Bản demo: chưa nối với Google. Bản thật mở cửa sổ đăng nhập của Google để bạn chọn tài khoản.</p>
       <fieldset class="g-accs">
         <legend class="g-accs__legend">Chọn tài khoản</legend>
         <label class="g-acc"><input type="radio" name="gacc" value="demo" checked>
@@ -163,7 +163,7 @@ $$('[data-social]').forEach((b) => b.addEventListener('click', () => {
 // Link chưa có trang
 $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
-  showToast(a.dataset.demo || `"${a.textContent.trim()}" chưa có trang trong bản demo.`);
+  showToast(a.dataset.demo || `"${a.textContent.trim()}" sắp ra mắt.`);
 }));
 
 // Chuyển bước (các khối .step có data-step)
@@ -281,7 +281,7 @@ if (PAGE === 'login') {
     if (!state.otp && !setError(pwInput, $('#login-pw-error'), pwInput.value ? '' : 'Vui lòng nhập mật khẩu.')) return;
     // BACKEND: POST /api/login (hoặc /api/otp/send) → nhận phiên đăng nhập
     if (state.otp || state.partner) {
-      showToast(state.otp ? `Đã gửi mã OTP tới ${prettyPhone(v)} (demo).` : 'Đăng nhập đối tác cần backend kiểm tra tài khoản (demo).');
+      showToast(state.otp ? `Đã gửi mã OTP tới ${prettyPhone(v)}.` : 'Đăng nhập đối tác trên web sắp ra mắt.');
       return;
     }
     // DEMO người nuôi: mật khẩu nào cũng được → ghi "đã đăng nhập" (key giống Account trong layout.js),

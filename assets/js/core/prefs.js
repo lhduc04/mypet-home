@@ -112,3 +112,23 @@ const UIPrefs = (() => {
     HOME_BLOCKS, SHORTCUTS, SHORTCUT_MIN, SHORTCUT_MAX
   };
 })();
+
+/* ---------- CHẾ ĐỘ TRÌNH DIỄN ----------
+   Nút "Demo: …" (đóng vai bên kia: cơ sở xác nhận lịch, cửa hàng giao đơn…) và ghi chú hướng dẫn cho người trình bày
+   mang class .demo-only: mặc định ẩn. Mở link có ?demo=1 → hiện (nhớ trong trình duyệt), ?demo=0 → tắt.
+   Bật thì gắn data-demo="1" lên <html>; CSS ở style.css, nhãn "Chế độ trình diễn" do layout.js vẽ. */
+const DemoMode = (() => {
+  const KEY = 'mypet_demo';
+  const qs = new URLSearchParams(location.search).get('demo');
+  try {
+    if (qs === '1') localStorage.setItem(KEY, '1');
+    if (qs === '0') localStorage.removeItem(KEY);
+  } catch (e) { /* trình duyệt chặn lưu trữ: chỉ áp dụng cho trang này */ }
+  let on = qs === '1';
+  try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* như trên */ }
+  if (on) document.documentElement.dataset.demo = '1';
+  return {
+    on: () => on,
+    off() { try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ } on = false; delete document.documentElement.dataset.demo; }
+  };
+})();

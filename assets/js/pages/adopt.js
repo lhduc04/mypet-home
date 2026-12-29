@@ -194,7 +194,7 @@ if (ADOPT_PAGE === 'detail') {
     const cta = (() => {
       if (p.mine) return {
         btn: '<button type="button" class="btn btn--outline btn--block" data-unpost>Gỡ tin</button>',
-        note: `Đây là tin bạn đăng ngày ${vnDay(p.createdAt)}. Đơn của người xin sẽ hiện ở đây khi có máy chủ (bản demo chưa có).`
+        note: `Đây là tin bạn đăng ngày ${vnDay(p.createdAt)}. Đơn của người xin nhận nuôi sẽ hiện ở đây.`
       };
       if (p.status !== 'san-sang') return {
         btn: '<button type="button" class="btn btn--primary btn--block" disabled>Nộp đơn nhận nuôi</button>',
@@ -377,7 +377,7 @@ if (ADOPT_PAGE === 'apply') {
     showGate(`<h1 class="a-h2">Đăng nhập để nộp đơn nhận nuôi ${esc(p.name)}</h1>
       <p>Bên cho nuôi cần liên hệ được với bạn, nên MyPet chỉ nhận đơn từ tài khoản có số điện thoại đã xác minh.</p>
       <a class="btn btn--primary btn--sm" href="${loginUrl(applyUrl(p))}">Đăng nhập</a>
-      <p class="muted">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`);
+      <p class="muted demo-only">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`);
   } else if (p.mine) {
     showGate(`<h1 class="a-h2">Đây là tin bạn đăng</h1><p>Bạn không cần nộp đơn nhận nuôi ${esc(p.name)}. Người xin sẽ nộp đơn vào tin này.</p>
       <a class="btn btn--primary btn--sm" href="${detailUrl(p)}">Xem tin của ${esc(p.name)}</a>`);
@@ -538,7 +538,7 @@ if (ADOPT_PAGE === 'post') {
     gate.innerHTML = `<h1 class="a-h2">Đăng nhập để đăng tin cho nuôi</h1>
       <p>Tin cho nuôi gắn với hồ sơ thú cưng trong tài khoản của bạn, nên cần đăng nhập trước.</p>
       <a class="btn btn--primary btn--sm" href="${loginUrl('adopt-post.html' + location.search)}">Đăng nhập</a>
-      <p class="muted">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`;
+      <p class="muted demo-only">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`;
     gate.hidden = false;
   } else {
     setupPost();
@@ -673,7 +673,7 @@ function setupPost() {
       <span class="done-icon">${icon('i-check', 'icon icon--lg')}</span>
       <h1 id="po-done-title">Đã đăng tin cho ${esc(post.name)}</h1>
       <p>Tin hiện ở đầu danh sách Nhận nuôi với nhãn <strong>Tin của bạn</strong>. Người xin đọc điều kiện, tự kiểm tra rồi mới nộp đơn; bạn đọc đơn và trao đổi trước khi bàn giao.</p>
-      <p class="muted">Bản demo: tin chỉ lưu trong trình duyệt này. Bản thật sẽ qua bước kiểm duyệt trước khi hiện công khai.</p>
+      <p class="muted">MyPet kiểm duyệt tin trước khi hiện công khai.<span class="demo-only"> Bản demo: tin chỉ lưu trong trình duyệt này.</span></p>
       <div class="btn-row">
         <a class="btn btn--primary" href="${detailUrl(post)}">Xem tin</a>
         <a class="btn btn--outline" href="adopt.html">Về trang Nhận nuôi</a>

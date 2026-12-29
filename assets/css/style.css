@@ -222,6 +222,11 @@ button { cursor: pointer; }
 h1, h2, h3 { margin: 0; color: var(--navy); line-height: 1.2; }
 p { margin: 0; }
 [hidden] { display: none !important; }
+/* Chế độ trình diễn (prefs.js DemoMode): nút "Demo: …" và ghi chú cho người trình bày chỉ hiện khi bật ?demo=1 */
+html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: none !important; }
+.demo-badge { position: fixed; left: 12px; bottom: 12px; z-index: 90; display: inline-flex; align-items: center; gap: 8px; padding: 6px 8px 6px 12px; border-radius: 999px; background: var(--navy-bg); color: #fff; font-size: calc(12px * var(--fs, 1)); font-weight: 600; box-shadow: 0 4px 14px rgb(0 0 0 / .18); }
+.demo-badge button { border: 0; border-radius: 999px; padding: 3px 10px; background: rgb(255 255 255 / .16); color: inherit; font: inherit; cursor: pointer; }
+.demo-badge button:hover { background: rgb(255 255 255 / .28); }
 /* Ảnh bé (petPic ở layout.js): ảnh lấp kín khung tròn / vuông của từng trang */
 .pet-pic.has-photo { overflow: hidden; padding: 0; }
 .ask-dlg { width: min(420px, calc(100% - 32px)); padding: 22px; border: 0; border-radius: 16px; background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(14, 46, 92, .25); }
