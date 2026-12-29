@@ -36,7 +36,7 @@
 .f .req { color: var(--danger); }
 .f .opt { font-weight: 400; color: var(--muted); }
 .f input, .f select {
-  width: 100%; height: 50px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px;
+  width: 100%; height: 44px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px;
   font: inherit; font-size: calc(16px * var(--fs)); font-weight: 400; color: var(--text); background: var(--surface);   /* 16px or more stops iOS from zooming in */
 }
 .f select { padding: 0 10px; }
@@ -47,7 +47,7 @@
 .f-error:empty { display: none; }
 .pw { position: relative; }
 .pw input { padding-right: 84px; }
-.pw button { position: absolute; right: 6px; top: 6px; height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--navy); font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; }
+.pw button { position: absolute; right: 5px; top: 5px; height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--surface-2); color: var(--navy); font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: calc(14px * var(--fs)); }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: calc(14px * var(--fs)); line-height: 1.5; font-weight: 400; cursor: pointer; }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--green-dark); flex: none; }
