@@ -508,7 +508,7 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .hero__frame { position: relative; height: 480px; border-radius: var(--radius-lg); overflow: hidden; background: #0E3A3F; }
 .hero__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
 .hero__slide.is-active { opacity: 1; visibility: visible; }
-.hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+.hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, right center); }
 /* Lớp phủ tối bên trái để chữ trắng đọc rõ */
 .hero__slide::after {
   content: ''; position: absolute; inset: 0;
@@ -821,6 +821,9 @@ legend.filter-group__title { margin-bottom: 8px; }
   .main-nav__inner { flex-direction: column; align-items: stretch; padding-bottom: 8px; }
   .main-nav__quick { justify-content: flex-start; }
   .hero__frame { height: 440px; }
+  /* Màn hẹp chỉ thấy khoảng 1/4 bề ngang ảnh banner: lấy phần có con vật / người (~2/3 ảnh), đừng lấy mép phải.
+     Từng slide chỉnh riêng bằng style="--pos-m: …" trong HTML */
+  .hero__slide img { object-position: var(--pos-m, 66% center); }
   /* Header thu gọn khi cuộn xuống (layout.js gắn .is-compact): hàng menu trượt lên nằm dưới hàng logo + ô tìm.
      Header giữ nguyên chiều cao trong trang, phần dưới trong suốt và không bắt chuột → nội dung không nhảy */
   .header-top { position: relative; z-index: 2; background: var(--surface); }
