@@ -40,7 +40,7 @@ if ($('[data-kt="hub"]')) {
   circleRail($('#kt-species'), circles, { labelledby: 'h-pets' });   // circles and ‹ › buttons (layout.js, shared with the shop)
 
   /* 2b. "Dành cho bé nhà bạn": ONLY when logged in; otherwise the whole section stays hidden. Demo: log in on login.html (or add ?login=1). Pets come from ACCOUNT_PETS (created pets included, deleted ones gone).
-     BACKEND: Account.loggedIn() checks the real session; ACCOUNT_PETS ← GET /api/me/pets. */
+     BACKEND: docs/api.md#pets */
   const loggedIn = Account.loggedIn();
   const forPet = $('#kt-forpet');
   const KT_MY_PETS = ACCOUNT_PETS.map((p) => ({

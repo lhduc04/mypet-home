@@ -223,7 +223,7 @@ function layoutToggle(seg, grid, key) {
 // Demo account stored in localStorage (no server yet). mypet_session = '1' means
 // logged in (login.html, or ?login=1 / 0 on any link). mypet_owner holds the
 // owner details shared by account.html, add-pet, the ambassador form and booking.
-// BACKEND: loggedIn() → session check; get() → GET /api/me; save() → PATCH /api/me
+// BACKEND: docs/api.md#account-and-login
 const Account = {
   SESSION: 'mypet_session',
   OWNER: 'mypet_owner',
@@ -305,7 +305,7 @@ function accountHeaderHTML() {
 }
 
 /* 1b. Notifications (logged in only). Sample list with dates relative to today. The 3 care items match TODOS in profile.js; change both together. Read ids are saved in mypet_notif_read.
-   BACKEND: GET /api/me/notifications · POST /api/me/notifications/read { ids | all } */
+   BACKEND: docs/api.md#notifications */
 const NOTIF_KEY = 'mypet_notif_read';
 const notifDue = (n) => `hạn ${isoDayIn(n).slice(8, 10)}/${isoDayIn(n).slice(5, 7)} · còn ${n} ngày`;
 // group: 'care' | 'update'. pet: pet id when it is about one pet. ago: days ago (0 = today).
@@ -721,7 +721,7 @@ document.addEventListener('keydown', (e) => {
 // Demo logout: clears the session but keeps the owner details for prefill. On the account
 // page go home; elsewhere reload (dropping ?login=1, which would log in again).
 $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
-  Account.logout();   // BACKEND: POST /api/logout
+  Account.logout();   // BACKEND: docs/api.md#account-and-login
   const url = new URL(location.href);
   url.searchParams.delete('login');
   if (PAGE === 'account') location.assign('index.html');

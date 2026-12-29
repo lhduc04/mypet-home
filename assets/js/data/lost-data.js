@@ -1,7 +1,7 @@
 /* Sample lost, stray and "my posts" data for lost.html, lost-detail, stray-detail, lost-report, found-report and account.html?section=lost-posts. Loads after layout.js.
    1 Lost posts · 2 Stray notices · 3 My posts (LostMine) · 4 Shared rendering
    Locations are approximate (ward / district) to protect owners. Times count back from page load.
-   BACKEND: LOST_POSTS → GET /api/lost-posts · STRAY_NOTICES → GET /api/stray-notices · LostMine → see section 3 */
+   BACKEND: docs/api.md#lost-and-found */
 
 /* 1. Lost posts */
 const lostHoursAgo = (h) => new Date(Date.now() - h * 3600e3).toISOString();
@@ -102,7 +102,7 @@ const CLAIM_CLOSED = { id: 'closed', label: 'Đã đóng' };   // withdrawn or d
 /* 3. My posts, stored in localStorage 'mypet_lost_mine'.
    posts: lost / found posts by the user, LOST_POSTS shape plus mine: true and a string id 'm-…'. Lost posts for a profiled pet carry fromPet so the pet cannot be deleted while the post is open.
    claims: stray claims { id, noticeId, petName, proofs, files, phone, pickupDate, pickupTime, note, status, createdAt }
-   BACKEND: GET/POST/PATCH /api/me/lost-posts · /api/me/stray-claims */
+   BACKEND: docs/api.md#lost-and-found */
 const LostMine = {
   KEY: 'mypet_lost_mine',
   // id, colour and pin coordinates go into HTML attributes
@@ -249,14 +249,14 @@ function bindMyLost(box, afterChange) {
     const withdraw = e.target.closest('[data-ml-withdraw]');
     const next = e.target.closest('[data-ml-next]');
     if (home) {
-      LostMine.updatePost(home.dataset.mlHome, { status: 'home' });   // BACKEND: PATCH /api/me/lost-posts/{id}
+      LostMine.updatePost(home.dataset.mlHome, { status: 'home' });   // BACKEND: docs/api.md#lost-and-found
       afterChange(`#mlp-${home.dataset.mlHome} a`);
       showToast('Chúc mừng bé đã về nhà! Tin chuyển sang "Đã đoàn tụ".');
     }
     if (remove) {
       askConfirm('Gỡ tin này? Tin sẽ không hiện trên MyPet nữa.', { ok: 'Gỡ tin', danger: true }).then((ok) => {
         if (!ok) return;
-        LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: DELETE /api/me/lost-posts/{id}
+        LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: docs/api.md#lost-and-found
         afterChange('#ml-posts');
         showToast('Đã gỡ tin.');
       });

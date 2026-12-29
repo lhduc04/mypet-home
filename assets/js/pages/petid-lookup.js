@@ -337,8 +337,7 @@ function showChip(status, chip) {
   chipResult.hidden = false;
 }
 
-// Demo: no server, so it only confirms. BACKEND: POST
-// /api/petid/{code}/notify → SMS and notification to the owner.
+// Demo: no server, so it only confirms. BACKEND: docs/api.md#petid-lookup
 document.querySelector('#notify-owner').addEventListener('click', () => {
   showToast('Đã gửi. MyPet sẽ nhắn cho chủ nuôi kèm số điện thoại / vị trí bạn chọn chia sẻ.');
 });

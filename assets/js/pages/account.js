@@ -37,7 +37,7 @@ if (!Account.loggedIn()) {
   };
 
   // Centre crop to 192×192, stored as a data URL (~15 KB).
-  // BACKEND: POST /api/me/avatar and store the URL only.
+  // BACKEND: docs/api.md#account-and-login
   function squareImage(file, size = 192) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
@@ -175,7 +175,7 @@ if (!Account.loggedIn()) {
         if (msg && !first) first = form.elements[k];
       });
       if (first) { first.focus(); return; }
-      Account.save(cfg.clean ? cfg.clean(v) : v);   // BACKEND: PATCH /api/me
+      Account.save(cfg.clean ? cfg.clean(v) : v);   // BACKEND: docs/api.md#account-and-login
       paint();
       paintMe();
       paintQr();
@@ -242,7 +242,7 @@ if (!Account.loggedIn()) {
     setErr(newPhone, msg);
     if (msg) { newPhone.focus(); return; }
     pending = prettyPhone(v);
-    // BACKEND: POST /api/otp/send { phone }
+    // BACKEND: docs/api.md#account-and-login
     $('#otp-to').textContent = pending;
     step1.hidden = true;
     step2.hidden = false;
@@ -256,7 +256,7 @@ if (!Account.loggedIn()) {
   step2.addEventListener('submit', (e) => {
     e.preventDefault();
     if (otpInput.value.length !== 6) { setErr(otpInput, 'Vui lòng nhập đủ 6 số.'); otpInput.focus(); return; }
-    // BACKEND: POST /api/me/phone { phone, code }, the server checks the code
+    // BACKEND: docs/api.md#account-and-login
     Account.save({ ownerPhone: pending });
     repaint.contact();
     paintMe();
@@ -288,7 +288,7 @@ if (!Account.loggedIn()) {
   $$('#qr-opts input').forEach((box) => {
     box.checked = qrSettings()[box.name];
     box.addEventListener('change', () => {
-      Account.save({ [box.name]: box.checked });   // BACKEND: PATCH /api/me/qr-privacy
+      Account.save({ [box.name]: box.checked });   // BACKEND: docs/api.md#account-and-login
       paintQr();
       showToast('Đã lưu cài đặt quét QR.');
     });
@@ -298,7 +298,7 @@ if (!Account.loggedIn()) {
   paintQr();
 
   /* 7. Sections (?section=). Each is a <div class="acc-main" data-section="…">; to add one, add the block and a SECTIONS entry.
-     Applications come from adopt-apply.html (AdoptApps). BACKEND: GET /api/me/adoption-applications */
+     Applications come from adopt-apply.html (AdoptApps). BACKEND: docs/api.md#adoption */
   const SECTIONS = { 'members': 'Thành viên & quyền', 'adoptions': 'Đơn nhận nuôi', 'appointments': 'Lịch hẹn thú y', 'orders': 'Đơn hàng Petshop', 'lost-posts': 'Tin thất lạc của tôi', 'settings': 'Cài đặt chung' };
   const sectionParam = new URLSearchParams(location.search).get('section');
   const section = SECTIONS[sectionParam] ? sectionParam : '';
@@ -365,7 +365,7 @@ if (!Account.loggedIn()) {
     if (withdraw) {
       askConfirm('Rút đơn nhận nuôi này? Bên cho nuôi sẽ được báo là bạn đã rút đơn. Sau này bạn vẫn nộp lại được.', { ok: 'Rút đơn', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: POST /api/adoption-applications/{id}/withdraw
+        // BACKEND: docs/api.md#adoption
         AdoptApps.update(withdraw.dataset.appWithdraw, { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() });
         paintApps();
         $('#apps-title').focus();   // the clicked button is gone, focus the heading
@@ -388,7 +388,7 @@ if (!Account.loggedIn()) {
   const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
   bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
   if (section === 'lost-posts') paintMyLost();
-  // Orders from checkout.html. BACKEND: GET /api/me/orders
+  // Orders from checkout.html. BACKEND: docs/api.md#shop-orders-and-payments
   const ordBox = $('#orders');
   const ORD_OPEN = 'pending';   // only unconfirmed orders can be cancelled
   function orderCard(o) {
@@ -449,7 +449,7 @@ if (!Account.loggedIn()) {
       askConfirm(`Hủy đơn ${id}? Cửa hàng sẽ không giao đơn này nữa.`, { ok: 'Hủy đơn', cancel: 'Giữ đơn', danger: true }).then((yes) => {
         const o = findOrder(id);
         if (!yes || !o || o.status !== ORD_OPEN) return;
-        // BACKEND: POST /api/orders/{id}/cancel (paid orders get a refund request)
+        // BACKEND: docs/api.md#shop-orders-and-payments
         if (!Orders.update(id, { status: 'cancelled', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
         paintOrders();
         focusOrder(id);
@@ -479,7 +479,7 @@ if (!Account.loggedIn()) {
   if (section === 'orders') paintOrders();
 
   /* Appointments from vet-booking.html. Upcoming (open, not past) first, nearest first; the rest below,
-     newest first. Cancelling affects the clinic, so it asks first. BACKEND: GET /api/me/appointments */
+     newest first. Cancelling affects the clinic, so it asks first. BACKEND: docs/api.md#vets-and-appointments */
   const apptBox = $('#appts');
   const APPT_NEXT = {
     'pending': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
@@ -536,7 +536,7 @@ if (!Account.loggedIn()) {
       if (!a) return;
       askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhen(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: POST /api/appointments/{id}/cancel
+        // BACKEND: docs/api.md#vets-and-appointments
         if (!Appointments.update(a.id, { status: 'cancelled', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
         paintAppts();
         $('#ap-title').focus();   // the clicked button is gone, focus the heading
@@ -554,7 +554,7 @@ if (!Account.loggedIn()) {
   if (section === 'appointments') paintAppts();
 
   /* 8. Settings: theme, accent, font size, reduced motion (8a); home blocks and shortcuts (8b); reset (8c). Saved with UIPrefs and applied to every page and open tab.
-     BACKEND: PATCH /api/me/preferences */
+     BACKEND: docs/api.md#account-and-login */
   const uiBox = $('#ui-prefs');
   const motionBox = $('input[name="uiMotion"]', uiBox);
   function paintUIPrefs() {
@@ -707,7 +707,7 @@ if (!Account.loggedIn()) {
 
   /* 9. Members & permissions. Invite by email, with permissions per pet: view, add, edit, del. Add / edit / del need view: ticking one turns view on, unticking view clears the rest.
      mypet_members = [{ id, name, email, status: 'pending' | 'accepted', sample, invitedAt, perms: { milo: { view, add, edit, del } } }]. A sample member is shown on first visit.
-     BACKEND: GET / POST /api/me/members · PATCH /api/me/members/{id}/permissions · DELETE /api/me/members/{id} */
+     BACKEND: docs/api.md#members */
   const MB_KEY = 'mypet_members';
   const PERMS = [['view', 'Xem'], ['add', 'Thêm'], ['edit', 'Sửa'], ['del', 'Xóa']];
   const PRESETS = {
@@ -815,7 +815,7 @@ if (!Account.loggedIn()) {
   $('#mb-save').addEventListener('click', () => {
     const m = memberById(editing);
     if (!isDirty()) { showToast('Chưa có thay đổi nào.'); return; }
-    m.perms = JSON.parse(JSON.stringify(draft));   // BACKEND: PATCH /api/me/members/{id}/permissions
+    m.perms = JSON.parse(JSON.stringify(draft));   // BACKEND: docs/api.md#members
     saveMembers();
     paintMembers();
     syncPerm();
@@ -830,7 +830,7 @@ if (!Account.loggedIn()) {
     const m = memberById(editing);
     askConfirm(`Xóa ${label(m)} khỏi danh sách thành viên? Người này sẽ không xem được hồ sơ các bé nữa.`, { ok: 'Xóa thành viên', danger: true }).then((ok) => {
       if (!ok) return;
-      members = members.filter((x) => x.id !== m.id);   // BACKEND: DELETE /api/me/members/{id}
+      members = members.filter((x) => x.id !== m.id);   // BACKEND: docs/api.md#members
       saveMembers();
       editing = null;
       permBox.hidden = true;
@@ -884,7 +884,7 @@ if (!Account.loggedIn()) {
     setErr(emailIn, msg);
     setErr(nameIn, nameMsg);
     if (msg || nameMsg) { (msg ? emailIn : nameIn).focus(); return; }
-    // BACKEND: POST /api/me/members sends the invite. Starts with view on every pet.
+    // BACKEND: docs/api.md#members
     const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'pending', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.view })) };
     members.push(m);
     saveMembers();

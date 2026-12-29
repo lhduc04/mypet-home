@@ -1,6 +1,6 @@
 /* Shop orders, stored in the browser for the demo. Written by checkout.html, read by account.html?section=orders.
    mypet_orders = [{ id, items: [{ id, name, price, qty, opts, freeship }], subtotal, ship, total, receiver, note, pay, payStatus, status, createdAt, cancelledAt? }]. Names and prices are copied at order time.
-   BACKEND: POST /api/orders (ids + quantities; the server prices them) · GET /api/me/orders · POST /api/orders/{id}/cancel */
+   BACKEND: docs/api.md#shop-orders-and-payments */
 // cls = .ord--<cls> in account.css
 const ORDER_STATUS = {
   'pending': { label: 'Chờ xác nhận', cls: 'pending' },
@@ -64,8 +64,7 @@ const Orders = {
 
 // FAKE payment gateway: no money moves and no card details are asked. start() gives
 // the initial payment state (COD: pay on delivery; transfer / wallet: waiting).
-// BACKEND: POST /api/payments { orderId, method } → { status, redirectUrl | bankInfo }. The
-// gateway webhook updates payStatus on the server; the browser never marks an order paid.
+// BACKEND: docs/api.md#shop-orders-and-payments. The gateway webhook sets payStatus; the browser never marks an order paid.
 const PayMock = {
   start: (method) => (method === 'cod' ? 'cod' : 'awaiting-payment'),
   // Bank details on the order confirmation. null until MyPet

@@ -334,7 +334,7 @@ if (ADOPT_PAGE === 'detail') {
         .catch(() => showToast('Không sao chép được, bạn copy link trên thanh địa chỉ nhé.'));
     });
 
-    // Own post: "Gỡ tin" button (under the tabs and in the phone bar). BACKEND: DELETE /api/adoptions/{id}
+    // Own post: "Gỡ tin" button (under the tabs and in the phone bar). BACKEND: docs/api.md#adoption
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-unpost]')) return;
       askConfirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`, { ok: 'Gỡ tin', danger: true }).then((ok) => {
@@ -497,7 +497,7 @@ function setupApply(p) {
       id: `NN-${Date.now().toString(36).slice(-6).toUpperCase()}`,
       petId: p.id, status: 'in-review', createdAt: new Date().toISOString(), answers
     };
-    // BACKEND: POST /api/adoptions/{petId}/applications (with photos / videos), then notify the poster
+    // BACKEND: docs/api.md#adoption
     AdoptApps.add(app);
 
     form.hidden = true;
@@ -519,7 +519,7 @@ function setupApply(p) {
 }
 
 /* 5. Rehoming post form (adopt-post.html, 3 steps: pet & area → care & personality → conditions & fee). Species, breed, age, weight and PetID come from the chosen ACCOUNT_PETS entry. On submit the post goes into AdoptPosts and shows first on the adoption list, marked "Tin của bạn". ?pet=milo preselects a pet.
-   BACKEND: POST /api/adoptions (with photos), public only after moderation. */
+   BACKEND: docs/api.md#adoption */
 if (ADOPT_PAGE === 'post') {
   if (!Account.loggedIn()) {
     const gate = $('#po-gate');
@@ -654,7 +654,7 @@ function setupPost() {
     if (current !== steps.length - 1) { next(); return; }   // Enter on steps 1–2 means "Tiếp tục"
     if (!Q.stepOk(steps[current])) return;
     const post = build();
-    AdoptPosts.add(post);   // BACKEND: POST /api/adoptions
+    AdoptPosts.add(post);   // BACKEND: docs/api.md#adoption
     form.hidden = true;
     $('#po-aside').hidden = true;
     const done = $('#po-done');

@@ -1,7 +1,7 @@
 /* Display settings. Loads first in <head>, before the CSS, so the theme applies before paint.
    localStorage 'mypet_ui' = { theme: 'light' | 'dark' | 'system' (follow OS), font: 'small' | 'medium' | 'large', motion: true = reduced, accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
    Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?section=settings (account.js section 8).
-   BACKEND: save per account (PATCH /api/me/preferences) */
+   BACKEND: docs/api.md#account-and-login */
 /* Stored data from before the English codes (2026-12-29) used Vietnamese slugs ('cho', 'cho-xac-nhan', …).
    This renames them once, before any script reads storage; mypet_codes_v = '1' marks it done.
    Corrupt or unreadable entries are left alone: each store validates what it reads. */

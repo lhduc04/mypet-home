@@ -191,8 +191,7 @@ if ($('#co-form')) {
     $('#co-submit').disabled = true;
     const v = (n) => form[n].value.trim();
     const pay = form.pay.value in PAY_METHODS ? form.pay.value : 'cod';
-    // BACKEND: POST /api/orders { items: [{ id, qty, opts }], receiver, note, pay } (server
-    // computes price and shipping), then POST /api/payments (PayMock.start stands in)
+    // BACKEND: docs/api.md#shop-orders-and-payments. PayMock.start stands in for the payment call.
     const order = Orders.add({
       items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.price, qty: l.qty, opts: l.opts, freeship: l.freeship })),
       subtotal: t.subtotal, ship: t.ship, total: t.total,

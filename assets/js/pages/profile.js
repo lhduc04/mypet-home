@@ -80,7 +80,7 @@ const SHOP_FOR = { dog: 'dog', cat: 'cat', other: 'small-pet' };   // species �
    mypet_pets_created: pets made on add-pet.html (PetsCreated in data.js appends them to ACCOUNT_PETS)
    mypet_pet_edits: edited pet fields (name, breed, weight…), merged into ACCOUNT_PETS in data.js
    mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false }, remind: { sms, email, app } } } (old weights ['21/12', 28.2] are converted on read)
-   BACKEND: PATCH /api/pets/{id} · POST /api/pets/{id}/vaccines · POST /api/pets/{id}/weights · GET /api/pets/{id}/history */
+   BACKEND: docs/api.md#pet-care */
 const PET_REC_KEY = 'mypet_pet_records';
 // One weighing → { id, date, kg }. The old ['dd/mm', kg] form has
 // no year: use this year, or last year if that lands in the future.
@@ -372,7 +372,7 @@ if ($('[data-profile="detail"]')) {
   document.addEventListener('pointercancel', endDrag);
   $('#pp-sort-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!writeJSON(PET_ORDER_KEY, sortIds)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }   // BACKEND: PUT /api/me/pets/order
+    if (!writeJSON(PET_ORDER_KEY, sortIds)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }   // BACKEND: docs/api.md#pets
     applyPetOrder(sortIds);
     paintList();
     sortDlg.close();
@@ -550,7 +550,7 @@ if ($('[data-profile="detail"]')) {
   // Tick / untick in place (no list redraw, focus stays on the box)
   $('#todo-list').addEventListener('change', (e) => {
     const rid = e.target.dataset.rid;
-    if (rid) {   // own reminder. BACKEND: PATCH /api/pets/{id}/reminders/{rid}
+    if (rid) {   // own reminder. BACKEND: docs/api.md#pet-care
       const r = care.reminders.find((x) => x.id === rid);
       if (!r) return;
       r.done = e.target.checked;
@@ -563,7 +563,7 @@ if ($('[data-profile="detail"]')) {
     } else {
       const id = Number(e.target.dataset.id);
       if (!id) return;
-      rec.done[id] = e.target.checked;   // BACKEND: PATCH /api/todos/{id}
+      rec.done[id] = e.target.checked;   // BACKEND: docs/api.md#pet-care
       saveRec();
     }
     e.target.closest('.todo-item').classList.toggle('is-done', e.target.checked);
@@ -794,7 +794,7 @@ if ($('[data-profile="detail"]')) {
   $('#doc-input').addEventListener('change', (e) => {
     const f = e.target.files[0];
     if (!f) return;
-    (uploads[pet.id] = uploads[pet.id] || []).push({ name: f.name, pdf: f.type === 'application/pdf' });   // BACKEND: POST /api/pets/{id}/documents
+    (uploads[pet.id] = uploads[pet.id] || []).push({ name: f.name, pdf: f.type === 'application/pdf' });   // BACKEND: docs/api.md#pet-care
     paintDocs();
     e.target.value = '';
   });
@@ -1363,7 +1363,7 @@ if ($('[data-profile="detail"]')) {
     (open ? $('#share-copy') : moreBtn).focus();
   });
   $('#share-copy').addEventListener('click', () => {
-    // BACKEND: POST /api/pets/{id}/share → link valid for 24 hours
+    // BACKEND: docs/api.md#pet-care
     copyText(`${location.origin}${location.pathname}?share=${Math.random().toString(36).slice(2, 10)}`, `Đã sao chép link xem hồ sơ của ${pet.name} (24 giờ).`);
   });
   const moreBtn = $('#pp-more-btn');
@@ -1572,7 +1572,7 @@ if ($('[data-profile="add"]')) {
 
   // The owner is the logged-in account (Account in layout.js), never asked in the form.
   // Logged out shows a login prompt (login.html?next=add-pet.html comes back here).
-  // Real version: GET /api/me; the pet is tied to the account on POST /api/pets.
+  // BACKEND: docs/api.md#pets (the server ties the new pet to the logged-in account)
   if (!Account.loggedIn()) {
     $('#pet-layout').hidden = true;
     $('#pet-gate').hidden = false;
@@ -1715,8 +1715,7 @@ if ($('[data-profile="add"]')) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    // BACKEND: POST /api/pets (multipart: photo + info) returns the
-    // pet id and PetID (MP- + 32 hex chars). The demo generates them.
+    // BACKEND: docs/api.md#pets. The demo makes the pet id and PetID (MP- + 32 hex chars) itself.
     const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
     const sp = spOf();
     const pet = {
@@ -1790,8 +1789,7 @@ if ($('[data-profile="add"]')) {
 // Pets come from ACCOUNT_PETS. ?pet=milo preselects a pet ("Chuyển nhượng, tặng" on the profile).
 // Sent requests are kept in the browser: mypet_transfers = [{ code, pet, name, phone, email, hasAccount,
 // date, note, sentAt }]. One pending request per pet: sending again for the same pet replaces the old one.
-// BACKEND: POST /api/pets/{id}/transfers (the new owner confirms
-// before the owner changes) · DELETE /api/transfers/{code} cancels.
+// BACKEND: docs/api.md#transfers
 if ($('[data-profile="transfer"]')) {
   const form = $('#tr-form');
   const F = form.elements;   // use F.name, F.date… (form.name is the form's own name, not the "name" field)
@@ -1832,7 +1830,7 @@ if ($('[data-profile="transfer"]')) {
 
   // 6a'. Look up the new owner's phone: with a MyPet account the request goes to the
   // account, otherwise an invite SMS. The user does not choose (a wrong pick would send the
-  // request to nobody). Demo: a few sample accounts. BACKEND: GET /api/users/lookup?phone=…
+  // request to nobody). Demo: a few sample accounts. BACKEND: docs/api.md#transfers
   // → { exists, maskedName } (masked name only, nothing else about the other person).
   const DEMO_USERS = { '0987654321': 'Trần Minh Châu', '0912345678': 'Nguyễn Thu Hà' };
   const maskName = (n) => n.replace(/(\S)\S*$/, '$1***');   // "Trần Minh Châu" → "Trần Minh C***"

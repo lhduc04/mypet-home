@@ -287,7 +287,7 @@ if ($('[data-vets="list"]')) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   isSheet.addEventListener('change', () => { if (!isSheet.matches) closeSheet(false); });
 
-  /* 2g. Load data. BACKEND: replace with fetch('/api/clinics?province=…'). The demo waits 0.5 s
+  /* 2g. Load data. BACKEND: docs/api.md#vets-and-appointments. The demo waits 0.5 s
      so the loading skeleton shows. Add ?demo=error to see the error state (Retry then succeeds). */
   let failOnce = QS.get('demo') === 'error';
   const loadClinics = () => new Promise((resolve, reject) => {
@@ -411,7 +411,7 @@ if ($('[data-vets="booking"]')) {
   const clinicFixed = !!clinic;   // came from the detail page: clinic preselected
 
   // "Thú cưng của tôi": account pets (ACCOUNT_PETS, created pets
-  // included, deleted ones gone). BACKEND: GET /api/me/pets
+  // included, deleted ones gone). BACKEND: docs/api.md#pets
   const petInfo = (p) => [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ');
   const SLOTS = [['Buổi sáng', ['08:00', '09:00', '10:00', '11:00']], ['Buổi chiều', ['14:00', '15:00', '16:00', '17:00']], ['Buổi tối', ['18:00', '19:00', '20:00']]];
   const viDate = (iso) => iso.split('-').reverse().join('/');   // 2026-12-09 → 09/12/2026
@@ -697,7 +697,7 @@ if ($('[data-vets="booking"]')) {
     btn.textContent = 'Đang gửi…';
     const s = summary();
     // Saved for Account › appointments (appointment-data.js).
-    // BACKEND: POST /api/appointments → request code, "Chờ xác nhận"
+    // BACKEND: docs/api.md#vets-and-appointments
     setTimeout(() => {
       const rec = Appointments.add({
         clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',

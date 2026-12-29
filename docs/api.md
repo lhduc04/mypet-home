@@ -36,7 +36,7 @@ Pages: `login.html`, `register.html`, `forgot-password.html`, `account.html`, pl
 | PATCH | /me/qr-privacy | `{ qrShowPhone?, qrShowArea?, qrShowFullName? }` | Owner |
 | PATCH | /me/preferences | Preferences | Preferences |
 
-A Google account can have no phone. The pages then remind the user to add one and never block them.
+A Google sign-in whose email matches an existing account is merged into it. A Google account can have no phone. The pages then remind the user to add one and verify it by OTP on the account page; they never block them.
 
 **Owner**
 
@@ -260,7 +260,7 @@ Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`,
 | PATCH | /me/lost-posts/{id} | `{ status: 'home' }` when the pet is back |
 | DELETE | /me/lost-posts/{id} | |
 | GET | /stray-notices | |
-| POST | /stray-notices/{id}/claims | `{ petName, proofs, files, phone, pickupDate, pickupTime, note }` with photos |
+| POST | /stray-notices/{id}/claims | `{ petName, proofs, files, phone, pickupDate, pickupTime, note }` with photos. The shelter checks them and sets the pickup time |
 | GET | /me/stray-claims | |
 
 **Lost post**: `id, kind ('lost' | 'found'), status ('lost' | 'found' | 'home'), species, name, desc, area, at, petid, breed, color, marks, wear, sightings: [{ at, where, note }], fromPet?`. `area` is ward and district, never the street.
@@ -275,7 +275,7 @@ Pages: `campaign.html`, `ambassadors.html`
 |---|---|---|
 | GET | /campaigns | |
 | GET | /campaigns/{id} | includes counts, goal and status |
-| POST | /campaigns/{id}/signatures | `{ name, email, phone, province }`. No login. The server checks the email and duplicates |
+| POST | /campaigns/{id}/signatures | `{ name, email, phone, province }`. No login. The server checks the email, duplicates and a captcha |
 | DELETE | /campaigns/{id}/signatures/me | |
 | POST | /campaigns/{id}/votes | `{ choice }`. Needs login, one vote per account |
 | DELETE | /campaigns/{id}/votes/me | |

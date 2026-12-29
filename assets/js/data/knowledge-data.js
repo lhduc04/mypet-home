@@ -1,5 +1,5 @@
 /* Sample knowledge data. Loads after data.js (uses POSTS). Medical text must come from MyPet vets, so it stays null and shows a [placeholder].
-   BACKEND: fetch('/api/articles') */
+   BACKEND: docs/api.md#content */
 
 // Species chips (?species=dog). The hub rail is dog, cat and the 4 KT_GROUPS. img null
 // shows bg + "Ảnh …"; add square images of 320px or more under assets/images/knowledge/.
