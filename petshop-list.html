@@ -33,7 +33,7 @@
   </div>
 
   <!-- Danh mục của loài đang xem: 1 hàng nút nhỏ "Tất cả" + từng danh mục (petshop.js).
-       Màn rộng: xuống dòng khi không đủ chỗ. Điện thoại: 1 hàng, vuốt ngang. Bấm lại danh mục đang chọn để bỏ lọc. -->
+       Chỉ điện thoại (≤ 760): 1 hàng vuốt ngang. Màn rộng: danh mục nằm trong cột Bộ lọc (#side-cats). Bấm lại danh mục đang chọn để bỏ lọc. -->
   <div class="cat-chips" id="list-cats" role="group" aria-label="Danh mục"></div>
 
   <div class="list-layout" id="shop-list">
@@ -48,6 +48,11 @@
         <button type="button" class="text-btn" id="filter-clear">Xóa lọc</button>
       </div>
       <div class="shop-filter__body" id="filter-body">
+      <!-- Danh mục ở cột lọc: chỉ màn rộng (> 760). Điện thoại dùng hàng nút #list-cats phía trên (petshop.js vẽ cả hai) -->
+      <div class="fgroup fgroup--cats" role="group" aria-labelledby="side-cats-h">
+        <h2 class="fgroup__title" id="side-cats-h">Danh mục</h2>
+        <div class="side-cats" id="side-cats"></div>
+      </div>
       <label class="fit-toggle"><input type="checkbox" id="fit-only"><span><strong>Hợp với Milo</strong><em>Theo hồ sơ thú cưng</em></span></label>
       <div id="filter-groups"></div>
       <fieldset class="fgroup fgroup--price">

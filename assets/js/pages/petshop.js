@@ -207,20 +207,26 @@ if ($('#shop-list')) {
   layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // nút Lưới / Hàng dọc ở thanh Sắp xếp (layout.js)
 
   // Thanh Danh mục: "Tất cả" + từng danh mục. Bấm để lọc, bấm lại danh mục đang chọn (hoặc "Tất cả") để bỏ
+  // Vẽ 2 nơi: hàng nút #list-cats (điện thoại) và danh sách #side-cats trong cột Bộ lọc (màn rộng); CSS ẩn nơi còn lại
   const catBox = $('#list-cats');
+  const sideCats = $('#side-cats');
+  const catItems = [{ id: '', label: 'Tất cả' }, ...cats];
   catBox.hidden = !source.length;
-  catBox.innerHTML = [{ id: '', label: 'Tất cả' }, ...cats].map((c) =>
-    `<button type="button" class="cat-chip" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
-  const activeChip = () => $(`[data-cat="${state.cat}"]`, catBox);
+  catBox.innerHTML = catItems.map((c) => `<button type="button" class="cat-chip" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
+  sideCats.innerHTML = catItems.map((c) => `<button type="button" class="side-cat" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
+  const catButtons = () => $$('[data-cat]', catBox).concat($$('[data-cat]', sideCats));
+  const visibleCat = (id) => catButtons().find((b) => b.dataset.cat === id && b.offsetParent);
   // Điện thoại (1 hàng vuốt ngang): danh mục chọn sẵn từ link nằm trong khung nhìn
-  if (state.cat) catBox.scrollLeft = Math.max(0, activeChip().offsetLeft - 16);
-  catBox.addEventListener('click', (e) => {
+  if (state.cat) catBox.scrollLeft = Math.max(0, $(`[data-cat="${state.cat}"]`, catBox).offsetLeft - 16);
+  const onCatClick = (e) => {
     const b = e.target.closest('[data-cat]');
     if (!b) return;
     state.cat = state.cat === b.dataset.cat ? '' : b.dataset.cat;
     state.page = 1;
     paint();
-  });
+  };
+  catBox.addEventListener('click', onCatClick);
+  sideCats.addEventListener('click', onCatClick);
   // Nút "Bỏ chọn danh mục" (khi danh mục đang chọn không có sản phẩm): bỏ lọc, đưa con trỏ về ô vừa bỏ
   $('#list-grid').addEventListener('click', (e) => {
     if (!e.target.closest('#cat-clear')) return;
@@ -228,7 +234,7 @@ if ($('#shop-list')) {
     state.cat = '';
     state.page = 1;
     paint();
-    $(`[data-cat="${prev}"]`, catBox).focus();
+    visibleCat(prev)?.focus();
   });
 
   // Tên trang + đường dẫn theo loài / danh mục: "Mua sắm cho chó", "Thức ăn hạt cho chó"
@@ -240,7 +246,7 @@ if ($('#shop-list')) {
     $('#list-crumb').innerHTML = cat
       ? `<a href="petshop-list.html?loai=${pet.id}">${esc(pet.label)}</a> › <span aria-current="page">${esc(cat.label)}</span>`
       : `<span aria-current="page">${esc(pet.label)}</span>`;
-    $$('[data-cat]', catBox).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    catButtons().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
     // Ghi loài + danh mục lên link: tải lại trang hoặc gửi link vẫn giữ đúng
     const p = new URLSearchParams({ loai: pet.id });
     if (state.cat) p.set('danh-muc', state.cat);
