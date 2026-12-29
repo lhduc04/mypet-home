@@ -23,13 +23,14 @@ if (!cameraSupported) {
 }
 
 function normalizeCode(value) {
-  let code = value.trim().toUpperCase();
+  let code = String(value).trim();
+  // QR trên thẻ PetID chứa link petid-lookup.html?code=MP-…: tách link TRƯỚC khi viết hoa (tên tham số "code" phân biệt hoa thường)
   if (/^https?:\/\//i.test(code)) {
     const url = new URL(code);
     const parts = url.pathname.split('/').filter(Boolean);
     code = url.searchParams.get('code') || decodeURIComponent(parts[parts.length - 1] || '');
   }
-  code = code.replace(/\s+/g, '');
+  code = code.toUpperCase().replace(/\s+/g, '');
   if (/^MP-[0-9A-F]{32}$/.test(code)) return code;
   // Số microchip hay được in / gõ kèm dấu phân cách (985-141-004…, 985.141…, AVID*012*345*678) → bỏ hết
   code = code.replace(/[.\-:/*_]/g, '');
@@ -143,6 +144,26 @@ window.addEventListener('pagehide', () => {
   closeCamera();
 });
 
+// html5-qrcode đôi khi không đọc được ảnh QR dù mã hợp lệ (đo trên ảnh mẫu: khoảng 4% lần đầu).
+// Đọc hỏng thì thử lại với bản thu / phóng về vài cỡ khác; vẫn hỏng thì ném lỗi để báo người dùng nhập tay.
+async function decodeImage(file) {
+  const scanner = new Html5Qrcode('image-reader', scannerOptions());
+  try { return await scanner.scanFile(file, false); } catch (first) {
+    let bitmap;
+    try { bitmap = await createImageBitmap(file); } catch (e) { throw first; }
+    for (const w of [640, 400, 300]) {
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = Math.round(w * bitmap.height / bitmap.width);
+      c.getContext('2d').drawImage(bitmap, 0, 0, c.width, c.height);
+      const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
+      if (!blob) continue;
+      try { return await scanner.scanFile(new File([blob], 'qr.png', { type: 'image/png' }), false); } catch (e) { /* thử cỡ tiếp */ }
+    }
+    throw first;
+  }
+}
+
 async function scanImage(file) {
   if (!file) return;
   if (imageBusy) {
@@ -161,8 +182,7 @@ async function scanImage(file) {
   imageBusy = true;
   imageButton.disabled = true;
   try {
-    const scanner = new Html5Qrcode('image-reader', scannerOptions());
-    const decoded = await scanner.scanFile(file, false);
+    const decoded = await decodeImage(file);
     if (request === scanRequest) acceptScan(decoded);
   } catch (error) {
     if (request === scanRequest) {
