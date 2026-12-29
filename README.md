@@ -42,7 +42,7 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | PetID | `petid-lookup.html?code=…`, `pet-declaration-guide.html` |
 | Lost & found | `lost.html?tab=tha-rong\|cua-toi`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
-| Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` |
+| Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` (clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
 | Shop | `petshop.html`, `petshop-list.html?loai=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?loai=meo` holds the real products from mypet.com.vn) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` (the footer "Blog" link goes here too) |
 | Community | `ambassadors.html`, `campaign.html` (petition, one signature per browser) |
@@ -63,7 +63,7 @@ assets/
     core/           util.js, prefs.js, layout.js, clinic.js
     data/           fake data + mock API adapters
     pages/          one script per area
-  images/           banners/, pets/
+  images/           banners/, pets/, shop/, vets/
 ```
 
 Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `util.js` and `auth.js`.
@@ -88,7 +88,7 @@ At 900px and below the header has four rows, so layout.js hides the menu row and
 - Every pet on an account has a PetID, created together with the profile.
 - In sample data, government offices are labelled "(đơn vị mẫu)" and fines are never stated as fact. Medical text stays `[placeholder]` until a vet has checked it.
 - Company contact and legal lines (name, address, hotline, email, Zalo, socials, Bộ Công Thương notice) live in `SITE_CONTACT` in `data.js`. A line only shows once its value is set. Don't put sample values there, it's a real company.
-- Clinics are real businesses, so a field we don't have (hours, distance, doctors, website…) is hidden, never filled in. Shop ratings and sold counts are sample numbers, like the "Giá mẫu" prices.
+- Clinics are real businesses, so a field we don't have (hours, distance, doctors, website…) is hidden, never filled in. When the source gives hours without naming the days, they go in `hoursText` as written, and the page doesn't say whether the clinic is open now. Shop ratings and sold counts are sample numbers, like the "Giá mẫu" prices.
 - Other business info we don't have yet is still written as `[ … ]` on the secondary pages (policies, campaign, ambassadors).
 
 ## Backend

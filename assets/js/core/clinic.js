@@ -9,10 +9,15 @@
 /* ---------- 1. TRA CỨU NHANH ---------- */
 const findClinic = (id) => CLINICS.find((c) => c.id === Number(id)) || null;
 const optionLabel = (list, id) => (list.find((o) => o.id === id) || {}).label;
-const typeLabel = (c) => optionLabel(FILTER_OPTIONS.types, c.type) || '[Loại hình]';
+const typeLabel = (c) => optionLabel(FILTER_OPTIONS.types, c.type) || 'Cơ sở thú y';   // nguồn không ghi phòng khám hay bệnh viện
 const formatPhone = (p) => String(p).replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');   // 0975639882 → 0975 639 882
 // Chỉ đường: mở Google Maps tới địa chỉ cơ sở (bản thật dùng tọa độ chính xác)
 const directionsUrl = (c) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.address)}`;
+// Ảnh cơ sở (danh bạ mypet.com.vn) phủ lên khung icon; ảnh lỗi thì gỡ đi, còn lại icon
+const clinicPhoto = (c) => (c.photo
+  ? `<img class="ph-img" src="${esc(c.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
+// Giờ dạng chữ (hoursText) khi chưa có bảng 7 ngày: "Giờ mở cửa: 08:00–12:00 và 14:00–19:00"
+const hoursTextLine = (c) => (!c.hours && c.hoursText ? `Giờ mở cửa: ${esc(c.hoursText)}` : '');
 
 /* ---------- 2. GIỜ MỞ CỬA ---------- */
 const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
@@ -49,17 +54,18 @@ function openBadge(c) {
 
 /* ---------- 3. THẺ CƠ SỞ ---------- */
 function clinicCard(c) {
-  const meta = [openBadge(c), c.distanceKm === null ? '' : `${c.distanceKm} km`].filter(Boolean);
+  const meta = [openBadge(c) || hoursTextLine(c), c.distanceKm === null ? '' : `${c.distanceKm} km`].filter(Boolean);
   // Điểm đánh giá chỉ hiện khi có đánh giá thật
   if (c.rating !== null) meta.push(`★ ${c.rating.toFixed(1)}${c.reviewCount ? ` (${c.reviewCount})` : ''}`);
   const tags = c.services.slice(0, 3).map((s) => `<span class="tag">${esc(s)}</span>`);
   if (c.services.length > 3) tags.push(`<span class="tag">+${c.services.length - 3}</span>`);
   if (c.emergency247 === true) tags.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
+  if (c.partner) tags.push('<span class="tag tag--ok">Đối tác MyPet</span>');
   if (c.sample) tags.push('<span class="tag tag--sample">Dữ liệu mẫu</span>');
   const detail = `vet-detail.html?id=${c.id}`;
   return `
     <article class="card">
-      <div class="card__img clinic-cover" aria-hidden="true">${icon('i-steth')}</div>
+      <div class="card__img clinic-cover" aria-hidden="true">${icon('i-steth')}${clinicPhoto(c)}</div>
       <div class="card__body">
         <span class="card__type">${esc(typeLabel(c))}</span>
         <h3 class="card__title"><a href="${detail}">${esc(c.name)}</a></h3>
