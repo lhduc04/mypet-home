@@ -71,11 +71,10 @@
         </div>
       </div>
 
-      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Hồ sơ &amp; giấy tờ</button><button type="button" role="tab" id="t-log" aria-controls="p-log" aria-selected="false" tabindex="-1">Lịch sử</button></div>
+      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-weight" aria-controls="p-weight" aria-selected="false" tabindex="-1">Cân nặng</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
 
       <!-- Tab 1: overview -->
       <div class="tab-panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
-        <div class="stat-grid" id="pp-stats"></div>
         <div class="pp-grid">
           <section class="pp-card" aria-labelledby="h-pp-info">
             <h2 id="h-pp-info">Thông tin của bé</h2>
@@ -102,16 +101,19 @@
         </div>
       </div>
 
-      <!-- Tab 2: health book in 2 columns: health history (wide; vaccination · visits ·
-           medicine · tests, filterable) and a right column with upcoming care and weight
-           (dated log, edit / delete). At ≤ 1100px: one column, upcoming → weight → history -->
-      <div class="tab-panel hb-layout" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
-        <div class="hb-side">
-          <section class="pp-card" aria-labelledby="h-hb-next">
-            <div class="pp-card__head"><h2 id="h-hb-next">Sắp tới</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Nhắc nhở</button></div>
-            <ul class="hb-next" id="hb-next"></ul>
-          </section>
+      <!-- Tab 2: health history (vaccination · visits · medicine · tests, filterable).
+           Upcoming care lives only on the overview ("Việc sắp tới"). -->
+      <div class="tab-panel" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
+        <section class="pp-card" aria-labelledby="h-hb">
+          <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="hb-add">+ Thêm bản ghi</button></div>
+          <div class="hb-filter" role="group" aria-label="Lọc theo loại" id="hb-filter"></div>
+          <p class="muted pp-small"><span id="hb-count"></span> · Dấu <span class="ok-mark">✓</span> xanh: do cơ sở thú y xác nhận, còn lại do chủ nuôi tự ghi</p>
+          <ol class="hb-list" id="hb-list"></ol>
+        </section>
+      </div>
 
+      <!-- Tab 3: weight (latest value, chart of the last 6, dated log with edit / delete) -->
+      <div class="tab-panel" role="tabpanel" id="p-weight" aria-labelledby="t-weight" hidden>
           <section class="pp-card wt" aria-labelledby="h-pp-weight">
             <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" id="wt-add">+ Ghi cân</button></div>
             <p class="wt-now" id="wt-now"></p>
@@ -132,17 +134,9 @@
             <button type="button" class="wt-more" id="wt-more" hidden></button>
             <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
           </section>
-        </div>
-
-        <section class="pp-card hb-main" aria-labelledby="h-hb">
-          <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="hb-add">+ Thêm bản ghi</button></div>
-          <div class="hb-filter" role="group" aria-label="Lọc theo loại" id="hb-filter"></div>
-          <p class="muted pp-small"><span id="hb-count"></span> · Dấu <span class="ok-mark">✓</span> xanh: do cơ sở thú y xác nhận, còn lại do chủ nuôi tự ghi</p>
-          <ol class="hb-list" id="hb-list"></ol>
-        </section>
       </div>
 
-      <!-- Tab 3: diary (owner posts: date and time, title, photo, text) -->
+      <!-- Tab 4: diary (owner posts: date and time, title, photo, text) -->
       <div class="tab-panel" role="tabpanel" id="p-diary" aria-labelledby="t-diary" hidden>
         <section class="pp-card" aria-labelledby="h-diary">
           <div class="pp-card__head"><h2 id="h-diary">Nhật ký</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="diary-add">+ Viết nhật ký</button></div>
@@ -151,7 +145,7 @@
         </section>
       </div>
 
-      <!-- Tab 4: documents -->
+      <!-- Tab 5: identity, reminder channels, documents, and the profile change history (collapsed) -->
       <div class="tab-panel" role="tabpanel" id="p-docs" aria-labelledby="t-docs" hidden>
         <div class="pp-grid">
           <section class="pp-card" aria-labelledby="h-pp-ident">
@@ -173,15 +167,11 @@
             <label class="doc-add"><input type="file" accept="image/*,application/pdf" id="doc-input"><strong>+ Tải giấy tờ lên</strong><span class="muted">Ảnh hoặc PDF</span></label>
           </div>
         </section>
-        <p class="privacy-note"><strong>Quyền riêng tư:</strong> hồ sơ sức khỏe chỉ bạn, người cùng chăm và bác sĩ bạn chia sẻ mới xem được. Trang công khai khi quét QR PetID không hiện số điện thoại của bạn nếu bạn không cho phép.</p>
-      </div>
-
-      <!-- Tab 5: profile change history -->
-      <div class="tab-panel" role="tabpanel" id="p-log" aria-labelledby="t-log" hidden>
-        <section class="pp-card" aria-labelledby="h-pp-log">
-          <div class="pp-card__head"><h2 id="h-pp-log">Lịch sử hồ sơ</h2><span class="muted pp-small">Mới nhất ở trên</span></div>
+        <details class="pp-card pp-log-box">
+          <summary><h2 id="h-pp-log">Lịch sử hồ sơ</h2><span class="muted pp-small">Mới nhất ở trên</span></summary>
           <ol class="pp-log" id="pp-log"></ol>
-        </section>
+        </details>
+        <p class="privacy-note"><strong>Quyền riêng tư:</strong> hồ sơ sức khỏe chỉ bạn, người cùng chăm và bác sĩ bạn chia sẻ mới xem được. Trang công khai khi quét QR PetID không hiện số điện thoại của bạn nếu bạn không cho phép.</p>
       </div>
     </section>
   </div>

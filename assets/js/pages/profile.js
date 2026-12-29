@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 5 tabs), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 5 tabs: overview, health book, weight, diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    1 Sample data per pet · 2 Browser storage · 3 Upcoming tasks · 3b Calendar events · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
 /* 1. Sample data (keyed by ACCOUNT_PETS id) */
@@ -451,7 +451,7 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4d. Overview tab: 4 stat boxes, pet info, upcoming tasks, quick actions.
+  // 4d. Overview tab: pet info, upcoming tasks, quick actions, cost of the month.
   // Shots and upcoming tasks come from section 3 (shared with the care calendar).
   const vacList = () => petVaccines(pet.id, rec);
   const todoList = () => petTodos(pet.id, rec);
@@ -522,12 +522,6 @@ if ($('[data-profile="detail"]')) {
   });
 
   function paintOverview() {
-    const vacs = vacList();
-    const late = vacs.filter((v) => v.status === 'late').length;
-    const soon = vacs.filter((v) => v.status === 'soon').length;
-    const vacText = !vacs.length ? 'Chưa ghi' : late ? `${late} quá hạn` : soon ? `${soon} sắp đến hạn` : 'Còn hiệu lực';
-    $('#pp-stats').innerHTML = [['Giới tính', pet.sex], ['Tuổi', pet.age], ['Cân nặng', pet.weight], ['Tiêm phòng', vacText]]
-      .map(([k, v]) => `<div><span>${k}</span><strong>${esc(v)}</strong></div>`).join('');
     $('#pp-info').innerHTML =
       row('Loài', esc(pet.speciesLabel)) +
       row('Giống', esc(pet.breed)) +
@@ -559,7 +553,6 @@ if ($('[data-profile="detail"]')) {
       const [text, level] = r.done ? ['Đã xong', 'later'] : remindDue(r.at);
       due.textContent = text;
       due.style.color = DUE[level][1];
-      paintUpcoming();
     } else {
       const id = Number(e.target.dataset.id);
       if (!id) return;
@@ -635,24 +628,7 @@ if ($('[data-profile="detail"]')) {
     $(`#hb-filter [data-hb="${hbFilter}"]`).focus();
   });
 
-  // Upcoming care: open reminders + due / overdue shots + current medicine
-  function paintUpcoming() {
-    const rows = remindersSorted().filter((r) => !r.done).map((r) => {
-      const [due, level] = remindDue(r.at);
-      return { kind: 'remind', title: r.title, meta: careStamp(r.at), due, level, act: `<button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>` };
-    }).concat(vacList().filter((v) => v.status === 'late' || v.status === 'soon').map((v) => {
-      const [due, level] = dueText(Math.round((new Date(v.nextIso) - new Date(today())) / 864e5));
-      return { kind: 'vaccine', title: v.name, meta: `Hạn ${ddmm(v.nextIso)}`, due, level, act: `<a class="todo-item__act" href="vet-booking.html?pet=${pet.id}">Đặt lịch</a>` };
-    }), care.health.concat(careSample(pet.id).health).filter((h) => h.type === 'medicine' && medOn(h)).map((h) => ({
-      kind: 'medicine', title: h.title, meta: [h.dose, h.end ? `đến ${ddmm(h.end)}` : ''].filter(Boolean).join(' · '), due: 'Đang dùng', level: 'ok'
-    })));
-    $('#hb-next').innerHTML = rows.length ? rows.map(todoRow).join('') : '<li class="pp-empty">Chưa có lịch nhắc sắp tới. <button type="button" class="btn-link" data-proxy="[data-remind-new]">+ Tạo nhắc nhở</button></li>';
-  }
-  $('#hb-next').addEventListener('click', (e) => {
-    const r = e.target.closest('[data-remind-edit]');
-    if (r) openRemind(r.dataset.remindEdit);
-  });
-  /* Weight (right column of the health book): latest value and change, chart of the last 6,
+  /* Weight tab: latest value and change, chart of the last 6,
      dated weight log. Sample weights (PET_SAMPLE: one per month on the 15th, never after
      today) can be edited / deleted: edit = hide the sample and add your own; delete = hide
      (rec.weightHidden). The profile weight always follows the newest dated weighing. */
@@ -727,7 +703,7 @@ if ($('[data-profile="detail"]')) {
     $('#weight-msg').textContent = text + '.';
     $('#wt-add').focus();
   }
-  function paintHealth() { closeWeightForm(); wtAll = false; $('#weight-msg').textContent = ''; paintUpcoming(); paintHealthBook(); paintWeights(); }
+  function paintHealth() { closeWeightForm(); wtAll = false; $('#weight-msg').textContent = ''; paintHealthBook(); paintWeights(); }
 
   $('#wt-add').addEventListener('click', () => openWeightForm(null));
   $('#wt-cancel').addEventListener('click', () => { closeWeightForm(); paintWeights(); $('#wt-add').focus(); });
@@ -767,13 +743,11 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4f. Documents tab: identity, reminders, documents
+  // 4f. Documents tab: identity (colour and marks are on the overview), reminders, documents
   function paintDocs() {
     $('#pp-ident').innerHTML =
       row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
-      row('Màu lông', pet.color ? esc(pet.color) : NONE) +
-      row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
       row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : NONE);
     const remind = rec.remind || sample().remind;
     $$('[data-remind]').forEach((cb) => { cb.checked = !!remind[cb.dataset.remind]; });
@@ -799,7 +773,7 @@ if ($('[data-profile="detail"]')) {
     e.target.value = '';
   });
 
-  // 4g. History tab: your changes (newest on top) + sample history
+  // 4g. Profile history (collapsed box at the end of the documents tab): your changes (newest on top) + sample history
   function paintLog() {
     const own = rec.log.map((l) => `<li><time datetime="${esc(l.at)}">${stamp(l.at)}</time><span>${esc(l.text)}</span></li>`);
     const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)}</span></li>`);
@@ -1147,14 +1121,14 @@ if ($('[data-profile="detail"]')) {
     addLog(`${remEditing ? 'Sửa' : 'Tạo'} nhắc nhở: ${data.title} (${careStamp(data.at)})`);
     saveRec();
     remDlg.close();
-    paintOverview(); paintUpcoming(); paintLog();
+    paintOverview(); paintLog();
     showToast(remEditing ? 'Đã lưu nhắc nhở.' : `Đã tạo nhắc nhở lúc ${careStamp(data.at)}.`);
   });
   $('#pm-delete').addEventListener('click', () => {
     if (!remEditing) return;
     const r = remEditing;
     const at = care.reminders.indexOf(r);
-    const repaint = () => { saveCare(); saveRec(); paintOverview(); paintUpcoming(); paintLog(); };
+    const repaint = () => { saveCare(); saveRec(); paintOverview(); paintLog(); };
     care.reminders = care.reminders.filter((x) => x !== r);
     addLog(`Xóa nhắc nhở: ${r.title}`);
     remDlg.close();
