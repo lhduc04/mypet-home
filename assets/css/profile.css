@@ -635,6 +635,10 @@ html[data-theme="dark"] {
 .more-fields summary .muted { font-size: calc(13px * var(--fs)); }
 .more-fields[open] summary { margin-bottom: 14px; }
 .more-fields > .grid-2 + .field { margin-top: 14px; }
+#place-fields > .field + .field, #place-fields > .place-note { margin-top: 14px; }
+.place-copy { margin: -4px 0 12px; }
+.place-copy .btn-link { padding: 0; font-size: calc(14px * var(--fs)); }
+.place-note { font-size: calc(13px * var(--fs)); }
 .done-list { width: 100%; max-width: 420px; text-align: left; }
 .done-list ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .done-list a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
