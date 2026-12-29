@@ -34,15 +34,12 @@
       <ol class="stepper stepper--green stepper--2" id="stepper">
         <li><span>1</span>Thông tin</li><li><span>2</span>Sức khỏe &amp; PetID</li>
       </ol>
-      <!-- Owner comes from the logged-in account (edited on account.html) -->
-      <p class="owner-line" id="owner-line"></p>
-      <p class="req-note muted">Mục có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
 
       <!-- Step 1. Optional fields sit in "Thêm thông tin"; profile.js opens it when one of them is invalid. -->
       <fieldset class="rstep">
         <legend>Thông tin bé</legend>
-        <div class="field"><span id="sp-label">Loài <span class="req" aria-hidden="true">*</span></span></div>
-<div class="sp-grid" id="sp-grid" role="radiogroup" aria-labelledby="sp-label" aria-required="true"></div>
+        <span class="visually-hidden" id="sp-label">Loài</span>
+        <div class="sp-grid" id="sp-grid" role="radiogroup" aria-labelledby="sp-label" aria-required="true"></div>
         <div class="stack" id="wild-box" hidden>
           <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
           <div class="legal-box" role="note"><strong>Lưu ý pháp lý:</strong> một số loài động vật hoang dã thuộc danh mục nguy cấp, quý, hiếm được pháp luật bảo vệ; nuôi các loài này cần giấy tờ nguồn gốc hoặc giấy phép. MyPet sẽ đối chiếu tên loài bạn nhập và nhắc nếu loài cần giấy phép.</div>
@@ -137,6 +134,8 @@
       <div class="panel preview">
         <span class="muted"><strong>XEM TRƯỚC HỒ SƠ</strong></span>
         <div class="pv-pet"><span class="pv-pet__img ph" id="pv-img">Ảnh</span><span><strong id="pv-name">Chưa đặt tên</strong><span id="pv-info"></span></span></div>
+        <!-- Owner comes from the logged-in account (edited on account.html) -->
+        <p class="owner-line" id="owner-line"></p>
         <div class="pv-id"><span class="pv-id__qr">QR</span><span><strong>MYPET ID</strong><span id="pv-id"></span></span></div>
         <div class="progress"><div class="row-between"><span class="muted">Hồ sơ hoàn thiện</span><strong id="pv-progress">0%</strong></div><span class="progress__bar"><span id="pv-bar" style="width:0%"></span></span><p class="progress__miss muted" id="pv-miss"></p></div>
       </div>

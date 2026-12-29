@@ -583,7 +583,8 @@ html[data-theme="dark"] {
 /* Add pet */
 .stepper--green li[aria-current] { border-color: var(--green-dark); }
 .stepper--green li[aria-current] span { background: var(--btn); }
-.owner-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--bg); font-size: calc(14px * var(--fs)); color: var(--text-2); }
+/* Owner line in the add-pet preview column, under the pet */
+.owner-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); font-size: calc(13.5px * var(--fs)); color: var(--text-2); }
 .owner-line strong { color: var(--navy); }
 .owner-line a { margin-left: auto; font-weight: 700; }
 .pet-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -601,7 +602,6 @@ html[data-theme="dark"] {
 #pet-form { gap: 18px; }
 #pet-form .rstep { gap: 14px; }
 #pet-form .rstep legend { margin-bottom: 4px; }
-.req-note { margin: -6px 0 0; font-size: calc(13px * var(--fs)); }
 .pet-head { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; }
 .avatar-up--sm { width: 88px; height: 88px; align-self: start; margin-top: calc(21px * var(--fs) + 6px); font-size: calc(12px * var(--fs)); }   /* lines the photo up with the top of the name input */
 .pet-head__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
