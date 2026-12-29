@@ -553,6 +553,16 @@ if ($('[data-vets="booking"]')) {
       <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
   if (accountPet(QS.get('pet'))) f.pet.value = QS.get('pet');
 
+  // Profile sharing (pets with a profile only): switch on by default, every part ticked
+  $('#vb-share-list').innerHTML = Object.entries(APPT_SHARE).map(([k, label]) =>
+    `<label class="pick"><input type="checkbox" name="shareItems" value="${k}" checked><span>${label}</span></label>`).join('');
+  const shareKeys = () => (accountPet(f.pet.value) && f.share.checked ? $$('input[name="shareItems"]:checked', form).map((i) => i.value) : []);
+  function paintShare() {
+    $('#vb-share').hidden = !accountPet(f.pet.value);
+    $('#vb-share-items').disabled = !f.share.checked;
+  }
+  paintShare();
+
   /* 4c. Step 3: date and time slot */
   $('#vb-slots').innerHTML = SLOTS.map(([label, times]) => `
     <div class="slot-group"><span class="slot-group__label">${label}</span>
@@ -659,6 +669,7 @@ if ($('[data-vets="booking"]')) {
       services: $$('input[name="services"]:checked', form).map((i) => i.value),
       estimate: estimateText(),
       pet: pet ? `${pet.name} · ${petInfo(pet)}` : (f.pet.value === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
+      share: !pet ? '' : (shareKeys().map((k) => APPT_SHARE[k]).join(' · ') || 'Không chia sẻ'),
       time: [f.slot.value, iso ? `${WEEKDAYS[weekdayIndex(dayOf(iso))]} ${viDate(iso)}` : ''].filter(Boolean).join(', '),
       contact: [f.fullName.value.trim(), prettyPhone(f.phone.value)].filter(Boolean).join(' · '),
       note: f.note.value.trim()
@@ -671,6 +682,7 @@ if ($('[data-vets="booking"]')) {
     $('#pv-services').textContent = s.services.join(', ') || 'Chưa chọn (bước 1)';
     $('#pv-est').textContent = s.estimate || 'Tính khi chọn dịch vụ';
     $('#pv-pet').textContent = s.pet || 'Chưa chọn (bước 2)';
+    $('#pv-share').textContent = s.share || (f.pet.value === 'new' ? 'Bé chưa có hồ sơ' : 'Chọn bé ở bước 2');
     $('#pv-time').textContent = s.time || 'Chưa chọn (bước 3)';
     $('#pv-contact').textContent = s.contact || 'Chưa nhập (bước 4)';
     $('#vb-note-count').textContent = `${f.note.value.length} / 500`;
@@ -684,6 +696,7 @@ if ($('[data-vets="booking"]')) {
     if (name === 'clinic') { clinic = findClinic(e.target.value); paintSlots(); paintServices(); }
     if (name === 'services') paintServices();   // tick opens the details, untick closes them; update the estimate
     if (name === 'pet') { $('#vb-new-pet').hidden = f.pet.value !== 'new'; setError('petName', ''); }
+    if (name === 'pet' || name === 'share') paintShare();
     if (name === 'date') { setError('slot', ''); paintSlots(); }
     preview();
   });
@@ -703,6 +716,7 @@ if ($('[data-vets="booking"]')) {
         clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',
         services: s.services, estimate: s.estimate, pet: s.pet,
         petId: accountPet(f.pet.value) ? f.pet.value : '',   // pet-profile blocks deleting a pet with appointments
+        share: shareKeys(),
         date: f.date.value, slot: f.slot.value, time: s.time,
         fullName: f.fullName.value.trim(), phone: prettyPhone(f.phone.value), note: s.note
       });
@@ -719,7 +733,7 @@ if ($('[data-vets="booking"]')) {
     $('#done-code').textContent = rec.id;
     // Logged out: the link goes through login and back to the appointments section
     $('#done-mine').href = Account.loggedIn() ? 'account.html?section=appointments' : loginUrl('account.html?section=appointments');
-    $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
+    $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ...(s.share ? [['Chia sẻ hồ sơ', s.share]] : []), ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
       .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
     $('#done-phone').textContent = prettyPhone(f.phone.value);
     $('#done-clinic').href = `vet-detail.html?id=${s.clinic.id}`;

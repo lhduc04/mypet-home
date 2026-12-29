@@ -68,7 +68,14 @@
             <select name="petSpecies"><option>Chó</option><option>Mèo</option><option>Thú nhỏ khác</option></select>
           </label>
         </div>
-        <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg><span>Chọn bé có hồ sơ: giống, tuổi, cân nặng và lịch tiêm được gửi kèm để bác sĩ chuẩn bị trước.</span></p>
+        <!-- Shown for a pet with a profile: what the clinic may see before the visit -->
+        <div class="vb-share" id="vb-share" hidden>
+          <label class="switch-row"><input type="checkbox" name="share" checked aria-controls="vb-share-items"><span><strong>Chia sẻ hồ sơ của bé với cơ sở</strong><em>Bác sĩ xem trước để chuẩn bị. Bạn ngừng chia sẻ được trong Lịch hẹn.</em></span></label>
+          <fieldset class="vb-share__items" id="vb-share-items">
+            <legend>Mục được chia sẻ</legend>
+            <div class="pick-row" id="vb-share-list"></div>
+          </fieldset>
+        </div>
       </fieldset>
 
       <fieldset class="rstep" hidden>
@@ -148,6 +155,7 @@
           <dt>Dịch vụ</dt><dd id="pv-services"></dd>
           <dt>Tạm tính</dt><dd id="pv-est"></dd>
           <dt>Thú cưng</dt><dd id="pv-pet"></dd>
+          <dt>Hồ sơ</dt><dd id="pv-share"></dd>
           <dt>Thời gian</dt><dd id="pv-time"></dd>
           <dt>Liên hệ</dt><dd id="pv-contact"></dd>
         </dl>
