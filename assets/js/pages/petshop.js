@@ -40,7 +40,7 @@ const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)
 // cats = real products (CAT_SHOP), others have none yet
 const LIST_SOURCE = { dog: DOG_FOOD, cat: CAT_SHOP };
 // Search by product name (and brand): ignores diacritics,
-// needs every typed word. BACKEND: GET /api/products?q=
+// needs every typed word. BACKEND: docs/api.md#shop-orders-and-payments
 const SHOP_Q_MAX = 80;
 function productHit(p, q) {
   const text = foldText(`${p.name} ${p.brand || ''}`);
@@ -422,7 +422,7 @@ if ($('#shop-list')) {
     $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   };
 
-  // Sort and paging. BACKEND: call the API with ?sort=&page= once there are many products
+  // Sort and paging. BACKEND: docs/api.md#shop-orders-and-payments
   const setSort = (key) => {
     $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.sort === key)));
     $('#sort-select').value = key;

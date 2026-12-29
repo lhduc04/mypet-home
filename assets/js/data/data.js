@@ -516,7 +516,7 @@ const PET_SPECIES = [
 ];
 const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
 
-/* Pets of the demo account. Single source for pet-profile, pet-transfer, adopt-post, account members and PetID lookup. BACKEND: GET /api/me/pets
+/* Pets of the demo account. Single source for pet-profile, pet-transfer, adopt-post, account members and PetID lookup. BACKEND: docs/api.md#pets
    petId: always present (issued on create); these are sample codes for trying the lookup · birth: 'yyyy-mm-dd' or '' (then the sample `age` is used) · color, marks: public in PetID lookup · microchip, health, place*: owner only, never in lookup
    Pets created on add-pet.html are appended on load (PetsCreated below). */
 const ACCOUNT_PETS = [
@@ -533,7 +533,7 @@ const ACCOUNT_PETS = [
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 
 /* p.photo is a PET_STOCK image or an uploaded 320 × 320 JPEG data URL; without it petPic() shows p.bg and
-   the first letter. Stock photos: assets/images/pets/, Unsplash License. BACKEND: PUT /api/pets/{id}/photo */
+   the first letter. Stock photos: assets/images/pets/, Unsplash License. BACKEND: docs/api.md#pets */
 const PET_STOCK = [
   ['dog-golden', 'dog', 'Chó Golden'], ['dog-corgi', 'dog', 'Chó Corgi'], ['dog-pug', 'dog', 'Chó Pug'], ['dog-fluffy', 'dog', 'Chó nhỏ lông xù'],
   ['cat-white-brown', 'cat', 'Mèo trắng nâu'], ['cat-orange', 'cat', 'Mèo cam'], ['cat-black-white', 'cat', 'Mèo đen trắng'], ['cat-grey', 'cat', 'Mèo xám'],
@@ -609,7 +609,7 @@ const PetRules = {
 };
 
 // Profile edits stored in the browser: mypet_pet_edits = { milo: { name, breed, …, photo } } (photo ''
-// = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: PATCH /api/pets/{id}
+// = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: docs/api.md#pets
 const PET_EDITS_KEY = 'mypet_pet_edits';
 const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
 function applyPetEdit(p, ed) {
@@ -626,7 +626,7 @@ function applyPetEdit(p, ed) {
 function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 'Chưa cập nhật'; }
 
 /* Pets created on add-pet.html, stored in the browser: mypet_pets_created = [{ id: 'p-…', name, animal, speciesLabel, breed, sex, birth, weightKg (number | null), color, marks, microchip, health, place*, petId: 'MP-' + 32 hex, photo?, createdAt }]. species and bg come from PET_SPECIES. Old records (species + bg) are read through legacy(). Appended before edits and order are applied.
-   id, petId and photo go into href / src, so only well-formed values are accepted. BACKEND: POST /api/pets */
+   id, petId and photo go into href / src, so only well-formed values are accepted. BACKEND: docs/api.md#pets */
 const PET_CREATED_KEY = 'mypet_pets_created';
 const PetsCreated = {
   ok(x) {
@@ -666,7 +666,7 @@ PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(Pets
 
 /* Deleted pets: mypet_pets_deleted = ['milo', 'p-…']. Created pets are also removed from
    mypet_pets_created; sample pets can only be hidden here. Filtered out of ACCOUNT_PETS
-   on load. profile.js clears the pet's own data on delete. BACKEND: DELETE /api/pets/{id} */
+   on load. profile.js clears the pet's own data on delete. BACKEND: docs/api.md#pets */
 const PetsDeleted = {
   KEY: 'mypet_pets_deleted',
   ids() {
@@ -697,7 +697,7 @@ ACCOUNT_PETS.forEach((p) => {
 })();
 
 // Pet order set on the profile page: mypet_pet_order = ['mochi', 'milo', …]. Applied on load so
-// every page uses it; unknown pets keep their original order. BACKEND: PUT /api/me/pets/order
+// every page uses it; unknown pets keep their original order. BACKEND: docs/api.md#pets
 const PET_ORDER_KEY = 'mypet_pet_order';
 function applyPetOrder(ids) {
   const rank = new Map(ids.map((id, i) => [id, i]));

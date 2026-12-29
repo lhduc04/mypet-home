@@ -1,9 +1,6 @@
 /* PetID / microchip lookup, faked for the demo (petid-lookup.html). Finding where a chip is registered is backend work; this only covers every UI case and keeps the result shape the backend must return.
    Owner details follow the account's QR settings (qrShowPhone off, qrShowArea on, qrShowFullName off by default, as in account.js section 6). NEVER return the chip number, street address or email; a chip registered elsewhere returns nothing about the owner.
-   BACKEND: GET /api/petid/{code} (PetID or chip digits):
-   { status: 'found', via: 'petid' | 'chip', pet: { name, species, breed, sex, age, color, marks, petId, photo, verified, lost, owner: { name, phone, area } } }
-   { status: 'chip-elsewhere', chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } } (several registries are common for 900-series chips)
-   { status: 'chip-unregistered', chip: { number, format, manufacturer: { name, url } } } · { status: 'not-found' } · { status: 'unavailable' } */
+   BACKEND: docs/api.md#petid-lookup (result shapes). */
 
 // Official, checked websites only; no phone numbers or emails
 const CHIP_REGISTRIES = {

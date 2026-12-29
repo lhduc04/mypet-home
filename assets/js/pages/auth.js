@@ -58,8 +58,7 @@ function readOwner() {
 }
 
 /* Social login (login and owner sign-up). Zalo and Facebook are not built. Google opens a FAKE account picker; the real one is Google's sign-in window.
-   BACKEND: Google Identity Services returns an ID token → POST /api/auth/google { idToken } → { session, isNew, user: { name, email, emailVerified: true, phone: string | null } }
-   An email that matches an existing MyPet account is merged into it. New accounts are not asked for a phone here; the account page reminds them and verifies it by OTP. */
+   BACKEND: docs/api.md#account-and-login (Google Identity Services gives the ID token). */
 // Sample account in the picker comes from DemoAccount (data/demo-account.js).
 // Only login and sign-up load that file, so read it when the dialog opens:
 // reading it at the top breaks forgot-password and partner sign-up.
@@ -272,7 +271,7 @@ if (PAGE === 'login') {
     else if (!state.email && !isPhone(v)) msg = PHONE_MSG;
     if (!setError(idInput, $('#login-id-error'), msg)) return;
     if (!state.otp && !setError(pwInput, $('#login-pw-error'), pwInput.value ? '' : 'Vui lòng nhập mật khẩu.')) return;
-    // BACKEND: POST /api/login (or /api/otp/send) returns the session
+    // BACKEND: docs/api.md#account-and-login
     if (state.otp || state.partner) {
       showToast(state.otp ? `Đã gửi mã OTP tới ${prettyPhone(v)}.` : 'Đăng nhập đối tác trên web sắp ra mắt.');
       return;
@@ -303,7 +302,7 @@ if (PAGE === 'register') {
     const v = phone.value.trim();
     const msg = !v ? 'Vui lòng nhập số điện thoại.' : isPhone(v) ? '' : PHONE_MSG;
     if (!setError(phone, $('#reg-phone-error'), msg)) return;
-    // BACKEND: POST /api/otp/send { phone }
+    // BACKEND: docs/api.md#account-and-login
     $('#phone-shown').textContent = prettyPhone(v);
     showStep(1);
     otp.start();
@@ -312,7 +311,7 @@ if (PAGE === 'register') {
   $('[data-go="0"]').addEventListener('click', () => { otp.stop(); showStep(0); });
   $('#verify-otp').addEventListener('click', () => {
     if (!checkOtp(otp)) return;
-    // BACKEND: POST /api/otp/verify { phone, code }
+    // BACKEND: docs/api.md#account-and-login
     otp.stop();
     showStep(2);
   });
@@ -327,7 +326,7 @@ if (PAGE === 'register') {
   pw.addEventListener('input', paintRules);
   agree.addEventListener('change', paintRules);
   $('#create-account').addEventListener('click', () => {
-    // BACKEND: POST /api/register { phone, name, email, password, city, consent }
+    // BACKEND: docs/api.md#account-and-login
     $('#reg-form-wrap').hidden = true;
     $('#reg-done').hidden = false;
     $('#reg-done h1').focus();
@@ -388,7 +387,7 @@ if (PAGE === 'partner') {
     if (!pwStrong(pw.value)) { err.textContent = 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ số và ký tự đặc biệt.'; pw.focus(); return; }
     if (!pw2.value || !checkMatch()) { setError(pw2, $('#pw2-error'), 'Mật khẩu nhập lại chưa khớp.'); return; }
     if (!$('#p-agree').checked) { err.textContent = 'Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật.'; $('#p-agree').focus(); return; }
-    // BACKEND: POST /api/partners (multipart: images + details), then MyPet reviews
+    // BACKEND: docs/api.md#partners
     $('#partner-form').hidden = true;
     $('#partner-done').hidden = false;
     $('#partner-done h1').focus();
@@ -403,7 +402,7 @@ if (PAGE === 'forgot') {
     const v = id.value.trim();
     const msg = !v ? 'Vui lòng nhập số điện thoại hoặc email.' : isPhone(v) || isEmail(v) ? '' : 'Số điện thoại hoặc email chưa đúng định dạng.';
     if (!setError(id, $('#fp-id-error'), msg)) return;
-    // BACKEND: POST /api/password/forgot { id }
+    // BACKEND: docs/api.md#account-and-login
     $('#fp-shown').textContent = isPhone(v) ? prettyPhone(v) : v;
     showStep(1);
     otp.start();
@@ -415,7 +414,7 @@ if (PAGE === 'forgot') {
     const pw2 = $('#fp-pw2');
     if (!pwStrong(pw.value)) { showToast('Mật khẩu chưa đủ mạnh.'); pw.focus(); return; }
     if (!setError(pw2, $('#fp-pw2-error'), pw.value === pw2.value ? '' : 'Mật khẩu nhập lại chưa khớp.')) return;
-    // BACKEND: POST /api/password/reset { id, code, password }
+    // BACKEND: docs/api.md#account-and-login
     showStep(3);
     $('#back-login').hidden = true;
   });

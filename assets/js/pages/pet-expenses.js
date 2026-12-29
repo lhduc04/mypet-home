@@ -245,7 +245,7 @@ if ($('[data-profile="expenses"]')) {
 
   /* 4. Add / edit dialog */
   // Sample entries: edit = hide the sample and create your own copy;
-  // delete = hide. BACKEND: POST / PATCH / DELETE /api/me/expenses
+  // delete = hide. BACKEND: docs/api.md#expenses
   const dlg = $('#ex-dlg');
   const F = $('#ex-form').elements;
   let editing = null;

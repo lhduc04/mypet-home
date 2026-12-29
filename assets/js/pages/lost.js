@@ -244,7 +244,7 @@ if ($('#report-form') && Account.loggedIn()) {
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],
       x: 20 + Math.round(Math.random() * 60), y: 20 + Math.round(Math.random() * 60), sightings: []
     };
-    LostMine.addPost(post);   // BACKEND: POST /api/lost-posts, then alert users in the chosen radius
+    LostMine.addPost(post);   // BACKEND: docs/api.md#lost-and-found
     $('#done-view').href = `lost-detail.html?id=${encodeURIComponent(post.id)}`;
     form.hidden = true;
     $('#report-aside').hidden = true;
@@ -335,7 +335,7 @@ if ($('#lost-detail')) {
 
   $('#btn-message').addEventListener('click', () => showToast('Nhắn tin ẩn số cho chủ nuôi sắp ra mắt.'));
   $('#btn-found').addEventListener('click', () => {
-    LostMine.updatePost(post.id, { status: 'home' });   // BACKEND: PATCH /api/me/lost-posts/{id}
+    LostMine.updatePost(post.id, { status: 'home' });   // BACKEND: docs/api.md#lost-and-found
     $('#d-status').innerHTML = statusBadge('home');
     $('#btn-found').disabled = true;
     $('#btn-found').lastChild.textContent = ' Đã đánh dấu đoàn tụ';
@@ -402,7 +402,7 @@ if ($('#found-form')) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    // BACKEND: POST /api/found-posts, match against lost posts and notify owners
+    // BACKEND: docs/api.md#lost-and-found
     const sp = form.species.value;
     const color = form.color.value.trim();
     const breed = form.breed.value.trim();
@@ -512,7 +512,7 @@ if ($('#stray-detail')) {
     const proofs = $$('input[name="proof"]:checked', form).map((c) => c.value);
     if (!proofs.length) { showToast('Chọn ít nhất 1 loại giấy tờ chứng minh bạn là chủ của bé.'); $('input[name="proof"]', form).focus(); return; }
     const pet = pets.find((p) => p.id === $('input[name="pet"]:checked', form).value);
-    // BACKEND: POST /api/stray-notices/{id}/claims (with photos); the shelter verifies and sets a time
+    // BACKEND: docs/api.md#lost-and-found
     LostMine.addClaim({
       id: `DN-${String(Math.floor(1000 + Math.random() * 9000))}`, noticeId: n.id,
       petName: pet ? pet.name : form.petName.value.trim(), proofs, files: $('#claim-photos').files.length,

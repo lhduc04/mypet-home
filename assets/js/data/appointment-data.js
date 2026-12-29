@@ -1,6 +1,6 @@
 /* Vet appointments, stored in the browser for the demo. Written by vet-booking.html, read by account.html?section=appointments.
    mypet_appointments = [{ id, clinicId, clinicName, clinicAddress, services, estimate, pet, petId ('' = no profile), date, slot, time, fullName, phone, note, status, createdAt, cancelledAt? }]. The clinic name and address are copied at booking time.
-   BACKEND: POST /api/appointments → { id, status: 'pending' } · GET /api/me/appointments · POST /api/appointments/{id}/cancel */
+   BACKEND: docs/api.md#vets-and-appointments */
 // Same 5 states as the legend on the booking confirmation. cls = .appt--<cls> in style.css.
 const APPT_STATUS = {
   'pending': { label: 'Chờ xác nhận', cls: 'pending', icon: 'i-clock' },

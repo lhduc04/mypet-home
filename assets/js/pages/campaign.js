@@ -2,7 +2,7 @@
    Sign (type 'sign'): no login needed; one signature per campaign per browser. mypet_campaign_signs = { '<id>': { name, email, phone, province, at } } (the old shape { name, contact, province, showName, at } is still read).
    Vote (type 'vote'): needs login; one vote per account (demo: per browser). mypet_campaign_votes = { '<id>': { choice: 'agree'|'disagree'|'abstain', at } }. Voting while logged out keeps the choice in sessionStorage mypet_vote_pending and sends it after login.
    Shown count = snapshot (campaign.count) + 1 if this browser took part.
-   BACKEND: POST /api/campaigns/{id}/signatures (email check, duplicate check, captcha) · POST /api/campaigns/{id}/votes (per account) · DELETE …/signatures/me · DELETE …/votes/me · GET /api/campaigns/{id} → valid counts, goal, status */
+   BACKEND: docs/api.md#community */
 const CampaignStore = (key) => ({
   KEY: key,
   all() { return readObj(this.KEY); },

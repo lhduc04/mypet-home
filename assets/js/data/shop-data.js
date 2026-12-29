@@ -1,6 +1,6 @@
 /* Sample shop data. MyPet is the only seller. price / was are SAMPLE prices in VND and every page that shows them says "Giá mẫu". rate, reviews, soldN are sample numbers; sold = flash sale bar %. need: special needs filter. No real brands yet, so none are shown. img: illustrative Unsplash photos (README › Photo credits), not product photos.
    CAT_SHOP below holds REAL MyPet products copied from mypet.com.vn/petshop. options: choices with the same price; the cart stores the exact value text.
-   BACKEND: fetch('/api/products') */
+   BACKEND: docs/api.md#shop-orders-and-payments */
 
 // kind: 'dog' | 'cat' | 'all' · fit: matches Milo (all fit UI hides when Milo is deleted)
 const PRODUCTS = [

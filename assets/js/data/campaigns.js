@@ -1,5 +1,5 @@
 /* Community campaigns for campaign.html, copied from mypet.com.vn/chien-dich on 2026-12-29. Counts are a snapshot taken at countAt. body and CAMPAIGN_POLICY are trusted HTML. The source policy stops mid Article 8, so the copy stops there with a link. Campaign ambassadors live in AMBASSADORS.
-   BACKEND: GET /api/campaigns, GET /api/campaigns/{id} */
+   BACKEND: docs/api.md#community */
 const CAMPAIGN_SOURCE = 'https://mypet.com.vn/chien-dich';
 const CAMPAIGN_COUNT_AT = '2026-12-29';
 

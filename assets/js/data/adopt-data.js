@@ -1,5 +1,5 @@
 /* Sample adoption data. Poster names are [placeholders]. Posts made by the user live in AdoptPosts at the end.
-   BACKEND: ADOPT_PETS → GET /api/adoptions · AdoptApps → account applications API · AdoptPosts → POST / DELETE /api/adoptions */
+   BACKEND: docs/api.md#adoption */
 
 // short = text on the photo badge; cls = adopt.css .ast--…
 const ADOPT_PET_STATUS = {
