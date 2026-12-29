@@ -27,6 +27,8 @@ const TODOS = [
   { id: 6, pet: 'milo', kind: 'visit', title: 'Khám sức khỏe định kỳ', dueIn: 245, action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
   { id: 7, pet: 'bong', kind: 'visit', title: 'Khám sức khỏe lần đầu', dueIn: 14, action: 'Đặt lịch', href: 'vet-booking.html?pet=bong' }
 ];
+// <option>s for the neutered select (add-pet + edit dialog); the HTML holds "Chưa rõ" (value '')
+const neuteredOptions = () => Object.entries(PetRules.NEUTERED).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
 const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
 // Per pet: sample shots (date / next as 'yyyy-mm-dd', empty next = no repeat), visits, weights
 // for the last 6 months, documents, sample history ([date, text]), default reminder channels
@@ -554,6 +556,7 @@ if ($('[data-profile="detail"]')) {
       row('Cân nặng', esc(pet.weight)) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
+      row('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : NONE) +
       row('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : NONE);
     paintTodos();
     $('#todo-left').textContent = leftCount();
@@ -854,10 +857,11 @@ if ($('[data-profile="detail"]')) {
     placeWard: EF.placeWard, placeAddress: EF.placeAddress });
   EF.placeProvince.insertAdjacentHTML('beforeend', VN_PROVINCES.map((v) => `<option>${esc(v)}</option>`).join(''));
   EF.placeKind.insertAdjacentHTML('beforeend', PetRules.PLACE_KINDS.map((v) => `<option>${esc(v)}</option>`).join(''));
+  EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
   // Breed field: list by the pet's fine species code (pet.animal, same
   // keys as BREEDS). Species without a list (reptiles…) get a plain input.
   if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
-  const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
+  const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc', neutered: 'triệt sản' };
   PetRules.PLACE.forEach((k) => { FIELD_LABEL[k] = 'nơi đang nuôi'; });   // the 4 place fields share one label and one history entry
   $('#pp-edit-open').addEventListener('click', () => {
     if (!editDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp sửa nhanh.'); return; }
@@ -874,6 +878,7 @@ if ($('[data-profile="detail"]')) {
     EF.microchip.value = pet.microchip || '';
     EF.marks.value = pet.marks || '';
     EF.health.value = pet.health || '';
+    EF.neutered.value = pet.neutered || '';
     PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
     EDIT.clear();
     editDlg.showModal();
@@ -886,7 +891,7 @@ if ($('[data-profile="detail"]')) {
       name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
       weightKg: parseKg(EF.weightKg.value) || null,   // null = still no weight (only when the pet had none)
       color: EF.color.value.trim(), microchip: PetRules.chip(EF.microchip.value),
-      marks: EF.marks.value.trim(), health: EF.health.value.trim(),
+      marks: EF.marks.value.trim(), health: EF.health.value.trim(), neutered: EF.neutered.value,
       placeProvince: EF.placeProvince.value, placeWard: EF.placeWard.value.trim(),
       placeAddress: EF.placeAddress.value.trim(), placeKind: EF.placeKind.value
     };
@@ -1602,6 +1607,7 @@ if ($('[data-profile="add"]')) {
   const optionsHTML = (list) => list.map((v) => `<option>${esc(v)}</option>`).join('');
   form.placeProvince.insertAdjacentHTML('beforeend', optionsHTML(VN_PROVINCES));
   form.placeKind.insertAdjacentHTML('beforeend', optionsHTML(PetRules.PLACE_KINDS));
+  form.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
   // "Dùng địa chỉ chủ nuôi" copies province / ward / address from the account
   // (mypet_owner). The account province is free text ("Thành phố Hà Nội", "ha noi"…), so
   // match it against VN_PROVINCES without diacritics; no match leaves the province empty.
@@ -1617,10 +1623,8 @@ if ($('[data-profile="add"]')) {
   });
   form.birth.min = PetRules.BIRTH_MIN;
   form.birth.max = isoDay();
-  const vacDates = $$('.vac-row input[type="date"]');
-  vacDates.forEach((d) => { d.max = isoDay(); });
-  const CHECKS = [[form.weight, (v) => PetRules.msg.weight(v, false)], [form.chip, PetRules.msg.microchip], [form.birth, PetRules.msg.birth]]
-    .concat(vacDates.map((d) => [d, PetRules.msg.vacDate]));
+  form.vacDate.max = isoDay();
+  const CHECKS = [[form.weight, (v) => PetRules.msg.weight(v, false)], [form.chip, PetRules.msg.microchip], [form.birth, PetRules.msg.birth], [form.vacDate, PetRules.msg.vacDate]];
   const runChecks = () => CHECKS.forEach(([el, msg]) => el.setCustomValidity(msg(el.value)));
 
   function stepValid() {
@@ -1656,13 +1660,6 @@ if ($('[data-profile="add"]')) {
       .catch(() => { if (turn !== avatarTurn) return; e.target.value = ''; setAvatar(''); showToast('Không đọc được ảnh này, bạn thử ảnh khác.'); });
   });
 
-  // Vaccine log: ticking a row shows its date field
-  $$('[data-vac]').forEach((cb) => cb.addEventListener('change', () => {
-    const date = cb.closest('.vac-row').querySelector('input[type="date"]');
-    date.hidden = !cb.checked;
-    if (cb.checked) date.focus();
-  }));
-
   // QR tag price = shop product id 5 (shop-data.js, sample price). Without shop data, no price shows.
   const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
   if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
@@ -1695,7 +1692,6 @@ if ($('[data-profile="add"]')) {
   // Create: save the pet (PetsCreated in data.js, so it shows on pet-profile.html and every
   // page using ACCOUNT_PETS, and can be looked up by PetID) plus shots and the first weight
   // in mypet_pet_records. If saving fails (storage full), show an error and keep the form.
-  const VAC_NAME = { rabies: 'Vắc xin dại', multi: 'Vắc xin phòng nhiều bệnh', worm: 'Tẩy giun', flea: 'Phòng ve, rận' };
   const made = [];   // pets created during this visit (listed on the done screen)
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1716,6 +1712,7 @@ if ($('[data-profile="add"]')) {
       marks: form.marks.value.trim(),
       microchip: PetRules.chip(form.chip.value),
       health: form.allergy.value.trim(),
+      neutered: form.neutered.value,
       placeProvince: form.placeProvince.value,
       placeWard: form.placeWard.value.trim(),
       placeAddress: form.placeAddress.value.trim(),
@@ -1728,10 +1725,8 @@ if ($('[data-profile="add"]')) {
       showToast(avatarData ? 'Chưa tạo được hồ sơ: bộ nhớ trình duyệt đã đầy. Thử bỏ ảnh đại diện rồi tạo lại.' : 'Chưa tạo được hồ sơ: bộ nhớ trình duyệt đã đầy.');
       return;
     }
-    const vaccines = $$('[data-vac]:checked').map((cb, i) => {
-      const date = cb.closest('.vac-row').querySelector('input[type="date"]').value;
-      return date ? { id: `v${Date.now().toString(36)}${i}`, name: VAC_NAME[cb.dataset.vac], date, next: '', place: '' } : null;
-    }).filter(Boolean);
+    // "Ngày tiêm phòng gần nhất": one record without a vaccine type; the owner adds the type later on the profile
+    const vaccines = form.vacDate.value ? [{ id: `v${Date.now().toString(36)}0`, name: 'Tiêm phòng (chủ nuôi khai)', date: form.vacDate.value, next: '', place: '' }] : [];
     const weights = pet.weightKg ? [{ id: `w-${Date.now().toString(36)}`, date: isoDayIn(0), kg: pet.weightKg }] : [];
     savePetRecord(pet.id, { vaccines, weights, weightHidden: [], log: [{ at: pet.createdAt, text: 'Tạo hồ sơ, cấp mã PetID' }], done: {}, remind: null });
     if (form.tag.checked) Cart.add(5, 1);   // PetID QR tag (shop product id 5) into the cart
@@ -1758,7 +1753,7 @@ if ($('[data-profile="add"]')) {
     runChecks();   // empty form: clear old messages
     avatarTurn++;
     setAvatar('');
-    $$('.vac-row input[type="date"]').forEach((d) => { d.hidden = true; });
+    $('#health-card').open = true;
     $('#more-fields').open = false;
     $('#place-fields').open = false;
     form.hidden = false;

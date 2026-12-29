@@ -91,13 +91,22 @@
 
       <!-- Step 2: optional health info, PetID (always issued) and confirmation -->
       <fieldset class="rstep" hidden>
-        <legend>Sức khỏe <span class="muted">(không bắt buộc)</span></legend>
-        <div class="field"><span>Nhật ký tiêm &amp; phòng bệnh của bé</span>
-          <div class="vac-grid"><div class="vac-row"><label class="check"><input type="checkbox" data-vac="rabies">Tiêm vắc xin dại</label><input type="date" aria-label="Ngày tiêm vắc xin dại" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="multi">Tiêm vắc xin phòng nhiều bệnh</label><input type="date" aria-label="Ngày tiêm vắc xin phòng nhiều bệnh" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="worm">Tẩy giun</label><input type="date" aria-label="Ngày tẩy giun" hidden></div><div class="vac-row"><label class="check"><input type="checkbox" data-vac="flea">Phòng ve, rận</label><input type="date" aria-label="Ngày phòng ve, rận" hidden></div></div>
-          <span class="muted">Có sổ tiêm? Chụp ảnh tải lên ở hồ sơ sau khi tạo, cơ sở thú y có thể xác nhận giúp bạn.</span>
-        </div>
-        <label class="field">Dị ứng, bệnh nền, thuốc đang dùng<textarea name="allergy" rows="2" placeholder="Để trống nếu không có"></textarea></label>
-
+        <legend class="visually-hidden">Sức khỏe và PetID</legend>
+        <!-- Owner-declared health info. Neutered options come from PetRules.NEUTERED (data.js);
+             the vaccination date becomes one vaccine record on create (profile.js). -->
+        <details class="hcard" id="health-card" open>
+          <summary>
+            <span class="hcard__icon" aria-hidden="true"><svg class="icon"><use href="#i-heart"/></svg></span>
+            <span class="hcard__head"><strong>Thông tin sức khỏe</strong><span class="muted">Không bắt buộc · Có thể bổ sung sau</span></span>
+            <svg class="icon hcard__chev" aria-hidden="true"><use href="#i-chev"/></svg>
+          </summary>
+          <div class="grid-2">
+            <label class="field">Tình trạng triệt sản<select name="neutered"><option value="">Chưa rõ</option></select></label>
+            <label class="field">Ngày tiêm phòng gần nhất<input type="date" name="vacDate"></label>
+          </div>
+          <label class="field">Ghi chú sức khỏe<textarea name="allergy" rows="3" placeholder="Dị ứng, lưu ý chăm sóc..."></textarea></label>
+          <p class="hcard__note">Thông tin do chủ nuôi khai báo. Có thể bổ sung chứng từ trong hồ sơ sức khỏe sau khi tạo PetID.</p>
+        </details>
         <div class="stack petid-box">
           <h2 class="petid-box__title">PetID</h2>
           <label class="check check--box"><input type="checkbox" name="tag"><span><strong>Đặt kèm thẻ đeo QR PetID</strong><span id="tag-price"></span><br><span class="muted">Giao cùng đơn Petshop.</span></span></label>

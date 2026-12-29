@@ -562,6 +562,8 @@ const PetRules = {
   MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19,   // 15 digits + spaces
     placeWard: 60, placeAddress: 120 },
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
+  // Neutered status, owner-declared; '' = Chưa rõ (also every pet created before the field existed)
+  NEUTERED: { yes: 'Đã triệt sản', no: 'Chưa triệt sản' },
   // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
@@ -591,6 +593,7 @@ const PetRules = {
       case 'name': case 'breed': case 'speciesLabel': return typeof v === 'string' && !!v.trim() && v.length <= M[k];
       case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
       case 'sex': return PetRules.SEX.includes(v);
+      case 'neutered': return v === '' || (typeof v === 'string' && Object.hasOwn(PetRules.NEUTERED, v));
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
       case 'weightKg': return v === null || PetRules.kgOk(v);   // null = no weight yet
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
@@ -611,7 +614,7 @@ const PetRules = {
 // Profile edits stored in the browser: mypet_pet_edits = { milo: { name, breed, …, photo } } (photo ''
 // = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: docs/api.md#pets
 const PET_EDITS_KEY = 'mypet_pet_edits';
-const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
+const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
 function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];
@@ -625,7 +628,7 @@ function applyPetEdit(p, ed) {
 // Pets created on add-pet.html may have no weight
 function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 'Chưa cập nhật'; }
 
-/* Pets created on add-pet.html, stored in the browser: mypet_pets_created = [{ id: 'p-…', name, animal, speciesLabel, breed, sex, birth, weightKg (number | null), color, marks, microchip, health, place*, petId: 'MP-' + 32 hex, photo?, createdAt }]. species and bg come from PET_SPECIES. Old records (species + bg) are read through legacy(). Appended before edits and order are applied.
+/* Pets created on add-pet.html, stored in the browser: mypet_pets_created = [{ id: 'p-…', name, animal, speciesLabel, breed, sex, birth, weightKg (number | null), color, marks, microchip, health, neutered?, place*, petId: 'MP-' + 32 hex, photo?, createdAt }]. species and bg come from PET_SPECIES. Old records (species + bg) are read through legacy(). Appended before edits and order are applied.
    id, petId and photo go into href / src, so only well-formed values are accepted. BACKEND: docs/api.md#pets */
 const PET_CREATED_KEY = 'mypet_pets_created';
 const PetsCreated = {
@@ -633,7 +636,7 @@ const PetsCreated = {
     return !!x && typeof x === 'object' && typeof x.id === 'string' && /^p-[a-z0-9]{6,24}$/.test(x.id)
       && !!petSpecies(x.animal)
       && ['name', 'speciesLabel', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health'].every((k) => PetRules.field(k, x[k]))
-      && PetRules.PLACE.every((k) => x[k] === undefined || PetRules.field(k, x[k]))
+      && PetRules.PLACE.concat('neutered').every((k) => x[k] === undefined || PetRules.field(k, x[k]))
       && /^MP-[0-9A-F]{32}$/.test(x.petId)
       && (x.photo === undefined || petPhotoOk(x.photo));
   },
@@ -656,7 +659,7 @@ const PetsCreated = {
     const s = petSpecies(x.animal);
     const p = { id: x.id, name: x.name, animal: s.id, species: s.group, speciesLabel: x.speciesLabel, breed: x.breed, sex: x.sex,
       age: 'Chưa rõ tuổi', ageMonths: null, weightKg: x.weightKg, weight: petWeightText(x.weightKg), color: x.color, marks: x.marks,
-      birth: x.birth, microchip: x.microchip, health: x.health, bg: s.bg, petId: x.petId };
+      birth: x.birth, microchip: x.microchip, health: x.health, neutered: x.neutered || '', bg: s.bg, petId: x.petId };
     PetRules.PLACE.forEach((k) => { p[k] = x[k] || ''; });
     if (x.photo) p.photo = x.photo;
     return p;

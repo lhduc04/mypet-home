@@ -95,6 +95,7 @@ Pages: `pet-profile.html`, `add-pet.html`, and every pet picker (booking, adopti
 | birth | `yyyy-mm-dd` or `''` |
 | weightKg | number or `null` (not entered yet) |
 | microchip, health | owner only, never in a lookup |
+| neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
 | photo | URL, or absent |
 
