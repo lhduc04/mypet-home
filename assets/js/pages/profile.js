@@ -1556,7 +1556,7 @@ if ($('[data-profile="add"]')) {
 
   // Thẻ chọn loài: vẽ từ PET_SPECIES (data.js, bảng loài duy nhất: nhãn, màu nền, gợi ý ô Giống, loài phải hỏi tên). Mặc định Mèo.
   $('#sp-grid').innerHTML = PET_SPECIES.map((s) => `<label class="sp-card"><input type="radio" name="species" value="${s.id}"${s.id === 'meo' ? ' checked' : ''}>`
-    + `<span class="sp-card__dot" style="background:${s.bg}">${esc(s.dot)}</span>${esc(s.label)}</label>`).join('');
+    + `<span class="sp-card__dot" style="background:${s.bg}">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" onerror="this.replaceWith(${esc(JSON.stringify(s.dot))})">` : esc(s.dot)}</span>${esc(s.label)}</label>`).join('');
   const spOf = () => petSpecies($('input[name="species"]:checked').value);
 
   // Chủ nuôi = tài khoản đang đăng nhập (Account trong layout.js), không hỏi lại trong form.

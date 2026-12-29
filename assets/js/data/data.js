@@ -554,17 +554,17 @@ const POSTS = [
 /* ---------- Loài của thú cưng: BẢNG DUY NHẤT ----------
    id      mã loài cụ thể, lưu ở bé là `animal` (danh sách giống BREEDS ở breed-data.js dùng cùng mã)
    group   nhóm lọc chung của cả site: 'cho' | 'meo' | 'khac' (Nhận nuôi, Thất lạc, Petshop, ảnh có sẵn), lưu ở bé là `species`
-   label   tên loài · dot: chữ trong vòng tròn ở thẻ chọn loài · bg: màu nền ảnh tạm · hint: gợi ý ô Giống
+   label   tên loài · img: ảnh tròn ở thẻ chọn loài (add-pet), thiếu thì hiện chữ dot · bg: màu nền ảnh tạm · hint: gợi ý ô Giống
    wild    true = hỏi tên loài (bò sát, loài khác) thay cho ô Giống, kèm lưu ý pháp lý (add-pet.html) */
 const PET_SPECIES = [
-  { id: 'cho', group: 'cho', label: 'Chó', dot: 'CHÓ', bg: '#F4E3C8', hint: 'VD: Poodle, Phốc sóc, chó ta…' },
-  { id: 'meo', group: 'meo', label: 'Mèo', dot: 'MÈO', bg: '#E6EEF8', hint: 'VD: Anh lông ngắn, mèo ta…' },
-  { id: 'chim', group: 'khac', label: 'Chim', dot: 'CHIM', bg: '#FFF3D6', hint: 'VD: Vẹt, chào mào…' },
-  { id: 'tho', group: 'khac', label: 'Thỏ', dot: 'THỎ', bg: '#FBE7E1', hint: 'VD: Thỏ Hà Lan…' },
-  { id: 'ca', group: 'khac', label: 'Cá cảnh', dot: 'CÁ', bg: '#E3F0F1', hint: 'VD: Cá vàng, cá betta…' },
-  { id: 'hamster', group: 'khac', label: 'Hamster', dot: 'HAM', bg: '#F6EBD9', hint: 'VD: Hamster Bear, Winter White…' },
-  { id: 'bou', group: 'khac', label: 'Bọ ú', dot: 'BỌ Ú', bg: '#F3E3D3', hint: 'VD: American, Abyssinian…' },
-  { id: 'bosat', group: 'khac', label: 'Bò sát', dot: 'BÒ SÁT', bg: '#EAF5E4', hint: '', wild: true },
+  { id: 'cho', group: 'cho', label: 'Chó', img: 'assets/images/pets/cho-corgi.jpg', dot: 'CHÓ', bg: '#F4E3C8', hint: 'VD: Poodle, Phốc sóc, chó ta…' },
+  { id: 'meo', group: 'meo', label: 'Mèo', img: 'assets/images/pets/meo-cam.jpg', dot: 'MÈO', bg: '#E6EEF8', hint: 'VD: Anh lông ngắn, mèo ta…' },
+  { id: 'chim', group: 'khac', label: 'Chim', img: 'assets/images/pets/vet.jpg', dot: 'CHIM', bg: '#FFF3D6', hint: 'VD: Vẹt, chào mào…' },
+  { id: 'tho', group: 'khac', label: 'Thỏ', img: 'assets/images/pets/tho-trang-nau.jpg', dot: 'THỎ', bg: '#FBE7E1', hint: 'VD: Thỏ Hà Lan…' },
+  { id: 'ca', group: 'khac', label: 'Cá cảnh', img: 'assets/images/shop/ca-canh.jpg', dot: 'CÁ', bg: '#E3F0F1', hint: 'VD: Cá vàng, cá betta…' },
+  { id: 'hamster', group: 'khac', label: 'Hamster', img: 'assets/images/pets/hamster.jpg', dot: 'HAM', bg: '#F6EBD9', hint: 'VD: Hamster Bear, Winter White…' },
+  { id: 'bou', group: 'khac', label: 'Bọ ú', img: 'assets/images/pets/bo-u.jpg', dot: 'BỌ Ú', bg: '#F3E3D3', hint: 'VD: American, Abyssinian…' },
+  { id: 'bosat', group: 'khac', label: 'Bò sát', img: 'assets/images/shop/bo-sat.jpg', dot: 'BÒ SÁT', bg: '#EAF5E4', hint: '', wild: true },
   { id: 'khac', group: 'khac', label: 'Khác', dot: '?', bg: '#EDE6F5', hint: '', wild: true }
 ];
 const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
