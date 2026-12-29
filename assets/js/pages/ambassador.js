@@ -20,15 +20,29 @@ ambChips.innerHTML = [{ id: 'all', label: 'Tất cả' }, ...AMB_ROLES]
   .map((r) => `<button type="button" class="chip" data-role="${r.id}" aria-pressed="${r.id === ambRole}">${esc(r.label)}</button>`)
   .join('');
 
+// Số liệu đầu trang: đếm từ AMBASSADORS (tỉnh gộp "Thành phố Hà Nội" với "Hà Nội", "TP. Hồ Chí Minh"…)
+const provinceKey = (s) => String(s || '').replace(/^(Thành phố|Tỉnh|TP\.)\s*/i, '').trim();
+$('#amb-n').textContent = AMBASSADORS.length;
+$('#amb-prov').textContent = new Set(AMBASSADORS.map((a) => provinceKey(a.area)).filter(Boolean)).size;
+
+// Facebook từ dữ liệu nguồn: chỉ nhận link https://www.facebook.com/… (giá trị vào thuộc tính href)
+const fbUrl = (u) => (/^https:\/\/(www\.)?facebook\.com\//.test(u || '') ? u : '');
+
 function ambCard(a) {
+  const fb = fbUrl(a.facebook);
   return `
     <article class="card amb-card">
-      <div class="card__img">Ảnh đại sứ</div>
+      <div class="card__img"><img src="${esc(a.photo)}" alt="Ảnh chân dung ${esc(a.name)}" loading="lazy" onerror="this.remove()"></div>
       <div class="card__body">
         <span class="badge badge--green amb-card__role">${esc(roleLabel(a.role))}</span>
-        <h3 class="card__title">${esc(orTodo(a.name, '[Tên đại sứ]'))}</h3>
-        <div class="card__meta amb-card__area">${icon('i-pin', 'icon icon--xs')} ${esc(orTodo(a.area, '[Khu vực]'))}</div>
-        <p class="amb-card__quote">“${esc(orTodo(a.quote, '[Câu nói của đại sứ]'))}”</p>
+        <h3 class="card__title">${esc(a.name)}</h3>
+        <p class="amb-card__headline">${esc(a.headline)}</p>
+        <div class="card__meta amb-card__area">${icon('i-pin', 'icon icon--xs')} ${esc(a.area)}</div>
+        <p class="amb-card__bio" id="amb-bio-${esc(a.id)}">${esc(a.bio)}</p>
+        <div class="amb-card__foot">
+          <button type="button" class="amb-card__more" aria-expanded="false" aria-controls="amb-bio-${esc(a.id)}">Đọc thêm</button>
+          ${fb ? `<a class="amb-card__fb" href="${esc(fb)}" target="_blank" rel="noopener">Facebook ↗</a>` : ''}
+        </div>
       </div>
     </article>`;
 }
@@ -50,6 +64,15 @@ ambChips.addEventListener('click', (e) => {
   renderAmbassadors();
 });
 ambMore.addEventListener('click', () => { ambShown += PAGE_SIZE; renderAmbassadors(); });
+// Đọc thêm / Thu gọn tiểu sử (mặc định cắt 3 dòng)
+ambList.addEventListener('click', (e) => {
+  const btn = e.target.closest('.amb-card__more');
+  if (!btn) return;
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Thu gọn' : 'Đọc thêm';
+  document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('is-open', open);
+});
 renderAmbassadors();
 
 /* ---------- 2. GIẤY CHỨNG NHẬN: XEM CỠ LỚN ---------- */

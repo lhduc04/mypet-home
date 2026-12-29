@@ -1,9 +1,10 @@
 /* =========================================================
-   DỮ LIỆU MẪU – TRANG ĐẠI SỨ MYPET
-   Tên, khu vực, câu nói để null: MyPet cung cấp thông tin người thật rồi điền vào.
-   Giá trị null hiện thành [placeholder] trên trang. Bản thật lấy từ API backend.
+   DỮ LIỆU – TRANG ĐẠI SỨ MYPET
+   AMBASSADORS chép từ mypet.com.vn/dai-su (API /api/v1/ambassadors/public, trang 1, hasMore = false), lấy ngày 29/12/2026.
+   Giữ nguyên thứ tự, tên, tiêu đề, khu vực, tiểu sử, link Facebook như nguồn; không tự thêm.
+   Ảnh chân dung tải từ nguồn, cắt sẵn khung 3:4 (assets/images/ambassadors/<id>.jpg). id = 2 số cuối mã nguồn demo_amb_20261111_XX.
+   facebook null = nguồn không có. Bản thật lấy từ API backend.
    ========================================================= */
-
 // Nhóm đại sứ (giống app MyPet): dùng cho chip lọc, nhãn trên thẻ đại sứ và câu hỏi "Nhóm đại sứ" trong form đăng ký.
 // desc = 1 dòng giải thích dưới tên nhóm trong form. askJob = bắt buộc ghi nghề nghiệp / chuyên môn khi chọn nhóm này.
 const AMB_ROLES = [
@@ -13,13 +14,46 @@ const AMB_ROLES = [
   { id: 'sang-tao', label: 'Đại sứ sáng tạo', desc: 'Nghệ sĩ, nhà sáng tạo nội dung lan tỏa việc nuôi có trách nhiệm.' }
 ];
 
+// Nhóm trên nguồn: COMMUNITY → cong-dong, EXPERT → chuyen-mon, TRAVEL → du-lich, CREATOR → sang-tao
 const AMBASSADORS = [
-  { name: null, role: 'sang-tao', area: null, quote: null },
-  { name: null, role: 'chuyen-mon', area: null, quote: null },
-  { name: null, role: 'cong-dong', area: null, quote: null },
-  { name: null, role: 'du-lich', area: null, quote: null },
-  { name: null, role: 'cong-dong', area: null, quote: null },
-  { name: null, role: 'chuyen-mon', area: null, quote: null },
-  { name: null, role: 'du-lich', area: null, quote: null },
-  { name: null, role: 'sang-tao', area: null, quote: null }
+  { id: '05', name: 'Trung Đinh', role: 'du-lich', area: 'Thành phố Hà Nội',
+    headline: 'Trải nghiệm ngoài trời cùng thú cưng',
+    bio: 'Trung Đinh đồng hành cùng MyPet với chủ đề trải nghiệm ngoài trời cùng thú cưng. Một chuyến đi vui bắt đầu từ việc chọn cung đường vừa sức, chuẩn bị nước uống và chỗ nghỉ, rồi điều chỉnh lịch trình theo nhịp của bé.',
+    photo: 'assets/images/ambassadors/05.jpg', facebook: 'https://www.facebook.com/dinhmanhtrung1808' },
+  { id: '10', name: 'Đinh Mạnh Đức', role: 'cong-dong', area: 'Cần Thơ',
+    headline: 'Kết nối cộng đồng người yêu thú cưng',
+    bio: 'Đinh Mạnh Đức đại diện cho chủ đề kết nối cộng đồng người yêu thú cưng. Một cuộc trò chuyện hay buổi gặp gỡ có thể giúp người nuôi trao đổi kinh nghiệm thực tế, hỗ trợ nhau khi cần và làm quen với những người có cùng mối quan tâm.',
+    photo: 'assets/images/ambassadors/10.jpg', facebook: null },
+  { id: '09', name: 'Phạm Văn Sỹ', role: 'chuyen-mon', area: 'Cần Thơ',
+    headline: 'Chia sẻ kiến thức chăm sóc cơ bản',
+    bio: 'Phạm Văn Sỹ đồng hành cùng MyPet với chủ đề chia sẻ kiến thức chăm sóc cơ bản. Nội dung tập trung vào những việc người nuôi có thể làm hằng ngày: theo dõi ăn uống, giữ vệ sinh, ghi nhớ lịch tiêm và nhận biết khi nào cần hỏi bác sĩ thú y.',
+    photo: 'assets/images/ambassadors/09.jpg', facebook: 'https://www.facebook.com/pham.van.sy.875577' },
+  { id: '08', name: 'Katies Nguyễn', role: 'sang-tao', area: 'Thành phố Hà Nội',
+    headline: 'Hoạt động vì cộng đồng nuôi thú cưng trách nhiệm và văn minh',
+    bio: 'Katies Nguyễn đồng hành cùng MyPet với chủ đề xây dựng cộng đồng nuôi thú cưng có trách nhiệm và văn minh. Từ việc dọn vệ sinh, kiểm soát thú cưng ở nơi công cộng đến tôn trọng người xung quanh, mỗi thói quen nhỏ đều góp phần tạo nên một không gian chung dễ chịu hơn.',
+    photo: 'assets/images/ambassadors/08.jpg', facebook: null },
+  { id: '07', name: 'Đặng Phong Hưng', role: 'cong-dong', area: 'Thành phố Hà Nội',
+    headline: 'Nhận nuôi và nuôi dưỡng có trách nhiệm',
+    bio: 'Đặng Phong Hưng đồng hành cùng MyPet với chủ đề nhận nuôi và nuôi dưỡng có trách nhiệm. Trước khi đón một bé về nhà, người nhận nuôi cần tính đến thời gian, không gian sống và chi phí chăm sóc. Đón bé về là bước đầu của một cam kết lâu dài.',
+    photo: 'assets/images/ambassadors/07.jpg', facebook: 'https://www.facebook.com/share/1GUieVqeb2/?mibextid=wwXIfr' },
+  { id: '06', name: 'Lê Khánh An', role: 'du-lich', area: 'Đà Nẵng',
+    headline: 'Khám phá không gian thân thiện với thú cưng',
+    bio: 'Lê Khánh An đại diện cho chủ đề khám phá không gian thân thiện với thú cưng. Không chỉ là nơi cho phép mang thú cưng vào, một địa điểm phù hợp còn cần có lối đi an toàn, chỗ nghỉ thoải mái và quy định rõ để mọi người cùng tận hưởng không gian chung.',
+    photo: 'assets/images/ambassadors/06.jpg', facebook: null },
+  { id: '04', name: 'Đỗ Ngọc Mai', role: 'sang-tao', area: 'Hà Nội',
+    headline: 'Nhật ký chăm mèo và câu chuyện đời thường',
+    bio: 'Qua chủ đề nhật ký chăm mèo, Đỗ Ngọc Mai đưa những chuyện nhỏ trong nhà vào từng câu chuyện: một chỗ ngủ mới, thói quen chơi đùa hay cách một bé mèo làm quen với người. Những ghi chép ấy giúp người nuôi hiểu rõ hơn sở thích và nhịp sống riêng của mèo.',
+    photo: 'assets/images/ambassadors/04.jpg', facebook: null },
+  { id: '03', name: 'Lê Duy', role: 'sang-tao', area: 'Thành phố Hà Nội',
+    headline: 'Kể chuyện và nhiếp ảnh thú cưng',
+    bio: 'Lê Duy mang đến chủ đề kể chuyện và nhiếp ảnh thú cưng. Một bức ảnh hay đoạn video ngắn có thể lưu lại tính cách và những khoảnh khắc đời thường của mỗi bé. Điều quan trọng là để thú cưng được thoải mái, không ép tạo dáng chỉ để có một khung hình đẹp.',
+    photo: 'assets/images/ambassadors/03.jpg', facebook: null },
+  { id: '02', name: 'Nguyễn Thảo Linh', role: 'cong-dong', area: 'TP. Hồ Chí Minh',
+    headline: 'Lối sống xanh cùng thú cưng',
+    bio: 'Nguyễn Thảo Linh đại diện cho chủ đề lối sống xanh cùng thú cưng. Bắt đầu từ những việc nhỏ như chọn đồ dùng bền, vệ sinh đúng cách và giữ không gian chung sạch sẽ, người nuôi có thể chăm thú cưng chu đáo mà vẫn giảm lãng phí.',
+    photo: 'assets/images/ambassadors/02.jpg', facebook: null },
+  { id: '01', name: 'Nguyễn Long Hải', role: 'cong-dong', area: 'Tỉnh Hà Tĩnh',
+    headline: 'Chăm sóc và vận động hằng ngày',
+    bio: 'Nguyễn Long Hải đồng hành cùng MyPet với chủ đề chăm sóc và vận động hằng ngày. Từ những buổi đi dạo đến trò chơi tại nhà, chủ đề gợi mở cách xây dựng nếp vận động đều đặn, vừa sức và phù hợp với từng bé.',
+    photo: 'assets/images/ambassadors/01.jpg', facebook: null }
 ];
