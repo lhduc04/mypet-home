@@ -179,7 +179,8 @@ if ($('[data-vets="list"]')) {
   $('#vf-rating').hidden = !HAS_RATINGS;
   $('#vf-km').closest('fieldset').hidden = !HAS_KM;
 
-  // Khu vực: lấy từ dữ liệu cơ sở của tỉnh / thành đang chọn
+  // Khu vực: ô Tỉnh / thành (FILTER_OPTIONS.provinces) + ô Quận / phường lấy từ dữ liệu cơ sở của tỉnh đang chọn
+  form.elements.province.innerHTML = OPT.provinces.map((p) => `<option>${esc(p)}</option>`).join('');
   function fillDistricts() {
     const list = [...new Set(CLINICS.filter((c) => c.province === state.province).map((c) => c.district).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b, 'vi'));
@@ -189,6 +190,7 @@ if ($('[data-vets="list"]')) {
   // Đưa trạng thái vào các ô của bộ lọc
   function fillForm() {
     const f = form.elements;
+    f.province.value = state.province;
     f.district.value = state.district;
     $$('input[name="km"]', form).forEach((r) => { r.checked = r.value === state.km; });
     Object.keys(LISTS).forEach((k) => $$(`input[name="${k}"]`, form).forEach((i) => { i.checked = state[k].includes(i.value); }));
@@ -197,6 +199,8 @@ if ($('[data-vets="list"]')) {
   // Đổi ô nào cũng lọc ngay (không cần bấm Áp dụng)
   form.addEventListener('change', (e) => {
     const f = form.elements;
+    // Đổi tỉnh / thành: nạp lại danh sách quận / phường của tỉnh đó (khu vực cũ không còn thì về "Tất cả")
+    if (e.target.name === 'province') { state.province = f.province.value; fillDistricts(); f.district.value = state.district; }
     state.district = f.district.value;
     state.km = f.km.value;
     Object.keys(LISTS).forEach((k) => { state[k] = $$(`input[name="${k}"]:checked`, form).map((i) => i.value); });
@@ -239,7 +243,7 @@ if ($('[data-vets="list"]')) {
     if (again) again.focus();
   });
 
-  /* 2e. Ô tìm kiếm + nút khu vực trên header (xem SiteSearch trong layout.js) */
+  /* 2e. Ô tìm kiếm trên header (xem SiteSearch trong layout.js) */
   const searchInput = $('#search-input');
   searchInput.placeholder = 'Tìm cơ sở thú y theo tên, dịch vụ, khu vực…';
   searchInput.value = state.q;
@@ -254,25 +258,7 @@ if ($('[data-vets="list"]')) {
     $('#vresults').scrollIntoView({ behavior: UIPrefs.scroll(), block: 'start' });
   };
 
-  const dialog = $('#area-dialog');
-  const areaForm = $('#area-form');
-  $('#area-list').innerHTML = OPT.provinces.map((p) =>
-    `<label class="pick"><input type="radio" name="province" value="${esc(p)}"><span>${esc(p)}</span></label>`).join('');
-  // Nút "Đổi tỉnh / thành" cạnh số kết quả → hộp chọn khu vực
-  $('#vres-area').addEventListener('click', () => {
-    if (!dialog.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp chọn khu vực.'); return; }
-    areaForm.elements.province.value = state.province;
-    dialog.returnValue = '';
-    dialog.showModal();
-  });
-  dialog.addEventListener('close', () => {
-    if (dialog.returnValue !== 'ok') return;
-    state.province = areaForm.elements.province.value;
-    fillDistricts();
-    fillForm();
-    if (loaded) render();
-  });
-  $('#area-locate').addEventListener('click', () => askLocation((ok) => { located = ok; if (ok) dialog.close(); }));
+
 
   /* 2f. Bảng lọc trượt từ dưới lên (máy tính bảng, điện thoại) */
   const sheet = $('#vfilter');
