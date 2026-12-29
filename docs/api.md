@@ -1,0 +1,296 @@
+# MyPet web API
+
+What the web pages need from the backend. Each section starts with the adapter that fakes it today (`assets/js/data/` or a page script) and the pages that call it. The fakes read and write localStorage and already return these shapes, so swapping them for `fetch` calls should not change the pages.
+
+Search the code for `BACKEND:` to find the exact call site.
+
+## Conventions
+
+- Base path `/api/v1`, the same as mypet.com.vn.
+- Responses are wrapped like the ones mypet.com.vn sends: `{ "success": true, "data": … }`. The shapes below are what goes in `data`.
+- JSON in and out. Dates are `yyyy-mm-dd`, times `hh:mm`, timestamps ISO 8601.
+- Codes are English kebab-case (`pending`, `dog`, `lab-test`). The frontend owns every Vietnamese label, so the API sends codes, never display text for a status.
+- `/me/…` is the logged-in user.
+- Money is whole VND.
+
+## Account and Login
+
+Adapters: `Account` in `core/layout.js`, `pages/auth.js`, `pages/account.js`
+Pages: `login.html`, `register.html`, `forgot-password.html`, `account.html`, plus the header on every page
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | /auth/session | | `{ user, expiresAt }`, `user` is `null` when logged out |
+| POST | /login | `{ id, password }` (id = phone or email) | session |
+| POST | /auth/google | `{ idToken }` from Google Identity Services | `{ session, isNew, user: { name, email, emailVerified: true, phone: string \| null } }` |
+| POST | /logout | | |
+| POST | /otp/send | `{ phone }` | |
+| POST | /otp/verify | `{ phone, code }` | |
+| POST | /register | `{ phone, name, email, password, city, consent }` | |
+| POST | /password/forgot | `{ id }` | |
+| POST | /password/reset | `{ id, code, password }` | |
+| GET | /me | | Owner |
+| PATCH | /me | changed Owner fields | Owner |
+| POST | /me/phone | `{ phone, code }` | Owner. The server checks the OTP; the phone only changes when it matches |
+| POST | /me/avatar | image, 192 × 192 | `{ url }` |
+| PATCH | /me/qr-privacy | `{ qrShowPhone?, qrShowArea?, qrShowFullName? }` | Owner |
+| PATCH | /me/preferences | Preferences | Preferences |
+
+A Google account can have no phone. The pages then remind the user to add one and never block them.
+
+**Owner**
+
+| Field | Notes |
+|---|---|
+| ownerName, ownerEmail, ownerPhone | |
+| ownerBirthday | `yyyy-mm-dd` |
+| ownerGender | `male` · `female` · `other` · `unspecified` |
+| ownerProvince, ownerWard, ownerStreet | |
+| emergencyName, emergencyPhone, emergencyRelation | |
+| qrShowPhone, qrShowArea, qrShowFullName | what a PetID scan may show. Defaults: off, on, off |
+| ownerGoogle | lowercased email of the linked Google account |
+
+**Preferences**
+
+`{ theme: 'light' | 'dark' | 'system', font: 'small' | 'medium' | 'large', motion: boolean (true = reduced), accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder: string[], homeHidden: string[], quickOff: boolean, shortcuts: string[] (3–5), views: { [page]: 'grid' | 'list' } }`
+
+Home block ids: `vets`, `lost`, `registration`, `community`, `articles`. Shortcut ids: `booking`, `vets`, `lost`, `shop`, `knowledge`, `adopt`, `my-pets`, `found`, `ambassadors`.
+
+## Notifications
+
+Adapter: section 1b of `core/layout.js`. Pages: the bell in the header (logged in only)
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /me/notifications | |
+| POST | /me/notifications/read | `{ ids }` or `{ all: true }` |
+
+A notification about a pet carries its `pet` id; the header drops the ones whose pet was deleted.
+
+## Pets
+
+Adapters: `ACCOUNT_PETS`, `PetsCreated`, `PetsDeleted`, `applyPetEdit` in `data/data.js`
+Pages: `pet-profile.html`, `add-pet.html`, and every pet picker (booking, adoption, lost report, stray claim, knowledge, PetID lookup)
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | /me/pets | | Pet[], in the user's order |
+| POST | /pets | multipart: photo + Pet fields | Pet, with `id` and `petId` made by the server |
+| PATCH | /pets/{id} | changed Pet fields | Pet |
+| PUT | /pets/{id}/photo | JPEG, 320 × 320 | |
+| DELETE | /pets/{id} | | |
+| PUT | /me/pets/order | `['mochi', 'milo', …]` | |
+| GET | /breeds?species={animal} | | breed list for the add-pet suggestions |
+
+**Pet**
+
+| Field | Notes |
+|---|---|
+| id | |
+| petId | `MP-` + 32 hex, issued on create. Every pet has one |
+| name, breed, sex, color, marks | `color` and `marks` are public in a PetID lookup |
+| animal | `dog` · `cat` · `bird` · `rabbit` · `fish` · `hamster` · `guinea-pig` · `reptile` · `other` |
+| species | group used by every filter: `dog` · `cat` · `other` |
+| speciesLabel | what the owner typed |
+| birth | `yyyy-mm-dd` or `''` |
+| weightKg | number or `null` (not entered yet) |
+| microchip, health | owner only, never in a lookup |
+| placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
+| photo | URL, or absent |
+
+Delete is refused while the pet has an open adoption post, an open lost post, a pending transfer or an upcoming appointment. The page lists which of these is blocking.
+
+## Pet Care
+
+Adapters: `data/pet-care-data.js`, section 2 of `pages/profile.js`
+Pages: `pet-profile.html`, `pet-calendar.html`
+
+| Method | Path | Body |
+|---|---|---|
+| GET · POST · PATCH · DELETE | /pets/{id}/diary | `{ id, at: 'yyyy-mm-ddThh:mm', title, body, photo }`, photo JPEG ≤ 520 px |
+| GET · POST · PATCH · DELETE | /pets/{id}/reminders | `{ id, at, title, note, done }` |
+| GET · POST · PATCH · DELETE | /pets/{id}/health-records | `{ id, type: 'visit' \| 'medicine' \| 'lab-test', title, date, end?, place?, dose?, note? }` |
+| POST | /pets/{id}/vaccines | `{ name, date, next, place }` |
+| POST | /pets/{id}/weights | `{ date, kg }` |
+| GET | /pets/{id}/history | change log `[{ at, text }]` |
+| POST | /pets/{id}/documents | file (image or PDF) |
+| POST | /pets/{id}/share | returns a link valid for 24 hours |
+| PATCH | /todos/{id} | `{ done }` |
+
+## Expenses
+
+Adapter: `data/pet-care-data.js` section 3. Page: `pet-expenses.html`
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /me/expenses?from=&to=&pet= | |
+| POST | /me/expenses | Expense without `id` |
+| PATCH | /me/expenses/{id} | changed fields |
+| DELETE | /me/expenses/{id} | |
+
+**Expense**: `{ id, pet, date, cat, amount, title, note }`. `cat` is `food` · `vet-care` · `grooming` · `accessories` · `services` · `other`. `amount` is 1.000–100.000.000 and `date` is today or earlier.
+
+## Transfers
+
+Page: `pet-transfer.html` (section 6 of `pages/profile.js`)
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /users/lookup?phone= | returns a masked name if the phone has an account |
+| POST | /pets/{id}/transfers | `{ phone, name, email, date, note }` |
+| DELETE | /transfers/{code} | cancels a pending request |
+
+The owner only changes after the new owner confirms. One pending request per pet; sending again replaces it. The phone can't be the user's own, and the handover date is today up to one year ahead.
+
+## Members
+
+Adapter: section 9 of `pages/account.js`. Page: `account.html?section=members`
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /me/members | |
+| POST | /me/members | `{ name, email }`, sends the invite. Starts with `view` on every pet |
+| PATCH | /me/members/{id}/permissions | `{ [petId]: { view, add, edit, del } }` |
+| DELETE | /me/members/{id} | |
+
+**Member**: `{ id, name, email, status: 'pending' | 'accepted', invitedAt, perms }`. `add`, `edit` and `del` need `view`.
+
+## PetID Lookup
+
+Adapter: `lookupPetId(code)` in `data/petid-lookup.js`. Page: `petid-lookup.html`
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | /petid/{code} | `code` is a PetID (`MP-` + 32 hex) or chip digits (15 ISO, 9, or 10 letters and digits) |
+| POST | /petid/{code}/notify | the finder asks MyPet to tell the owner (SMS + notification) |
+
+`data` is one of:
+
+```js
+{ status: 'found', via: 'petid' | 'chip',
+  pet: { name, species, breed, sex, age, color, marks, petId, photo, verified, lost,
+         owner: { name, phone, area } } }
+{ status: 'chip-elsewhere',
+  chip: { number, format, generic, registries: [{ id, name, region, url, foundUrl, updatedAt }] } }
+{ status: 'chip-unregistered', chip: { number, format, manufacturer: { name, url } } }
+{ status: 'not-found' }
+{ status: 'unavailable' }
+```
+
+Owner fields follow the owner's QR settings; an empty field means the owner hid it. Never send the chip number, street address, email or health records. Area is ward and province at most. `chip-elsewhere` has no owner info, and registry URLs are https.
+
+## Vets and Appointments
+
+Adapters: `CLINICS` in `data/data.js`, `Appointments` in `data/appointment-data.js`
+Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section=appointments`
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | /clinics?province= | | Clinic[] |
+| POST | /appointments | Appointment without `id`, `status`, `createdAt` | Appointment with `status: 'pending'` |
+| GET | /me/appointments | | Appointment[] |
+| POST | /appointments/{id}/cancel | | Appointment with `status: 'cancelled'` |
+
+**Clinic**: `id, name, type ('hospital' | 'clinic'), province, district, address, phone, services, species, hours, hoursText, emergency247, inpatient, partner, photo, prices`. `hours` is 7 entries Mon–Sun (`'08:00-20:00'` or `'Nghỉ'`), or `null` with the source text in `hoursText`. `prices` is `{ serviceId: [min, max] }` or `null`. A field the clinic hasn't confirmed is `null`, and the page hides it.
+
+**Appointment**
+
+| Field | Notes |
+|---|---|
+| id | `LKyyMMdd-xxxx` |
+| clinicId, clinicName, clinicAddress | name and address copied at booking time |
+| services | labels of the chosen services |
+| estimate | price range shown at booking |
+| pet, petId | `pet` is the summary line; `petId` is `''` for a pet without a profile |
+| date, slot | `yyyy-mm-dd`, `hh:mm` |
+| fullName, phone, note | |
+| status | `pending` · `confirmed` · `completed` · `cancelled` · `rejected` |
+| createdAt, cancelledAt | |
+
+Only `pending` and `confirmed` can be cancelled. The clinic is told when the user cancels.
+
+## Shop, Orders and Payments
+
+Adapters: `data/shop-data.js`, `Orders` and `PayMock` in `data/order-data.js`, `pages/cart.js`
+Pages: `petshop.html`, `petshop-list.html`, `product.html`, `cart.html`, `checkout.html`, `account.html?section=orders`
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| GET | /products?q=&sort=&page= | | Product[] |
+| POST | /orders | `{ items: [{ id, qty, opts }], receiver, note, pay }` | Order. The server sets prices and shipping |
+| GET | /me/orders | | Order[] |
+| POST | /orders/{id}/cancel | | Order. A paid order gets a refund request |
+| POST | /payments | `{ orderId, method }` | `{ status, redirectUrl }` or `{ status, bankInfo }` |
+
+`q` matches every typed word in the name and brand, ignoring diacritics. `sort` is `popular` · `best-selling` · `newest` · `price-asc` · `price-desc`.
+
+**Order**: `{ id, items: [{ id, name, price, qty, opts, freeship }], subtotal, ship, total, receiver, note, pay, payStatus, status, createdAt, cancelledAt }`. Names and prices are copied at order time. `status` is `pending` · `shipping` · `delivered` · `cancelled`; only `pending` can be cancelled. `payStatus` is `cod` · `awaiting-payment` · `paid` · `refund-pending` · `not-charged`.
+
+The payment gateway's webhook sets `payStatus`. The browser never marks an order paid.
+
+## Adoption
+
+Adapters: `ADOPT_PETS`, `AdoptApps`, `AdoptPosts` in `data/adopt-data.js`
+Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`, `account.html?section=adoptions`
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /adoptions | |
+| POST | /adoptions | Adoption post with photos. Public only after moderation |
+| DELETE | /adoptions/{id} | removes the user's own post |
+| POST | /adoptions/{petId}/applications | `{ answers }` with home photos / videos (up to 3). The poster is notified |
+| GET | /me/adoption-applications | |
+| POST | /adoption-applications/{id}/withdraw | |
+
+**Adoption post**: `id, name, species, kind, sex, age, ageMonths, weight, status, province, ward, poster, temper, reqs, customReqs, fromPet`. `status` is `ready` · `in-treatment` · `adopted`. `temper.kids`, `temper.cats`, `temper.dogs` are `yes` · `no` · `unknown`. `reqs` holds `consent`, `screens`, `fence`, `vaccinatedPets`, `someoneHome`, and `hn` / `hcm` / `dn` for "only within this city".
+
+**Application**: `{ id, petId, status, createdAt, answers, closedReason?, closedAt? }`. `status` is `in-review` · `in-talks` · `accepted` · `completed` · `closed`. One open application per pet; a user can't apply to their own post. The fee is a suggestion and MyPet doesn't collect it.
+
+## Lost and Found
+
+Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine` in `data/lost-data.js`
+Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /lost-posts | |
+| POST | /lost-posts | lost post. Needs login. Users in the chosen radius get an alert |
+| POST | /found-posts | found post. No login needed. Matched against lost posts, owners notified |
+| GET | /me/lost-posts | |
+| PATCH | /me/lost-posts/{id} | `{ status: 'home' }` when the pet is back |
+| DELETE | /me/lost-posts/{id} | |
+| GET | /stray-notices | |
+| POST | /stray-notices/{id}/claims | `{ petName, proofs, files, phone, pickupDate, pickupTime, note }` with photos |
+| GET | /me/stray-claims | |
+
+**Lost post**: `id, kind ('lost' | 'found'), status ('lost' | 'found' | 'home'), species, name, desc, area, at, petid, breed, color, marks, wear, sightings: [{ at, where, note }], fromPet?`. `area` is ward and district, never the street.
+
+**Stray notice status**: `awaiting-owner` · `collected` · `expired`. **Claim status**: `under-review` · `pickup-set` · `collected` · `closed`. One open claim per notice.
+
+## Community
+
+Pages: `campaign.html`, `ambassadors.html`
+
+| Method | Path | Body |
+|---|---|---|
+| GET | /campaigns | |
+| GET | /campaigns/{id} | includes counts, goal and status |
+| POST | /campaigns/{id}/signatures | `{ name, email, phone, province }`. No login. The server checks the email and duplicates |
+| DELETE | /campaigns/{id}/signatures/me | |
+| POST | /campaigns/{id}/votes | `{ choice }`. Needs login, one vote per account |
+| DELETE | /campaigns/{id}/votes/me | |
+
+Campaign ids: `dog-cat-meat`, `slaughterhouse`.
+
+## Content
+
+| Method | Path | Used by |
+|---|---|---|
+| GET | /articles | `knowledge.html`, `knowledge-list.html`, `article.html` (`data/knowledge-data.js`) |
+| GET | /help/faq | `help.html` (`data/help-data.js`) |
+
+## Partners
+
+| Method | Path | Body |
+|---|---|---|
+| POST | /partners | multipart: images + clinic details. MyPet reviews before it goes live (`register-partner.html`) |

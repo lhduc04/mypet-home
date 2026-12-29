@@ -95,7 +95,7 @@ At 900px and below the header has four rows, so layout.js hides the menu row and
 
 ## Backend
 
-Each file in `assets/js/data/` is a fake adapter that already returns what the real API should return. Replace it with `fetch` calls and the pages shouldn't need to change. Search for `BACKEND:` to find every spot.
+Each file in `assets/js/data/` is a fake adapter that already returns what the real API should return. Replace it with `fetch` calls and the pages shouldn't need to change. Search for `BACKEND:` to find every spot. Every endpoint the pages need is listed in [docs/api.md](docs/api.md).
 
 PetID lookup goes through `lookupPetId(code)` in `petid-lookup.js`. It returns a Promise that resolves to one of:
 
