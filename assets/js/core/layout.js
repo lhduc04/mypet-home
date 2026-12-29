@@ -547,7 +547,7 @@ const FOOTER_HTML = `
     </div>
     <nav class="footer-col" aria-label="Về MyPet">
       <h3>Về MyPet</h3>
-      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
+      <a href="about.html">Giới thiệu</a><a href="knowledge.html">Blog</a><a href="lost.html">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>

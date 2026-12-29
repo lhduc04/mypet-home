@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giới thiệu MyPet – Kết nối hành trình chăm sóc thú cưng</title>
+  <meta name="description" content="Tìm hiểu MyPet, nền tảng định danh thú cưng, quản lý hồ sơ và kết nối người nuôi với cơ sở thú y trong hệ sinh thái TG ONE.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="assets/js/core/prefs.js"></script>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/about.css">
+</head>
+<body data-page="about">
+
+<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<div id="site-header"></div>
+
+<!-- Giới thiệu MyPet. Nội dung lấy nguyên từ https://mypet.com.vn/gioi-thieu (bản chính thức) — sửa ở đó trước rồi chép sang.
+     Trang tĩnh, không có JS riêng · CSS: assets/css/about.css -->
+<main id="main" class="container page-main about">
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Giới thiệu</span></nav>
+
+  <section class="about-hero" aria-labelledby="about-title">
+    <span class="eyebrow">VỀ MYPET</span>
+    <h1 id="about-title">Một hồ sơ số, trọn hành trình chăm sóc thú cưng</h1>
+    <p>MyPet kết nối người nuôi, cơ sở thú y và các dịch vụ chăm sóc trên một nền tảng thống nhất, giúp mỗi thú cưng được định danh rõ ràng, theo dõi sức khỏe liên tục và tiếp cận dịch vụ phù hợp.</p>
+  </section>
+
+  <section class="about-sec" aria-labelledby="about-why">
+    <h2 id="about-why" class="section-title">MyPet được xây dựng để làm gì?</h2>
+    <p class="about-lead">Thông tin của thú cưng thường nằm rời rạc ở nhiều nơi. MyPet tạo một hồ sơ xuyên suốt theo PetID để người nuôi chủ động quản lý, cơ sở thú y phục vụ chính xác hơn và cộng đồng phối hợp hiệu quả khi cần hỗ trợ.</p>
+    <div class="about-grid">
+      <a class="panel about-card" href="add-pet.html">
+        <span class="about-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg></span>
+        <h3>Định danh rõ ràng</h3>
+        <p>Mỗi thú cưng có PetID riêng để liên kết thông tin cơ bản, chủ nuôi và các mốc chăm sóc quan trọng.</p>
+      </a>
+      <a class="panel about-card" href="pet-profile.html">
+        <span class="about-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-steth"/></svg></span>
+        <h3>Sức khỏe liên tục</h3>
+        <p>Lịch khám, tiêm phòng và hồ sơ sức khỏe được tổ chức thành hành trình dễ theo dõi và tra cứu.</p>
+      </a>
+      <a class="panel about-card" href="vets.html">
+        <span class="about-card__icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg></span>
+        <h3>Kết nối tin cậy</h3>
+        <p>Tìm cơ sở thú y, đặt lịch, sử dụng dịch vụ và tham gia cộng đồng trên cùng một nền tảng.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="about-sec" aria-labelledby="about-journey">
+    <h2 id="about-journey" class="section-title">Hành trình cùng MyPet</h2>
+    <p class="about-lead">Từ khi tạo hồ sơ đến mỗi lần sử dụng dịch vụ, dữ liệu được tổ chức quanh chính thú cưng và quyền kiểm soát của người nuôi.</p>
+    <ol class="about-steps">
+      <li class="panel"><span class="about-steps__num" aria-hidden="true">1</span><h3>Tạo hồ sơ và PetID</h3><p>Đăng ký thông tin cơ bản, đặc điểm nhận dạng và chủ sở hữu.</p></li>
+      <li class="panel"><span class="about-steps__num" aria-hidden="true">2</span><h3>Chăm sóc chủ động</h3><p>Tìm cơ sở phù hợp, đặt lịch và lưu các mốc sức khỏe.</p></li>
+      <li class="panel"><span class="about-steps__num" aria-hidden="true">3</span><h3>Kết nối khi cần</h3><p>Hỗ trợ chuyển chủ, thất lạc và tìm thấy và các nhu cầu cộng đồng.</p></li>
+    </ol>
+  </section>
+
+  <section class="about-sec" aria-labelledby="about-promise">
+    <h2 id="about-promise" class="section-title">Cam kết của chúng tôi</h2>
+    <p class="about-lead">MyPet phát triển theo nguyên tắc hữu ích, minh bạch và tôn trọng quyền riêng tư.</p>
+    <ul class="panel about-promise">
+      <li>Người nuôi kiểm soát thông tin và quyền chia sẻ hồ sơ.</li>
+      <li>Dữ liệu được sử dụng đúng mục đích chăm sóc và vận hành dịch vụ.</li>
+      <li>Cơ sở tham gia được tổ chức theo khu vực và nhóm dịch vụ rõ ràng.</li>
+      <li>Nền tảng kết nối dữ liệu dùng chung trong hệ sinh thái TG ONE.</li>
+    </ul>
+  </section>
+
+  <section class="about-cta" aria-labelledby="about-start">
+    <div>
+      <h2 id="about-start">Bắt đầu hồ sơ cho thú cưng của bạn</h2>
+      <p>Tạo tài khoản để quản lý PetID, lịch khám và các dịch vụ MyPet.</p>
+    </div>
+    <a class="btn btn--white" href="register.html">Tạo tài khoản miễn phí</a>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="assets/js/core/util.js"></script>
+<script src="assets/js/data/data.js"></script>
+<script src="assets/js/core/layout.js"></script>
+</body>
+</html>
