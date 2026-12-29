@@ -668,7 +668,7 @@ button.quick__item { width: 100%; border: 0; background: none; text-align: left;
 .card__img { height: 150px; background: var(--ph); display: grid; place-items: center; color: var(--muted); font-size: calc(13px * var(--fs)); }
 .card__img--warm { background: var(--ph-warm); color: var(--ph-warm-text); height: 160px; }
 /* Ảnh bìa cơ sở thú y: chưa có ảnh thật do cơ sở cung cấp → nền xanh nhạt + icon (không dùng ảnh stock cho cơ sở có thật) */
-.clinic-cover { background: linear-gradient(135deg, var(--mint), var(--mint-2)); color: var(--green); }
+.clinic-cover { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--mint), var(--mint-2)); color: var(--green); }   /* ảnh cơ sở (.ph-img) phủ lên icon */
 .clinic-cover .icon { width: 40%; height: 40%; max-width: 72px; max-height: 72px; opacity: .55; }
 .card__body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
 .card__title { font-size: calc(17px * var(--fs)); line-height: 1.3; }
