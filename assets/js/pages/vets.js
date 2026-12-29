@@ -1,16 +1,10 @@
-/* =========================================================
-   DỊCH VỤ THÚ Y – TƯƠNG TÁC (dùng cho 3 trang)
-   vets.html (danh sách + bản đồ) · vet-detail.html (chi tiết 1 cơ sở) · vet-booking.html (gửi yêu cầu đặt lịch)
-   Nạp sau: data.js (CLINICS, FILTER_OPTIONS, SERVICE_GUIDE) → layout.js ($, esc, icon, showToast, SiteSearch)
-            → clinic.js (thẻ cơ sở, giờ mở cửa, sắp xếp).
-   Mỗi phần chỉ chạy khi trang có <main data-vets="...">.
-   1. Dùng chung   2. Trang danh sách   3. Trang chi tiết   4. Form đặt lịch
-   ========================================================= */
+/* Vet pages: vets.html (list and map), vet-detail.html (one clinic), vet-booking.html (booking request). Loads after data.js (CLINICS, FILTER_OPTIONS, SERVICE_GUIDE), layout.js, clinic.js (cards, hours, sorting). Each part runs only for its <main data-vets="...">.
+   1 Shared · 2 List · 3 Detail · 4 Booking form */
 
-/* ---------- 1. DÙNG CHUNG ---------- */
+/* 1. Shared */
 const QS = new URLSearchParams(location.search);
 
-// Lấy vị trí người dùng. CHỈ gọi khi người dùng bấm, không tự hỏi quyền lúc mở trang.
+// User location. ONLY on a click; never ask for permission on page load.
 function askLocation(onDone) {
   if (!navigator.geolocation) { showToast('Trình duyệt không hỗ trợ lấy vị trí. Hãy chọn khu vực.'); onDone(false); return; }
   navigator.geolocation.getCurrentPosition(
@@ -20,16 +14,17 @@ function askLocation(onDone) {
   );
 }
 
-/* ---------- 2. TRANG DANH SÁCH (vets.html) ---------- */
+/* 2. List (vets.html) */
 if ($('[data-vets="list"]')) {
   const OPT = FILTER_OPTIONS;
-  const FLAGS = ['open', 'emergency', 'stay', 'rating4'];          // các ô tích bật / tắt
-  const LISTS = { types: 'type', services: 'service', species: 'species' };   // nhóm nhiều lựa chọn → tên trên link
-  const HAS_RATINGS = CLINICS.some((c) => c.rating !== null);       // chưa có đánh giá thật → ẩn lọc theo đánh giá
-  const HAS_KM = CLINICS.some((c) => c.distanceKm !== null);        // chưa có tọa độ cơ sở → ẩn lọc khoảng cách (chọn sẽ ra rỗng)
+  const FLAGS = ['open', 'emergency', 'stay', 'rating4'];          // on / off checkboxes
+  const LISTS = { types: 'type', services: 'service', species: 'species' };   // multi-choice groups → URL names
+  const HAS_RATINGS = CLINICS.some((c) => c.rating !== null);       // no real ratings yet: hide the rating filter
+  const HAS_KM = CLINICS.some((c) => c.distanceKm !== null);        // no clinic coordinates yet: hide the distance filter (it would give nothing)
   const idsFromUrl = (key, list) => (QS.get(key) || '').split(',').filter((id) => list.some((o) => o.id === id));
 
-  // Trạng thái bộ lọc. Đọc từ link để menu / banner mở sẵn đúng mục, VD vets.html?emergency=1
+  // Filter state, read from the URL so menu / banner links
+  // open the right view, for example vets.html?emergency=1
   const state = {
     q: QS.get('q') || '',
     province: OPT.provinces.includes(QS.get('province')) ? QS.get('province') : OPT.provinces[0],
@@ -44,13 +39,13 @@ if ($('[data-vets="list"]')) {
     rating4: HAS_RATINGS && QS.get('rating4') === '1',
     view: QS.get('view') === 'map' ? 'map' : 'list'
   };
-  let clinics = [];        // dữ liệu đã tải xong
+  let clinics = [];
   let loaded = false;
-  let result = [];         // kết quả sau khi lọc
-  let selectedId = null;   // cơ sở đang chọn trên bản đồ
-  let located = false;     // đã lấy được vị trí người dùng chưa
+  let result = [];
+  let selectedId = null;   // clinic selected on the map
+  let located = false;
 
-  /* 2a. Lọc */
+  /* 2a. Filter */
   const labelsOf = (list, ids) => ids.map((id) => optionLabel(list, id));
   function matches(c) {
     if (state.q) {
@@ -59,7 +54,7 @@ if ($('[data-vets="list"]')) {
     }
     if (c.province !== state.province) return false;
     if (state.district && c.district !== state.district) return false;
-    // Trường null = chưa có dữ liệu → không coi là phù hợp
+    // A null field means no data, so it never counts as a match
     if (state.km && !(c.distanceKm !== null && c.distanceKm <= Number(state.km))) return false;
     if (state.types.length && !state.types.includes(c.type)) return false;
     if (labelsOf(OPT.services, state.services).some((s) => !c.services.includes(s))) return false;
@@ -73,7 +68,7 @@ if ($('[data-vets="list"]')) {
   const filterCount = () => (state.district ? 1 : 0) + (state.km ? 1 : 0)
     + state.types.length + state.services.length + state.species.length + FLAGS.filter((k) => state[k]).length;
 
-  // Tiêu đề theo mục đang xem (link từ menu, footer, banner)
+  // Title for the current view (links from the menu, footer, banner)
   const TITLES = { 'phong-kham': 'Phòng khám thú y', 'benh-vien': 'Bệnh viện thú y', 'tiem-phong': 'Dịch vụ tiêm phòng', 'xet-nghiem': 'Xét nghiệm và chẩn đoán' };
   function pageTitle() {
     if (state.emergency) return 'Cấp cứu thú y 24/7';
@@ -83,7 +78,7 @@ if ($('[data-vets="list"]')) {
     return 'Cơ sở thú y';
   }
 
-  // Ghi bộ lọc lên link: tải lại trang hoặc bấm "Quay lại danh sách" vẫn giữ nguyên bộ lọc
+  // Write the filters to the URL so reload and "Quay lại danh sách" keep them
   function saveToUrl() {
     const p = new URLSearchParams();
     if (state.q) p.set('q', state.q);
@@ -94,12 +89,12 @@ if ($('[data-vets="list"]')) {
     FLAGS.forEach((k) => { if (state[k]) p.set(k, '1'); });
     if (state.view === 'map') p.set('view', 'map');
     const qs = p.toString();
-    try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* mở bằng file:// có trình duyệt chặn: bỏ qua */ }
+    try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
   }
 
-  /* 2b. Vẽ kết quả */
+  /* 2b. Render results */
   const grid = $('#vgrid');
-  const paintLayout = layoutToggle($('#vres-view'), grid, 'thu-y');   // nút Lưới / Hàng dọc (layout.js); Bản đồ xử lý ở 2d
+  const paintLayout = layoutToggle($('#vres-view'), grid, 'thu-y');   // grid / list buttons (layout.js); the map is handled in 2d
   const EMPTY_HTML = `
     <div class="empty-state">
       <strong>Không tìm thấy phòng khám phù hợp</strong>
@@ -143,7 +138,7 @@ if ($('[data-vets="list"]')) {
   }
 
   function render() {
-    result = sortClinics(clinics.filter(matches), 'near');   // có vị trí thật → gần nhất lên đầu
+    result = sortClinics(clinics.filter(matches), 'near');   // real location: nearest first
     const title = pageTitle();
     $('#page-title').textContent = title;
     $('#crumb-title').textContent = title;
@@ -158,7 +153,7 @@ if ($('[data-vets="list"]')) {
       ? `<button type="button" class="vres-q" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” ${icon('i-x', 'icon')}</button>`
       : '';
     $('#vres-view [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
-    paintLayout(state.view === 'list');   // đang xem bản đồ → bỏ đánh dấu Lưới / Hàng
+    paintLayout(state.view === 'list');   // map view: clear the grid / list mark
 
     grid.hidden = state.view !== 'list';
     $('#vmapview').hidden = state.view !== 'map';
@@ -167,7 +162,7 @@ if ($('[data-vets="list"]')) {
     saveToUrl();
   }
 
-  /* 2c. Bộ lọc */
+  /* 2c. Filters */
   const form = $('#vf-form');
   const checkboxes = (name, list) => list.map((o) =>
     `<label class="check"><input type="checkbox" name="${name}" value="${o.id}"> ${esc(o.label)}</label>`).join('');
@@ -179,7 +174,8 @@ if ($('[data-vets="list"]')) {
   $('#vf-rating').hidden = !HAS_RATINGS;
   $('#vf-km').closest('fieldset').hidden = !HAS_KM;
 
-  // Khu vực: ô Tỉnh / thành (FILTER_OPTIONS.provinces) + ô Quận / phường lấy từ dữ liệu cơ sở của tỉnh đang chọn
+  // Area: province select (FILTER_OPTIONS.provinces) + district
+  // / ward select built from the chosen province's clinics
   form.elements.province.innerHTML = OPT.provinces.map((p) => `<option>${esc(p)}</option>`).join('');
   function fillDistricts() {
     const list = [...new Set(CLINICS.filter((c) => c.province === state.province).map((c) => c.district).filter(Boolean))]
@@ -187,7 +183,7 @@ if ($('[data-vets="list"]')) {
     if (!list.includes(state.district)) state.district = '';
     form.elements.district.innerHTML = '<option value="">Tất cả khu vực</option>' + list.map((d) => `<option>${esc(d)}</option>`).join('');
   }
-  // Đưa trạng thái vào các ô của bộ lọc
+  // Copy the state into the filter fields
   function fillForm() {
     const f = form.elements;
     f.province.value = state.province;
@@ -196,10 +192,10 @@ if ($('[data-vets="list"]')) {
     Object.keys(LISTS).forEach((k) => $$(`input[name="${k}"]`, form).forEach((i) => { i.checked = state[k].includes(i.value); }));
     FLAGS.forEach((k) => { f[k].checked = state[k]; });
   }
-  // Đổi ô nào cũng lọc ngay (không cần bấm Áp dụng)
+  // Every change filters at once (no Apply button)
   form.addEventListener('change', (e) => {
     const f = form.elements;
-    // Đổi tỉnh / thành: nạp lại danh sách quận / phường của tỉnh đó (khu vực cũ không còn thì về "Tất cả")
+    // Province changed: reload its districts / wards (an area that no longer exists goes back to "Tất cả")
     if (e.target.name === 'province') { state.province = f.province.value; fillDistricts(); f.district.value = state.district; }
     state.district = f.district.value;
     state.km = f.km.value;
@@ -225,25 +221,25 @@ if ($('[data-vets="list"]')) {
     if (btn.dataset.action === 'clear-q') { state.q = ''; $('#search-input').value = ''; render(); }
   });
 
-  /* 2d. Lưới / Hàng (đều là data-view="list") hoặc Bản đồ */
+  /* 2d. Grid / list (both data-view="list") or map */
   $('#vres-view').addEventListener('click', (e) => {
     const b = e.target.closest('.seg__btn');
     if (!b || !loaded) return;
     state.view = b.dataset.view;
     render();
   });
-  // Bấm ghim hoặc tên cơ sở → hiện thẻ tóm tắt bên dưới bản đồ
+  // Clicking a pin or a clinic name shows a summary card under the map
   $('#vmapview').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-id]');
     if (!b) return;
     const kind = b.classList.contains('vpin') ? 'vpin' : 'vmap-item';
     selectedId = Number(b.dataset.id);
     renderMap();
-    const again = $(`#vmapview .${kind}[data-id="${selectedId}"]`);   // giữ chỗ đang chọn bằng bàn phím
+    const again = $(`#vmapview .${kind}[data-id="${selectedId}"]`);   // keep the keyboard position
     if (again) again.focus();
   });
 
-  /* 2e. Ô tìm kiếm trên header (xem SiteSearch trong layout.js) */
+  /* 2e. Header search box (see SiteSearch in layout.js) */
   const searchInput = $('#search-input');
   searchInput.placeholder = 'Tìm cơ sở thú y theo tên, dịch vụ, khu vực…';
   searchInput.value = state.q;
@@ -260,7 +256,7 @@ if ($('[data-vets="list"]')) {
 
 
 
-  /* 2f. Bảng lọc trượt từ dưới lên (máy tính bảng, điện thoại) */
+  /* 2f. Bottom-sheet filter (tablets, phones) */
   const sheet = $('#vfilter');
   const sheetBtn = $('#vres-filter');
   const sheetBg = $('#vsheet-backdrop');
@@ -291,9 +287,8 @@ if ($('[data-vets="list"]')) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   isSheet.addEventListener('change', () => { if (!isSheet.matches) closeSheet(false); });
 
-  /* 2g. Tải dữ liệu
-     BACKEND: thay bằng fetch('/api/clinics?province=…'). Bản demo chờ 0,5 giây để thấy khung xám khi tải.
-     Thêm ?demo=loi vào link để xem trạng thái lỗi (bấm Thử lại sẽ tải được). */
+  /* 2g. Load data. BACKEND: replace with fetch('/api/clinics?province=…'). The demo waits 0.5 s
+     so the loading skeleton shows. Add ?demo=loi to see the error state (Retry then succeeds). */
   let failOnce = QS.get('demo') === 'loi';
   const loadClinics = () => new Promise((resolve, reject) => {
     setTimeout(() => {
@@ -317,7 +312,7 @@ if ($('[data-vets="list"]')) {
   start();
 }
 
-/* ---------- 3. TRANG CHI TIẾT (vet-detail.html?id=…) ---------- */
+/* 3. Detail (vet-detail.html?id=…) */
 if ($('[data-vets="detail"]')) {
   const c = findClinic(QS.get('id'));
   if (!c) {
@@ -331,7 +326,7 @@ if ($('[data-vets="detail"]')) {
     $('#vd-address').textContent = c.address;
     $('.vhead__cover').insertAdjacentHTML('beforeend', clinicPhoto(c));
 
-    // Nhãn: loại hình, xác minh, cấp cứu 24/7, dữ liệu mẫu
+    // Tags: type, verified, 24/7 emergency, sample data
     const badges = [`<span class="tag">${esc(typeLabel(c))}</span>`];
     if (c.verified === true) badges.push(`<span class="tag tag--ok">✓ Đã xác minh</span>`);
 
@@ -341,15 +336,15 @@ if ($('[data-vets="detail"]')) {
     $('#vd-badges').innerHTML = badges.join('');
 
     const today = hoursOn(c);
-    // Chưa có giờ mở cửa → ẩn dòng "Hôm nay"
-    // Chỉ có giờ dạng chữ (hoursText) → hiện nguyên văn, không khẳng định đang mở hay đóng
+    // No opening hours: hide the "Hôm nay" row. Text-only hours
+    // (hoursText) are shown as written, without claiming open or closed.
     $('#vd-today').hidden = !today && !hoursTextLine(c);
     if (today) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>Hôm nay (${WEEKDAYS[weekdayIndex()]}): ${esc(formatHours(today))} · ${openStatus(c)}</span>`;
     else if (hoursTextLine(c)) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>${hoursTextLine(c)}</span>`;
 
-    // Quay lại danh sách: đến từ vets.html thì quay về đúng bộ lọc đang chọn
+    // Back to the list: coming from vets.html returns to the same filters
     let back = 'vets.html';
-    try { const ref = new URL(document.referrer); if (ref.pathname.endsWith('/vets.html')) back = ref.href; } catch (e) { /* không có trang trước */ }
+    try { const ref = new URL(document.referrer); if (ref.pathname.endsWith('/vets.html')) back = ref.href; } catch (e) { /* no previous page */ }
     $('#vd-actions').innerHTML = `
       <a class="btn btn--primary" href="vet-booking.html?id=${c.id}">${icon('i-calendar', 'icon icon--sm')}Gửi yêu cầu đặt lịch</a>
       ${c.phone
@@ -358,7 +353,8 @@ if ($('[data-vets="detail"]')) {
       <a class="btn btn--outline" href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
       <a class="btn btn--outline" href="${esc(back)}">← Quay lại danh sách</a>`;
 
-    // Giới thiệu, bác sĩ, thiết bị: phần nào cơ sở chưa cung cấp thì ẩn; thiếu cả ba → ẩn cả mục
+    // About, vets, equipment: hide whatever the clinic did
+    // not provide; with all three missing, hide the section
     const has = (arr) => !!(arr && arr.length);
     $('#vd-intro').textContent = c.intro || '';
     $('#vd-intro').hidden = !c.intro;
@@ -368,13 +364,14 @@ if ($('[data-vets="detail"]')) {
     $('#vd-equipment').parentElement.hidden = !has(c.equipment);
     $('#vd-doctors').closest('.detail-sec').hidden = !c.intro && !has(c.doctors) && !has(c.equipment);
 
-    // Bảng dịch vụ theo nhóm (chưa có thì hiện danh sách dịch vụ đã biết)
+    // Services by group (without groups, the known services as one list)
     const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);
     $('#vd-services').innerHTML = groups.map((g) => `
       <tr><th scope="row">${esc(g.group)}</th><td><ul class="vsvc">${g.items.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></td></tr>`).join('');
     $('#vd-services').closest('.detail-sec').hidden = !groups.length;
 
-    // Lịch hoạt động Thứ Hai → Chủ Nhật, tô đậm hôm nay. Chưa có lịch / ghi chú cấp cứu → ẩn phần đó (cả hai → ẩn cả mục)
+    // Hours Monday → Sunday, today in bold. Missing hours / emergency
+    // note hides that part (both missing hides the section)
     const todayIdx = weekdayIndex();
     $('#vd-hours').innerHTML = c.hours ? WEEKDAYS.map((day, i) => `
       <tr class="${i === todayIdx ? 'is-today' : ''}"${i === todayIdx ? ' aria-current="date"' : ''}>
@@ -388,15 +385,15 @@ if ($('[data-vets="detail"]')) {
     $('#vd-emergency').closest('.hint').hidden = !c.emergencyNote;
     $('#vd-hours').closest('.detail-sec').hidden = !c.hours && !c.hoursText && !c.emergencyNote;
 
-    // Bản đồ & liên hệ
+    // Map and contact
     $('#vd-map-link').href = directionsUrl(c);
-    // Chỉ hiện dòng liên hệ cơ sở đã cung cấp
+    // Only contact rows the clinic provided
     $('#vd-contact').innerHTML = `<dt>Địa chỉ</dt><dd>${esc(c.address)}</dd>`
       + (c.phone ? `<dt>Điện thoại</dt><dd><a href="tel:${esc(c.phone)}">${esc(formatPhone(c.phone))}</a></dd>` : '')
       + (c.website ? `<dt>Website</dt><dd><a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a></dd>` : '')
       + (c.social ? `<dt>Mạng xã hội</dt><dd>${esc(c.social)}</dd>` : '');
 
-    // Đánh giá: chỉ hiện khi có đánh giá thật (bản demo chưa có)
+    // Reviews: only with real reviews (the demo has none)
     if (c.rating !== null) {
       $('#vd-reviews').hidden = false;
       $('#vd-rating').textContent = `★ ${c.rating.toFixed(1)}${c.reviewCount ? ` · ${c.reviewCount} đánh giá đã kiểm duyệt` : ''}`;
@@ -404,23 +401,24 @@ if ($('[data-vets="detail"]')) {
   }
 }
 
-/* ---------- 4. FORM ĐẶT LỊCH (vet-booking.html) ---------- */
+/* 4. Booking form (vet-booking.html) */
 if ($('[data-vets="booking"]')) {
   const form = $('#booking-form');
   const f = form.elements;
   const steps = $$('.rstep', form);
   let current = 0;
   let clinic = findClinic(QS.get('id'));
-  const clinicFixed = !!clinic;   // đến từ trang chi tiết → cơ sở đã chọn sẵn
+  const clinicFixed = !!clinic;   // came from the detail page: clinic preselected
 
-  // Thú cưng của tôi: các bé trong tài khoản (ACCOUNT_PETS ở data.js, gồm bé tự tạo, bỏ bé đã xóa). BACKEND: GET /api/me/pets
+  // "Thú cưng của tôi": account pets (ACCOUNT_PETS, created pets
+  // included, deleted ones gone). BACKEND: GET /api/me/pets
   const petInfo = (p) => [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ');
   const SLOTS = [['Buổi sáng', ['08:00', '09:00', '10:00', '11:00']], ['Buổi chiều', ['14:00', '15:00', '16:00', '17:00']], ['Buổi tối', ['18:00', '19:00', '20:00']]];
   const viDate = (iso) => iso.split('-').reverse().join('/');   // 2026-12-09 → 09/12/2026
   const dayOf = (iso) => new Date(`${iso}T00:00`);
   const TODAY = isoDay();
 
-  /* 4a. Bước 1: cơ sở + dịch vụ */
+  /* 4a. Step 1: clinic and services */
   if (clinicFixed) {
     $('#vb-crumb').innerHTML = `<a href="vet-detail.html?id=${clinic.id}">${esc(clinic.name)}</a> › `;
     $('#vb-clinic').innerHTML = `
@@ -440,8 +438,8 @@ if ($('[data-vets="booking"]')) {
       </label>
       <a class="link-strong" href="vets.html?view=map">Chưa biết chọn cơ sở nào? Xem bản đồ →</a>`;
   }
-  // Mỗi dịch vụ: dòng tích + khung chi tiết (ẩn, mở khi tích). Quy trình chung lấy ở SERVICE_GUIDE,
-  // dòng giá vẽ ở paintServices() vì giá đổi theo cơ sở đang chọn.
+  // Each service: a checkbox row and a hidden detail box that opens when ticked. The general procedure comes
+  // from SERVICE_GUIDE; the price line is drawn in paintServices() since it depends on the chosen clinic.
   const SVC = FILTER_OPTIONS.services;
   $('#vb-service-compare').innerHTML = SVC.map((s) => {
     const g = SERVICE_GUIDE[s.id] || {};
@@ -474,9 +472,9 @@ if ($('[data-vets="booking"]')) {
       </div>
     </div>`;
   }).join('');
-  // Nhập checkbox ẩn giữ tương thích validation/form hiện có; người dùng chọn qua thẻ so sánh.
+  // Hidden checkboxes keep the existing form validation; users pick through the comparison cards.
 
-  // Giá 1 dịch vụ ở cơ sở đang chọn → { text: chữ hiện, range: [thấp, cao] hoặc null nếu chưa có số }
+  // One service's price at the chosen clinic → { text, range: [low, high] or null without numbers }
   const moneyRange = ([lo, hi]) => (lo === hi ? money(lo) : `${lo.toLocaleString('vi-VN')} – ${money(hi)}`);
   function priceOf(id) {
     const g = SERVICE_GUIDE[id] || {};
@@ -492,7 +490,7 @@ if ($('[data-vets="booking"]')) {
     };
   }
 
-  // Tạm tính: cộng giá thấp nhất / cao nhất của các dịch vụ đã tích có giá
+  // Estimate: sum the low / high prices of the ticked services that have prices
   function estimate() {
     const picked = $$('input[name="services"]:checked', form).map((i) => SVC.find((s) => s.id === i.dataset.svc));
     const rows = picked.map((s) => ({ s, p: priceOf(s.id) }));
@@ -539,7 +537,7 @@ if ($('[data-vets="booking"]')) {
       checkbox.dispatchEvent(new Event('change', { bubbles: true }));
     });
   });
-  // Một dòng tạm tính cho cột xem trước + màn hình đã gửi ('' = chưa có gì để tính)
+  // One estimate line for the preview column and the done screen ('' = nothing to sum)
   function estimateText() {
     const e = estimate();
     if (!e.rows.length) return '';
@@ -547,7 +545,7 @@ if ($('[data-vets="booking"]')) {
     return clinic ? 'Cơ sở báo giá khi liên hệ' : '';
   }
 
-  /* 4b. Bước 2: thú cưng (chọn từ hồ sơ hoặc nhập nhanh) */
+  /* 4b. Step 2: pet (from the profile or typed in) */
   $('#vb-pets').innerHTML = ACCOUNT_PETS.map((p) => `
     <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph', 'Ảnh')}
       <span><strong>${esc(p.name)}</strong><em>${esc(petInfo(p))}</em></span></label>`).join('') + `
@@ -555,14 +553,14 @@ if ($('[data-vets="booking"]')) {
       <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
   if (accountPet(QS.get('pet'))) f.pet.value = QS.get('pet');
 
-  /* 4c. Bước 3: ngày + khung giờ */
+  /* 4c. Step 3: date and time slot */
   $('#vb-slots').innerHTML = SLOTS.map(([label, times]) => `
     <div class="slot-group"><span class="slot-group__label">${label}</span>
       <div class="pick-row">${times.map((t) => `<label class="pick"><input type="radio" name="slot" value="${t}" disabled><span>${t}</span></label>`).join('')}</div>
     </div>`).join('');
   f.date.min = TODAY;
 
-  // Chỉ bật khung giờ nằm trong giờ mở cửa của ngày đã chọn; hôm nay thì bỏ các giờ đã qua
+  // Enable only slots inside the chosen day's opening hours; today also drops past times
   function paintSlots() {
     const iso = f.date.value;
     const day = iso ? dayOf(iso) : null;
@@ -573,8 +571,8 @@ if ($('[data-vets="booking"]')) {
     $$('input[name="slot"]', form).forEach((r) => {
       const m = toMinutes(r.value);
       let ok = !!day && iso >= TODAY && hours !== 'Nghỉ';
-      if (ok && hours) { const [from, to] = hours.split('-').map(toMinutes); ok = m >= from && m + 30 <= to; }   // cần ≥ 30 phút trước giờ đóng
-      if (ok && iso === TODAY) ok = m >= nowMin + 30;                                                            // hôm nay: cách bây giờ ≥ 30 phút
+      if (ok && hours) { const [from, to] = hours.split('-').map(toMinutes); ok = m >= from && m + 30 <= to; }   // needs ≥ 30 minutes before closing
+      if (ok && iso === TODAY) ok = m >= nowMin + 30;                                                            // today: ≥ 30 minutes from now
       r.disabled = !ok;
       if (!ok && r.checked) r.checked = false;
       if (ok) free += 1;
@@ -588,13 +586,13 @@ if ($('[data-vets="booking"]')) {
     $('#vb-hours-text').textContent = note;
   }
 
-  /* 4d. Bước 4: điền sẵn họ tên, SĐT từ hồ sơ người nuôi (lưu ở trang Tài khoản › Thông tin cá nhân) */
-  const owner = Account.get();   // layout.js: tự bỏ qua dữ liệu hỏng / trình duyệt chặn lưu
+  /* 4d. Step 4: prefill name and phone from the owner profile */
+  const owner = Account.get();   // layout.js skips corrupt data and blocked storage
   if (owner.ownerName) f.fullName.value = owner.ownerName;
   if (owner.ownerPhone) f.phone.value = owner.ownerPhone;
   $('#vb-prefill').hidden = !(owner.ownerName || owner.ownerPhone);
 
-  /* 4e. Kiểm tra từng bước – báo lỗi đỏ ngay dưới ô, ô đúng giữ nguyên */
+  /* 4e. Per-step checks: red error under the field, valid fields unchanged */
   const ERR = { clinic: 'err-clinic', services: 'err-services', pet: 'err-pet', petName: 'err-petName', date: 'err-date', slot: 'err-slot', fullName: 'err-fullName', phone: 'err-phone' };
   const STEP_FIELDS = [['clinic', 'services'], ['pet', 'petName'], ['date', 'slot'], ['fullName', 'phone']];
   function setError(name, msg) {
@@ -637,7 +635,7 @@ if ($('[data-vets="booking"]')) {
     return !first;
   }
 
-  /* 4f. Chuyển bước */
+  /* 4f. Steps */
   function showStep(i) {
     current = i;
     paintSteps(i, { steps, stepper: '#stepper', back: '#btn-back', next: '#btn-next', submit: '#btn-submit' });
@@ -651,7 +649,7 @@ if ($('[data-vets="booking"]')) {
   $('#btn-next').addEventListener('click', () => { if (validate(current)) goTo(current + 1); });
   $('#btn-back').addEventListener('click', () => goTo(current - 1));
 
-  /* 4g. Xem trước (cột phải) */
+  /* 4g. Preview (right column) */
   function summary() {
     const pet = accountPet(f.pet.value);
     const newName = f.petName.value.trim();
@@ -678,32 +676,33 @@ if ($('[data-vets="booking"]')) {
     $('#vb-note-count').textContent = `${f.note.value.length} / 500`;
   }
 
-  // Sửa ô nào thì xóa lỗi của ô đó + cập nhật xem trước
+  // Editing a field clears its error and updates the preview
   form.addEventListener('input', (e) => { if (ERR[e.target.name]) setError(e.target.name, ''); preview(); });
   form.addEventListener('change', (e) => {
     const name = e.target.name;
     if (ERR[name]) setError(name, '');
     if (name === 'clinic') { clinic = findClinic(e.target.value); paintSlots(); paintServices(); }
-    if (name === 'services') paintServices();   // tích → mở chi tiết, bỏ tích → đóng; cập nhật Tạm tính
+    if (name === 'services') paintServices();   // tick opens the details, untick closes them; update the estimate
     if (name === 'pet') { $('#vb-new-pet').hidden = f.pet.value !== 'new'; setError('petName', ''); }
     if (name === 'date') { setError('slot', ''); paintSlots(); }
     preview();
   });
 
-  /* 4h. Gửi → màn hình xác nhận */
+  /* 4h. Submit → confirmation screen */
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (current !== steps.length - 1 || !validate(current)) return;
     const btn = $('#btn-submit');
-    btn.disabled = true;               // khóa nút khi đang gửi: tránh gửi 2 lần
+    btn.disabled = true;               // disable the button while sending so it cannot send twice
     btn.textContent = 'Đang gửi…';
     const s = summary();
-    // Lưu để xem lại ở Tài khoản › Lịch hẹn thú y (appointment-data.js). BACKEND: POST /api/appointments → mã yêu cầu, "Chờ xác nhận"
+    // Saved for Account › appointments (appointment-data.js).
+    // BACKEND: POST /api/appointments → request code, "Chờ xác nhận"
     setTimeout(() => {
       const rec = Appointments.add({
         clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',
         services: s.services, estimate: s.estimate, pet: s.pet,
-        petId: accountPet(f.pet.value) ? f.pet.value : '',   // pet-profile chặn xóa bé còn lịch hẹn
+        petId: accountPet(f.pet.value) ? f.pet.value : '',   // pet-profile blocks deleting a pet with appointments
         date: f.date.value, slot: f.slot.value, time: s.time,
         fullName: f.fullName.value.trim(), phone: prettyPhone(f.phone.value), note: s.note
       });
@@ -718,7 +717,7 @@ if ($('[data-vets="booking"]')) {
   });
   function showDone(s, rec) {
     $('#done-code').textContent = rec.id;
-    // Chưa đăng nhập: link qua trang Đăng nhập rồi quay lại đúng mục Lịch hẹn
+    // Logged out: the link goes through login and back to the appointments section
     $('#done-mine').href = Account.loggedIn() ? 'account.html?muc=lich-hen' : loginUrl('account.html?muc=lich-hen');
     $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
       .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');

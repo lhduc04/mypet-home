@@ -14,7 +14,7 @@
 </head>
 <body data-page="lost">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="page-main lost-page">
@@ -42,7 +42,7 @@
   <div class="container lost-layout" id="lost-page">
     <section class="lost-main" aria-labelledby="h-posts">
       <h2 class="visually-hidden" id="h-posts">Danh sách tin</h2>
-      <!-- 3 tab, mở thẳng bằng ?tab=tha-rong | cua-toi (mặc định: Thất lạc). JS: lost.js mục 2 -->
+      <!-- 3 tabs; ?tab=tha-rong | cua-toi opens one directly (default: lost). JS: lost.js section 2 -->
       <div class="ltabs" role="tablist" aria-label="Loại tin" id="lost-tabs">
         <button type="button" role="tab" class="ltab" id="tab-that-lac" data-tab="that-lac" aria-controls="lost-panel" aria-selected="true">Thất lạc <span class="ltab__n" id="n-that-lac"></span></button>
         <button type="button" role="tab" class="ltab" id="tab-tha-rong" data-tab="tha-rong" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Thả rông <span class="ltab__n" id="n-tha-rong"></span></button>
@@ -61,7 +61,7 @@
           <label class="field field--inline">Bán kính<select id="f-radius"><option>2 km</option><option selected>5 km</option><option>10 km</option></select></label>
           <label class="field field--inline">Thời gian<select id="f-time"><option>7 ngày qua</option><option>30 ngày qua</option><option>Tất cả</option></select></label>
           <span class="grow"></span>
-          <!-- Kiểu xem: Lưới / Hàng dọc (web nhớ lựa chọn, layoutToggle() trong layout.js) hoặc Bản đồ -->
+          <!-- View: grid / list (remembered, layoutToggle() in layout.js) or map -->
           <div class="seg seg--view" id="view-toggle" role="group" aria-label="Kiểu xem">
             <button type="button" class="seg__btn" data-view="list" data-layout="luoi" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
             <button type="button" class="seg__btn" data-view="list" data-layout="hang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>

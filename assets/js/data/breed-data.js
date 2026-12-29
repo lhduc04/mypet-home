@@ -1,11 +1,5 @@
-/* =========================================================
-   GIỐNG THÚ CƯNG – danh sách gợi ý cho ô "Giống" (add-pet.html)
-   Loài: cho, meo, chim, tho, ca, hamster, bou (bọ ú) – trùng value của ô chọn loài ở add-pet.html.
-   Mỗi loài: [tên hiển thị (giá trị lưu vào hồ sơ), ghi chú ngắn (cỡ · xuất xứ), tên gọi khác để tìm, phổ biến ở VN?]
-   Loài không có danh sách (bò sát, khác) thì ô Giống bị ẩn (xem paint() ở profile.js mục 5).
-   Ghi chú cỡ chỉ để nhận ra giống, không phải chuẩn cân nặng.
-   BACKEND: GET /api/breeds?species=cho → cùng dạng, để thêm giống không cần sửa code.
-   ========================================================= */
+/* Breed suggestions for the add-pet breed field. Keys match PET_SPECIES ids. Each entry: [name (stored), short note, aliases for search, common in VN?]. Species without a list (reptiles, other) hide the field. Size notes help recognise a breed; they are not weight standards.
+   BACKEND: GET /api/breeds?species=cho */
 const BREEDS = {
   cho: [
     ['Chó ta', 'Cỡ vừa · Việt Nam', 'cho co, cho noi, cho viet', true],
@@ -220,5 +214,5 @@ const BREEDS = {
     ['Himalayan', 'Trắng, chóp sẫm màu', 'himalaya', false]
   ]
 };
-// Luôn có ở cuối danh sách mọi loài
+// Appended to every species
 const BREED_EXTRA = [['Lai', 'Lai giữa nhiều giống', 'lai, mix'], ['Chưa rõ', 'Không biết giống', 'khong ro, chua biet']];

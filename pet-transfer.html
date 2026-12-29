@@ -14,16 +14,16 @@
 </head>
 <body data-page="profile">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Chuyển chủ / tặng: 3 bước (Chọn bé → Chủ mới → Xem lại & gửi) + cột "Xem trước yêu cầu" bên phải.
-     Bố cục giống trang Thêm thú cưng. JS: profile.js mục 6 · CSS: profile.css mục "Chuyển chủ / tặng"
-     ?pet=milo → chọn sẵn bé (nút "Chuyển nhượng, tặng" trong hồ sơ bé) -->
+<!-- Transfer / gift: 3 steps (pet → new owner → review & send) and a "Xem trước yêu cầu"
+     column on the right. Same layout as add-pet. JS: profile.js section 6 · CSS: profile.css
+     "Chuyển chủ / tặng". ?pet=milo preselects a pet ("Chuyển nhượng, tặng" on the profile). -->
 <main id="main" class="container page-main" data-profile="transfer">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Chuyển chủ / tặng</span></nav>
 
-  <!-- Chưa đăng nhập: chỉ chủ nuôi mới chuyển được hồ sơ của bé -->
+  <!-- Logged out: only the owner can transfer a pet -->
   <section class="panel pet-gate" id="tr-gate" hidden>
     <h1>Đăng nhập để chuyển hồ sơ thú cưng</h1>
     <p class="muted">Chỉ chủ nuôi đang giữ hồ sơ mới gửi được yêu cầu chuyển cho người khác.</p>
@@ -38,7 +38,7 @@
       </ol>
       <p class="muted">Hồ sơ sức khỏe và PetID đi theo bé. Quyền quản lý hồ sơ chỉ chuyển khi chủ mới xác nhận.</p>
 
-      <!-- Bước 1: chọn bé (JS vẽ thẻ từ ACCOUNT_PETS trong data.js) -->
+      <!-- Step 1: pick a pet (cards drawn by JS from ACCOUNT_PETS) -->
       <fieldset class="rstep">
         <legend>Chọn bé cần chuyển</legend>
         <div class="choice-grid" id="tr-pets" role="radiogroup" aria-labelledby="tr-pets-label" aria-describedby="tr-err-pet"></div>
@@ -46,10 +46,11 @@
         <p class="f-err" id="tr-err-pet"></p>
       </fieldset>
 
-      <!-- Bước 2: thông tin chủ mới -->
+      <!-- Step 2: new owner details -->
       <fieldset class="rstep" hidden>
         <legend>Thông tin chủ mới</legend>
-        <!-- Không hỏi "chủ mới đã có tài khoản chưa": MyPet tự tra theo số điện thoại (profile.js 6b, kết quả ở #tr-lookup) -->
+        <!-- No "does the new owner have an account?" question: MyPet looks
+             up the phone number (profile.js 6a', result in #tr-lookup) -->
         <div class="grid-2">
           <div class="field">
             <label for="tr-name">Họ và tên chủ mới <span class="req">*</span></label>
@@ -81,7 +82,7 @@
         </div>
       </fieldset>
 
-      <!-- Bước 3: xem lại rồi gửi -->
+      <!-- Step 3: review and send -->
       <fieldset class="rstep" hidden>
         <legend>Xem lại &amp; gửi</legend>
         <dl class="info-dl" id="tr-summary"></dl>
@@ -104,7 +105,7 @@
       </div>
     </form>
 
-    <!-- Màn hình sau khi gửi -->
+    <!-- Screen after sending -->
     <section class="panel report-done" id="tr-done" hidden tabindex="-1" aria-labelledby="tr-done-title">
       <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
       <h1 id="tr-done-title">Đã gửi yêu cầu chuyển <span id="tr-done-name"></span></h1>

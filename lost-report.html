@@ -13,13 +13,14 @@
 </head>
 <body data-page="lost">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="container page-main">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <span aria-current="page">Báo mất thú cưng</span></nav>
 
-  <!-- Chưa đăng nhập: lost.js mục 3 hiện khung này và ẩn form (tin báo mất gắn với tài khoản + hồ sơ bé) -->
+  <!-- Logged out: lost.js section 3 shows this block and hides the
+       form (a lost post belongs to the account and the pet profile) -->
   <section class="empty-state" id="report-gate" hidden></section>
 
   <div class="report-layout">
@@ -29,11 +30,10 @@
         <li><span>1</span>Chọn bé</li><li><span>2</span>Nơi và lúc mất</li><li><span>3</span>Đặc điểm và ảnh</li><li><span>4</span>Liên hệ và thông báo</li>
       </ol>
 
-      <!-- Bước 1 -->
       <fieldset class="rstep">
         <legend>Bé nào bị mất?</legend>
         <div class="choice-grid" id="pet-choices">
-          <!-- Các bé trong tài khoản (ACCOUNT_PETS) do lost.js chèn vào đây; ?pet=<id> chọn sẵn bé đó -->
+          <!-- Account pets (ACCOUNT_PETS) are inserted here by lost.js; ?pet=<id> preselects one -->
           <label class="choice"><input type="radio" name="pet" value="other"><span class="choice__img ph">+</span><span><strong>Tên bé khác</strong><em>Bé có hồ sơ khác</em></span></label>
           <label class="choice"><input type="radio" name="pet" value="none"><span class="choice__img ph">?</span><span><strong>Bé chưa có hồ sơ</strong><em>Nhập thông tin mới</em></span></label>
         </div>
@@ -44,7 +44,6 @@
         <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> Chọn bé có hồ sơ: ảnh, giống, màu lông và mã PetID được điền sẵn.</p>
       </fieldset>
 
-      <!-- Bước 2 -->
       <fieldset class="rstep" hidden>
         <legend>Bé mất ở đâu, lúc nào?</legend>
         <label class="field">Nơi thấy bé lần cuối<input name="place" required placeholder="VD: Công viên Cầu Giấy, cổng phía đường Duy Tân"></label>
@@ -56,7 +55,6 @@
         <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> Tin chỉ hiện vị trí gần đúng (phường/quận), không hiện địa chỉ nhà bạn.</p>
       </fieldset>
 
-      <!-- Bước 3 -->
       <fieldset class="rstep" hidden>
         <legend>Đặc điểm nhận dạng</legend>
         <div class="traits" id="traits"></div>
@@ -72,7 +70,6 @@
         <label class="upload"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-paw"/></svg><strong>Thêm ảnh rõ mặt và toàn thân</strong><span class="muted" id="photo-note">Chưa chọn ảnh</span><input type="file" id="photos" accept="image/*" multiple></label>
       </fieldset>
 
-      <!-- Bước 4 -->
       <fieldset class="rstep" hidden>
         <legend>Liên hệ và gửi thông báo</legend>
         <div class="grid-2">
@@ -111,7 +108,7 @@
       </div>
     </form>
 
-    <!-- Màn hình thành công -->
+    <!-- Success screen -->
     <section class="panel report-done" id="report-done" hidden>
       <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
       <h1 tabindex="-1">Đã đăng tin báo mất</h1>

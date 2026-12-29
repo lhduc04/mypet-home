@@ -1,6 +1,4 @@
-/* =========================================================
-   MYPET PETSHOP – giao diện riêng (dùng cùng assets/css/style.css)
-   ========================================================= */
+/* Petshop pages. Used with style.css. */
 .shop { gap: 16px; }
 .shop-title { font-size: calc(20px * var(--fs)); font-weight: 800; color: var(--navy); }
 .shop-title--lg { font-size: calc(24px * var(--fs)); }
@@ -14,7 +12,6 @@
 .text-btn { background: none; border: 0; color: var(--green-dark); font-weight: 700; font-size: calc(13px * var(--fs)); cursor: pointer; }
 .full { width: 100%; justify-content: center; }
 
-/* Banner */
 .shop-top { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 16px; }
 .shop-banner { position: relative; min-height: 300px; border-radius: 16px; overflow: hidden; color: var(--white); display: flex; align-items: center; padding: 32px 40px; transition: background .3s; }
 .shop-banner__content { position: relative; z-index: 1; max-width: 460px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -24,15 +21,14 @@
 .shop-banner__dots { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; gap: 8px; }
 .shop-banner__dot { width: 44px; height: 24px; background: none; border: 0; display: grid; place-items: center; cursor: pointer; }
 .shop-banner__dot span { width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.4); }
-.shop-banner__dot[aria-current="true"] span { background: var(--white); }   /* trên ảnh banner: luôn trắng */
+.shop-banner__dot[aria-current="true"] span { background: var(--white); }
 .shop-mini { display: grid; gap: 16px; }
 .mini-banner { border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; color: var(--navy); text-decoration: none; border: 1px solid var(--line); }
 .mini-banner strong { font-size: calc(18px * var(--fs)); line-height: 1.35; }
 
-/* Màn hình đầu tiên vừa khít: header + banner + 2 banner nhỏ + cam kết (giống .first-screen ở trang chủ).
-   Chỉ bật khi banner và 2 banner nhỏ còn nằm cạnh nhau (rộng > 1024px).
-   Trừ thêm 36px = khoảng trống phía trên: padding 20px của .page-main + gap 16px sau #shop-home. */
-.shop-first-screen { display: flex; flex-direction: column; gap: 16px; }   /* mọi màn hình: giữ khoảng cách như cũ */
+/* First screen fits header + banner + side banners + promises, like .first-screen on the home page.
+   Only above 1024px, where the banners sit side by side. 36px = .page-main padding 20px + gap 16px. */
+.shop-first-screen { display: flex; flex-direction: column; gap: 16px; }
 @media (min-width: 1025px) and (min-height: 560px) {
   .shop-first-screen {
     height: calc(100vh - var(--header-h, 130px) - 36px);
@@ -40,53 +36,49 @@
     min-height: 480px;
     padding-bottom: 16px;
   }
-  .shop-first-screen .shop-top { flex: 1 1 0; min-height: 0; }   /* banner co giãn lấp phần còn lại */
-  .shop-first-screen .promises { flex: none; }                    /* dải cam kết giữ nguyên chiều cao */
+  .shop-first-screen .shop-top { flex: 1 1 0; min-height: 0; }
+  .shop-first-screen .promises { flex: none; }
 }
 
-/* Cam kết */
 .promises { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; }
 .promises li { display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .promises .icon { width: 28px; height: 28px; color: var(--green-dark); flex: none; }
 .promises span { display: flex; flex-direction: column; font-size: calc(14px * var(--fs)); color: var(--navy); }
 .promises em { font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
 
-/* Mua theo thú cưng: hàng ô tròn trượt ngang dùng chung (.circles trong style.css).
-   Ở Petshop đây chỉ là lối tắt chọn loài nên thu nhỏ hơn Kiến thức: ô 96px (điện thoại 72px), chữ và khoảng cách gọn hơn.
-   Danh mục (trang của từng loài): hàng nút nhỏ .cat-chips (bên dưới) */
+/* Pet rail reuses .circles. Here it is only a shortcut, so
+   it is smaller than in Knowledge (96px, 72px on phones). */
 .shop .circles { --circle: 96px; }
 .shop .circles__track { gap: 24px; }
 .shop .circle-card { gap: 6px; }
 .shop .circle-card__img { font-size: calc(11px * var(--fs)); }
 .shop .circle-card__name { font-size: calc(14px * var(--fs)); }
-.shop .shop-title + .circles, .shop .shop-sec__head + .circles { margin-top: -4px; }   /* tiêu đề sát hàng ô hơn (16px → 12px) */
+.shop .shop-title + .circles, .shop .shop-sec__head + .circles { margin-top: -4px; }
 @media (max-width: 760px) {
   .shop .circles { --circle: 72px; }
   .shop .circles__track { gap: 14px; }
   .shop .circle-card__name { font-size: calc(13px * var(--fs)); }
 }
 
-/* Thương hiệu */
 .brand-tile:hover, .product-card:hover { border-color: var(--green); }
 .brand-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 12px; }
 .brand-tile { border: 1px solid var(--line); border-radius: 12px; padding: 16px 8px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: var(--navy); font-size: calc(14px * var(--fs)); }
 .brand-tile span { font-size: calc(12px * var(--fs)); color: var(--muted); }
 
-/* Flash sale */
 .flash { border-color: var(--orange-line); background: linear-gradient(180deg, var(--orange-tint), var(--surface) 120px); }
 .clock { font-size: calc(14px * var(--fs)); color: var(--text); }
 .clock b { display: inline-block; min-width: 30px; padding: 3px 0; margin: 0 2px; text-align: center; border-radius: 6px; background: var(--navy-bg); color: var(--white); }
 .row-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
 .flash-item { display: flex; flex-direction: column; gap: 8px; }
-.flash-item > .product-card { flex: 1 0 auto; }   /* thẻ kéo giãn hết ô → thanh "đã bán" các thẻ thẳng hàng (basis auto: hàng cuộn không cắt mất chữ "Đã bán") */
+.flash-item > .product-card { flex: 1 0 auto; }   /* flex-basis auto so the sold bar lines up and "Đã bán" is not clipped in the scrolling row */
 .sold-bar { position: relative; padding-top: 10px; }
 .sold-bar span { position: absolute; top: 0; left: 0; height: 6px; border-radius: 999px; background: var(--orange-solid); }
 .sold-bar::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 6px; border-radius: 999px; background: var(--orange-line); }
 .sold-bar em { display: block; font-size: calc(12px * var(--fs)); font-style: normal; font-weight: 700; color: var(--orange-text); }
 
-/* Slide Flash sale (slide đầu của banner lớn, petshop.js mục 2): 3 sản phẩm thay ô ảnh tròn */
+/* Flash sale slide (first banner slide, petshop.js section 2): 3 products replace the round image */
 .shop-banner.is-flash .shop-banner__img { display: none; }
-.shop-banner.is-flash .eyebrow--light { color: #FFD7C7; }   /* nền đỏ: nhãn cam nhạt thay xanh lá */
+.shop-banner.is-flash .eyebrow--light { color: #FFD7C7; }
 .shop-banner.is-flash .shop-banner__content { max-width: 44%; }
 .shop-banner__deals { position: absolute; z-index: 1; right: 32px; top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: repeat(3, 108px); gap: 10px; }
 .banner-deal { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 12px; background: var(--surface); text-decoration: none; }
@@ -97,9 +89,7 @@
 .clock--light { color: inherit; }
 .clock--light b { background: rgba(255,255,255,.2); color: var(--white); }
 
-/* Thẻ sản phẩm */
-/* Lưới thẻ: 6 cột (máy tính, ảnh ~195px như Flash sale) → 5 (≤1180px) → 4 (≤1024px) → 2 (điện thoại), xem mục Responsive.
-   --row: chỉ hiện đủ 1 hàng theo số cột (điện thoại 2 hàng), dùng cho "Gợi ý cho Milo" */
+/* Grid: 6 columns → 5 (≤1180px) → 4 (≤1024px) → 2 (phones). --row shows a single row only. */
 .product-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
 .product-grid--row > :nth-child(n+7) { display: none; }
 .product-grid--list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -111,16 +101,15 @@
 .product-card__name { font-size: calc(14px * var(--fs)); line-height: 1.4; min-height: 2.8em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .product-card__tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 20px; }
 .product-card__price { display: flex; flex-direction: column; font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--orange-text); margin-top: auto; }
-.product-card__price s { font-size: calc(12px * var(--fs)); font-weight: 400; color: var(--muted); }   /* giá cũ: luôn 1 dòng riêng dưới giá */
-.product-card__nowas { visibility: hidden; }                                                            /* không giảm giá: dòng trống giữ chỗ */
-.product-card__sample { position: absolute; top: 8px; right: 8px; }                                     /* nhãn "Giá mẫu" ở góc ảnh */
+.product-card__price s { font-size: calc(12px * var(--fs)); font-weight: 400; color: var(--muted); }
+.product-card__nowas { visibility: hidden; }                                                            /* keeps cards the same height when there is no old price */
+.product-card__sample { position: absolute; top: 8px; right: 8px; }
 .product-card__meta { font-size: calc(12px * var(--fs)); color: var(--muted); }
 .ptag { font-size: calc(11px * var(--fs)); font-weight: 700; padding: 2px 6px; border-radius: 4px; }
 .ptag--line { border: 1px solid var(--green); color: var(--green-darker); }
 .ptag--mint { background: var(--mint); color: var(--green-darker); }
 .ptag--orange { background: var(--orange-bg); color: var(--orange-text); }
-/* Kiểu xem HÀNG DỌC (nút Lưới / Hàng ở thanh Sắp xếp, layoutToggle() trong layout.js):
-   ảnh nhỏ bên trái · tên + nhãn + đánh giá ở giữa · giá bên phải */
+/* List view (layoutToggle() in layout.js) */
 .product-grid.is-rows { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .is-rows .product-card { flex-direction: row; }
 .is-rows .product-card__img { flex: 0 0 112px; aspect-ratio: auto; min-height: 112px; }
@@ -133,17 +122,16 @@
 .is-rows .product-card__tags:empty { display: none; }
 .is-rows .product-card__meta { grid-area: meta; }
 .is-rows .product-card__price { grid-area: price; align-self: center; align-items: flex-end; margin-top: 0; text-align: right; font-size: calc(18px * var(--fs)); }
-.is-rows .product-card__nowas { display: none; }   /* hàng dọc: không cần dòng trống giữ chỗ */
-.is-rows .product-card__sample { top: auto; right: auto; bottom: 6px; left: 6px; }   /* ảnh nhỏ: nhãn xuống góc dưới, không đè nhãn % giảm */
+.is-rows .product-card__nowas { display: none; }
+.is-rows .product-card__sample { top: auto; right: auto; bottom: 6px; left: 6px; }   /* moves the label so it does not cover the discount badge */
 @media (max-width: 600px) {
   .is-rows .product-card__img { flex-basis: 88px; min-height: 88px; }
   .is-rows .product-card__body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "tags" "price" "meta"; gap: 4px; padding: 10px 12px; }
   .is-rows .product-card__price { align-items: flex-start; text-align: left; font-size: calc(16px * var(--fs)); }
 }
 
-/* Trang danh sách */
 .list-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px; align-items: start; }
-.list-layout--full { grid-template-columns: minmax(0, 1fr); }   /* loài chưa có sản phẩm mẫu: ẩn cột bộ lọc */
+.list-layout--full { grid-template-columns: minmax(0, 1fr); }   /* species with no products: no filter column */
 .shop-filter { padding: 14px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: calc(var(--header-h, 130px) + 12px); max-height: calc(100vh - var(--header-h, 130px) - 24px); overflow-y: auto; scrollbar-width: thin; }
 .shop-filter__head { display: flex; justify-content: space-between; align-items: center; color: var(--navy); }
 .shop-filter__toggle { display: inline-flex; gap: 6px; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 800; cursor: default; }
@@ -165,7 +153,6 @@
 .field--sm input { height: 38px; padding: 0 10px; font-size: calc(16px * var(--fs)); width: 100%; min-width: 0; }
 .list-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .list-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
-/* Ô "Tìm sản phẩm" (trang chủ Petshop + trang danh sách) */
 .shop-search { display: flex; align-items: center; gap: 8px; flex: 0 1 380px; min-width: 0; margin-left: auto; height: 42px; padding: 0 4px 0 12px;
   border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); align-self: center; }
 .shop-search:focus-within { border-color: var(--green-dark); }
@@ -175,9 +162,9 @@
 .fchip--q { border: 0; cursor: pointer; font-family: inherit; }
 .fchip--q:hover { background: var(--mint-2); }
 @media (max-width: 760px) { .shop-search { flex-basis: 100%; margin-left: 0; } }
-.sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; scroll-margin-top: calc(var(--header-h, 130px) + 12px); }   /* đổi trang cuộn tới đây, không bị header che */
+.sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; scroll-margin-top: calc(var(--header-h, 130px) + 12px); }   /* paging scrolls here, clear of the sticky header */
 .sort-bar .seg__btn { height: 34px; font-size: calc(13px * var(--fs)); padding: 0 12px; }
-/* Ô chọn sắp xếp: chỉ hiện khi khung danh sách hẹp (< 620px), thay cho 5 nút; nút Lưới / Hàng chỉ còn icon */
+/* The sort select replaces the 5 buttons when the list is narrower than 620px */
 .list-main { container-type: inline-size; }
 .sort-select { display: none; }
 .sort-select select { height: 34px; padding: 0 30px 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--text);
@@ -191,7 +178,7 @@
 }
 @container (max-width: 360px) { .sort-bar__label { display: none; } }
 
-/* Danh mục: màn rộng nằm trong cột Bộ lọc (.side-cats), điện thoại là 1 hàng nút nhỏ vuốt ngang (.cat-chips) */
+/* Categories: inside the filter column on wide screens, a swipeable chip row on phones */
 .fgroup--cats { border-top: 1px solid var(--line); padding-top: 10px; }
 .fgroup__title { margin: 0 0 6px; font-size: calc(13.5px * var(--fs)); font-weight: 700; color: var(--navy); }
 .side-cats { display: flex; flex-direction: column; gap: 2px; }
@@ -221,7 +208,6 @@
 .pager button { min-width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line-2); background: var(--surface); color: var(--text); font-weight: 700; cursor: pointer; }
 .pager button[aria-current="page"] { background: var(--btn); border-color: var(--btn); color: var(--white); }
 
-/* Trang chi tiết */
 .product-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 16px; align-items: start; }
 .pd { padding: 24px; display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 32px; }
 .pd__main { aspect-ratio: 1; border-radius: 14px; font-size: calc(14px * var(--fs)); }
@@ -253,7 +239,7 @@
 .side-list strong { display: block; color: var(--navy); font-size: calc(14px * var(--fs)); }
 .pd-tabs { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
 .pd-tab { font-size: calc(15px * var(--fs)); line-height: 1.7; color: var(--text-2); display: flex; flex-direction: column; gap: 8px; }
-/* Thông số sản phẩm thật (CAT_SHOP): nhãn | nội dung; màn hẹp xếp dọc */
+/* Specs of real products (CAT_SHOP) */
 .pd-specs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 24px; margin: 0; }
 .pd-specs dt { color: var(--muted); font-weight: 600; }
 .pd-specs dd { margin: 0; }
@@ -265,7 +251,7 @@
 .pd-ship { flex: 1 1 0; min-width: 0; }
 .price-box .tag { white-space: nowrap; }
 
-/* Giỏ hàng (cart.html) + Thanh toán (checkout.html) – JS: assets/js/pages/cart.js */
+/* Cart and checkout (cart.js) */
 .f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
 .f-err:empty { display: none; }
 .field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
@@ -317,7 +303,6 @@ fieldset.co-sec { border: 1px solid var(--line); }
 .co-done__icon { width: 64px; height: 64px; border-radius: 50%; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; }
 .co-bank { width: min(100%, 420px); padding: 14px 16px; border-radius: 12px; background: var(--bg); text-align: left; }
 
-/* Responsive */
 @media (max-width: 1280px) {
   .product-grid--list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .brand-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -328,7 +313,7 @@ fieldset.co-sec { border: 1px solid var(--line); }
 }
 @media (max-width: 1024px) {
   .shop-top, .product-layout, .cart-layout { grid-template-columns: 1fr; }
-  .shop-banner { padding-bottom: 56px; }   /* banner thấp hơn: chừa chỗ cho gạch đổi slide (đáy 16px + cao 24px), không đè nút */
+  .shop-banner { padding-bottom: 56px; }   /* room for the slide dots so they never cover the button */
   .cart-sum { position: static; }
   .shop-mini { grid-template-columns: 1fr 1fr; }
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -340,21 +325,20 @@ fieldset.co-sec { border: 1px solid var(--line); }
 @media (max-width: 760px) {
   .list-layout { grid-template-columns: 1fr; }
   .shop-filter { position: static; max-height: none; overflow: visible; }
-  /* Bảng lọc thu gọn được: cả dòng "Bộ lọc" là nút, mũi tên xoay khi mở */
+  /* Collapsible filter: the whole "Bộ lọc" row is the toggle */
   .shop-filter__toggle { flex: 1; min-height: 40px; cursor: pointer; }
   .shop-filter__chev { display: block; }
   .shop-filter__toggle[aria-expanded="true"] .shop-filter__chev { transform: rotate(180deg); }
   .shop-filter.is-collapsed { gap: 0; }
   .shop-filter.is-collapsed .shop-filter__body { display: none; }
-  .shop-banner { padding: 24px 24px 52px; min-height: 260px; }   /* đáy 52px: chỗ riêng cho gạch đổi slide */
+  .shop-banner { padding: 24px 24px 52px; min-height: 260px; }   /* room for the slide dots */
   .shop-banner h1 { font-size: calc(26px * var(--fs)); }
   .shop-banner__img { display: none; }
-  /* Slide Flash sale: 3 sản phẩm xuống dưới chữ, chừa chỗ cho gạch đổi slide */
   .shop-banner.is-flash { flex-direction: column; align-items: stretch; gap: 16px; }
   .shop-banner.is-flash .shop-banner__content { max-width: none; }
   .shop-banner__deals { position: static; transform: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .shop-mini { grid-template-columns: 1fr; }
-  /* Cam kết: lưới 2 × 2 gọn, bỏ dòng phụ, để hàng "Mua theo thú cưng" lên gần màn hình đầu */
+  /* 2 × 2 promises without the subtitle, so the pet rail moves up */
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .promises li { gap: 8px; padding: 10px 12px; }
   .promises .icon { width: 22px; height: 22px; }

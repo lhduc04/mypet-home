@@ -1,10 +1,5 @@
-/* =========================================================
-   DỮ LIỆU MẪU – TRUNG TÂM TRỢ GIÚP (help.html)
-   Câu hỏi chia theo chủ đề. Câu trả lời CHƯA CÓ (a: null) → giao diện hiện [placeholder], MyPet điền sau.
-   id câu hỏi = phần sau dấu # trên link, VD help.html#petid-la-gi mở sẵn câu đó (mega menu PetID dùng các link này).
-   link: trang làm được việc đó ngay, hiện dưới câu trả lời (không bắt buộc).
-   BACKEND: GET /api/help/faq (MyPet quản lý nội dung, sửa không cần sửa code).
-   ========================================================= */
+/* Help centre FAQ. a: null shows a [placeholder] for MyPet to fill in. The question id is the URL hash (help.html#petid-la-gi); the PetID mega menu links to them. link: optional page that does the task.
+   BACKEND: GET /api/help/faq */
 const HELP_TOPICS = [
   {
     id: 'petid', label: 'PetID & thẻ QR',

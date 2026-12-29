@@ -1,19 +1,13 @@
-/* =========================================================
-   THẤT LẠC & TÌM THẤY – TƯƠNG TÁC (dùng cho 5 trang)
-   lost.html (3 tab) · lost-report.html (báo mất 4 bước) · lost-detail.html (chi tiết tin)
-   found-report.html (người nhặt được) · stray-detail.html (thông báo thả rông + đơn nhận lại)
-   Thẻ tin, thẻ thông báo, danh sách "Tin của tôi" và kho LostMine nằm ở assets/js/data/lost-data.js
-   (account.html › Tin thất lạc của tôi dùng lại).
-   2. Trang danh sách      4. Trang chi tiết                      6. Thông báo thả rông + đơn nhận lại
-   3. Form báo mất         5. Form người nhặt được
-   ========================================================= */
+/* Lost & found pages: lost.html (3 tabs), lost-report.html (lost report, 4 steps), lost-detail.html, found-report.html (finder), stray-detail.html (stray notice and claim). Cards, the "Tin của tôi" list and the LostMine store live in lost-data.js (also used by account.html).
+   2 List · 3 Lost report · 4 Detail · 5 Finder form · 6 Stray notice and claim */
 const LOST_COLORS = ['#F4E9D8', '#E6EEF8', '#EEF3E6', '#FBE7E1', '#EDE6F5'];
-const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // ô ngày + giờ của form → ISO
+const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // form date + time → ISO
 
-/* ---------- 2. TRANG DANH SÁCH (3 tab: Thất lạc · Thả rông · Tin của tôi) ---------- */
+/* 2. List (3 tabs: lost · stray · mine) */
 if ($('#lost-page')) {
   const TABS = ['that-lac', 'tha-rong', 'cua-toi'];
-  // Tab, loài và kiểu xem bản đồ ghi lên link (?tab=tha-rong&loai=meo&xem=ban-do) để chia sẻ / quay lại vẫn giữ nguyên.
+  // Tab, species and map view go into the URL
+  // (?tab=tha-rong&loai=meo&xem=ban-do) so sharing and going back keep them
   const qs = new URLSearchParams(location.search);
   const state = {
     tab: TABS.includes(qs.get('tab')) ? qs.get('tab') : 'that-lac',
@@ -26,7 +20,7 @@ if ($('#lost-page')) {
     set('tab', state.tab === 'that-lac' ? '' : state.tab);
     set('loai', state.species === 'all' ? '' : state.species);
     set('xem', state.view === 'map' ? 'ban-do' : '');
-    try { history.replaceState(null, '', url); } catch (e) { /* file:// có thể chặn: bỏ qua */ }
+    try { history.replaceState(null, '', url); } catch (e) { /* file:// may block it */ }
   }
   const STRAY_ORDER = { 'cho-nhan': 0, 'da-nhan': 1, 'het-han': 2 };
 
@@ -71,12 +65,12 @@ if ($('#lost-page')) {
     $('#lost-grid').innerHTML = list.length
       ? list.map(lostCard).join('')
       : `<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${allSpeciesBtn}</div>`;
-    // Bản đồ: ghim theo vị trí gần đúng (bản thật dùng Google Maps / Leaflet)
+    // Map: pins at approximate positions (the real one uses Google Maps / Leaflet)
     $('#lost-pins').innerHTML = list.map((p) =>
       `<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(LOST_STATUS[p.status].label)}: ${esc(p.desc)}">${icon('i-paw', 'icon icon--xs')}</a>`).join('');
   }
 
-  // Tab: bấm hoặc ←/→/Home/End (chuẩn ARIA tabs); link giữ ?tab= để chia sẻ / quay lại đúng tab
+  // Tabs: click or ←/→/Home/End (ARIA tabs pattern); ?tab= keeps the tab for sharing and going back
   const tabs = $$('#lost-tabs [role="tab"]');
   function selectTab(name, focus) {
     state.tab = name;
@@ -117,11 +111,11 @@ if ($('#lost-page')) {
   $$('#f-area, #f-radius, #f-time').forEach((s) => s.addEventListener('change', () =>
     showToast('Lọc theo khu vực, bán kính, thời gian cần vị trí thật từ backend.')));
 
-  // Kiểu xem: Lưới / Hàng dọc (layoutToggle() trong layout.js lưu + đổi kiểu thẻ) hoặc Bản đồ
+  // View: grid / list (layoutToggle() in layout.js) or map
   const paintLayout = layoutToggle($('#view-toggle'), $('#lost-grid'), 'that-lac');
   function paintView() {
     $('#view-toggle [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
-    paintLayout(state.view === 'list');   // đang xem bản đồ → bỏ đánh dấu Lưới / Hàng
+    paintLayout(state.view === 'list');   // map view: clear the grid / list mark
     $('#lost-grid').hidden = state.view !== 'list';
     $('#lost-map').hidden = state.view !== 'map';
   }
@@ -137,8 +131,8 @@ if ($('#lost-page')) {
   selectTab(state.tab);
 }
 
-/* ---------- 3. FORM BÁO MẤT (4 bước) ----------
-   Cần đăng nhập: tin gắn với tài khoản (Tin của tôi) và hồ sơ bé. Chưa đăng nhập → khung #report-gate, không gắn form. */
+/* 3. Lost report (4 steps). Needs login: the post belongs to the account and
+   the pet profile. Logged out shows #report-gate and the form is not wired. */
 if ($('#report-form') && !Account.loggedIn()) {
   $('.report-layout').hidden = true;
   const gate = $('#report-gate');
@@ -154,8 +148,8 @@ if ($('#report-form') && Account.loggedIn()) {
   const steps = $$('.rstep', form);
   let current = 0;
 
-  // Bước 1: chọn bé – các bé trong tài khoản (ACCOUNT_PETS, có ảnh + đặc điểm từ hồ sơ) hoặc nhập mới.
-  // Link "Báo mất" ở trang Hồ sơ gửi kèm ?pet=<id> → chọn sẵn bé đó.
+  // Step 1: pick an account pet (ACCOUNT_PETS, with photo and marks) or enter
+  // a new one. "Báo mất" on the profile page sends ?pet=<id> to preselect it.
   const ownPet = () => accountPet(form.pet.value);
   const traitsOf = (p) => [p.speciesLabel, p.breed, p.color, p.weight, p.marks, 'Có PetID'].filter(Boolean);
   $('#pet-choices').insertAdjacentHTML('afterbegin', ACCOUNT_PETS.map((p) => `
@@ -179,7 +173,7 @@ if ($('#report-form') && Account.loggedIn()) {
     if (firstField) firstField.focus({ preventScroll: true });
   }
 
-  // Kiểm tra các ô bắt buộc của bước hiện tại
+  // Required fields of the current step
   function stepValid() {
     const bad = $$('[required]', steps[current]).find((f) => !f.checkValidity());
     if (bad) { bad.reportValidity(); return false; }
@@ -192,10 +186,10 @@ if ($('#report-form') && Account.loggedIn()) {
   $('#btn-next').addEventListener('click', () => { if (stepValid()) showStep(current + 1); });
   $('#btn-back').addEventListener('click', () => showStep(current - 1));
 
-  // Hiện/ẩn ô tiền thưởng
+  // Reward field toggle
   $('#reward-on').addEventListener('change', (e) => { $('#reward-box').hidden = !e.target.checked; });
 
-  // Bán kính thông báo
+  // Alert radius
   $('#radius').addEventListener('click', (e) => {
     const b = e.target.closest('.seg__btn');
     if (!b) return;
@@ -204,12 +198,12 @@ if ($('#report-form') && Account.loggedIn()) {
     preview();
   });
 
-  // Ảnh: bản demo chỉ đếm số ảnh đã chọn
+  // Photos: the demo only counts them
   $('#photos').addEventListener('change', (e) => {
     $('#photo-note').textContent = e.target.files.length ? `Đã chọn ${e.target.files.length} ảnh` : 'Chưa chọn ảnh';
   });
 
-  // Bản xem trước tin (cột phải) cập nhật khi gõ
+  // Live preview in the right column
   function preview() {
     const own = ownPet();
     const name = own ? own.name : (form.petName.value.trim() || 'Chưa nhập tên bé');
@@ -229,7 +223,7 @@ if ($('#report-form') && Account.loggedIn()) {
   form.addEventListener('input', preview);
   form.addEventListener('change', preview);
 
-  // Gửi tin → lưu vào "Tin của tôi" (LostMine) → màn hình thành công
+  // Submit: save to "Tin của tôi" (LostMine), then the success screen
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
@@ -240,17 +234,17 @@ if ($('#report-form') && Account.loggedIn()) {
     const marks = form.desc.value.trim();
     const post = {
       id: LostMine.newId('m'), kind: 'lost', status: 'lost', species,
-      ...(isOwn ? { fromPet: pet.id } : {}),   // id bé trong hồ sơ: pet-profile chặn xóa bé khi tin còn mở
+      ...(isOwn ? { fromPet: pet.id } : {}),   // profile pet id: pet-profile blocks deleting the pet while the post is open
       name: isOwn ? pet.name : (form.petName.value.trim() || 'Bé chưa rõ tên'),
       desc: isOwn ? `${LOST_SPECIES[species]} ${pet.breed}${pet.color ? `, ${pet.color.toLowerCase()}` : ''}` : (marks.split('\n')[0].slice(0, 80) || `${form.species.value} chưa có mô tả`),
       area: form.place.value.trim(), at: lostAt(form.lostDate.value, form.lostTime.value), createdAt: new Date().toISOString(),
-      petid: isOwn || wear.includes('Thẻ PetID'),   // bé trong hồ sơ luôn có PetID
+      petid: isOwn || wear.includes('Thẻ PetID'),   // profile pets always have a PetID
       breed: isOwn ? pet.breed : 'Chưa rõ', color: isOwn ? (pet.color || 'Chưa rõ') : 'Chưa rõ',
       marks: marks || (isOwn && pet.marks) || 'Chủ nuôi chưa nhập thêm', wear: wear.join(', ') || 'Không đeo gì',
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],
       x: 20 + Math.round(Math.random() * 60), y: 20 + Math.round(Math.random() * 60), sightings: []
     };
-    LostMine.addPost(post);   // BACKEND: POST /api/lost-posts → gửi thông báo trong bán kính đã chọn
+    LostMine.addPost(post);   // BACKEND: POST /api/lost-posts, then alert users in the chosen radius
     $('#done-view').href = `lost-detail.html?id=${encodeURIComponent(post.id)}`;
     form.hidden = true;
     $('#report-aside').hidden = true;
@@ -263,9 +257,9 @@ if ($('#report-form') && Account.loggedIn()) {
   preview();
 }
 
-/* ---------- 4. TRANG CHI TIẾT ---------- */
+/* 4. Detail */
 if ($('#lost-detail')) {
-  // id số = tin mẫu, id chuỗi 'm-…' = tin của bạn (LostMine). Không có / sai id → tin mẫu đầu tiên.
+  // Numeric id = sample post, 'm-…' string = own post (LostMine). Missing or bad id shows the first sample.
   const post = lostPost(new URLSearchParams(location.search).get('id')) || LOST_POSTS[0];
   const found = (post.kind || post.status) === 'found';
   document.title = `${post.name} – Tin thất lạc – MyPet`;
@@ -280,17 +274,17 @@ if ($('#lost-detail')) {
   $('#d-map').textContent = `Bản đồ khu vực gần đúng · ${post.area}`;
   $('#d-main').style.background = post.bg;
   if (post.petid) $('#d-petid').hidden = false;
-  if (found) {   // tin người nhặt được: đổi chữ cho đúng ngữ cảnh
+  if (found) {   // finder post: wording for that case
     $('#d-time-label').textContent = 'Nhặt được lúc';
     $('#d-wear-label').textContent = 'Đồ bé đang đeo';
     $('#d-map-title').textContent = 'Nơi bé được tìm thấy';
   }
-  // Phần "Chỉ chủ tin thấy": chỉ hiện với tin do chính bạn đăng
+  // "Chỉ chủ tin thấy" part: own posts only
   $('#d-owner').hidden = !post.mine;
   if (post.mine && found) $('#btn-found').lastChild.textContent = ' Đã trả bé cho chủ';
   if (post.status === 'home') { $('#btn-found').disabled = true; $('#btn-found').lastChild.textContent = ' Đã đánh dấu đoàn tụ'; }
 
-  // Ảnh nhỏ
+  // Thumbnails
   const SHADES = [post.bg, '#E6EEF8', '#EEF3E6', '#FBE7E1'];
   $('#d-thumbs').innerHTML = SHADES.map((bg, i) =>
     `<button type="button" class="thumb" style="background:${bg}" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-pressed="${i === 0}"></button>`).join('');
@@ -301,7 +295,7 @@ if ($('#lost-detail')) {
     $$('#d-thumbs .thumb').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
   });
 
-  // Dòng thời gian "đã có người thấy"
+  // Sightings timeline
   const sightings = [...(post.sightings || [])];
   function paintSightings() {
     $('#sightings').innerHTML = sightings.length ? sightings.map((s) => `
@@ -311,7 +305,7 @@ if ($('#lost-detail')) {
   }
   paintSightings();
 
-  // Báo "Tôi đã thấy bé này"
+  // "Tôi đã thấy bé này" report
   $('#sight-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const f = e.target;
@@ -322,7 +316,8 @@ if ($('#lost-detail')) {
     $('#sight-status').textContent = 'Đã gửi. MyPet sẽ báo cho chủ nuôi.';
   });
 
-  // Chia sẻ (copyLink / shareLink ở layout.js). "Chia sẻ…" = bảng chia sẻ của điện thoại, chỉ hiện khi máy hỗ trợ.
+  // Share (copyLink / shareLink in layout.js). "Chia sẻ…"
+  // is the phone share sheet, shown only when supported.
   $('#share [data-share="native"]').hidden = !canNativeShare;
   $('#share').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-share]');
@@ -348,7 +343,7 @@ if ($('#lost-detail')) {
   });
 }
 
-/* ---------- 5. FORM NGƯỜI NHẶT ĐƯỢC (4 bước) ---------- */
+/* 5. Finder form (4 steps) */
 if ($('#found-form')) {
   const form = $('#found-form');
   const steps = $$('.rstep', form);
@@ -368,7 +363,7 @@ if ($('#found-form')) {
   $('#btn-next').addEventListener('click', () => { if (stepValid()) showStep(current + 1); });
   $('#btn-back').addEventListener('click', () => showStep(current - 1));
 
-  // Bước 1: có thẻ PetID → tra mã; không có → gợi ý quét microchip
+  // Step 1: PetID tag → look up the code; no tag → suggest a microchip scan
   function paintTag() {
     const hasTag = form.tag.value === 'yes';
     $('#tag-lookup').hidden = !hasTag;
@@ -379,12 +374,12 @@ if ($('#found-form')) {
     $('#tag-search').href = `petid-lookup.html${code ? `?code=${encodeURIComponent(code)}` : ''}`;
   });
 
-  // Ảnh
+  // Photos
   $('#photos').addEventListener('change', (e) => {
     $('#photo-note').textContent = e.target.files.length ? `Đã chọn ${e.target.files.length} ảnh` : 'Chưa chọn ảnh';
   });
 
-  // Cập nhật theo lựa chọn + bản xem trước + tin khớp
+  // Update from the choices, preview and matching posts
   function paint() {
     paintTag();
     $('#hurt-note').hidden = form.health.value === 'ok';
@@ -407,7 +402,7 @@ if ($('#found-form')) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!stepValid()) return;
-    // BACKEND: POST /api/found-posts → đối chiếu tin báo mất, gửi cho chủ nuôi
+    // BACKEND: POST /api/found-posts, match against lost posts and notify owners
     const sp = form.species.value;
     const color = form.color.value.trim();
     const breed = form.breed.value.trim();
@@ -432,9 +427,9 @@ if ($('#found-form')) {
   paint();
 }
 
-/* ---------- 6. THÔNG BÁO THẢ RÔNG + ĐƠN NHẬN LẠI (stray-detail.html?id=tb-…) ----------
-   Đơn lưu vào LostMine.claims (lost-data.js mục 3), theo dõi ở lost.html?tab=cua-toi và account.html?muc=tin-that-lac.
-   Phải đăng nhập mới gửi được đơn; mỗi thông báo chỉ 1 đơn còn hiệu lực. */
+/* 6. Stray notice and claim (stray-detail.html?id=tb-…). Claims go into
+   LostMine.claims (lost-data.js section 3), tracked on lost.html?tab=cua-toi
+   and account.html?muc=tin-that-lac. Login required; one open claim per notice. */
 if ($('#stray-detail')) {
   const n = strayNotice(new URLSearchParams(location.search).get('id')) || STRAY_NOTICES[0];
   const unit = STRAY_UNIT(n);
@@ -485,8 +480,9 @@ if ($('#stray-detail')) {
     }
   }
 
-  // Bé của tôi: chọn từ hồ sơ cùng loài với bé trong thông báo (điền sẵn) hoặc nhập tên bé khác
-  // (ACCOUNT_PETS ở data.js: gồm bé tự tạo, bỏ bé đã xóa; species là nhóm cho / meo / khac, cùng mã với thông báo)
+  // "Bé của tôi": pick a profile pet of the notice's species (prefilled) or
+  // type another name. ACCOUNT_PETS includes created pets and drops deleted
+  // ones; species is the cho / meo / khac group, same codes as the notice.
   const pets = ACCOUNT_PETS.filter((p) => p.species === n.species);
   $('#claim-pets').innerHTML = pets.map((p, i) => `
     <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 ? ' checked' : ''}>${petPic(p, 'choice__img ph', '')}<span><strong>${esc(p.name)}</strong><em>${esc([p.speciesLabel, p.breed].filter(Boolean).join(' · '))}</em></span></label>`).join('')
@@ -503,7 +499,7 @@ if ($('#stray-detail')) {
   $('#claim-photos').addEventListener('change', (e) => {
     $('#claim-files').textContent = e.target.files.length ? `Đã chọn ${e.target.files.length} ảnh` : 'Chưa chọn ảnh';
   });
-  // Ngày đến nhận: từ hôm nay tới hạn nhận lại
+  // Pickup date: from today to the claim deadline
   form.pickupDate.min = isoDay();
   form.pickupDate.max = isoDay(deadline);
   form.pickupDate.value = isoDay(new Date(Date.now() + 864e5) > deadline ? new Date() : new Date(Date.now() + 864e5));
@@ -516,7 +512,7 @@ if ($('#stray-detail')) {
     const proofs = $$('input[name="proof"]:checked', form).map((c) => c.value);
     if (!proofs.length) { showToast('Chọn ít nhất 1 loại giấy tờ chứng minh bạn là chủ của bé.'); $('input[name="proof"]', form).focus(); return; }
     const pet = pets.find((p) => p.id === $('input[name="pet"]:checked', form).value);
-    // BACKEND: POST /api/stray-notices/{id}/claims (kèm ảnh) → đơn vị tiếp nhận xác minh, hẹn ngày giờ
+    // BACKEND: POST /api/stray-notices/{id}/claims (with photos); the shelter verifies and sets a time
     LostMine.addClaim({
       id: `DN-${String(Math.floor(1000 + Math.random() * 9000))}`, noticeId: n.id,
       petName: pet ? pet.name : form.petName.value.trim(), proofs, files: $('#claim-photos').files.length,

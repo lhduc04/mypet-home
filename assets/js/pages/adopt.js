@@ -1,13 +1,7 @@
-/* =========================================================
-   NHẬN NUÔI – phía người xin nhận nuôi + đăng tin cho nuôi
-   adopt.html (danh sách) · adopt-detail.html (chi tiết 1 bé) · adopt-apply.html (form nộp đơn 3 bước)
-   · adopt-post.html (form đăng tin 3 bước)
-   Nạp sau: data.js → layout.js (Account, $, $$, esc, icon, showToast) → adopt-data.js
-   Mỗi phần chỉ chạy khi trang có <main data-adopt="list | detail | apply | post">.
-   1. Dùng chung   2. Danh sách   3. Chi tiết   4. Form nộp đơn   5. Form đăng tin
-   ========================================================= */
+/* Adoption: applicant side and rehoming posts. adopt.html (list), adopt-detail.html, adopt-apply.html (3 steps), adopt-post.html (3 steps). Loads after data.js, layout.js, adopt-data.js. Each part runs only for its <main data-adopt="…">.
+   1 Shared · 2 List · 3 Detail · 4 Application · 5 Rehoming post */
 
-/* ---------- 1. DÙNG CHUNG ---------- */
+/* 1. Shared */
 const ADOPT_PAGE = $('#main').dataset.adopt;
 const AQS = new URLSearchParams(location.search);
 
@@ -16,9 +10,9 @@ const aBadge = (p, extra = '') => `<span class="ast ast--${aStatus(p).cls} ${ext
 const aArea = (p) => `${p.ward.replace(/^Phường /, '')}, ${p.province}`;   // "Phường Cầu Giấy" + "Hà Nội" → "Cầu Giấy, Hà Nội"
 const detailUrl = (p) => `adopt-detail.html?id=${p.id}`;
 const applyUrl = (p) => `adopt-apply.html?id=${p.id}`;
-const vnDay = (iso) => new Date(iso).toLocaleDateString('vi-VN');           // → 17/12/2026
+const vnDay = (iso) => new Date(iso).toLocaleDateString('vi-VN');
 
-// Thẻ 1 bé trong danh sách. still = true: thẻ xem trước (không phải link), dùng ở form Đăng tin.
+// still = true: preview card, not a link (rehoming form)
 function aCard(p, still = false) {
   const ticks = [p.vaccinated && 'Đã tiêm', p.neutered && 'Đã triệt sản', p.petid && 'Có PetID'].filter(Boolean);
   const tag = still ? 'div' : 'a';
@@ -35,10 +29,9 @@ function aCard(p, still = false) {
     </${tag}>`;
 }
 
-// Kiểm tra câu hỏi .q – dùng chung form Nộp đơn (mục 4) và form Đăng tin (mục 5).
-//   Câu có data-msg là bắt buộc: radio → chọn 1 · checkbox → tick HẾT · ô chữ / ô chọn → không trống.
-//   data-check (+ data-bad): kiểm tra định dạng, cả với câu không bắt buộc (chỉ khi đã điền) · data-min: số ký tự tối thiểu.
-//   Câu đang ẩn (hoặc nằm trong khối ẩn) thì bỏ qua.
+// Validates .q blocks in the application and rehoming forms. data-msg makes it required: radio
+// → one picked, checkbox → all ticked, text / select → not empty. data-check (+ data-bad)
+// checks the format when filled; data-min sets a minimum length. Hidden questions are skipped.
 const Q_CHECKS = {
   phone: isPhone,
   year: (v) => /^\d{4}$/.test(v) && Number(v) >= 1920 && Number(v) <= new Date().getFullYear(),
@@ -71,7 +64,7 @@ function qSetup(form, prefix) {
     q.classList.toggle('has-err', !!msg);
     $$('input, textarea, select', q).forEach((el) => el.setAttribute('aria-invalid', msg ? 'true' : 'false'));
   }
-  // Kiểm tra cả 1 bước; sai thì đưa con trỏ tới câu sai đầu tiên
+  // Focuses the first invalid question
   function stepOk(step) {
     let first = null;
     $$('.q', step).forEach((q) => {
@@ -82,16 +75,15 @@ function qSetup(form, prefix) {
     if (first) ($('input:not(:checked):not(:disabled), textarea, select', first) || $('input', first)).focus();
     return !first;
   }
-  // Sửa xong ô đang báo lỗi → lỗi tự biến mất
+  // clears the error once fixed
   const recheck = (e) => { const q = e.target.closest('.q'); if (q && q.classList.contains('has-err')) showQ(q, qError(q)); };
   form.addEventListener('input', recheck);
   form.addEventListener('change', recheck);
   return { qError, stepOk };
 }
 
-/* ---------- 2. DANH SÁCH (adopt.html) ----------
-   Mặc định chỉ hiện bé "Sẵn sàng tìm chủ"; tick ô "Hiện cả…" để xem bé đang điều trị / đã có chủ.
-   Mọi bộ lọc ghi lên link (?loai=meo&khu-vuc=Hà Nội&tuoi=non&tat-ca=1…) để gửi link cho người khác vẫn giữ bộ lọc. */
+/* 2. List (adopt.html). Only "ready" pets unless "Hiện cả…" is
+   ticked. Every filter goes into the URL so shared links keep it. */
 if (ADOPT_PAGE === 'list') {
   const panel = $('#f-panel');
   const areaSel = $('#f-area');
@@ -99,7 +91,7 @@ if (ADOPT_PAGE === 'list') {
   if (['cho', 'meo', 'khac'].includes(AQS.get('loai'))) state.species = AQS.get('loai');
   if ([...areaSel.options].some((o) => o.value && o.value === AQS.get('khu-vuc'))) state.area = AQS.get('khu-vuc');
   areaSel.value = state.area;
-  // Các ô trong "Bộ lọc" cũng ghi lên link (?tuoi=non,lon&suc-khoe=vaccinated…); chỉ nhận giá trị khớp 1 ô có sẵn.
+  // Panel filters also go into the URL; only known values are accepted
   const PANEL_QS = { age: 'tuoi', sex: 'gioi', health: 'suc-khoe', fit: 'hop', fee: 'phi' };
   Object.entries(PANEL_QS).forEach(([name, key]) => {
     const want = (AQS.get(key) || '').split(',');
@@ -110,7 +102,8 @@ if (ADOPT_PAGE === 'list') {
   if ($$('input:checked', panel).length) { panel.hidden = false; $('#f-more').setAttribute('aria-expanded', 'true'); }
 
   const checked = (name) => $$(`input[name="${name}"]:checked`, panel).map((i) => i.value);
-  // Tuổi chưa rõ (ageMonths null: bé tự tạo chưa ghi ngày sinh) → không thuộc nhóm nào: chỉ hiện khi không lọc theo tuổi
+  // Unknown age (created pet without a birth date) matches
+  // no age group, so it only shows when age is not filtered
   const ageGroup = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
   function matches(p) {
     if (!state.allStatus && p.status !== 'san-sang') return false;
@@ -120,8 +113,8 @@ if (ADOPT_PAGE === 'list') {
     if (ages.length && !ages.includes(ageGroup(p.ageMonths))) return false;
     const sexes = checked('sex');
     if (sexes.length && !sexes.includes(p.sex)) return false;
-    if (checked('health').some((k) => !p[k])) return false;              // vaccinated / neutered / petid
-    if (checked('fit').some((k) => p.temper[k] !== 'co')) return false;  // kids / dogs / cats
+    if (checked('health').some((k) => !p[k])) return false;
+    if (checked('fit').some((k) => p.temper[k] !== 'co')) return false;
     if (checked('fee').length && p.fee) return false;
     return true;
   }
@@ -135,7 +128,7 @@ if (ADOPT_PAGE === 'list') {
         <button type="button" class="btn btn--outline btn--sm" data-clear>Xóa bộ lọc</button>
       </div>`;
     $('#a-count').textContent = `${list.length} bé${state.allStatus ? '' : ' đang sẵn sàng tìm chủ'}`;
-    const extra = $$('input:checked', panel).length;   // số ô đang tick trong "Bộ lọc"
+    const extra = $$('input:checked', panel).length;
     $('#f-count').hidden = !extra;
     $('#f-count').textContent = extra;
     $('#f-clear').hidden = !(extra || state.species !== 'all' || state.area || state.allStatus);
@@ -145,7 +138,7 @@ if (ADOPT_PAGE === 'list') {
     if (state.area) qs.set('khu-vuc', state.area);
     Object.entries(PANEL_QS).forEach(([name, key]) => { const v = checked(name); if (v.length) qs.set(key, v.join(',')); });
     if (state.allStatus) qs.set('tat-ca', '1');
-    try { history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname); } catch (e) { /* file:// có thể chặn: bỏ qua */ }
+    try { history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname); } catch (e) { /* file:// may block it */ }
   }
 
   $('#f-species').addEventListener('click', (e) => {
@@ -167,16 +160,16 @@ if (ADOPT_PAGE === 'list') {
     $('#f-all-status').checked = false;
     $$('input', panel).forEach((i) => { i.checked = false; });
     paint();
-    $('#f-species .seg__btn').focus();   // nút Xóa vừa ẩn → đưa con trỏ về đầu bộ lọc
+    $('#f-species .seg__btn').focus();   // the clear button hid
   }
   $('#f-clear').addEventListener('click', clearAll);
   $('#a-grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearAll(); });
-  layoutToggle($('#a-view'), $('#a-grid'), 'nhan-nuoi');   // nút Lưới / Hàng dọc cạnh số kết quả (layout.js)
-  if (AQS.get('go-tin')) showToast('Đã gỡ tin của bạn.');   // vừa bấm "Gỡ tin" ở trang chi tiết (paint() xóa ?go-tin khỏi link)
+  layoutToggle($('#a-view'), $('#a-grid'), 'nhan-nuoi');
+  if (AQS.get('go-tin')) showToast('Đã gỡ tin của bạn.');   // just removed a post on the detail page (paint() drops ?go-tin)
   paint();
 }
 
-/* ---------- 3. CHI TIẾT 1 BÉ (adopt-detail.html?id=…) ---------- */
+/* 3. Detail (adopt-detail.html?id=) */
 if (ADOPT_PAGE === 'detail') {
   const p = adoptPet(AQS.get('id'));
   if (!p) {
@@ -190,7 +183,7 @@ if (ADOPT_PAGE === 'detail') {
     $('#d-crumb').textContent = p.name;
     $('#d-page').hidden = false;
 
-    // Nút nộp đơn – 5 trường hợp: tin của chính bạn · bé chưa sẵn sàng · đã nộp rồi · chưa đăng nhập · nộp được
+    // Apply button, 5 cases: own post · not ready · already applied · logged out · can apply
     const cta = (() => {
       if (p.mine) return {
         btn: '<button type="button" class="btn btn--outline btn--block" data-unpost>Gỡ tin</button>',
@@ -212,15 +205,14 @@ if (ADOPT_PAGE === 'detail') {
     })();
     const applicants = p.applicants + (mine ? 1 : 0);
 
-    $('#d-title').textContent = `Nhận nuôi ${p.name}`;   // tiêu đề trang cho trình đọc màn hình (tên hiện to nằm trong tab Tổng quan)
+    $('#d-title').textContent = `Nhận nuôi ${p.name}`;   // page title for screen readers; the visible name is in the overview tab
 
-    // Ảnh: 1 ảnh lớn (nhãn trạng thái ở góc → tab nào cũng thấy) + 3 ảnh nhỏ + video.
-    // Bản demo là ô giữ chỗ; bản thật bấm ảnh nhỏ → đổi ảnh lớn.
+    // Placeholders for now; the real gallery swaps the main photo on thumbnail click
     $('#d-gallery').innerHTML = `
       <div class="agallery__main ph" style="background:${p.bg}">Ảnh ${esc(p.name)}<span class="ast ast--${st.cls} ast--lg">${st.label}</span></div>
       <div class="agallery__thumbs">${['Ảnh 2', 'Ảnh 3', 'Ảnh 4', '▶ Video'].map((t) => `<span class="ph" style="background:${p.bg}">${t}</span>`).join('')}</div>`;
 
-    // Nội dung 6 tab (id khớp với tp-… trong adopt-detail.html)
+    // The 6 tab panels (ids match tp-… in adopt-detail.html)
     const fit = (k) => ADOPT_TEMPER[p.temper[k]];
     const TABS = {
       'tong-quan': `
@@ -269,7 +261,6 @@ if (ADOPT_PAGE === 'detail') {
     };
     Object.entries(TABS).forEach(([k, html]) => { $(`#tp-${k}`).innerHTML = html; });
 
-    // Khối cố định dưới các tab: nút nộp đơn + Lưu + Chia sẻ + số người đã nộp
     $('#d-dock').innerHTML = `
       <div class="adock__row">
         ${cta.btn}
@@ -279,10 +270,10 @@ if (ADOPT_PAGE === 'detail') {
       <p class="muted">${applicants ? `${applicants} người đã nộp đơn` : 'Chưa có ai nộp đơn'}</p>
       ${cta.note ? `<p class="muted">${cta.note}</p>` : ''}`;
 
-    // Đổi tab: bấm chuột, hoặc phím ← → / Home / End khi đang đứng ở hàng tab
+    // Click, or arrow / Home / End keys on the tab row
     const tabBar = $('.atabs');
     const tabs = $$('[role="tab"]', tabBar);
-    // Hàng tab hẹp hơn 6 tab (laptop nhỏ, điện thoại): mờ mép bên còn tab khuất để người xem biết còn tab
+    // When the tab row is narrower than its 6 tabs, fade the edge that still hides tabs
     const paintEdges = () => {
       tabBar.classList.toggle('fade-l', tabBar.scrollLeft > 2);
       tabBar.classList.toggle('fade-r', tabBar.scrollLeft + tabBar.clientWidth < tabBar.scrollWidth - 2);
@@ -298,7 +289,7 @@ if (ADOPT_PAGE === 'detail') {
         $(`#${t.getAttribute('aria-controls')}`).classList.toggle('is-on', on);
       });
       if (focus) tab.focus({ preventScroll: true });
-      // Cuộn hàng tab (chỉ ngang, trang không nhảy) để tab vừa chọn và 1 phần tab kế bên hiện rõ
+      // Scroll the tab row (horizontally only) so the chosen tab and part of the next one show
       const left = tab.offsetLeft - tabBar.offsetLeft;
       const right = left + tab.offsetWidth;
       if (left < tabBar.scrollLeft + 40) tabBar.scrollLeft = left - 40;
@@ -314,13 +305,13 @@ if (ADOPT_PAGE === 'detail') {
       });
     });
 
-    // Điện thoại: thanh nút dính đáy màn hình (CSS chỉ hiện ở ≤ 760px)
+    // Phones: sticky bottom button bar (CSS shows it at ≤ 760px only)
     const bar = $('#d-cta-bar');
     bar.innerHTML = `<span class="cta-bar__name"><strong>${esc(p.name)}</strong>${aBadge(p)}</span>${cta.btn}`;
     bar.hidden = false;
     document.body.classList.add('has-cta-bar');
 
-    // Lưu tin (demo: nhớ trong trình duyệt) + Chia sẻ (sao chép link)
+    // Save (demo: kept in the browser) and Share (copies the link)
     const SAVED = 'mypet_adopt_saved';
     const getSaved = () => readList(SAVED);
     const saveBtn = $('#d-save');
@@ -343,8 +334,7 @@ if (ADOPT_PAGE === 'detail') {
         .catch(() => showToast('Không sao chép được, bạn copy link trên thanh địa chỉ nhé.'));
     });
 
-    // Tin của bạn: nút "Gỡ tin" (ở khối dưới tab và thanh dính đáy trên điện thoại)
-    // BACKEND: DELETE /api/adoptions/{id}
+    // Own post: "Gỡ tin" button (under the tabs and in the phone bar). BACKEND: DELETE /api/adoptions/{id}
     document.addEventListener('click', (e) => {
       if (!e.target.closest('[data-unpost]')) return;
       askConfirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`, { ok: 'Gỡ tin', danger: true }).then((ok) => {
@@ -356,7 +346,7 @@ if (ADOPT_PAGE === 'detail') {
   }
 }
 
-/* ---------- 4. FORM NỘP ĐƠN (adopt-apply.html?id=…) ---------- */
+/* 4. Application form (adopt-apply.html?id=…) */
 if (ADOPT_PAGE === 'apply') {
   const p = adoptPet(AQS.get('id'));
   const gate = $('#ap-gate');
@@ -397,12 +387,12 @@ function setupApply(p) {
   const steps = $$('.rstep', form);
   const poster = ADOPT_POSTERS[p.poster];
   let current = 0;
-  let media = [];   // tên các file ảnh / video đã chọn
+  let media = [];   // names of the picked photo / video files
 
   $('#ap-page').hidden = false;
   $('#ap-title').textContent = `Nộp đơn nhận nuôi ${p.name}`;
 
-  /* 4a. Cột phải: thẻ bé + điều kiện bắt buộc (dính bên phải khi cuộn) */
+  /* 4a. Right column: pet card and required conditions (sticky) */
   $('#ap-pet').innerHTML = `
     <span class="preview__img ph" style="background:${p.bg}">Ảnh ${esc(p.name)}${aBadge(p)}</span>
     <h2 class="preview__name">${esc(p.name)}</h2>
@@ -415,7 +405,7 @@ function setupApply(p) {
     </dl>
     <a class="a-link" href="${detailUrl(p)}">Xem lại tin của ${esc(p.name)} →</a>`;
 
-  /* 4b. Phần riêng theo từng bé */
+  /* 4b. Parts that depend on the pet */
   $('#sc-list').innerHTML = p.reqs.map((r) => `<label class="check check--a"><input type="checkbox" name="req-${r}"><span>${esc(REQ[r].self)}</span></label>`).join('');
   $('#ap-cost-hint').textContent = `(chi phí của ${p.name} ≈ ${p.monthlyTotal})`;
   $('#ap-safety-q').textContent = {
@@ -423,29 +413,29 @@ function setupApply(p) {
     cho: 'Cổng / sân rào kín, bé không bị thả rông',
     khac: 'Chuồng / lồng chắc chắn, an toàn cho bé'
   }[p.species];
-  $('#ap-neuter').hidden = p.neutered;   // bé đã triệt sản thì không cần cam kết này
+  $('#ap-neuter').hidden = p.neutered;   // a neutered pet needs no neutering promise
   $('#ap-poster').textContent = poster.name;
   $('#ap-fee-note').innerHTML = `${icon('i-shield', 'icon icon--sm')}<span>${p.fee
     ? `Phí hỗ trợ của ${esc(p.name)}: <strong>${money(p.fee)}</strong> (bên cho nuôi đề xuất, gồm ${esc(p.feeNote)}). Hai bên tự thỏa thuận khi trao đổi, MyPet không thu hộ. Nên nhận biên nhận khi thanh toán.`
     : `${esc(p.name)} không có phí hỗ trợ.`}</span>`;
-  // Đính kèm PetID: các bé trong tài khoản (ACCOUNT_PETS ở data.js, bé nào cũng có PetID; bé đã xóa không còn ở đây)
+  // Attach PetIDs from the account's pets (ACCOUNT_PETS; every pet has one, deleted pets are gone)
   const withId = ACCOUNT_PETS.filter((x) => x.petId);
   $('#ap-petids').innerHTML = withId.map((x) => `<label class="opt"><input type="checkbox" name="petids" value="${x.id}"><span>${esc(x.name)} · ${esc([x.speciesLabel, x.breed, x.age].filter(Boolean).join(' · '))}</span></label>`).join('');
   $('#ap-petid-wrap').hidden = !withId.length;
 
-  // Điền sẵn từ hồ sơ người dùng (account.html)
+  // Prefill from the owner profile
   const me = Account.get();
   const pre = { fullName: me.ownerName, birthYear: (me.ownerBirthday || '').slice(0, 4), phone: me.ownerPhone, province: me.ownerProvince, ward: me.ownerWard };
   let filled = 0;
   Object.entries(pre).forEach(([k, v]) => { if (v) { form.elements[k].value = v; filled += 1; } });
   $('#ap-prefill').hidden = !filled;
 
-  // Đi thuê → hiện thêm ô "Chủ nhà / ban quản lý đã đồng ý"
+  // Renting shows the extra "Chủ nhà / ban quản lý đã đồng ý" field
   $$('input[name="owner"]', form).forEach((r) => r.addEventListener('change', () => {
     $('#ap-landlord').hidden = form.elements.owner.value !== 'Đi thuê';
   }));
 
-  // Ảnh / video góc nuôi: tối đa 3; bản demo chỉ hiện tên file. BACKEND: tải lên kho ảnh khi gửi đơn.
+  // Home photos / videos: up to 3; the demo only shows file names. BACKEND: upload on submit.
   $('#ap-media').addEventListener('change', (e) => {
     const files = [...e.target.files];
     if (files.length > 3) showToast('Chỉ nhận tối đa 3 ảnh / video, đã lấy 3 file đầu.');
@@ -453,11 +443,11 @@ function setupApply(p) {
     $('#ap-media-list').innerHTML = media.map((n) => `<li>${esc(n)}</li>`).join('');
   });
 
-  /* 4c. Kiểm tra từng câu hỏi (.q): qSetup() ở mục 1, dùng chung với form Đăng tin */
+  /* 4c. Per-question checks (qSetup in section 1, shared with the rehoming form) */
   const Q = qSetup(form, 'ap');
   const stepOk = () => Q.stepOk(steps[current]);
 
-  /* 4d. Chuyển bước */
+  /* 4d. Steps */
   function showStep(i, focus = true) {
     current = i;
     paintSteps(i, { steps, stepper: '#ap-stepper', back: '#ap-back', next: '#ap-next', submit: '#ap-submit' });
@@ -465,14 +455,14 @@ function setupApply(p) {
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
       legend.tabIndex = -1;
-      legend.focus();   // trình đọc màn hình đọc tên bước mới; trang cuộn tới đầu bước
+      legend.focus();   // screen readers read the new step name; the page scrolls to the step
     }
   }
   const next = () => { if (stepOk()) showStep(current + 1); };
   $('#ap-next').addEventListener('click', next);
   $('#ap-back').addEventListener('click', () => showStep(current - 1));
 
-  // Bước cuối (Cam kết & gửi): tóm tắt để người xin xem lại trước khi gửi
+  // Last step: summary to review before sending
   const val = (k) => (form.elements[k] ? String(form.elements[k].value || '').trim() : '');
   function paintSummary() {
     const rows = [
@@ -490,13 +480,13 @@ function setupApply(p) {
     ];
     $('#ap-summary').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v || '—')}</dd>`).join('');
   }
-  // Phần PetID (không bắt buộc) nằm cùng bước với bản tóm tắt → tick / bỏ tick thì vẽ lại tóm tắt
+  // The optional PetID part shares the summary step, so ticking redraws the summary
   form.addEventListener('change', () => { if (current === steps.length - 1) paintSummary(); });
 
-  /* 4e. Gửi đơn */
+  /* 4e. Submit */
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (current !== steps.length - 1) { next(); return; }   // nhấn Enter ở bước 1–2 = bấm Tiếp tục
+    if (current !== steps.length - 1) { next(); return; }   // Enter on steps 1–2 means "Tiếp tục"
     if (!stepOk()) return;
     const answers = {};
     ['fullName', 'birthYear', 'phone', 'province', 'ward', 'job', 'budget', 'vetBudget', 'home', 'owner', 'safety',
@@ -507,7 +497,7 @@ function setupApply(p) {
       id: `NN-${Date.now().toString(36).slice(-6).toUpperCase()}`,
       petId: p.id, status: 'cho-xem-xet', createdAt: new Date().toISOString(), answers
     };
-    // BACKEND: POST /api/adoptions/{petId}/applications (kèm ảnh / video) → báo cho bên cho nuôi
+    // BACKEND: POST /api/adoptions/{petId}/applications (with photos / videos), then notify the poster
     AdoptApps.add(app);
 
     form.hidden = true;
@@ -528,10 +518,8 @@ function setupApply(p) {
   showStep(0, false);
 }
 
-/* ---------- 5. FORM ĐĂNG TIN CHO NUÔI (adopt-post.html, 3 bước: Bé & khu vực → Chăm sóc & tính cách → Điều kiện & phí) ----------
-   Chọn bé từ ACCOUNT_PETS (data.js): loài, giống, tuổi, cân nặng, PetID lấy từ hồ sơ bé, không hỏi lại.
-   Đăng xong: lưu vào AdoptPosts (adopt-data.js) → tin hiện đầu danh sách Nhận nuôi, nhãn "Tin của bạn".
-   ?pet=milo → chọn sẵn bé. BACKEND: POST /api/adoptions (kèm ảnh) → kiểm duyệt rồi mới hiện công khai. */
+/* 5. Rehoming post form (adopt-post.html, 3 steps: pet & area → care & personality → conditions & fee). Species, breed, age, weight and PetID come from the chosen ACCOUNT_PETS entry. On submit the post goes into AdoptPosts and shows first on the adoption list, marked "Tin của bạn". ?pet=milo preselects a pet.
+   BACKEND: POST /api/adoptions (with photos), public only after moderation. */
 if (ADOPT_PAGE === 'post') {
   if (!Account.loggedIn()) {
     const gate = $('#po-gate');
@@ -553,7 +541,7 @@ function setupPost() {
   let current = 0;
   $('#po-page').hidden = false;
 
-  /* 5a. Thẻ chọn bé. Bé đang có tin thì khóa lại (mỗi bé 1 tin), kèm link xem tin bên dưới. */
+  /* 5a. Pet cards. A pet with a post is locked (one post per pet), with a link to it. */
   const posted = ACCOUNT_PETS.map((x) => AdoptPosts.byPet(x.id)).filter(Boolean);
   $('#po-pets').innerHTML = ACCOUNT_PETS.map((x) => {
     const has = AdoptPosts.byPet(x.id);
@@ -572,11 +560,12 @@ function setupPost() {
   const want = accountPet(AQS.get('pet'));
   if (want && !AdoptPosts.byPet(want.id)) $(`#po-pets input[value="${want.id}"]`).checked = true;
 
-  // Điền sẵn khu vực từ hồ sơ người dùng (account.html)
+  // Prefill the area from the owner profile
   if ([...F.province.options].some((o) => o.value && o.value === me.ownerProvince)) F.province.value = me.ownerProvince;
   if (me.ownerWard) F.ward.value = me.ownerWard;
 
-  /* 5b. Điều kiện bắt buộc: tick chọn trong danh sách chung (REQ) + "Chỉ giao trong <tỉnh>" theo tỉnh đã chọn + tối đa 3 điều tự viết */
+  /* 5b. Required conditions: pick from the shared list (REQ), plus "Chỉ
+     giao trong <tỉnh>" for the chosen province, plus up to 3 custom lines */
   const BASE_REQS = ['dongY', 'luoi', 'rao', 'tiemNha', 'oNha'];
   $('#po-reqs').innerHTML = BASE_REQS.map((k) => `<label class="check check--a"><input type="checkbox" name="reqs" value="${k}"${k === 'dongY' ? ' checked' : ''}><span>${esc(REQ[k].text)}</span></label>`).join('')
     + '<label class="check check--a"><input type="checkbox" name="areaReq" checked><span id="po-area-text"></span></label>';
@@ -591,14 +580,14 @@ function setupPost() {
     ];
   }
 
-  // Gợi ý theo loài: ô Đi vệ sinh / Vận động
+  // Species hints for the toilet / exercise fields
   const HINTS = {
     meo: ['VD: Đã dùng khay cát', 'VD: Chủ yếu trong nhà'],
     cho: ['VD: Đi vệ sinh khi được dắt ra ngoài', 'VD: Cần dắt đi dạo 2 lần mỗi ngày'],
     khac: ['VD: Đã dùng khay trong chuồng', 'VD: Thả chơi ngoài chuồng 2–3 giờ mỗi ngày']
   };
 
-  /* 5c. Gom các ô thành 1 tin – cùng dạng với 1 bé trong ADOPT_PETS (adopt-data.js) */
+  /* 5c. Build one post, in the same shape as an ADOPT_PETS entry */
   function build() {
     const x = accountPet(F.pet.value);
     if (!x) return null;
@@ -614,7 +603,7 @@ function setupPost() {
       status: 'san-sang', province: F.province.value || '[Tỉnh / thành]', ward: F.ward.value.trim() || '[Phường / xã]', bg: x.bg,
       vaccinated: vacc, neutered: neut, petid: !!x.petId,
       medical: [F.vaccinated.value ? (vacc ? 'Đã tiêm phòng đủ theo tuổi' : 'Chưa tiêm phòng đủ') : '', F.neutered.value ? (neut ? 'Đã triệt sản' : 'Chưa triệt sản') : '', ...lines(F.medical.value, 6)].filter(Boolean),
-      // "Thức ăn hạt – 200–250k" → ['Thức ăn hạt', '200–250k'] (tách ở dấu gạch có cách 2 bên, hoặc dấu hai chấm)
+      // "Thức ăn hạt – 200–250k" → ['Thức ăn hạt', '200–250k'] (split on a spaced dash or a colon)
       monthly: lines(F.monthly.value, 6).map((l) => { const [k, ...v] = l.split(/\s+[–-]\s+|:\s*/); return [k, v.join(' – ') || '—']; }),
       monthlyTotal: F.monthlyTotal.value.trim() || '…',
       fee, feeNote: fee ? F.feeNote.value.trim() : '',
@@ -627,7 +616,7 @@ function setupPost() {
     };
   }
 
-  /* 5d. Cột phải: thẻ tin xem trước (giống thẻ trong danh sách) + điều kiện bắt buộc */
+  /* 5d. Right column: preview card (as in the list) and required conditions */
   function paint() {
     const area = ADOPT_AREA_REQ[F.province.value];
     $('#po-area-text').textContent = area ? REQ[area].text : 'Chỉ giao trong tỉnh / thành đã chọn ở bước 1';
@@ -644,7 +633,7 @@ function setupPost() {
   form.addEventListener('input', paint);
   form.addEventListener('change', paint);
 
-  /* 5e. Kiểm tra (qSetup ở mục 1) + chuyển bước */
+  /* 5e. Checks (qSetup in section 1) and steps */
   const Q = qSetup(form, 'po');
   function showStep(i, focus = true) {
     current = i;
@@ -652,17 +641,17 @@ function setupPost() {
     if (focus) {
       const legend = $(':scope > legend', steps[i]);
       legend.tabIndex = -1;
-      legend.focus();   // trình đọc màn hình đọc tên bước mới; trang cuộn tới đầu bước
+      legend.focus();   // screen readers read the new step name; the page scrolls to the step
     }
   }
   const next = () => { if (Q.stepOk(steps[current])) showStep(current + 1); };
   $('#po-next').addEventListener('click', next);
   $('#po-back').addEventListener('click', () => showStep(current - 1));
 
-  /* 5f. Đăng tin */
+  /* 5f. Submit */
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (current !== steps.length - 1) { next(); return; }   // nhấn Enter ở bước 1–2 = bấm Tiếp tục
+    if (current !== steps.length - 1) { next(); return; }   // Enter on steps 1–2 means "Tiếp tục"
     if (!Q.stepOk(steps[current])) return;
     const post = build();
     AdoptPosts.add(post);   // BACKEND: POST /api/adoptions

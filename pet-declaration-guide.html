@@ -13,12 +13,12 @@
 </head>
 <body data-page="petid">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Hướng dẫn khai báo với phường / xã: 3 bước (bên trái) + danh sách giấy tờ tick được, in được (bên phải).
-     Khác khối "Khai báo thông tin" ở trang chủ (khai báo hồ sơ trên MyPet): trang này là thủ tục với chính quyền địa phương.
-     JS: assets/js/pages/pet-declaration-guide.js · CSS: profile.css mục "Hướng dẫn khai báo" -->
+<!-- Ward registration guide: 3 steps (left) and a tickable, printable document checklist (right).
+     Different from the home page's "Khai báo thông tin" block (the MyPet profile): this page is the local
+     government procedure. JS: pages/pet-declaration-guide.js · CSS: profile.css "Hướng dẫn khai báo" -->
 <main id="main" class="container page-main">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>PetID</span> › <span aria-current="page">Hướng dẫn khai báo với phường / xã</span></nav>
 
@@ -84,7 +84,7 @@
       </section>
     </div>
 
-    <!-- Danh sách giấy tờ: tick được, nhớ trong trình duyệt, nút In chỉ in khung này -->
+    <!-- Document checklist: tickable, kept in the browser; Print prints only this box -->
     <aside class="layout-2col__side gd-side">
       <section class="panel side-card gd-print" aria-labelledby="gd-check-title">
         <h2 id="gd-check-title">Giấy tờ cần chuẩn bị</h2>

@@ -1,13 +1,7 @@
-/* =========================================================
-   TÀI KHOẢN – đăng nhập, đăng ký (người nuôi / đối tác), quên mật khẩu
-   Một file dùng cho 4 trang; mỗi phần chỉ chạy khi trang có <body data-auth="...">.
-   Bản demo: chưa gửi gì lên máy chủ. Chỗ cần backend có ghi chú "BACKEND".
-   1. Tiện ích chung     4. Đăng ký người nuôi
-   2. Đăng nhập          5. Đăng ký đối tác
-   3. Ô mã OTP           6. Quên mật khẩu
-   ========================================================= */
+/* Auth pages: login, owner and partner sign-up, forgot password. One file for 4 pages; each part runs only for its <body data-auth="...">. The demo sends nothing to a server; see the BACKEND notes.
+   1 Shared · 2 Login · 3 OTP boxes · 4 Owner sign-up · 5 Partner sign-up · 6 Forgot password */
 
-/* ---------- 1. TIỆN ÍCH CHUNG ---------- */
+/* 1. Shared */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const PAGE = document.body.dataset.auth;
@@ -21,10 +15,11 @@ function showToast(msg) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 3200);
 }
 
-// Kiểm tra SĐT / email: isPhone, isEmail, prettyPhone, PHONE_MSG ở util.js. onlyDigits: bỏ dấu cách, chấm, gạch (mã số thuế)
+// isPhone, isEmail, prettyPhone, PHONE_MSG live in util.js.
+// onlyDigits strips spaces, dots and dashes (tax code).
 const onlyDigits = (v) => v.replace(/[\s.-]/g, '');
 
-// Báo lỗi ngay dưới ô nhập (đọc được bằng trình đọc màn hình)
+// Inline error, readable by screen readers
 function setError(input, errorEl, msg) {
   errorEl.textContent = msg || '';
   input.setAttribute('aria-invalid', msg ? 'true' : 'false');
@@ -32,7 +27,6 @@ function setError(input, errorEl, msg) {
   return !msg;
 }
 
-// Nút Hiện/Ẩn mật khẩu
 $$('.pw-toggle').forEach((btn) => {
   btn.addEventListener('click', () => {
     const input = document.getElementById(btn.getAttribute('aria-controls'));
@@ -43,7 +37,7 @@ $$('.pw-toggle').forEach((btn) => {
   });
 });
 
-// Mật khẩu đủ mạnh: ≥ 8 ký tự, chữ hoa, chữ số, ký tự đặc biệt
+// Strong password: ≥ 8 characters, upper case, digit, symbol
 const PW_RULES = {
   len: (p) => p.length >= 8,
   upper: (p) => /[A-ZÀ-Ỹ]/.test(p),
@@ -52,27 +46,26 @@ const PW_RULES = {
 };
 const pwStrong = (p) => Object.values(PW_RULES).every((rule) => rule(p));
 
-// Trang chuyển tới sau khi đăng nhập: có ?next=… (VD từ nút "Nộp đơn nhận nuôi") thì quay lại đúng trang đó, không thì Tài khoản.
-// next chỉ nhận dạng "ten-trang.html?…" của chính MyPet → không ai lợi dụng link để đưa người dùng sang web lạ.
+// Page to open after login: ?next=… (for example from "Nộp đơn nhận nuôi") or the account page.
+// next only accepts MyPet's own "page.html?…" form, so a link cannot send the user to another site.
 function nextUrl() {
   const next = new URLSearchParams(location.search).get('next') || '';
   return /^[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(next) ? next : 'account.html';
 }
-// Thông tin người nuôi dùng chung (mypet_owner, cùng key với Account trong layout.js; trang này không nạp layout.js)
+// Shared owner info (mypet_owner, same key as Account in layout.js; these pages do not load layout.js)
 function readOwner() {
   return readObj('mypet_owner');
 }
 
-/* Đăng nhập / đăng ký bằng mạng xã hội (trang Đăng nhập và Đăng ký người nuôi).
-   Zalo, Facebook: chưa làm. Google: hộp chọn tài khoản GIẢ LẬP; bản thật là cửa sổ đăng nhập của Google.
-   BACKEND: Google Identity Services trả ID token → POST /api/auth/google { idToken }
-     → { session, isNew, user: { name, email, emailVerified: true, phone: string | null } }
-     Email trùng tài khoản MyPet đã có thì backend gộp vào tài khoản đó, không tạo tài khoản mới.
-     Tài khoản mới: không hỏi SĐT ở đây; trang Tài khoản nhắc thêm số (xác minh bằng OTP ở đó). */
-// Tài khoản mẫu trong hộp chọn: DemoAccount ở data/demo-account.js (điền sẵn hồ sơ, lịch hẹn, đơn hàng).
-// Chỉ Đăng nhập / Đăng ký nạp file đó, nên chỉ đọc khi mở hộp Google: đọc ở đầu file sẽ làm hỏng Quên mật khẩu, Đối tác.
+/* Social login (login and owner sign-up). Zalo and Facebook are not built. Google opens a FAKE account picker; the real one is Google's sign-in window.
+   BACKEND: Google Identity Services returns an ID token → POST /api/auth/google { idToken } → { session, isNew, user: { name, email, emailVerified: true, phone: string | null } }
+   An email that matches an existing MyPet account is merged into it. New accounts are not asked for a phone here; the account page reminds them and verifies it by OTP. */
+// Sample account in the picker comes from DemoAccount (data/demo-account.js).
+// Only login and sign-up load that file, so read it when the dialog opens:
+// reading it at the top breaks forgot-password and partner sign-up.
 const googleDemo = () => ({ name: DemoAccount.NAME, email: DemoAccount.EMAIL });
-// Đăng nhập xong: ghi phiên + email Google (ownerGoogle: email đã được Google xác minh). Không ghi đè tên / email chủ nuôi đã có.
+// After login: store the session and the Google email (ownerGoogle,
+// verified by Google). Existing owner name / email stay.
 function googleSignIn({ name, email }) {
   try {
     const owner = readOwner();
@@ -143,7 +136,7 @@ function googleDialog() {
     if (!other()) { googleSignIn(demo); return; }
     const v = email.value.trim().toLowerCase();
     const n = name.value.trim().replace(/\s+/g, ' ');
-    // Báo lỗi ô dưới trước, ô trên sau → con trỏ dừng ở ô sai đầu tiên
+    // Check bottom field first so focus ends on the first invalid one
     const okName = setError(name, $('#g-name-error', dlg), n.length >= 2 ? '' : 'Vui lòng nhập họ và tên.');
     const okEmail = setError(email, $('#g-email-error', dlg), !v ? 'Vui lòng nhập email.' : isEmail(v) ? '' : 'Email chưa đúng định dạng.');
     if (okEmail && okName) googleSignIn({ name: n, email: v });
@@ -156,17 +149,17 @@ $$('[data-social]').forEach((b) => b.addEventListener('click', () => {
     return;
   }
   const dlg = googleDialog();
-  if (!dlg.showModal) { googleSignIn(googleDemo()); return; }   // trình duyệt quá cũ không có <dialog>
+  if (!dlg.showModal) { googleSignIn(googleDemo()); return; }   // old browsers without <dialog>
   if (!dlg.open) dlg.showModal();
 }));
 
-// Link chưa có trang
+// Links to pages that do not exist yet
 $$('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
   showToast(a.dataset.demo || `"${a.textContent.trim()}" sắp ra mắt.`);
 }));
 
-// Chuyển bước (các khối .step có data-step)
+// Steps (.step blocks with data-step)
 function showStep(n) {
   $$('.step').forEach((s) => { s.hidden = Number(s.dataset.step) !== n; });
   $$('#steps li').forEach((li, i) => {
@@ -177,7 +170,7 @@ function showStep(n) {
   if (first) first.focus();
 }
 
-/* ---------- 3. Ô MÃ OTP (6 ô, tự nhảy ô, dán cả mã) ---------- */
+/* 3. OTP boxes (6 boxes, auto-advance, paste the whole code) */
 function setupOtp(onResend) {
   const wrap = $('.otp');
   if (!wrap) return null;
@@ -203,7 +196,7 @@ function setupOtp(onResend) {
     });
   });
 
-  // Đếm ngược "Gửi lại mã"
+  // "Gửi lại mã" countdown
   const resend = $('#resend');
   let timer;
   function countdown() {
@@ -234,7 +227,7 @@ function checkOtp(otp) {
   return false;
 }
 
-/* ---------- 2. ĐĂNG NHẬP ---------- */
+/* 2. Login */
 if (PAGE === 'login') {
   const state = { partner: new URLSearchParams(location.search).get('role') === 'partner', email: false, otp: false };
   const idInput = $('#login-id');
@@ -249,7 +242,7 @@ if (PAGE === 'login') {
     Object.assign(idInput, state.email
       ? { type: 'email', inputMode: 'email', autocomplete: 'email', placeholder: 'VD: ten@email.com' }
       : { type: 'tel', inputMode: 'tel', autocomplete: 'tel', placeholder: 'VD: 0912 345 678' });
-    // Đối tác: không có OTP, không có mạng xã hội
+    // Partners: no OTP, no social login
     if (state.partner || state.email) state.otp = false;
     $('#otp-toggle').hidden = state.partner || state.email;
     $('#otp-toggle').textContent = state.otp ? 'Đăng nhập bằng mật khẩu' : 'Đăng nhập bằng mã OTP';
@@ -279,13 +272,13 @@ if (PAGE === 'login') {
     else if (!state.email && !isPhone(v)) msg = PHONE_MSG;
     if (!setError(idInput, $('#login-id-error'), msg)) return;
     if (!state.otp && !setError(pwInput, $('#login-pw-error'), pwInput.value ? '' : 'Vui lòng nhập mật khẩu.')) return;
-    // BACKEND: POST /api/login (hoặc /api/otp/send) → nhận phiên đăng nhập
+    // BACKEND: POST /api/login (or /api/otp/send) returns the session
     if (state.otp || state.partner) {
       showToast(state.otp ? `Đã gửi mã OTP tới ${prettyPhone(v)}.` : 'Đăng nhập đối tác trên web sắp ra mắt.');
       return;
     }
-    // DEMO người nuôi: mật khẩu nào cũng được → ghi "đã đăng nhập" (key giống Account trong layout.js),
-    // hồ sơ chưa có SĐT / email thì điền số / email vừa nhập, rồi chuyển trang (nextUrl ở mục 1).
+    // DEMO owner: any password works. Store the logged-in flag (same key as Account in
+    // layout.js), fill the typed phone / email into an empty profile, then go to nextUrl().
     const goTo = nextUrl();
     try {
       localStorage.setItem('mypet_session', '1');
@@ -295,13 +288,13 @@ if (PAGE === 'login') {
         owner[key] = state.email ? v : prettyPhone(v);
         localStorage.setItem('mypet_owner', JSON.stringify(owner));
       }
-    } catch (err) { /* trình duyệt chặn lưu: bỏ qua */ }
+    } catch (err) { /* storage blocked: ignore */ }
     location.href = goTo;
   });
   paint();
 }
 
-/* ---------- 4. ĐĂNG KÝ NGƯỜI NUÔI ---------- */
+/* 4. Owner sign-up */
 if (PAGE === 'register') {
   const phone = $('#reg-phone');
   const otp = setupOtp(() => showToast('Đã gửi lại mã (demo).'));
@@ -324,7 +317,7 @@ if (PAGE === 'register') {
     showStep(2);
   });
 
-  // Mật khẩu: tick điều kiện khi gõ; nút Tạo tài khoản chỉ bật khi đủ điều kiện + đã đồng ý
+  // Password: tick the rules while typing; "Tạo tài khoản" enables once all pass and terms are accepted
   const pw = $('#reg-pw');
   const agree = $('#reg-agree');
   function paintRules() {
@@ -343,9 +336,9 @@ if (PAGE === 'register') {
   phone.blur();
 }
 
-/* ---------- 5. ĐĂNG KÝ ĐỐI TÁC ---------- */
+/* 5. Partner sign-up */
 if (PAGE === 'partner') {
-  // Tỉnh → phường/xã. BACKEND: thay bằng dữ liệu địa giới dùng chung (IOC).
+  // Province → wards. BACKEND: replace with shared administrative area data.
   const AREAS = {
     'Hà Nội': ['[Phường / xã 1]', '[Phường / xã 2]', '[Phường / xã 3]'],
     'TP. Hồ Chí Minh': ['[Phường / xã 1]', '[Phường / xã 2]'],
@@ -360,7 +353,7 @@ if (PAGE === 'partner') {
       AREAS[province.value].map((w) => `<option>${w}</option>`).join('');
   });
 
-  // Xem trước ảnh ngay trong ô tải lên
+  // Preview the picked image in the upload box
   $$('[data-preview]').forEach((input) => {
     input.addEventListener('change', () => {
       const box = input.closest('.upload');
@@ -374,7 +367,7 @@ if (PAGE === 'partner') {
     });
   });
 
-  // Mật khẩu nhập lại phải khớp
+  // Repeated password must match
   const pw = $('#p-pw');
   const pw2 = $('#p-pw2');
   const checkMatch = () => setError(pw2, $('#pw2-error'), pw2.value && pw.value !== pw2.value ? 'Mật khẩu nhập lại chưa khớp.' : '');
@@ -395,14 +388,14 @@ if (PAGE === 'partner') {
     if (!pwStrong(pw.value)) { err.textContent = 'Mật khẩu cần ít nhất 8 ký tự, có chữ hoa, chữ số và ký tự đặc biệt.'; pw.focus(); return; }
     if (!pw2.value || !checkMatch()) { setError(pw2, $('#pw2-error'), 'Mật khẩu nhập lại chưa khớp.'); return; }
     if (!$('#p-agree').checked) { err.textContent = 'Vui lòng đồng ý với Điều khoản sử dụng và Chính sách bảo mật.'; $('#p-agree').focus(); return; }
-    // BACKEND: POST /api/partners (multipart: ảnh + thông tin) → chờ MyPet duyệt
+    // BACKEND: POST /api/partners (multipart: images + details), then MyPet reviews
     $('#partner-form').hidden = true;
     $('#partner-done').hidden = false;
     $('#partner-done h1').focus();
   });
 }
 
-/* ---------- 6. QUÊN MẬT KHẨU ---------- */
+/* 6. Forgot password */
 if (PAGE === 'forgot') {
   const id = $('#fp-id');
   const otp = setupOtp(() => showToast('Đã gửi lại mã (demo).'));

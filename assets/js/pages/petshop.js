@@ -1,23 +1,19 @@
-/* =========================================================
-   MYPET PETSHOP – TƯƠNG TÁC (dùng cho 3 trang)
-   petshop.html (trang chủ Petshop) · petshop-list.html (danh sách) · product.html?id=… (chi tiết)
-   Mỗi phần chỉ chạy khi trang có phần tử tương ứng.
-   1. Thẻ sản phẩm dùng chung   3. Trang danh sách
-   2. Trang chủ Petshop         4. Trang chi tiết
-   ========================================================= */
+/* Shop pages: petshop.html (home), petshop-list.html (list), product.html?id=… (detail). Each part runs only when its element exists.
+   1 Shared product card · 2 Shop home · 3 List · 4 Detail */
 
-/* ---------- 1. THẺ SẢN PHẨM DÙNG CHUNG ---------- */
-// Cờ fit (shop-data.js) là dữ liệu mẫu chọn cho Milo (chó Golden trưởng thành). Chưa đăng nhập, hoặc Milo đã xóa hồ sơ
-// (PetsDeleted ở data.js) → ẩn mọi phần "Hợp với Milo". Tên lấy từ hồ sơ vì chủ nuôi có thể đã đổi tên bé.
-// BACKEND: gợi ý theo bé đang chọn.
+/* 1. Shared product card */
+// The fit flags (shop-data.js) are sample data for Milo (adult Golden). Logged
+// out, or with Milo deleted (PetsDeleted), every "Hợp với Milo" part hides.
+// The name comes from the profile since the owner may have renamed the pet.
+// BACKEND: suggestions for the selected pet.
 const FIT_PET = Account.loggedIn() ? accountPet('milo') : null;
 const fitsPet = (p) => !!FIT_PET && !!p.fit;
 const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 
-// Giá là giá mẫu (shop-data.js) → nhãn "Giá mẫu" ở góc ảnh để hàng nhãn không dài thêm. Sản phẩm thật (p.real, CAT_SHOP) không có nhãn này,
-// và chưa có đánh giá → dòng cuối hiện tên nhà cung cấp thay cho ★ / Đã bán.
-// Giá cũ luôn chiếm 1 dòng (trống nếu không giảm) → giá các thẻ cùng hàng thẳng nhau.
-// sold: false → bỏ "Đã bán" ở dòng cuối (Flash sale đã có thanh "đã bán" ngay dưới thẻ)
+// Prices are samples, so a "Giá mẫu" tag sits on the image corner to keep the tag row short. Real products
+// (p.real, CAT_SHOP) have no tag and no reviews yet, so the last row shows the supplier instead of ★ / sold.
+// The old price always takes a line (empty without a discount) so prices line up across
+// a row. sold: false drops "Đã bán" from the last row (Flash sale has its own sold bar).
 function productCard(p, { sold = true } = {}) {
   const pct = salePct(p);
   return `
@@ -40,9 +36,11 @@ function productCard(p, { sold = true } = {}) {
 }
 const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)).join(''); };
 
-// Sản phẩm của từng loài ở trang danh sách: Chó = mẫu (DOG_FOOD), Mèo = sản phẩm thật (CAT_SHOP), loài khác chưa có
+// Products per species on the list page: dogs = samples (DOG_FOOD),
+// cats = real products (CAT_SHOP), others have none yet
 const LIST_SOURCE = { cho: DOG_FOOD, meo: CAT_SHOP };
-// Tìm theo tên sản phẩm (kèm hãng): không cần dấu, đủ mọi từ đã gõ. BACKEND: GET /api/products?q=
+// Search by product name (and brand): ignores diacritics,
+// needs every typed word. BACKEND: GET /api/products?q=
 const SHOP_Q_MAX = 80;
 function productHit(p, q) {
   const text = foldText(`${p.name} ${p.brand || ''}`);
@@ -50,13 +48,14 @@ function productHit(p, q) {
 }
 const listSearchUrl = (q, loai) => `petshop-list.html?${new URLSearchParams(loai ? { loai, q } : { q })}`;
 
-/* ---------- 2. TRANG CHỦ PETSHOP ---------- */
+/* 2. Shop home */
 if ($('#shop-home')) {
-  // Flash sale: 6 sản phẩm đang giảm giá. FLASH_TOP = xếp theo % giảm, dùng cho slide Flash sale ở banner
+  // Flash sale: 6 discounted products. FLASH_TOP is sorted
+  // by discount, used by the banner's Flash sale slide.
   const FLASH = PRODUCTS.filter((p) => p.sale).slice(0, 6);
   const FLASH_TOP = [...FLASH].sort((a, b) => salePct(b) - salePct(a));
-  // Đồng hồ đếm ngược: mọi ô <b data-fs="h|m|s"> (mục Flash sale, slide banner)
-  let left = 2 * 3600 + 14 * 60 + 9;   // thời gian còn lại (giây) – bản thật lấy từ backend
+  // Countdown: every <b data-fs="h|m|s"> (Flash sale section and banner slide)
+  let left = 2 * 3600 + 14 * 60 + 9;   // seconds left; the real value comes from the backend
   const pad = (n) => String(n).padStart(2, '0');
   function paintClock() {
     const t = { h: Math.floor(left / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 };
@@ -64,7 +63,8 @@ if ($('#shop-home')) {
   }
   const clockHtml = '<b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b>';
 
-  // Slide đầu của banner là Flash sale: % giảm cao nhất, đồng hồ, 3 sản phẩm giảm nhiều nhất; nút → mục Flash sale bên dưới
+  // The first banner slide is the Flash sale: top discount, clock, the
+  // 3 biggest discounts; the button goes to the Flash sale section
   const FLASH_SLIDE = { flash: true, bg: '#B42318', eyebrow: 'FLASH SALE', title: `Giảm đến ${salePct(FLASH_TOP[0])}% hôm nay`, cta: 'Săn deal ngay' };
   $('#shop-banner-deals').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
     <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${money(p.price)}, giảm ${salePct(p)}%">
@@ -72,7 +72,7 @@ if ($('#shop-home')) {
       <span class="banner-deal__price">${money(p.price)}</span>
     </a>`).join('');
 
-  // Banner: bấm gạch để đổi
+  // Banner: click a dash to switch
   let banner = 0;
   const bannerEl = $('#shop-banner');
   const slides = [FLASH_SLIDE, ...SHOP_BANNERS];
@@ -97,9 +97,11 @@ if ($('#shop-home')) {
     const d = e.target.closest('.shop-banner__dot');
     if (d) { banner = Number(d.dataset.i); paintBanner(); }
   });
-  // Màn hình ≤1024px: banner cao theo nội dung, slide Flash sale (thêm 3 sản phẩm) cao hơn các slide khác → đổi slide
-  // làm cả trang nhảy. Đo từng slide, lấy slide cao nhất làm min-height. Máy tính: banner đã cao cố định (màn hình đầu).
-  // Đo lại khi đổi cỡ khung / cỡ chữ (ResizeObserver; đặt lại đúng giá trị cũ thì không gọi lại nữa).
+  // At ≤1024px the banner height follows its content and the Flash sale slide (3 extra
+  // products) is taller, so switching slides made the page jump. Measure every slide and use
+  // the tallest as min-height. Desktop banners already have a fixed height (first screen).
+  // Re-measure on resize or font size change (ResizeObserver;
+  // setting the same value again does not retrigger it).
   const narrow = matchMedia('(max-width: 1024px)');
   function fitBannerHeight() {
     bannerEl.style.minHeight = '';
@@ -118,11 +120,11 @@ if ($('#shop-home')) {
   }).observe(bannerEl);
   document.fonts?.ready.then(fitBannerHeight);
 
-  // Mua theo thú cưng: hàng ô tròn ảnh to trượt ngang (circleRail() trong layout.js, dùng chung với Kiến thức).
-  // Bấm 1 loài → trang danh sách của loài đó, có thanh Danh mục để chọn tiếp
+  // Shop by pet: a scrolling row of large circles (circleRail() in layout.js,
+  // shared with Knowledge). A species opens its list page with the category bar.
   circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?loai=${p.id}` })), { labelledby: 'h-pets' });
 
-  // Mục Flash sale đầy đủ: đồng hồ + 6 thẻ + thanh "đã bán"
+  // Full Flash sale section: clock, 6 cards, sold bar
   $('#flash-list').innerHTML = FLASH.map((p) => `
     <div class="flash-item">
       ${productCard(p, { sold: false })}
@@ -131,12 +133,12 @@ if ($('#shop-home')) {
   paintBanner();
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
-  // Banner nhỏ Freeship: mức miễn phí giao hàng lấy từ SHOP_SHIPPING (cùng số với giỏ hàng, trang sản phẩm)
+  // Freeship banner: threshold from SHOP_SHIPPING (same number as the cart and product page)
   $('#freeship-from').textContent = money(SHOP_SHIPPING.freeFrom);
 
-  // Gợi ý cho Milo (ẩn cả mục khi chưa đăng nhập / Milo đã xóa hồ sơ) + thương hiệu.
-  // 6 sản phẩm, lưới .product-grid--row chỉ hiện đủ 1 hàng theo số cột (petshop.css).
-  // Không loại sản phẩm đã có ở Flash sale: dữ liệu mẫu chỉ có 12 sản phẩm. BACKEND: gợi ý không trùng các mục phía trên.
+  // Picks for Milo (the whole section hides when logged out or Milo is deleted) and brands. 6 products;
+  // .product-grid--row shows only one full row for the column count (petshop.css). Products already in Flash
+  // sale are not excluded since the sample has only 12. BACKEND: suggestions that skip the sections above.
   if (FIT_PET) {
     $('#h-milo').textContent = `Gợi ý cho ${FIT_PET.name}`;
     $('#milo-basis').textContent = `Dựa trên hồ sơ: ${[FIT_PET.speciesLabel && FIT_PET.speciesLabel.toLowerCase(), FIT_PET.breed, FIT_PET.age].filter(Boolean).join(' · ')}`;
@@ -146,13 +148,13 @@ if ($('#shop-home')) {
     `<a class="brand-tile" href="petshop-list.html"><strong>${esc(b.name)}</strong><span>${esc(b.note || '')}</span></a>`).join('');
   $('#brand-list').closest('section').hidden = !SHOP_BRANDS.length;
 
-  // Gợi ý hôm nay: tab + xem thêm
+  // Today's picks: tabs and "Xem thêm"
   const TABS = [['Tất cả', null], ['Cho chó', 'cho'], ['Cho mèo', 'meo'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
   let tab = 0;
   let shown = 12;
   $('#feed-tabs').innerHTML = TABS.map(([label], i) =>
     `<button type="button" role="tab" class="seg__btn" data-i="${i}" aria-selected="${i === 0}">${esc(label)}</button>`).join('');
-  // Ô "Tìm sản phẩm" (khối Mua theo thú cưng) và Enter ở ô tìm trên header: sang trang danh sách với ?q=
+  // "Tìm sản phẩm" box (Shop by pet block) and Enter in the header search go to the list with ?q=
   const goSearch = (q) => { q = q.trim().slice(0, SHOP_Q_MAX); if (q) location.href = listSearchUrl(q); };
   $('#shop-search').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -164,7 +166,7 @@ if ($('#shop-home')) {
     const key = TABS[tab][1];
     const pool = PRODUCTS.concat(CAT_SHOP).filter((p) => !key || (key === 'fit' ? fitsPet(p) : p.kind === key || p.kind === 'all'));
     let list = [];
-    while (list.length < shown && pool.length) list = list.concat(pool);   // dữ liệu mẫu ít nên lặp lại
+    while (list.length < shown && pool.length) list = list.concat(pool);   // the sample is small, so repeat it
     renderGrid($('#feed-list'), list.slice(0, shown));
     $$('#feed-tabs .seg__btn').forEach((b, i) => b.setAttribute('aria-selected', String(i === tab)));
   }
@@ -176,25 +178,26 @@ if ($('#shop-home')) {
   paintFeed();
 }
 
-/* ---------- 3. TRANG DANH SÁCH ---------- */
+/* 3. List */
 if ($('#shop-list')) {
-  // Loài + danh mục đọc từ link, VD ?loai=cho&danh-muc=hat (không ghi loài → Chó; giá trị lạ thì bỏ qua)
+  // Species and category come from the URL, for example
+  // ?loai=cho&danh-muc=hat (no species = dogs; unknown values are ignored)
   const qs = new URLSearchParams(location.search);
-  // ?q= từ ô tìm ở trang chủ Petshop không ghi loài → chọn loài đầu tiên có sản phẩm khớp
+  // ?q= from the shop home has no species: pick the first species with matching products
   const q0 = (qs.get('q') || '').trim().slice(0, SHOP_Q_MAX);
   const pet = SHOP_PETS.find((p) => p.id === qs.get('loai'))
     || (q0 && SHOP_PETS.find((s) => (LIST_SOURCE[s.id] || []).some((p) => productHit(p, q0))))
     || SHOP_PETS[0];
-  const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // danh mục của loài này
-  // Loài chưa có sản phẩm (LIST_SOURCE): ẩn bộ lọc, ô tìm, sắp xếp, phân trang và báo chưa có sản phẩm
+  const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // categories for this species
+  // Species without products (LIST_SOURCE): hide filters, search, sort, pager and say there are none yet
   const source = LIST_SOURCE[pet.id] || [];
   const state = { q: q0, fitOnly: false, checked: {}, sort: 'pho-bien', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
   const PAGE_SIZE = 8;
-  // Sắp xếp (nút data-sort ở thanh "Sắp xếp theo"). Phổ biến = thứ tự gốc của dữ liệu; Mới nhất = id lớn trước
+  // Sorting (data-sort buttons). Popular = data order; newest = highest id first
   const SORTS = {
     'pho-bien': null,
     'moi-nhat': (a, b) => b.id - a.id,
-    'ban-chay': (a, b) => (b.soldN || 0) - (a.soldN || 0),   // sản phẩm thật chưa có số đã bán → xếp sau
+    'ban-chay': (a, b) => (b.soldN || 0) - (a.soldN || 0),   // real products have no sold count yet, so they sort last
     'gia-tang': (a, b) => a.price - b.price,
     'gia-giam': (a, b) => b.price - a.price
   };
@@ -204,16 +207,18 @@ if ($('#shop-list')) {
     $('#sort-wrap').hidden = true;
     $('#list-search').hidden = true;
   }
-  layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // nút Lưới / Hàng dọc ở thanh Sắp xếp (layout.js)
+  layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // grid / list buttons in the sort bar (layout.js)
 
-  // Thanh Danh mục: "Tất cả" + từng danh mục. Bấm để lọc, bấm lại danh mục đang chọn (hoặc "Tất cả") để bỏ
-  // Vẽ 2 nơi: hàng nút #list-cats (điện thoại) và danh sách #side-cats trong cột Bộ lọc (màn rộng); CSS ẩn nơi còn lại
+  // Category bar: "Tất cả" plus each category. Click to filter, click the
+  // picked one (or "Tất cả") to clear. Drawn twice: #list-cats buttons (phones)
+  // and #side-cats in the filter column (wide screens); CSS hides the other.
   const catBox = $('#list-cats');
   const sideCats = $('#side-cats');
   const catItems = [{ id: '', label: 'Tất cả' }, ...cats];
   catBox.hidden = !source.length;
   catBox.innerHTML = catItems.map((c) => `<button type="button" class="cat-chip" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
-  // Cột lọc: hiện 6 dòng đầu ("Tất cả" + 5 danh mục), còn lại sau nút "Xem thêm". Danh mục chọn sẵn ở phần ẩn → mở sẵn
+  // Filter column: first 6 rows ("Tất cả" + 5 categories), the rest
+  // behind "Xem thêm". A picked category in the hidden part opens it.
   const SIDE_SHOWN = 6;
   const moreN = catItems.length - SIDE_SHOWN;
   sideCats.innerHTML = catItems.map((c, i) => `<button type="button" class="side-cat"${i >= SIDE_SHOWN ? ' data-more' : ''} data-cat="${c.id}">${esc(c.label)}</button>`).join('')
@@ -228,7 +233,7 @@ if ($('#shop-list')) {
   sideCats.addEventListener('click', (e) => { if (e.target.closest('#side-cats-more')) setSideOpen(!sideCats.classList.contains('is-open')); });
   const catButtons = () => $$('[data-cat]', catBox).concat($$('[data-cat]', sideCats));
   const visibleCat = (id) => catButtons().find((b) => b.dataset.cat === id && b.offsetParent);
-  // Điện thoại (1 hàng vuốt ngang): danh mục chọn sẵn từ link nằm trong khung nhìn
+  // Phones (one swipe row): scroll the picked category into view
   if (state.cat) catBox.scrollLeft = Math.max(0, $(`[data-cat="${state.cat}"]`, catBox).offsetLeft - 16);
   const onCatClick = (e) => {
     const b = e.target.closest('[data-cat]');
@@ -239,7 +244,7 @@ if ($('#shop-list')) {
   };
   catBox.addEventListener('click', onCatClick);
   sideCats.addEventListener('click', onCatClick);
-  // Nút "Bỏ chọn danh mục" (khi danh mục đang chọn không có sản phẩm): bỏ lọc, đưa con trỏ về ô vừa bỏ
+  // "Bỏ chọn danh mục" (when the picked category is empty): clear it and focus the cleared item
   $('#list-grid').addEventListener('click', (e) => {
     if (!e.target.closest('#cat-clear')) return;
     const prev = state.cat;
@@ -249,7 +254,7 @@ if ($('#shop-list')) {
     visibleCat(prev)?.focus();
   });
 
-  // Tên trang + đường dẫn theo loài / danh mục: "Mua sắm cho chó", "Thức ăn hạt cho chó"
+  // Page title and breadcrumb by species / category: "Mua sắm cho chó", "Thức ăn hạt cho chó"
   function paintHead() {
     const cat = cats.find((c) => c.id === state.cat);
     const title = cat ? `${cat.label} cho ${pet.label.toLowerCase()}` : `Mua sắm cho ${pet.label.toLowerCase()}`;
@@ -259,14 +264,14 @@ if ($('#shop-list')) {
       ? `<a href="petshop-list.html?loai=${pet.id}">${esc(pet.label)}</a> › <span aria-current="page">${esc(cat.label)}</span>`
       : `<span aria-current="page">${esc(pet.label)}</span>`;
     catButtons().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
-    // Ghi loài + danh mục lên link: tải lại trang hoặc gửi link vẫn giữ đúng
+    // Write species and category to the URL so reload and shared links keep them
     const p = new URLSearchParams({ loai: pet.id });
     if (state.cat) p.set('danh-muc', state.cat);
     if (state.q) p.set('q', state.q);
-    try { history.replaceState(null, '', `?${p}`); } catch (err) { /* mở bằng file:// có trình duyệt chặn: bỏ qua */ }
+    try { history.replaceState(null, '', `?${p}`); } catch (err) { /* some browsers block it on file:// */ }
   }
 
-  // Bộ lọc bên trái (nhóm thu gọn được bằng <details>)
+  // Left filters (groups collapse with <details>)
   $('#filter-groups').innerHTML = LIST_FILTERS.filter((g) => !g.pets || g.pets.includes(pet.id)).map((g) => `
     <details class="fgroup" ${g.open ? 'open' : ''}>
       <summary>${esc(g.title)}</summary>
@@ -295,7 +300,7 @@ if ($('#shop-list')) {
     return true;
   }
 
-  // Bộ lọc đang bật ở cột trái (chip "Đang lọc:" + số trên nút "Bộ lọc")
+  // Active filters ("Đang lọc:" chips and the count on "Bộ lọc")
   function filterChips() {
     const chips = [];
     if (state.fitOnly) chips.push(fitLabel);
@@ -305,7 +310,7 @@ if ($('#shop-list')) {
   }
   const chipCount = () => filterChips().length;
 
-  // Dãy số trang: chỉ hiện khi nhiều hơn 1 trang
+  // Page numbers, only with more than one page
   function paintPager(pages) {
     $('#pager').hidden = pages < 2;
     $('#pager').innerHTML = Array.from({ length: pages }, (_, i) =>
@@ -326,7 +331,7 @@ if ($('#shop-list')) {
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
       $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
     } else if (state.q) {
-      // Không khớp: gợi ý loài khác có sản phẩm khớp từ khóa
+      // No match: suggest other species with matching products
       const other = SHOP_PETS.filter((s) => s.id !== pet.id).map((s) => ({ s, n: (LIST_SOURCE[s.id] || []).filter((p) => productHit(p, state.q)).length })).find((x) => x.n);
       $('#list-grid').innerHTML = `<div class="empty-state"><strong>Không có sản phẩm cho ${esc(pet.label.toLowerCase())} khớp “${esc(state.q)}”</strong>
         <p class="muted">Thử từ khóa ngắn hơn${chipCount() ? ' hoặc bỏ bớt bộ lọc' : ''}.</p>
@@ -337,17 +342,17 @@ if ($('#shop-list')) {
     }
 
     const chips = filterChips();
-    // Từ khóa là 1 nút (bấm để bỏ), không tính vào số trên nút "Bộ lọc"
+    // The keyword is one button (click to clear) and does not count toward the "Bộ lọc" number
     const qChip = state.q ? `<button type="button" class="fchip fchip--q" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” ×</button>` : '';
     $('#active-filters').innerHTML = chips.length || qChip
       ? '<span class="muted">Đang lọc:</span>' + qChip + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
       : '';
-    $('#filter-count').hidden = !chips.length;   // số bộ lọc đang bật, hiện cả khi bảng lọc đang thu gọn
+    $('#filter-count').hidden = !chips.length;   // active filter count, shown even when the panel is collapsed
     $('#filter-count').textContent = chips.length;
   }
 
-  // Màn hẹp ≤760: bảng lọc nằm trên danh sách → thu gọn sẵn, bấm "Bộ lọc" để mở / đóng.
-  // Màn rộng: cột trái luôn mở (CSS bỏ qua .is-collapsed, nút không làm gì).
+  // At ≤760 the filter panel sits above the list, so it starts collapsed and "Bộ lọc" toggles it.
+  // Wide screens keep the column open (CSS ignores .is-collapsed and the button does nothing).
   const filterBox = $('#shop-filter');
   const narrowList = matchMedia('(max-width: 760px)');
   const setFilterOpen = (open) => {
@@ -360,10 +365,10 @@ if ($('#shop-list')) {
     if (narrowList.matches) setFilterOpen(filterBox.classList.contains('is-collapsed'));
   });
 
-  // Ô "Hợp với Milo": ẩn khi Milo đã xóa hồ sơ
+  // "Hợp với Milo" box hides when Milo is deleted
   if (FIT_PET) $('#fit-only + span strong').textContent = fitLabel;
   else $('#fit-only').closest('.fit-toggle').hidden = true;
-  // Đổi bộ lọc → về trang 1
+  // Changing a filter goes back to page 1
   $('#fit-only').addEventListener('change', (e) => { state.fitOnly = e.target.checked; state.page = 1; paint(); });
   $('#filter-groups').addEventListener('change', (e) => {
     const key = e.target.dataset.key;
@@ -378,7 +383,8 @@ if ($('#shop-list')) {
     paint();
   });
 
-  // Khoảng giá: nhận "100000", "100.000", "100k"; ô trống = không giới hạn. BACKEND: lọc giá ở API khi có nhiều sản phẩm
+  // Price range accepts "100000", "100.000", "100k"; empty = no limit.
+  // BACKEND: filter prices in the API once there are many products
   const priceOf = (v) => {
     const t = String(v).trim().toLowerCase().replace(/[.\s,đ₫]/g, '');
     if (!t) return null;
@@ -394,7 +400,8 @@ if ($('#shop-list')) {
     paint();
   });
 
-  // Ô "Tìm sản phẩm": lọc ngay khi gõ (chờ 250 ms), Enter lọc luôn. Enter ở ô tìm trên header cũng lọc danh sách này
+  // "Tìm sản phẩm": filters while typing (250 ms wait), Enter filters
+  // at once. Enter in the header search also filters this list.
   const qInput = $('#list-q');
   qInput.maxLength = SHOP_Q_MAX;
   qInput.value = state.q;
@@ -415,7 +422,7 @@ if ($('#shop-list')) {
     $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   };
 
-  // Sắp xếp + phân trang. BACKEND: gọi API với ?sap-xep=&trang= khi có nhiều sản phẩm
+  // Sort and paging. BACKEND: call the API with ?sap-xep=&trang= once there are many products
   const setSort = (key) => {
     $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.sort === key)));
     $('#sort-select').value = key;
@@ -432,14 +439,16 @@ if ($('#shop-list')) {
     if (!b) return;
     state.page = Number(b.dataset.page);
     paint();
-    // Trang mới: cuộn về thanh "Sắp xếp theo" ngay trên ảnh sản phẩm (không lên tận đầu trang); CSS scroll-margin chừa chỗ cho header
+    // New page: scroll to the sort bar just above the products (not
+    // the page top); CSS scroll-margin leaves room for the header
     $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   });
   paint();
 }
 
-/* ---------- 4. TRANG CHI TIẾT ---------- */
-// product.html?id=<id> → sản phẩm trong PRODUCTS / DOG_FOOD (shop-data.js). Không có id đó → khối "Không tìm thấy sản phẩm"
+/* 4. Detail */
+// product.html?id=<id> → product in PRODUCTS / DOG_FOOD (shop-data.js).
+// Unknown id shows the "Không tìm thấy sản phẩm" block.
 const pdProduct = $('#product-page') ? shopProduct(Number(new URLSearchParams(location.search).get('id'))) : null;
 if ($('#product-page') && !pdProduct) {
   $('#product-page').hidden = true;
@@ -449,7 +458,7 @@ if ($('#product-page') && !pdProduct) {
   $('#pd-crumb').insertAdjacentHTML('beforeend', ' › <span aria-current="page">Không tìm thấy</span>');
   document.title = 'Không tìm thấy sản phẩm – MyPet Petshop';
 }
-// Nút "Tư vấn qua Zalo": chỉ hiện khi SITE_CONTACT.zalo (data.js) đã có link Zalo OA
+// "Tư vấn qua Zalo" shows only once SITE_CONTACT.zalo (data.js) has a Zalo OA link
 if ($('#pd-zalo') && SITE_CONTACT.zalo) {
   $('#pd-zalo').href = SITE_CONTACT.zalo;
   $('#pd-zalo').hidden = false;
@@ -461,12 +470,13 @@ if (pdProduct) {
   $('#pd-name').textContent = p.name;
   $('#pd-meta').textContent = p.rate ? `★ ${p.rate.toFixed(1)} · ${p.reviews} đánh giá · Đã bán ${soldText(p.soldN)}`
     : [p.brand && `Nhà cung cấp ${p.brand}`, p.sku && `Mã ${p.sku}`, 'Chưa có đánh giá'].filter(Boolean).join(' · ');
-  // Đường dẫn: sản phẩm của trang danh sách Chó / Mèo (DOG_FOOD, CAT_SHOP có cat) → link về đúng danh mục
+  // Breadcrumb: products of the dog / cat list (DOG_FOOD, CAT_SHOP with cat) link back to their category
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
   const listPet = p.kind === 'meo' ? ['meo', 'mèo'] : ['cho', 'chó'];
   $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=${listPet[0]}&amp;danh-muc=${cat.id}">${esc(cat.label)} cho ${listPet[1]}</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
   $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}${p.real ? '' : '<span class="tag tag--sample">Giá mẫu</span>'}`;
-  // Sản phẩm thật: mô tả + thông số chép từ trang nguồn (shop-data.js) thay cho chữ giữ chỗ trong product.html
+  // Real products: description and specs copied from the source
+  // page (shop-data.js) replace the placeholders in product.html
   if (p.real) {
     $('#p-desc').innerHTML = `<p>${esc(p.desc)}</p><p class="muted">Nguồn: <a href="${esc(p.src)}" target="_blank" rel="noopener">trang sản phẩm trên mypet.com.vn</a></p>`;
     $('#p-ing').innerHTML = `<dl class="pd-specs">${[['Mã sản phẩm', p.sku], ...p.specs].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
@@ -477,7 +487,8 @@ if (pdProduct) {
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 
-  // Ảnh: có ảnh minh họa (p.img) → 1 ảnh lớn, ẩn dãy ảnh nhỏ. Chưa có → 5 ô màu + chữ, bấm ảnh nhỏ để đổi ảnh lớn
+  // Images: with p.img, one large image and no thumbnails. Without, 5
+  // coloured boxes with text; clicking a thumbnail swaps the large one.
   $('#main-img').style.background = p.bg;
   if (p.img) { $('#main-img').innerHTML = shopImg(p); $('#thumbs').hidden = true; }
   const IMGS = p.img ? [] : [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
@@ -495,8 +506,9 @@ if (pdProduct) {
     if (t) showImg(Number(t.dataset.i));
   });
 
-  // Phân loại (p.options, VD cỡ vòng cổ): mỗi nhóm chọn 1, chưa chọn sẵn → bấm Thêm vào giỏ khi thiếu thì báo lỗi.
-  // Phím ← → / ↑ ↓ đổi lựa chọn trong nhóm (kiểu nhóm radio: chỉ nút đang chọn nằm trong thứ tự Tab)
+  // Options (p.options, for example collar size): pick one per group, none
+  // preselected; adding to cart with one missing shows an error. ← → / ↑ ↓ move
+  // within a group (radio group style: only the picked button is in the Tab order).
   const groups = p.options || [];
   const chosen = {};
   $('#pd-qty-label').insertAdjacentHTML('beforebegin', groups.map((g, gi) => `
@@ -529,7 +541,7 @@ if (pdProduct) {
     pick(gi, (Number(b.dataset.v) + step + n) % n, true);
   });
 
-  // Số lượng: 1–99 (Cart.MAX)
+  // Quantity: 1–99 (Cart.MAX)
   let qty = 1;
   const paintQty = () => {
     $('#qty').textContent = qty;
@@ -540,7 +552,7 @@ if (pdProduct) {
   $('#qty-inc').addEventListener('click', () => { qty = Math.min(Cart.MAX, qty + 1); paintQty(); });
   paintQty();
 
-  // Thêm vào giỏ (Cart trong layout.js). Thiếu phân loại → báo lỗi, đưa con trỏ tới nhóm còn thiếu
+  // Add to cart (Cart in layout.js). Missing option: show an error and focus that group
   function addToCart() {
     const missing = groups.findIndex((g) => !chosen[g.label]);
     if (missing >= 0) {
@@ -557,12 +569,12 @@ if (pdProduct) {
     const r = addToCart();
     if (r) showToast(r.capped ? `Mỗi sản phẩm tối đa ${Cart.MAX} trong giỏ. Giỏ đang có ${Cart.MAX}.` : `Đã thêm ${qty} sản phẩm vào giỏ hàng.`);
   });
-  // Mua ngay: thêm vào giỏ rồi sang trang thanh toán (chưa đăng nhập → Đăng nhập trước, xong quay lại thanh toán)
+  // Buy now: add to cart, then go to checkout (logged out: login first, then back to checkout)
   $('#buy-now').addEventListener('click', () => {
     if (addToCart()) location.assign(Account.loggedIn() ? 'checkout.html' : loginUrl('checkout.html'));
   });
 
-  // Tab mô tả / thành phần / đánh giá / hỏi đáp (dùng được bằng phím mũi tên)
+  // Description / ingredients / reviews / Q&A tabs (arrow keys work)
   const tabs = $$('#product-tabs [role="tab"]');
   function selectTab(tab) {
     tabs.forEach((t) => {
@@ -581,7 +593,7 @@ if (pdProduct) {
     });
   });
 
-  // Tương tự: sản phẩm mèo thật → các sản phẩm mèo thật khác; còn lại giữ như cũ
+  // Similar: real cat products show other real cat products; the rest as before
   const similar = p.real ? CAT_SHOP.filter((x) => x.id !== p.id) : PRODUCTS.filter((x) => x.id !== p.id && x.kind !== 'meo');
   renderGrid($('#similar-list'), similar.slice(0, 6));
   if (p.real) $('#pd-similar .link-strong').href = 'petshop-list.html?loai=meo';

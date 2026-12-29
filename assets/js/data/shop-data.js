@@ -1,16 +1,8 @@
-/* =========================================================
-   DỮ LIỆU MẪU – PETSHOP
-   MyPet là bên bán duy nhất (không có gian hàng của shop khác).
-   price / was (giá gốc khi đang giảm) là GIÁ MẪU, đơn vị đồng: trang nào hiện giá cũng ghi nhãn "Giá mẫu".
-   rate (điểm ★), reviews (số đánh giá), soldN (số đã bán) là SỐ MẪU cho bản trình diễn. sold = % thanh "đã bán" của Flash sale.
-   need: nhu cầu đặc biệt (bộ lọc ở trang danh sách). Chưa có thương hiệu thật → không hiện thương hiệu.
-   img: ảnh MINH HỌA (Unsplash, nguồn ở README › Photo credits), không phải ảnh sản phẩm thật. Không có img → ô màu bg + chữ.
-   Riêng CAT_SHOP (bên dưới) là sản phẩm THẬT của MyPet Petshop: tên, giá, ảnh, mô tả chép từ mypet.com.vn/petshop.
-   options: phân loại phải chọn khi mua (VD cỡ vòng cổ), cùng một giá. Giỏ hàng lưu lựa chọn theo đúng chữ ở values.
-   Khi có backend: thay bằng fetch('/api/products').
-   ========================================================= */
+/* Sample shop data. MyPet is the only seller. price / was are SAMPLE prices in VND and every page that shows them says "Giá mẫu". rate, reviews, soldN are sample numbers; sold = flash sale bar %. need: special needs filter. No real brands yet, so none are shown. img: illustrative Unsplash photos (README › Photo credits), not product photos.
+   CAT_SHOP below holds REAL MyPet products copied from mypet.com.vn/petshop. options: choices with the same price; the cart stores the exact value text.
+   BACKEND: fetch('/api/products') */
 
-// kind: 'cho' | 'meo' | 'all'   ·   fit: hợp với hồ sơ thú cưng đang chọn (Milo; Milo đã xóa hồ sơ thì petshop.js ẩn hết)
+// kind: 'cho' | 'meo' | 'all' · fit: matches Milo (all fit UI hides when Milo is deleted)
 const PRODUCTS = [
   { id: 1, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', img: 'assets/images/shop/sp-1.jpg', price: 285000, was: 320000, sale: true, freeship: true, fit: true, kind: 'cho', sold: 72, rate: 4.8, reviews: 326, soldN: 1240 },
   { id: 2, name: 'Pate cho mèo vị cá ngừ, hộp 85 g', bg: '#E6EEF8', img: 'assets/images/shop/sp-2.jpg', price: 22000, was: 25000, sale: true, freeship: true, kind: 'meo', sold: 45, rate: 4.9, reviews: 512, soldN: 3870 },
@@ -26,8 +18,7 @@ const PRODUCTS = [
   { id: 12, name: 'Bát ăn chậm chống nghẹn', bg: '#EAF5E4', img: 'assets/images/shop/sp-12.jpg', price: 79000, was: 99000, sale: true, fit: true, kind: 'all', sold: 47, rate: 4.7, reviews: 120, soldN: 640 }
 ];
 
-// Sản phẩm mẫu của trang danh sách (petshop-list.html?loai=cho). Bản demo mới có sản phẩm mẫu cho Chó.
-// cat: id danh mục trong SHOP_CATEGORIES (bấm danh mục trên thanh Danh mục → lọc theo cat)
+// Sample products for petshop-list.html?loai=cho (dogs only so far). cat = SHOP_CATEGORIES id.
 const DOG_FOOD = [
   { id: 21, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', img: 'assets/images/shop/sp-1.jpg', price: 285000, was: 320000, sale: true, freeship: true, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat', rate: 4.8, reviews: 326, soldN: 1240 },
   { id: 22, name: 'Hạt khô cho chó trưởng thành vị bò, túi 8 kg', bg: '#F6EFD9', img: 'assets/images/shop/sp-22.jpg', price: 890000, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'hat', rate: 4.7, reviews: 118, soldN: 420 },
@@ -43,13 +34,11 @@ const DOG_FOOD = [
   { id: 32, name: 'Hạt kiểm soát cân nặng cho chó, túi 2 kg', bg: '#E5F0FB', img: 'assets/images/shop/sp-32.jpg', price: 330000, age: 'Chó lớn tuổi', size: 'Giống lớn', cat: 'hat', need: 'Kiểm soát cân nặng', rate: 3.9, reviews: 28, soldN: 95 }
 ];
 
-// Sản phẩm THẬT đang có trên mypet.com.vn/petshop (nhà cung cấp PetBite, đồ cho mèo), chép ngày 29/12/2026.
-// Trang danh sách Mèo (petshop-list.html?loai=meo) và tab "Mèo" ở trang chủ Petshop dùng danh sách này.
-// real: true → giá, ảnh, mô tả là thật: không gắn nhãn "Giá mẫu". Trang nguồn ghi "Chưa có đánh giá" → không có rate / reviews / soldN,
-//   thẻ sản phẩm hiện tên nhà cung cấp thay cho sao và số đã bán. Trang nguồn đang ghi "Chưa khả dụng" (chưa bán);
-//   bản demo vẫn cho thêm vào giỏ để thử luồng mua.
-// sku, desc, specs [[nhãn, nội dung]]: chép nguyên từ trang chi tiết (src). Ảnh: assets/images/shop/pb-*.webp, tải từ trang nguồn.
-// BACKEND: lấy từ /api/products như các sản phẩm khác.
+// REAL products on mypet.com.vn/petshop (supplier PetBite, cat items), copied 2026-12-29. Used by
+// the cat list and the "Mèo" tab on the shop home. real: true, so no "Giá mẫu" label. The source
+// says "Chưa có đánh giá", so there is no rate / reviews / soldN and the card shows the supplier
+// instead. The source lists them as unavailable; the demo still lets you add them to the cart.
+// sku, desc, specs copied from the detail page (src); images in assets/images/shop/pb-*.webp.
 const CAT_SHOP = [
   { id: 41, real: true, brand: 'PetBite', name: 'Bát ăn kết hợp bình nước cho mèo Pet Bite 2 trong 1 tiện lợi', bg: '#E6EEF8', img: 'assets/images/shop/pb-bat-an.webp',
     price: 69960, was: 159000, sale: true, kind: 'meo', cat: 'bat-an', sku: 'BAKHBN-2IN1',
@@ -113,10 +102,8 @@ const SHOP_BANNERS = [
   { bg: '#9A3412', eyebrow: 'NHẮC MUA LẠI', title: 'Không bao giờ hết thức ăn giữa chừng', desc: 'MyPet nhắc bạn đặt lại trước khi bao hạt sắp hết.', cta: 'Bật nhắc mua lại', img: 'assets/images/shop/sp-1.jpg' }
 ];
 
-// Danh mục: không còn ở trang chủ Petshop; hiện trong trang của từng loài (petshop-list.html?loai=…)
-// dạng thanh lối tắt có mũi tên kéo ra. Bấm 1 danh mục → lọc sản phẩm (?danh-muc=…).
-// pets: loài có danh mục này; không ghi pets = mọi loài.
-// BẢN MẪU – danh mục thật cho từng loài do MyPet chốt (VD cá cảnh còn bể, lọc nước…).
+// Categories on each species page (petshop-list.html?loai=…), filtering by ?danh-muc=.
+// pets: species that have it, missing = all. SAMPLE: MyPet decides the real list.
 const SHOP_CATEGORIES = [
   { id: 'hat', label: 'Thức ăn hạt', bg: '#F4E9D8' },
   { id: 'pate', label: 'Pate & thức ăn ướt', bg: '#E6EEF8', pets: ['cho', 'meo'] },
@@ -131,10 +118,7 @@ const SHOP_CATEGORIES = [
   { id: 'balo', label: 'Balo vận chuyển', bg: '#F2E8E3', pets: ['cho', 'meo', 'thu-nho'] }
 ];
 
-// Mua theo thú cưng (trang chủ Petshop): hàng ô tròn ảnh to trượt ngang, giống "Khám phá theo loài" ở Kiến thức.
-// Bấm 1 loài → petshop-list.html?loai=<id>.
-// img: ảnh trong ô tròn. Đang null → nền màu (bg) + chữ "Ảnh …". Có ảnh thì chép vào assets/images/shop/
-//      rồi ghi đường dẫn, VD img: 'assets/images/shop/cho.jpg' (ảnh vuông, nên từ 320 × 320 px trở lên).
+// Shop pet rail → petshop-list.html?loai=<id>. img null shows bg + "Ảnh …".
 const SHOP_PETS = [
   { id: 'cho', label: 'Chó', bg: '#F4E9D8', img: 'assets/images/pets/cho-corgi.jpg' },
   { id: 'meo', label: 'Mèo', bg: '#E6EEF8', img: 'assets/images/pets/meo-cam.jpg' },
@@ -144,11 +128,11 @@ const SHOP_PETS = [
   { id: 'ca', label: 'Cá cảnh', bg: '#E3F0F1', img: 'assets/images/shop/ca-canh.jpg' }
 ];
 
-// Thương hiệu nổi bật: { name, note }. Rỗng = chưa có thương hiệu thật → petshop.js ẩn cả mục
+// { name, note }. Empty = no real brands yet, so the section is hidden.
 const SHOP_BRANDS = [];
 
 const LIST_FILTERS = [
-  // pets: nhóm chỉ hiện ở trang của các loài này (sản phẩm mèo chưa có dữ liệu tuổi / cỡ / nhu cầu). Không ghi = mọi loài
+  // pets: only on these species pages (no age / size / need data for cats yet). Missing = all.
   { title: 'Độ tuổi', key: 'age', open: true, pets: ['cho'], items: ['Chó con', 'Chó trưởng thành', 'Chó lớn tuổi'] },
   { title: 'Kích cỡ giống', key: 'size', open: true, pets: ['cho'], items: ['Giống nhỏ', 'Giống vừa', 'Giống lớn'] },
   { title: 'Nhu cầu đặc biệt', key: 'need', pets: ['cho'], items: ['Da, lông nhạy cảm', 'Kiểm soát cân nặng', 'Tiêu hóa'] },
@@ -156,27 +140,27 @@ const LIST_FILTERS = [
   { title: 'Ưu đãi', key: 'deal', items: ['Freeship', 'Đang giảm giá', 'Từ 4★ trở lên'] }
 ];
 
-/* ---------- GIÁ, PHÍ GIAO, TÌM SẢN PHẨM (dùng chung: thẻ sản phẩm, trang chi tiết, giỏ hàng, thanh toán, đơn hàng) ---------- */
+/* Prices, shipping, product lookup (cards, detail, cart, checkout, orders) */
 const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || CAT_SHOP.find((p) => p.id === id) || null;
 const salePct = (p) => (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
-// Phí giao MẪU: 30.000đ, miễn phí khi tạm tính từ 300.000đ hoặc mọi món trong đơn đều Freeship. BACKEND: phí thật tính theo địa chỉ.
+// SAMPLE shipping: 30.000đ, free from 300.000đ or when every item ships free. BACKEND: real fee by address.
 const SHOP_SHIPPING = { fee: 30000, freeFrom: 300000 };
-// lines = [{ price, qty, freeship }] → { count, subtotal, ship, total }
+// [{ price, qty, freeship }] → { count, subtotal, ship, total }
 function shopTotals(lines) {
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const free = !lines.length || subtotal >= SHOP_SHIPPING.freeFrom || lines.every((l) => l.freeship);
   const ship = free ? 0 : SHOP_SHIPPING.fee;
   return { count: lines.reduce((s, l) => s + l.qty, 0), subtotal, ship, total: subtotal + ship };
 }
-// Lựa chọn phân loại hợp lệ với sản phẩm: đủ mọi nhóm, mỗi nhóm đúng 1 giá trị có trong values. Sai → null
+// Valid only with exactly one listed value per option group, else null
 function shopOpts(p, opts) {
   const groups = p.options || [];
   const o = opts && typeof opts === 'object' ? opts : {};
   if (Object.keys(o).length !== groups.length) return null;
   return groups.every((g) => g.values.includes(o[g.label])) ? Object.fromEntries(groups.map((g) => [g.label, o[g.label]])) : null;
 }
-// Ảnh sản phẩm trong ô giữ chỗ .ph: <img> phủ kín ô (CSS .ph-img ở style.css). Không có ảnh → '' để nơi gọi giữ chữ cũ
+// <img> filling a .ph placeholder (.ph-img in style.css); '' without a photo
 const shopImg = (p) => (p && p.img ? `<img class="ph-img" src="${p.img}" alt="" loading="lazy" decoding="async">` : '');
 const optsText = (opts) => Object.entries(opts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
-// Số đã bán gọn: 980 → "980", 1240 → "1,2k"
+// 980 → "980", 1240 → "1,2k"
 const soldText = (n) => (n >= 1000 ? `${(Math.round(n / 100) / 10).toLocaleString('vi-VN')}k` : String(n));

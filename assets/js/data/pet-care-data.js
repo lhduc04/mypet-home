@@ -1,15 +1,9 @@
-/* =========================================================
-   CHĂM SÓC THÚ CƯNG – DỮ LIỆU DÙNG CHUNG (bản demo, lưu trong trình duyệt)
-   Dùng ở: pet-profile.html (Nhật ký, Sổ sức khỏe, Nhắc nhở, Thẻ PetID, ô Chi phí)
-           pet-expenses.html (Chi phí nuôi của mọi bé)
-   Nạp sau data.js (cần ACCOUNT_PETS), trước script riêng của trang.
-   1. Lưu trữ           3. Chi phí nuôi
-   2. Nhật ký, nhắc nhở, sổ sức khỏe (theo từng bé)
-   ========================================================= */
+/* Shared pet care data, stored in the browser for the demo. Used by pet-profile (diary, health book, reminders, PetID card, costs) and pet-expenses. Loads after data.js.
+   1 Storage · 2 Diary, reminders, health book (per pet) · 3 Expenses */
 
-/* ---------- 1. LƯU TRỮ ---------- */
-const CARE_KEY = 'mypet_pet_care';      // { milo: { diary: [], reminders: [], health: [] } }
-const EXPENSE_KEY = 'mypet_expenses';   // { items: [khoản tự ghi], hidden: [id khoản mẫu đã xóa / đã sửa] }
+/* 1. Storage */
+const CARE_KEY = 'mypet_pet_care';      // { milo: { diary, reminders, health } }
+const EXPENSE_KEY = 'mypet_expenses';   // { items: own entries, hidden: ids of sample entries deleted or edited }
 
 const careNow = (d = new Date()) => `${isoDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 const careId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -21,17 +15,14 @@ const ISO_MIN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 function careRead(key) {
   return readObj(key);
 }
-// Trả về false khi trình duyệt không cho lưu (đầy bộ nhớ, chế độ riêng tư…) để trang báo cho người dùng
+// false when the browser refuses to store, so the page can tell the user
 function careWrite(key, v) {
   return writeJSON(key, v);
 }
 
-/* ---------- 2. NHẬT KÝ, NHẮC NHỞ, SỔ SỨC KHỎE (theo từng bé) ----------
-   diary      { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: dataURL JPEG ≤ 520px | '' }
-   reminders  { id, at: 'yyyy-mm-ddThh:mm', title, note, done }
-   health     { id, type: 'kham' | 'thuoc' | 'xet-nghiem', title, date, end?, place?, dose?, note? }
-              (mũi tiêm vẫn nằm ở mypet_pet_records.vaccines như trước, xem profile.js mục 2)
-   BACKEND: GET/POST/PATCH/DELETE /api/pets/{id}/diary · /reminders · /health-records */
+/* 2. Diary, reminders, health book (per pet)
+   diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'kham' | 'thuoc' | 'xet-nghiem', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (profile.js section 2).
+   BACKEND: /api/pets/{id}/diary · /reminders · /health-records */
 const HEALTH_TYPES = {
   'tiem': { label: 'Tiêm chủng', tag: 'TIÊM' },
   'kham': { label: 'Khám bệnh', tag: 'KHÁM' },
@@ -43,7 +34,7 @@ function petCare(id) {
   const r = careRead(CARE_KEY)[id];
   const ok = r && typeof r === 'object';
   const list = (k, test) => (ok && Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x.id === 'string' && test(x)) : []);
-  return {   // phần hỏng thì bỏ, không làm vỡ trang
+  return {   // drop broken parts instead of breaking the page
     diary: list('diary', (x) => ISO_MIN.test(x.at) && typeof x.title === 'string'),
     reminders: list('reminders', (x) => ISO_MIN.test(x.at) && typeof x.title === 'string'),
     health: list('health', (x) => HEALTH_TYPES[x.type] && x.type !== 'tiem' && ISO_DAY.test(x.date) && typeof x.title === 'string')
@@ -55,7 +46,7 @@ function savePetCare(id, care) {
   return careWrite(CARE_KEY, all);
 }
 
-// Dữ liệu mẫu (không gắn nhãn trên giao diện, không sửa / xóa được). Ngày tính lùi từ hôm nay để bản demo lúc nào cũng có nội dung.
+// Sample entries (read-only). Dates count back from today so the demo always has content.
 function daysAgo(n, hm = '08:30') { return `${isoDayIn(-n)}T${hm}`; }
 const CARE_SAMPLE = {
   milo: {
@@ -76,9 +67,7 @@ const CARE_SAMPLE = {
 };
 const careSample = (id) => CARE_SAMPLE[id] || { diary: [], health: [] };
 
-/* ---------- 3. CHI PHÍ NUÔI (mọi bé của tài khoản) ----------
-   item { id, pet, date: 'yyyy-mm-dd', cat, amount: số nguyên VND, title, note }
-   Màu hạng mục: theo thứ tự cố định (--cat-1 … --cat-6 ở profile.css), đổi bộ lọc không đổi màu.
+/* 3. Expenses (all pets). item { id, pet, date, cat, amount (whole VND), title, note }. Colours follow a fixed category order (--cat-1 … --cat-6 in profile.css).
    BACKEND: GET /api/me/expenses?from=&to=&pet= · POST · PATCH /{id} · DELETE /{id} */
 const EXPENSE_CATS = [
   { id: 'an', label: 'Thức ăn & đồ ăn vặt' },
@@ -90,13 +79,13 @@ const EXPENSE_CATS = [
 ];
 const expenseCat = (id) => EXPENSE_CATS.find((c) => c.id === id) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
 const catSlot = (id) => Math.max(0, EXPENSE_CATS.findIndex((c) => c.id === id)) + 1;
-const monthKey = (iso) => String(iso).slice(0, 7);   // 'yyyy-mm'
+const monthKey = (iso) => String(iso).slice(0, 7);
 const monthLabel = (key, long = false) => { const [y, m] = key.split('-'); return long ? `Tháng ${Number(m)}/${y}` : `T${Number(m)}/${y}`; };
 function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
 
-// Khoản mẫu cho 6 tháng gần nhất (ngày tương lai trong tháng này thì bỏ)
+// Sample entries for the last 6 months; future days in this month are skipped
 const EXPENSE_PLAN = [
-  // [bé, ngày trong tháng, hạng mục, số tiền, nội dung, chỉ có ở tháng thứ mấy tính lùi (null = mọi tháng)]
+  // [pet, day of month, category, amount, title, only in month N back (null = every month)]
   ['milo', 2, 'an', 1250000, 'Hạt khô túi 8 kg', null],
   ['milo', 14, 'an', 180000, 'Xương gặm, bánh thưởng', null],
   ['milo', 9, 'vesinh', 350000, 'Tắm, cắt móng', null],
@@ -139,7 +128,6 @@ function readExpenses() {
 function saveExpenses(own, hidden) {
   return careWrite(EXPENSE_KEY, { items: own, hidden: Array.from(hidden) });
 }
-// Tổng theo hạng mục, lớn nhất trước → [{ cat, total }]
 function sumByCat(items) {
   const m = {};
   items.forEach((x) => { m[x.cat] = (m[x.cat] || 0) + x.amount; });

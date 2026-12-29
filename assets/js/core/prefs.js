@@ -1,33 +1,12 @@
-/* =========================================================
-   MYPET – CÀI ĐẶT GIAO DIỆN (prefs.js)
-   Nạp ĐẦU TIÊN trong <head> của mọi trang, TRƯỚC file CSS:
-     <script src="assets/js/core/prefs.js"></script>
-   → trang hiện đúng màu ngay từ đầu, không bị nháy trắng rồi mới tối.
-
-   Lưu trong trình duyệt: localStorage 'mypet_ui' = {
-     theme:  'sang' | 'toi' | 'may'   ("Theo máy": theo chế độ sáng / tối của điện thoại, máy tính)
-     font:   'nho' | 'vua' | 'lon'
-     motion: true = giảm chuyển động (tắt hiệu ứng trượt, mờ dần, banner tự chạy)
-     accent: 'xanh' | 'bien' | 'tim' | 'hong'   (màu chủ đạo: nút, link, mục đang chọn)
-     homeOrder:  thứ tự các khối giữa trang chủ (id trong HOME_BLOCKS)
-     homeHidden: các khối trang chủ đang ẩn
-     quickOff:   true = ẩn thanh Lối tắt dưới banner
-     shortcuts:  3–5 lối tắt hiện trên trang chủ (id trong SHORTCUTS)
-     views:      kiểu xem từng trang danh sách, VD { petshop: 'hang', 'thu-y': 'luoi' } }
-   Gắn lên thẻ <html> để CSS đọc (xem đầu assets/css/style.css):
-     data-theme="light" | "dark"   data-font="nho" | "lon" (Vừa: không gắn)   data-motion="giam"
-     data-accent="bien" | "tim" | "hong" (Xanh MyPet: không gắn)
-   Nút chọn: trang Tài khoản › "Cài đặt chung" (account.html?muc=cai-dat-chung; xử lý bấm ở account.js mục 8).
-   Bố cục trang chủ: home.js đọc homeOrder / homeHidden / quickOff / shortcuts.
-   Lưới / Hàng dọc: nút trên từng trang danh sách, hàm layoutToggle() trong layout.js đọc / ghi views.
-   Bật "giảm chuyển động" thì banner trang chủ / Đại sứ không phủ kín màn hình (xem script nhỏ trong <head> index.html).
-   BACKEND: sau này lưu theo tài khoản (PATCH /api/me/preferences) để đổi máy vẫn giữ cài đặt.
-   ========================================================= */
+/* Display settings. Loads first in <head>, before the CSS, so the theme applies before paint.
+   localStorage 'mypet_ui' = { theme: 'sang' | 'toi' | 'may' (follow OS), font: 'nho' | 'vua' | 'lon', motion: true = reduced, accent: 'xanh' | 'bien' | 'tim' | 'hong', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
+   Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?muc=cai-dat-chung (account.js section 8).
+   BACKEND: save per account (PATCH /api/me/preferences) */
 const UIPrefs = (() => {
   const KEY = 'mypet_ui';
   const ACCENTS = ['xanh', 'bien', 'tim', 'hong'];
-  // Các khối giữa trang chủ: ẩn / đổi thứ tự được. Banner luôn ở đầu; "Gia nhập cộng đồng" + chân trang luôn ở cuối.
-  // id = thuộc tính data-home-block của khối trong index.html
+  // Home blocks that can be hidden or reordered. The banner stays first,
+  // "join" and the footer stay last. id = data-home-block in index.html.
   const HOME_BLOCKS = [
     { id: 'thu-y', label: 'Cơ sở thú y' },
     { id: 'that-lac', label: 'Thú cưng thất lạc gần bạn' },
@@ -35,7 +14,7 @@ const UIPrefs = (() => {
     { id: 'cong-dong', label: 'Cùng nhau vì thú cưng' },
     { id: 'bai-viet', label: 'Bài viết cho người nuôi' }
   ];
-  // Lối tắt dưới banner trang chủ (người dùng chọn 3–5 mục). icon = id trong bộ icon của layout.js
+  // Shortcuts under the home banner (user picks 3–5). icon = id in the layout.js sprite.
   const SHORTCUTS = [
     { id: 'dat-lich', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
     { id: 'thu-y', label: 'Cơ sở thú y', href: 'vets.html', icon: 'i-pin' },
@@ -52,21 +31,21 @@ const UIPrefs = (() => {
   const DEFAULTS = {
     theme: 'sang', font: 'vua', motion: false, accent: 'xanh',
     homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: [], quickOff: false,
-    shortcuts: SHORTCUTS.slice(0, 5).map((s) => s.id),   // 5 lối tắt có sẵn từ đầu
+    shortcuts: SHORTCUTS.slice(0, 5).map((s) => s.id),
     views: {}
   };
   const root = document.documentElement;
-  const darkOS = matchMedia('(prefers-color-scheme: dark)');      // máy đang để chế độ tối?
-  const reduceOS = matchMedia('(prefers-reduced-motion: reduce)'); // máy đang bật "giảm chuyển động"?
+  const darkOS = matchMedia('(prefers-color-scheme: dark)');
+  const reduceOS = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Đọc cài đặt; dữ liệu lạ / hỏng thì dùng mặc định cho mục đó
+  // Unknown or corrupt values fall back to the default for that field
   function get() {
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* hỏng: dùng mặc định */ }
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
     const p = { ...DEFAULTS, ...saved };
     const list = (v) => (Array.isArray(v) ? v : []);
     const blockIds = HOME_BLOCKS.map((b) => b.id);
-    // Thứ tự khối: bỏ id lạ, khối nào chưa có (VD sau này thêm khối mới) thì xếp cuối
+    // Drops unknown ids; blocks added later go last
     p.homeOrder = [...new Set([...list(p.homeOrder).filter((id) => blockIds.includes(id)), ...blockIds])];
     p.homeHidden = list(p.homeHidden).filter((id) => blockIds.includes(id));
     const sc = [...new Set(list(p.shortcuts).filter((id) => SHORTCUTS.some((s) => s.id === id)))];
@@ -82,53 +61,52 @@ const UIPrefs = (() => {
     if (p.motion) root.dataset.motion = 'giam'; else delete root.dataset.motion;
     if (p.accent !== 'xanh') root.dataset.accent = p.accent; else delete root.dataset.accent;
   }
-  // Chỉ ghi đè mục được truyền vào, VD UIPrefs.set({ theme: 'toi' })
+  // Overwrites only the given fields
   function set(patch) {
     const p = { ...get(), ...patch };
-    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* trình duyệt chặn lưu: vẫn đổi cho trang này */ }
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* storage blocked: still apply on this page */ }
     apply(p);
     return p;
   }
-  // "Khôi phục mặc định": xóa hết cài đặt đã lưu (màu, cỡ chữ, chuyển động, trang chủ, kiểu xem danh sách)
+  // "Khôi phục mặc định": forget every saved setting
   function reset() {
-    try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
+    try { localStorage.removeItem(KEY); } catch (e) { }
     apply();
     return get();
   }
-  const onChange = (mq, fn) => (mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn));   // Safari cũ chỉ có addListener
+  const onChange = (mq, fn) => (mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn));   // old Safari only has addListener
 
   apply();
-  onChange(darkOS, () => apply());                                              // đang "Theo máy" mà máy đổi sáng / tối → đổi theo
-  window.addEventListener('storage', (e) => { if (e.key === KEY) apply(); });   // đổi ở tab khác → tab này đổi theo
+  onChange(darkOS, () => apply());                                              // "follow OS" changes with the OS
+  window.addEventListener('storage', (e) => { if (e.key === KEY) apply(); });   // another tab changed it
 
   const reduced = () => get().motion || reduceOS.matches;
   return {
     get, set, apply, reset,
-    reduced,                                       // true → không chạy hiệu ứng (banner tự chạy, trượt…)
-    scroll: () => (reduced() ? 'auto' : 'smooth'), // dùng cho window.scrollTo({ behavior: UIPrefs.scroll() })
-    // Kiểu xem trang danh sách: 'luoi' (mặc định) | 'hang'. key = tên trang, VD 'petshop'
+    reduced,
+    scroll: () => (reduced() ? 'auto' : 'smooth'),
+    // 'luoi' (default) | 'hang'. key = page name.
     view: (key) => (get().views[key] === 'hang' ? 'hang' : 'luoi'),
     setView: (key, v) => set({ views: { ...get().views, [key]: v } }),
     HOME_BLOCKS, SHORTCUTS, SHORTCUT_MIN, SHORTCUT_MAX
   };
 })();
 
-/* ---------- CHẾ ĐỘ TRÌNH DIỄN ----------
-   Nút "Demo: …" (đóng vai bên kia: cơ sở xác nhận lịch, cửa hàng giao đơn…) và ghi chú hướng dẫn cho người trình bày
-   mang class .demo-only: mặc định ẩn. Mở link có ?demo=1 → hiện (nhớ trong trình duyệt), ?demo=0 → tắt.
-   Bật thì gắn data-demo="1" lên <html>; CSS ở style.css, nhãn "Chế độ trình diễn" do layout.js vẽ. */
+/* Presenter mode. .demo-only elements ("Demo: …" buttons that play the other
+   party, presenter notes) are hidden by default. ?demo=1 turns them on and
+   is remembered, ?demo=0 turns them off. Sets data-demo="1" on <html>. */
 const DemoMode = (() => {
   const KEY = 'mypet_demo';
   const qs = new URLSearchParams(location.search).get('demo');
   try {
     if (qs === '1') localStorage.setItem(KEY, '1');
     if (qs === '0') localStorage.removeItem(KEY);
-  } catch (e) { /* trình duyệt chặn lưu trữ: chỉ áp dụng cho trang này */ }
+  } catch (e) { /* storage blocked: this page only */ }
   let on = qs === '1';
-  try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* như trên */ }
+  try { on = localStorage.getItem(KEY) === '1'; } catch (e) { }
   if (on) document.documentElement.dataset.demo = '1';
   return {
     on: () => on,
-    off() { try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ } on = false; delete document.documentElement.dataset.demo; }
+    off() { try { localStorage.removeItem(KEY); } catch (e) { } on = false; delete document.documentElement.dataset.demo; }
   };
 })();

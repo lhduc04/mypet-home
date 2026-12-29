@@ -1,13 +1,7 @@
-/* =========================================================
-   DỊCH VỤ THÚ Y – vets.html, vet-detail.html, vet-booking.html
-   Dùng cùng style.css (thẻ cơ sở, nút, nhãn) + lost.css (thanh bước, thẻ chọn,
-   ô bản đồ minh họa, khung xem trước).
-   1. Chung            4. Đang tải / lỗi     7. Hộp chọn khu vực
-   2. Danh sách        5. Chi tiết cơ sở     8. Responsive
-   3. Bản đồ           6. Đặt lịch + trạng thái lịch hẹn
-   ========================================================= */
+/* Vet pages (vets, vet-detail, vet-booking). Used with style.css and lost.css.
+   1 Shared · 2 List · 3 Map · 4 Loading / error · 5 Clinic detail · 6 Booking · 7 Area · 8 Responsive */
 
-/* ---------- 1. CHUNG ---------- */
+/* 1. Shared */
 .page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); margin-top: 4px; }
 .text-btn { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; }
 .field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
@@ -17,10 +11,9 @@ body.no-scroll { overflow: hidden; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .stack-16 { display: flex; flex-direction: column; gap: 16px; }
 
-/* ---------- 2. DANH SÁCH ---------- */
+/* 2. List */
 .vlayout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
 
-/* Bộ lọc: cột trái dính khi cuộn (máy tính) */
 .vfilter {
   padding: 18px; display: flex; flex-direction: column; gap: 16px;
   position: sticky; top: calc(var(--header-h, 130px) + 12px);
@@ -40,7 +33,6 @@ body.no-scroll { overflow: hidden; }
 .vfilter__foot { display: none; }
 .vsheet-backdrop { position: fixed; inset: 0; z-index: 65; background: rgba(14, 46, 92, .35); }
 
-/* Kết quả */
 .vresults { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .vres-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
 .vres-count { font-weight: 800; color: var(--navy); }
@@ -48,8 +40,7 @@ body.no-scroll { overflow: hidden; }
 .vres-q .icon { width: 14px; height: 14px; }
 .vres-filter { display: none; }
 .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-/* Kiểu xem HÀNG DỌC (nút Lưới / Hàng / Bản đồ, layoutToggle() trong layout.js):
-   ảnh bên trái · loại, tên, giờ mở · khoảng cách · ★, dịch vụ, địa chỉ ở giữa · nút Gọi điện / Xem chi tiết bên phải */
+/* List view (layoutToggle() in layout.js) */
 .vgrid.is-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .vgrid.is-rows .card { flex-direction: row; }
 .vgrid.is-rows .card__img { flex: 0 0 220px; height: auto; min-height: 150px; }
@@ -61,10 +52,10 @@ body.no-scroll { overflow: hidden; }
   .vgrid.is-rows .card__img { flex-basis: 96px; min-height: 0; }
   .vgrid.is-rows .card__body { grid-template-columns: minmax(0, 1fr); padding: 12px; }
   .vgrid.is-rows .card__actions { grid-column: 1; grid-row: auto; flex-direction: row; min-width: 0; }
-  .vgrid.is-rows .card__actions .btn { flex: 1; padding: 0 8px; white-space: nowrap; }   /* chữ nút không xuống 2 dòng */
+  .vgrid.is-rows .card__actions .btn { flex: 1; padding: 0 8px; white-space: nowrap; }
 }
 
-/* ---------- 3. BẢN ĐỒ ---------- */
+/* 3. Map */
 .vmapview { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; align-items: start; }
 .vmap-list { list-style: none; margin: 0; padding: 8px; display: flex; flex-direction: column; gap: 4px; max-height: 560px; overflow-y: auto; }
 .vmap-item {
@@ -94,10 +85,10 @@ body.no-scroll { overflow: hidden; }
 .vsum__name { font-size: calc(17px * var(--fs)); color: var(--navy); }
 .vsum__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .vsum .empty-state { border: 0; padding: 8px; }
-.vsum .empty-state::before, .vsum .empty-state::after { display: none; }   /* khung tóm tắt nhỏ: bỏ hình minh họa */
+.vsum .empty-state::before, .vsum .empty-state::after { display: none; }
 
-/* ---------- 4. ĐANG TẢI / LỖI ---------- */
-/* Khung xám giống hình thẻ thật → không nhảy trang khi dữ liệu tải xong */
+/* 4. Loading / error */
+/* Skeletons match the real cards so the page does not jump when data arrives */
 .skel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; padding-bottom: 18px; }
 .skel__img { height: 150px; }
 .skel__line { height: 12px; border-radius: 6px; margin: 14px 18px 0; }
@@ -111,7 +102,7 @@ body.no-scroll { overflow: hidden; }
 .empty-state--error::before { background: var(--warn-bg); }
 .empty-state--error::after { background: var(--orange-text); }
 
-/* ---------- 5. CHI TIẾT CƠ SỞ ---------- */
+/* 5. Clinic detail */
 .vhead { overflow: hidden; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
 .vhead__cover { min-height: 260px; background: var(--ph); }
 .vhead__body { padding: 24px 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; min-width: 0; }
@@ -138,7 +129,7 @@ body.no-scroll { overflow: hidden; }
 .note-todo { font-size: calc(13px * var(--fs)); color: var(--muted); }
 .vmap-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin-bottom: 14px; color: var(--muted); font-size: calc(13px * var(--fs)); }
 
-/* ---------- 6. ĐẶT LỊCH ---------- */
+/* 6. Booking */
 .stepper--green li[aria-current] { border-color: var(--green-dark); }
 .stepper--green li[aria-current] span { background: var(--btn); }
 #booking-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
@@ -146,7 +137,7 @@ body.no-scroll { overflow: hidden; }
 .vb-clinic__img { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--ph); }
 .vb-clinic__text { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vb-clinic__text strong { color: var(--navy); }
-/* Dịch vụ cần khám: danh sách dọc, mỗi dịch vụ 1 dòng. Tích vào → khung chi tiết mở ngay dưới dòng đó */
+/* Ticking a service opens its detail box right under it */
 .svc-list { display: flex; flex-direction: column; border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; font-weight: 400; }
 #vb-services { display: none; }
 .svc + .svc { border-top: 1px solid var(--line-2); }
@@ -190,7 +181,6 @@ body.no-scroll { overflow: hidden; }
   border-radius: 50%; background: var(--mint); color: var(--green-darker); font-size: calc(12px * var(--fs)); font-weight: 800;
 }
 .svc__note { font-size: calc(12.5px * var(--fs)); color: var(--muted); }
-/* Tạm tính (hiện khi đã tích ít nhất 1 dịch vụ) */
 .vb-est { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--bg); }
 .vb-est p { margin: 0; }
 .vb-est__head { display: flex; align-items: center; gap: 8px; color: var(--navy); font-weight: 800; }
@@ -200,7 +190,6 @@ body.no-scroll { overflow: hidden; }
 .vb-est__total { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: 8px; border-top: 1px dashed var(--line-2); color: var(--navy); font-weight: 700; }
 .vb-est__total strong { font-size: calc(17px * var(--fs)); font-weight: 800; text-align: right; }
 .vb-est__note { font-size: calc(12.5px * var(--fs)); color: var(--muted); }
-/* Báo lỗi màu đỏ ngay dưới ô nhập sai */
 .f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
 .f-err:empty { display: none; }
 .field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
@@ -218,16 +207,16 @@ body.no-scroll { overflow: hidden; }
 .done-code { font-size: calc(16px * var(--fs)); color: var(--text); }
 .done-summary { width: 100%; max-width: 560px; padding: 16px; border-radius: 14px; background: var(--bg); text-align: left; }
 
-/* Nhãn trạng thái lịch hẹn (.appt) nằm ở style.css: trang Tài khoản › Lịch hẹn thú y dùng chung */
+/* Appointment status badges (.appt) are in style.css, shared with the account page */
 .appt-legend { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
 .appt-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
 .appt-flow li { display: flex; align-items: center; gap: 8px; }
 .appt-flow li + li::before { content: '→'; color: var(--muted); }
 
-/* ---------- 7. HỘP CHỌN KHU VỰC (mở từ nút "Hà Nội" trên header) ---------- */
-.vf-area { display: flex; flex-direction: column; gap: 8px; }   /* Khu vực: Tỉnh / thành + Quận / phường */
+/* 7. Area */
+.vf-area { display: flex; flex-direction: column; gap: 8px; }
 
-/* ---------- 8. RESPONSIVE ---------- */
+/* 8. Responsive */
 @media (max-width: 1279px) {
   .vmapview { grid-template-columns: 1fr; }
   .vmap-list { order: 2; max-height: 320px; }
@@ -236,7 +225,7 @@ body.no-scroll { overflow: hidden; }
   .vdetail-layout { grid-template-columns: 1fr; }
   .vdetail-side { position: static; }
 }
-/* Máy tính bảng, điện thoại: bộ lọc thành bảng trượt từ dưới lên */
+/* Tablets and phones: the filter becomes a bottom sheet */
 @media (max-width: 1023px) {
   .vlayout { grid-template-columns: 1fr; }
   .vres-filter { display: inline-flex; }
@@ -256,15 +245,15 @@ body.no-scroll { overflow: hidden; }
   .page-title { font-size: calc(26px * var(--fs)); }
   .vgrid { grid-template-columns: 1fr; }
   .vfacts { grid-template-columns: 1fr; }
-  .svc__detail { margin-left: 16px; }                     /* điện thoại: khung chi tiết dùng hết bề ngang */
+  .svc__detail { margin-left: 16px; }
   .svc-compare__head { align-items: flex-start; flex-direction: column; }
   .svc-compare__legend { white-space: normal; }
   .svc-compare__grid { grid-template-columns: 1fr; }
-  .vb-est__list { grid-template-columns: 1fr; gap: 2px; }  /* tên dịch vụ trên, giá dưới */
+  .vb-est__list { grid-template-columns: 1fr; gap: 2px; }
   .vb-est__list dd { text-align: left; margin-bottom: 6px; }
   .vhead__body { padding: 18px; }
   .vhead h1 { font-size: calc(24px * var(--fs)); }
-  /* Nút chính chiếm 1 hàng, nút phụ chia đôi; chữ dài được xuống dòng trong nút */
+  /* Primary button takes a full row, secondary ones share the next */
   .vactions .btn { flex: 1 1 calc(50% - 10px); height: auto; min-height: 48px; padding: 8px 14px; }
   .vactions .btn--primary { flex-basis: 100%; }
   .vmap { min-height: 340px; }

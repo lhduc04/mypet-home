@@ -1,31 +1,26 @@
-/* =========================================================
-   NHẬN NUÔI – DỮ LIỆU MẪU (adopt.html, adopt-detail.html, adopt-apply.html, adopt-post.html, account.html › Đơn nhận nuôi)
-   Toàn bộ tin dưới đây là TIN MẪU để xem thử giao diện; tên bên cho nuôi để dạng [ … ].
-   Tin do chính bạn đăng (adopt-post.html) lưu trong trình duyệt, xem AdoptPosts ở cuối file.
-   BACKEND: ADOPT_PETS → GET /api/adoptions; AdoptApps → API đơn nhận nuôi của tài khoản;
-            AdoptPosts → POST / DELETE /api/adoptions (tin của tài khoản).
-   ========================================================= */
+/* Sample adoption data. Poster names are [placeholders]. Posts made by the user live in AdoptPosts at the end.
+   BACKEND: ADOPT_PETS → GET /api/adoptions · AdoptApps → account applications API · AdoptPosts → POST / DELETE /api/adoptions */
 
-// Trạng thái của bé trên tin đăng. short = chữ trên nhãn ảnh; cls = màu nhãn (adopt.css .ast--…)
+// short = text on the photo badge; cls = adopt.css .ast--…
 const ADOPT_PET_STATUS = {
   'san-sang': { label: 'Sẵn sàng tìm chủ', short: 'Sẵn sàng', cls: 'ok' },
   'dieu-tri': { label: 'Đang điều trị / chưa sẵn sàng', short: 'Đang điều trị', cls: 'wait' },
   'da-co-chu': { label: 'Đã có chủ', short: 'Đã có chủ', cls: 'done' }
 };
 
-// Các bước của 1 đơn nhận nuôi (theo bảng trạng thái trong tài liệu ý tưởng). next = việc tiếp theo hiện cho người xin.
+// next = what the applicant should do next
 const ADOPT_APP_STEPS = [
   { id: 'cho-xem-xet', label: 'Chờ xem xét', next: 'Bên cho nuôi sẽ đọc đơn rồi liên hệ bạn qua SĐT / tin nhắn. Bạn có thể rút đơn nếu đổi ý.' },
   { id: 'dang-trao-doi', label: 'Đang trao đổi', next: 'Hai bên trao đổi, gọi video hoặc xem chỗ ở; thống nhất điều kiện và lịch bàn giao.' },
   { id: 'duoc-chap-nhan', label: 'Được chấp nhận', next: 'Chuẩn bị đón bé: bàn giao thực tế và nhận hồ sơ PetID (sổ tiêm, lịch sử khám).' },
   { id: 'da-hoan-tat', label: 'Đã hoàn tất', next: 'Cập nhật ảnh và tình hình của bé ở các mốc 7 ngày · 1 tháng · 3 tháng.' }
 ];
-const ADOPT_APP_CLOSED = { id: 'da-dong', label: 'Đã đóng' };   // bị từ chối, bạn rút đơn, hoặc bé đã có chủ khác
+const ADOPT_APP_CLOSED = { id: 'da-dong', label: 'Đã đóng' };   // rejected, withdrawn, or the pet went to someone else
 
 const ADOPT_TEMPER = { co: 'Có', khong: 'Không', 'chua-ro': 'Chưa rõ' };
-const ADOPT_SHED = ['', 'Ít', 'Vừa', 'Nhiều'];   // mức rụng lông 1–3
+const ADOPT_SHED = ['', 'Ít', 'Vừa', 'Nhiều'];   // 1–3
 
-// Điều kiện bắt buộc dùng chung. text = hiện trên tin; self = câu người xin tự tick ở bước 1 (chặn cứng nếu chưa tick đủ)
+// text = shown on the post; self = what the applicant ticks in step 1 (hard gate)
 const REQ = {
   luoi: { text: 'Ban công / cửa sổ có lưới an toàn', self: 'Nhà tôi có lưới an toàn ở ban công / cửa sổ, hoặc sẽ lắp xong trước khi nhận bé' },
   rao: { text: 'Nhà có cổng / sân rào kín, không thả rông', self: 'Nhà tôi có cổng / sân rào kín và tôi không thả rông bé' },
@@ -44,9 +39,8 @@ const ADOPT_POSTERS = {
   caNhan2: { name: '[Người cho nuôi D]', kind: 'Cá nhân', verified: false, rehomed: '' }
 };
 
-/* Mỗi bé: các nhóm thông tin bên cho nuôi phải công khai (mục 2 tài liệu ý tưởng)
-   species: cho | meo | khac   ageMonths: dùng để lọc độ tuổi   fee: phí hỗ trợ đề xuất (0 = không có), hai bên tự thỏa thuận
-   monthly: chi phí định kỳ ước tính   medical: y tế đầu vào   care: vệ sinh & sinh hoạt   temper: sức khỏe & tính cách */
+/* species: cho | meo | khac · ageMonths drives the age filter · fee: suggested fee (0 =
+   none), agreed between the two sides · monthly: running costs · medical · care · temper */
 const ADOPT_PETS = [
   {
     id: 'muop', name: 'Mướp', species: 'meo', kind: 'Mèo ta', sex: 'Cái', age: '6 tháng', ageMonths: 6, weight: '2,8 kg',
@@ -146,24 +140,23 @@ const ADOPT_PETS = [
   }
 ];
 
-// Đơn nhận nuôi của tài khoản – bản demo lưu trong trình duyệt (localStorage)
+// Applications, stored in the browser for the demo
 const AdoptApps = {
   KEY: 'mypet_adopt_apps',
   all() { return readList(this.KEY); },
   save(list) { writeJSON(this.KEY, list); },
   add(app) { this.save([app, ...this.all()]); },
   update(id, patch) { this.save(this.all().map((a) => (a.id === id ? { ...a, ...patch } : a))); },
-  // Đơn còn hiệu lực (chưa đóng) cho 1 bé → không cho nộp trùng
+  // blocks a second open application for the same pet
   activeFor(petId) { return this.all().find((a) => a.petId === petId && a.status !== ADOPT_APP_CLOSED.id); }
 };
 
-// Tin cho nuôi do chính tài khoản đăng (adopt-post.html) – bản demo lưu trong trình duyệt (localStorage).
-// Cùng dạng với 1 bé trong ADOPT_PETS, thêm: fromPet (id bé trong ACCOUNT_PETS), customReqs [{ key, text }], createdAt.
-// Khi nạp file này: tin của bạn được thêm vào ĐẦU danh sách (mine: true), người đăng = ADOPT_POSTERS.toi.
-const ADOPT_AREA_REQ = { 'Hà Nội': 'hn', 'TP. Hồ Chí Minh': 'hcm', 'Đà Nẵng': 'dn' };   // tỉnh → điều kiện "Chỉ giao trong …"
+// Posts made by this account (adopt-post.html), stored in the browser. Same shape as ADOPT_PETS
+// plus fromPet, customReqs, createdAt. Added to the start of the list with mine: true.
+const ADOPT_AREA_REQ = { 'Hà Nội': 'hn', 'TP. Hồ Chí Minh': 'hcm', 'Đà Nẵng': 'dn' };   // province → "only within …" requirement
 const AdoptPosts = {
   KEY: 'mypet_adopt_my_posts',
-  // Bỏ qua bản ghi hỏng / thiếu ô (VD dữ liệu cũ) để trang không lỗi
+  // skip broken or incomplete records so the page keeps working
   valid: (p) => !!p && typeof p.id === 'string' && typeof p.name === 'string' && ['cho', 'meo', 'khac'].includes(p.species)
     && Array.isArray(p.monthly) && Array.isArray(p.medical) && Array.isArray(p.reqs) && !!p.care && !!p.temper,
   all() {

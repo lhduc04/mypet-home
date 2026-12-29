@@ -1,33 +1,25 @@
-/* =========================================================
-   DỮ LIỆU MẪU CHO TRANG CHỦ
-   Khi có backend, thay các mảng này bằng dữ liệu lấy từ API
-   (ví dụ: fetch('/api/clinics')).
-   Giá trị null = chưa có dữ liệu thật → giao diện hiện [placeholder].
-   ========================================================= */
+/* Sample data. Replace with API calls once a backend exists.
+   null = no real data yet; the UI shows a [placeholder]. */
 
-/* ---------- Liên hệ & pháp lý của MyPet ----------
-   null = chưa có thông tin thật → dòng đó không hiện (footer, menu Hỗ trợ, help.html, dòng pháp lý ở petshop).
-   Không điền số mẫu: đây là thông tin pháp lý của công ty thật. socials: tên mạng → URL. */
+/* MyPet contact and legal info. null hides the row (footer, help menu, help.html, shop
+   legal line). These are a real company's legal details, so never fill in sample values. */
 const SITE_CONTACT = {
   company: null, address: null, hotline: null, email: null, zalo: null,
-  bct: null,   // số / link xác nhận đã thông báo Bộ Công Thương (website bán hàng)
-  app: null,   // link tải app MyPet (trang tải / App Store / Google Play). null → menu Hỗ trợ không có dòng "Tải app MyPet"
+  bct: null,   // Ministry of Industry and Trade e-commerce notice number / link
+  app: null,   // app download link; null hides "Tải app MyPet"
   socials: { Facebook: null, Zalo: null, YouTube: null, TikTok: null }
 };
 
-/* ---------- Menu tầng 2 ---------- */
+/* Nav items */
 const NAV_ITEMS = [
   { id: 'petid', label: 'PetID', main: true, icon: 'i-qr' },
   { id: 'thuy', label: 'Thú y', main: true, icon: 'i-steth' },
-  { id: 'kienthuc', label: 'Kiến thức', sepBefore: true, href: 'knowledge.html' },   // có href = link thẳng sang trang, không mở mega menu
+  { id: 'kienthuc', label: 'Kiến thức', sepBefore: true, href: 'knowledge.html' },   // href = plain link, no mega menu
   { id: 'congdong', label: 'Cộng đồng' }
-  // Petshop cũng không mở mega menu: là link sang petshop.html (xem layout.js)
 ];
 
-/* Nội dung mega menu của từng mục.
-   type 'cols'  = các cột link + 1 thẻ nổi bật bên phải
-   type 'cards' = 4 thẻ dịch vụ + 1 hàng link nhanh
-   Mỗi link là { label, href } khi đã có trang, hoặc { label, soon: true } khi chưa có (nhãn "Sắp có", bấm hiện thông báo). */
+/* Mega menu content. 'cols' = link columns + one featured card; 'cards' = 4 service cards + a row
+   of links. Links are { label, href }, or { label, soon: true } for pages that do not exist yet. */
 const MEGA_MENUS = {
   petid: {
     type: 'cards',
@@ -64,7 +56,6 @@ const MEGA_MENUS = {
       { label: 'Huấn luyện', href: 'knowledge-list.html?chu-de=hanh-vi' }
     ]
   },
-  // Kiến thức không có mega menu: bấm "Kiến thức" là sang thẳng knowledge.html (xem NAV_ITEMS)
   congdong: {
     type: 'cards',
     cards: [
@@ -78,38 +69,11 @@ const MEGA_MENUS = {
   }
 };
 
-/* ---------- Cơ sở thú y (trang chủ + 3 trang Dịch vụ thú y) ----------
-   Cơ sở 1–4 và 35–131: lấy từ danh bạ chính thức mypet.com.vn/co-so-thu-y (sourceUrl, trang ghi
-     "tổng hợp từ nguồn công khai ngày 21/10/2026"; 130–131 là 2 cơ sở "Đối tác MyPet" của Công ty CP MyPet).
-     Chỉ chép điều trang nói: tên, địa chỉ, điện thoại, giờ, thẻ dịch vụ, ảnh (assets/images/vets/, thu nhỏ còn 640px).
-     Giờ chỉ thành bảng 7 ngày khi trang ghi rõ "thứ Hai–Chủ nhật"; còn lại giữ nguyên chữ ở hoursText.
-     district = phần khu vực cuối địa chỉ (trang dùng lẫn tên quận cũ và phường mới). Không có x, y (chưa có tọa độ).
-     5 cơ sở trùng với 1–5 không thêm lại.
-     Trường nào không ghi (null) là dữ liệu CHƯA CÓ — cần MyPet bổ sung và xác minh.
-     Giao diện hiện [placeholder] và không coi là "có" khi lọc.
-   Cơ sở 5–34 (sample: true): thông tin công khai dùng cho demo, lấy từ trang từng cơ sở
-     trên petnhaminh.vn (sourceUrl, số liệu ngày 15–18/11/2026). Trên giao diện có nhãn "Dữ liệu mẫu";
-     cần đối chiếu lại với cơ sở trước khi dùng trong sản phẩm thật.
-     Chỉ ghi điều trang nguồn nói rõ: loài chỉ ghi khi trang nêu "chó mèo"; cấp cứu / lưu trú
-     chỉ ghi true khi trang có; trang không nói thì để null (giao diện hiện [placeholder]).
-     rating/reviewCount là điểm Google Maps mà trang nguồn trích lại.
-
-   id            số trên link: vet-detail.html?id=1
-   type          'benh-vien' | 'phong-kham' (tên hiển thị ở FILTER_OPTIONS.types)
-   district      khu vực, dùng cho bộ lọc "Khu vực"
-   services      tên dịch vụ, viết giống FILTER_OPTIONS.services[].label
-   species       loài tiếp nhận, viết giống FILTER_OPTIONS.species[].label
-   hours         giờ mở cửa 7 ngày [Thứ Hai … Chủ Nhật]: '08:00-20:00' hoặc 'Nghỉ'
-   hoursText     giờ nguyên văn từ nguồn khi không đủ để lập bảng 7 ngày (hoặc ghi chú thêm, VD "Mở cả lễ Tết")
-   photo         ảnh cơ sở (đường dẫn trong repo); null → khung icon
-   partner       true = "Đối tác MyPet"
-   emergency247  nhận cấp cứu 24/7 (đã xác minh)
-   inpatient     có chỗ lưu trú cho thú cưng (nội trú / khách sạn thú cưng)
-   rating        điểm đánh giá thật – chỉ hiện khi khác null
-   serviceGroups bảng dịch vụ theo nhóm ở trang chi tiết
-   prices        bảng giá cho form đặt lịch: { 'id dịch vụ': [giá thấp nhất, giá cao nhất] } (đồng),
-                 id lấy ở FILTER_OPTIONS.services. null = cơ sở chưa gửi bảng giá → form ghi "chưa cập nhật giá"
-   x, y          vị trí trên BẢN ĐỒ MINH HỌA (%), không phải tọa độ thật */
+/* Clinics (home page + vet pages).
+   Ids 1–4 and 35–131 come from the official directory mypet.com.vn/co-so-thu-y (sourceUrl; "compiled from public sources, 2026-10-21"); 130–131 are MyPet partner clinics. Only what the page states is copied; photos are in assets/images/vets/ at 640px. hours becomes a 7-day table only when the page names the days, else hoursText. district = last part of the address. No x, y. Five duplicates of 1–5 were skipped.
+   Ids 5–34 (sample: true) come from petnhaminh.vn (2026-11-15..18) and show a "Dữ liệu mẫu" label; check them with the clinic before real use. Species, emergency and inpatient are true only when the page says so. rating / reviewCount are Google Maps figures quoted by the source.
+   null = unknown, needs MyPet to verify; the UI shows a [placeholder] and filters treat it as "no".
+   type: 'benh-vien' | 'phong-kham' (labels in FILTER_OPTIONS.types) · services / species: labels from FILTER_OPTIONS · hours: 7 entries Mon–Sun, '08:00-20:00' or 'Nghỉ' · photo: repo path or null · partner: MyPet partner · emergency247 · inpatient · serviceGroups: detail page table · prices: { serviceId: [min, max] } in VND, null = no price list · x, y: % position on the illustrative map */
 const CLINIC_EMPTY = {
   type: null, phone: null, services: [], species: null, rating: null, reviewCount: null, distanceKm: null,
   hours: null, emergency247: null, inpatient: null, verified: null, intro: null, doctors: null, equipment: null,
@@ -118,7 +82,7 @@ const CLINIC_EMPTY = {
 };
 
 const CLINICS = [
-  // services: mypet.com.vn ghi "Khám chữa bệnh" → xếp vào nhóm "Khám tổng quát" của bộ lọc
+  // The source says "Khám chữa bệnh", filed under general check-up
   { id: 1, name: 'Bệnh viện thú y PetHealth Cầu Giấy', type: 'benh-vien', province: 'Hà Nội', district: 'Cầu Giấy',
     address: '455 Nguyễn Khang, Yên Hoà, Cầu Giấy, Hà Nội', phone: '0975639882', services: ['Khám tổng quát'], x: 40, y: 40,
     photo: 'assets/images/vets/vet_hn_54f34894d63e7ed242940f27-8d607440f5d1.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/benh-vien-thu-y-pethealth-cau-giay' },
@@ -132,7 +96,7 @@ const CLINICS = [
     address: '87 ngõ 59 Dương Khuê, Từ Liêm, Hà Nội', phone: '0936005882', services: ['Khám tổng quát'], x: 24, y: 52,
     photo: 'assets/images/vets/vet_hn_71b05febcd0ac5fb3ded57cf-61f121134ecd.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/benh-vien-thu-y-pethealth-my-dinh' },
 
-  // ----- DỮ LIỆU DEMO TỔNG HỢP TỪ PETNHAMINH.VN -----
+  // Demo data compiled from petnhaminh.vn
   { id: 5, sample: true, name: 'Bệnh Viện Thú Y PetHealth Hai Bà Trưng', type: 'benh-vien', province: 'Hà Nội', district: 'Hai Bà Trưng',
     address: '255A Đường Trần Khát Chân, Bạch Mai, Hà Nội', phone: '0326908882',
     services: ['Khám tổng quát', 'Spa & Làm đẹp'], species: ['Chó', 'Mèo'], rating: 5, reviewCount: 644,
@@ -143,7 +107,7 @@ const CLINICS = [
       { group: 'Chăm sóc', items: ['Spa-grooming', 'Lưu trú'] }
     ],
     sourceUrl: 'https://petnhaminh.vn/co-so/benh-vien-thu-y-pethealth-hai-ba-trung-2', x: 64, y: 61,
-    photo: 'assets/images/vets/vet_hn_ad363fcba578dc7c1cb71835-99357fabffd1.webp' },   // ảnh: mypet.com.vn/co-so-thu-y
+    photo: 'assets/images/vets/vet_hn_ad363fcba578dc7c1cb71835-99357fabffd1.webp' },
   { id: 6, sample: true, name: 'Phòng Khám Thú Y AT Pet Care Thủ Dầu Một', type: 'phong-kham', province: 'TP. Hồ Chí Minh', district: 'Thủ Dầu Một',
     address: '386 Đường Cách Mạng Tháng Tám, Phường Thủ Dầu Một, TP. Hồ Chí Minh',
     phone: '0918708179', services: ['Khám tổng quát', 'Tiêm phòng', 'Xét nghiệm & Siêu âm', 'Phẫu thuật'], species: ['Chó', 'Mèo'],
@@ -188,7 +152,6 @@ const CLINICS = [
     ],
     sourceUrl: 'https://petnhaminh.vn/co-so/benh-vien-thu-y-pethealth-ba-dinh', x: 52, y: 46 },
 
-  // Hà Nội
   { id: 10, sample: true, name: 'Nanavet - Phòng khám thú y Nanavet', type: 'phong-kham', province: 'Hà Nội', district: 'Đống Đa',
     address: '56 Ngõ 19 Phố Trần Quang Diệu, Đống Đa, Hà Nội', phone: '0977311712',
     services: ['Khám tổng quát'], species: ['Chó', 'Mèo'], rating: 5, reviewCount: 217, hours: Array(7).fill('08:30-18:30'),
@@ -200,7 +163,6 @@ const CLINICS = [
     intro: 'Phòng khám ở trung tâm phố cổ, khám và điều trị bệnh cho chó mèo.',
     sourceUrl: 'https://petnhaminh.vn/co-so/gaia-urban-pet-care-station-trang-thi', x: 58, y: 48 },
 
-  // TP. Hồ Chí Minh
   { id: 12, sample: true, name: 'Melody Pet - Bệnh viện Thú y Sài Gòn', type: 'benh-vien', province: 'TP. Hồ Chí Minh', district: 'Tân Bình',
     address: '225 Tân Sơn Nhì, Bảy Hiền, TP. Hồ Chí Minh', phone: '0981900089',
     services: ['Khám tổng quát', 'Spa & Làm đẹp'], species: ['Chó', 'Mèo'], rating: 5, reviewCount: 264, emergency247: true,
@@ -235,7 +197,7 @@ const CLINICS = [
       { group: 'Phẫu thuật', items: ['Triệt sản chó mèo', 'Phẫu thuật, mổ xương'] },
       { group: 'Lưu trú', items: ['Lưu trú theo dõi nội trú'] }
     ],
-    // Giá niêm yết trên website cơ sở (theo trang nguồn); X-quang 500.000đ không có mục riêng trong form
+    // Prices listed on the clinic's website; X-ray (500.000đ) has no form entry
     prices: { 'kham-tong-quat': [200000, 200000], 'tiem-phong': [200000, 250000], 'xet-nghiem': [250000, 350000] },
     sourceUrl: 'https://petnhaminh.vn/co-so/phong-kham-thu-y-doctor-pet-114-le-van-luong-p-tan-hung-quan-7', x: 52, y: 85 },
   { id: 16, sample: true, name: 'Phòng Khám Thú Y Hoàng Tuấn', type: 'phong-kham', province: 'TP. Hồ Chí Minh', district: 'Thuận An',
@@ -269,7 +231,6 @@ const CLINICS = [
     intro: 'Phòng khám khám và điều trị bệnh cho chó mèo, mở cửa tất cả các ngày.',
     sourceUrl: 'https://petnhaminh.vn/co-so/thu-y-animal-care-quan-9-thu-duc', x: 76, y: 63 },
 
-  // Đà Nẵng
   { id: 20, sample: true, name: 'Bệnh viện Thú y Đức Giang - Đà Nẵng', type: 'benh-vien', province: 'Đà Nẵng', district: 'Hòa Vang',
     address: '71 Hoàng Đình Ái, Hòa Xuân, Đà Nẵng', phone: '0911376444',
     services: ['Khám tổng quát', 'Tiêm phòng'], species: ['Chó', 'Mèo'], rating: 5, reviewCount: 198, hours: Array(7).fill('07:30-12:00'),
@@ -281,7 +242,6 @@ const CLINICS = [
     intro: 'Phòng khám mở 24 giờ mọi ngày, khám bệnh, tiêm phòng và nhận ca cấp cứu.',
     sourceUrl: 'https://petnhaminh.vn/co-so/homepet-phong-kham-thu-y-24-7', x: 54, y: 29 },
 
-  // Các tỉnh khác
   { id: 22, sample: true, name: 'Phòng khám thú y Delta Pet Clinic Biên Hòa', type: 'phong-kham', province: 'Đồng Nai', district: 'Biên Hòa',
     address: '693 Phạm Văn Thuận, KP 9, Tam Hiệp, Đồng Nai', phone: '0941121312',
     services: ['Khám tổng quát', 'Tiêm phòng'], rating: 5, reviewCount: 313, emergency247: true,
@@ -343,7 +303,7 @@ const CLINICS = [
     services: ['Khám tổng quát'], rating: 5, reviewCount: 100,
     sourceUrl: 'https://petnhaminh.vn/co-so/donghapet-thu-y-petshop-quang-tri', x: 50, y: 50 },
 
-  // ----- DANH BẠ CHÍNH THỨC MYPET.COM.VN/CO-SO-THU-Y (35–129 tạo tự động từ trang, 130–131 đối tác) -----
+  // Official directory mypet.com.vn/co-so-thu-y (35–129 generated from the page, 130–131 partners)
   { id: 35, name: 'Bệnh viện Thú cảnh UltraPet', type: 'benh-vien', province: 'Hà Nội', district: 'Hà Đông', address: '30 Vũ Trọng Khánh, Phường Hà Đông, Thành phố Hà Nội', phone: '0363365636', services: [], photo: 'assets/images/vets/vet_hn_27eee955559c49a6faee53a9-87723e071db5.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/benh-vien-thu-canh-ultrapet' },
   { id: 36, name: 'Bệnh viện thú cưng MIA', type: 'benh-vien', province: 'Hà Nội', district: 'Cầu Giấy', address: '18 ngõ 10 Nguyễn Văn Huyên, Phường Cầu Giấy, Thành phố Hà Nội', phone: '02473088966', services: [], photo: 'assets/images/vets/vet_hn_c9e8c9d664d5cff4cb4d9bcf-1dafa3a42b6d.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/benh-vien-thu-cung-mia' },
   { id: 37, name: 'Bệnh viện thú y 108 VET Đống Đa', type: 'benh-vien', province: 'Hà Nội', district: 'Đống Đa', address: '108 Nguyễn Lương Bằng, Phường Đống Đa, Thành phố Hà Nội', phone: '0332208108', services: [], photo: 'assets/images/vets/vet_hn_55575acaedc748528b730521-5eefe3808c6a.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/benh-vien-thu-y-108-vet-dong-da' },
@@ -439,7 +399,7 @@ const CLINICS = [
   { id: 127, name: 'Phòng khám thú y ViVet', type: 'phong-kham', province: 'Hà Nội', district: 'Gia Lâm', address: '98 Nguyễn Khiêm Ích, khu 31ha, Gia Lâm, Hà Nội', phone: '0965722399', services: [], photo: 'assets/images/vets/vet_hn_8839c63a98afac80105b60d1-f04823631313.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/phong-kham-thu-y-vivet' },
   { id: 128, name: 'Thú y Pet City Long Biên', type: null, province: 'Hà Nội', district: 'Bồ Đề', address: '31 Hồng Tiến, Bồ Đề, Hà Nội', phone: '0908864555', services: [], photo: 'assets/images/vets/vet_hn_336020df868e0f3a309c9a7c-484a48f4cfb0.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/thu-y-pet-city-long-bien' },
   { id: 129, name: 'Thú y Sơn Tây Pet', type: null, province: 'Hà Nội', district: 'Sơn Tây', address: 'Ngõ 28 Chùa Thông, Sơn Tây, Hà Nội', phone: '0962252200', services: [], photo: 'assets/images/vets/vet_hn_4f57ffe7a4b99cb0c825afbb-8d73f24c6716.webp', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/thu-y-son-tay-pet' },
-  // Đối tác MyPet (trang /co-so-thu-y/doi-tac-…): trang có bảng giá cắt tỉa, chưa đưa vào vì chưa rõ đó là giá thật
+  // The partner pages have a grooming price table, left out until it is confirmed as real
   { id: 130, partner: true, name: 'MyPet Cơ sở 1', type: null, province: 'Hà Nội', district: 'Bạch Mai',
     address: '126 Phố Bạch Mai, Phường Bạch Mai, Thành phố Hà Nội', services: ['Spa & Làm đẹp'], inpatient: true,
     serviceGroups: [{ group: 'Dịch vụ', items: ['Cơ sở thú y', 'Spa & grooming', 'Pet hotel', 'Trung tâm cứu hộ'] }],
@@ -450,8 +410,7 @@ const CLINICS = [
     hoursText: '08:00–18:00', sourceUrl: 'https://mypet.com.vn/co-so-thu-y/doi-tac-5d7e80d6f6e25e0c3a0f0f251c386b8f' }
 ].map((c) => ({ ...CLINIC_EMPTY, ...c }));
 
-/* Lựa chọn của bộ lọc (trang chủ + trang Dịch vụ thú y).
-   id: dùng trên link, VD vets.html?service=tiem-phong · label: chữ hiện trên giao diện */
+/* Filter options. id goes in the URL (vets.html?service=tiem-phong), label is shown. */
 const FILTER_OPTIONS = {
   types: [{ id: 'phong-kham', label: 'Phòng khám thú y' }, { id: 'benh-vien', label: 'Bệnh viện thú y' }],
   services: [
@@ -463,24 +422,20 @@ const FILTER_OPTIONS = {
   ],
   species: [{ id: 'cho', label: 'Chó' }, { id: 'meo', label: 'Mèo' }, { id: 'thu-nho', label: 'Thú nhỏ khác' }],
   distances: [1, 3, 5, 10],
-  // 3 thành phố lớn đứng đầu (phần tử đầu là mặc định), các tỉnh khác theo ABC. Mỗi tỉnh phải có ít nhất 1 cơ sở trong CLINICS.
+  // The 3 big cities first (the first is the default), the rest A–Z. Every province must have a clinic.
   provinces: ['Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng', 'Bắc Ninh', 'Cà Mau', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Huế',
     'Hưng Yên', 'Khánh Hòa', 'Quảng Trị', 'Tây Ninh', 'Tuyên Quang', 'Vĩnh Long']
 };
 
-// 34 tỉnh / thành phố (sau sắp xếp 01/7/2025). Dùng cho ô "Nơi đang nuôi" của hồ sơ bé (add-pet.html, hộp Sửa hồ sơ).
-// Khác FILTER_OPTIONS.provinces ở trên: danh sách đó chỉ gồm tỉnh đã có cơ sở thú y trong CLINICS.
+// All 34 provinces (after the 2025-07-01 merger), for the pet's "Nơi đang
+// nuôi". FILTER_OPTIONS.provinces only lists provinces with a clinic.
 const VN_PROVINCES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Cần Thơ', 'Huế',
   'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh',
   'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình', 'Phú Thọ', 'Quảng Ngãi',
   'Quảng Ninh', 'Quảng Trị', 'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa', 'Tuyên Quang', 'Vĩnh Long'];
 
-/* Chi tiết từng dịch vụ – hiện khi người nuôi tích dịch vụ trong form đặt lịch (vet-booking.html).
-   Quy trình + chuẩn bị là phần CHUNG cho mọi cơ sở; giá thì riêng từng cơ sở (CLINICS[].prices).
-   NỘI DUNG NHÁP: bác sĩ MyPet cần duyệt lại trước khi đưa lên bản thật.
-   time      thời gian dự kiến · prep: cần chuẩn bị gì · steps: các bước
-   unit      đơn vị tính giá (VD 'mũi' → "150.000đ / mũi"), bỏ trống = tính theo lượt
-   afterExam true = không báo giá trước, form ghi "Báo giá sau khi khám" */
+/* Service details shown when a service is ticked on vet-booking.html. Steps and preparation are shared; prices are per clinic (CLINICS[].prices). DRAFT: a MyPet vet must review this before release.
+   unit: price unit ('mũi' → "150.000đ / mũi"), empty = per visit · afterExam: no quote before the exam */
 const SERVICE_GUIDE = {
   'kham-tong-quat': {
     time: '~30 phút',
@@ -533,13 +488,8 @@ const SERVICE_GUIDE = {
   }
 };
 
-/* ---------- Bài viết (lấy từ trang chủ mypet.com.vn) ----------
-   Trang chủ hiện 4 bài này; trang Kiến thức dùng chung (knowledge-data.js nối thêm bài mẫu).
-   id        số trên link: article.html?id=1
-   species   'cho' | 'meo' | 'khac' (xem KT_SPECIES trong knowledge-data.js)
-   topic     chủ đề (KT_TOPICS) · ages: độ tuổi phù hợp (KT_AGES), [] = mọi độ tuổi
-   sections  tiêu đề các mục trong bài (lấy từ mô tả). Thân bài chưa có → trang hiện [placeholder]
-   products  id sản phẩm Petshop liên quan (PRODUCTS trong shop-data.js) */
+/* Articles from the mypet.com.vn home page, shared with Knowledge (knowledge-data.js adds samples).
+   species 'cho' | 'meo' | 'khac' · topic (KT_TOPICS) · ages (KT_AGES, [] = all) · sections: headings only, body not available yet · products: related PRODUCTS ids */
 const POSTS = [
   { id: 1, tag: 'Chó & mèo', title: 'Chải lông cho chó mèo: xây dựng thói quen dễ chịu', desc: 'Bắt đầu nhẹ nhàng, chọn dụng cụ phù hợp và chia buổi chải ngắn.',
     species: ['cho', 'meo'], topic: 'hanh-vi', ages: [], sections: ['Bắt đầu nhẹ nhàng', 'Chọn dụng cụ phù hợp', 'Chia buổi chải ngắn'], products: [8] },
@@ -551,11 +501,8 @@ const POSTS = [
     species: ['meo'], topic: 'moi-nuoi', ages: [], sections: ['Một căn phòng yên tĩnh', 'Để bé tự khám phá'], products: [3, 10] }
 ];
 
-/* ---------- Loài của thú cưng: BẢNG DUY NHẤT ----------
-   id      mã loài cụ thể, lưu ở bé là `animal` (danh sách giống BREEDS ở breed-data.js dùng cùng mã)
-   group   nhóm lọc chung của cả site: 'cho' | 'meo' | 'khac' (Nhận nuôi, Thất lạc, Petshop, ảnh có sẵn), lưu ở bé là `species`
-   label   tên loài · img: ảnh tròn ở thẻ chọn loài (add-pet), thiếu thì hiện chữ dot · bg: màu nền ảnh tạm · hint: gợi ý ô Giống
-   wild    true = hỏi tên loài (bò sát, loài khác) thay cho ô Giống, kèm lưu ý pháp lý (add-pet.html) */
+/* Pet species: the only species table.
+   id: specific species, stored on the pet as `animal` (BREEDS uses the same keys) · group: site-wide filter group 'cho' | 'meo' | 'khac', stored as `species` · img: picker photo, falls back to dot · bg: placeholder colour · hint: breed field hint · wild: ask for the species name instead of a breed, with a legal note */
 const PET_SPECIES = [
   { id: 'cho', group: 'cho', label: 'Chó', img: 'assets/images/pets/cho-corgi.jpg', dot: 'CHÓ', bg: '#F4E3C8', hint: 'VD: Poodle, Phốc sóc, chó ta…' },
   { id: 'meo', group: 'meo', label: 'Mèo', img: 'assets/images/pets/meo-cam.jpg', dot: 'MÈO', bg: '#E6EEF8', hint: 'VD: Anh lông ngắn, mèo ta…' },
@@ -569,18 +516,9 @@ const PET_SPECIES = [
 ];
 const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
 
-/* ---------- Thú cưng của tài khoản demo ----------
-   Một nguồn duy nhất cho: Hồ sơ thú cưng (pet-profile.html), Chuyển chủ (pet-transfer.html),
-   Đăng tin cho nuôi (adopt-post.html), Tài khoản › Thành viên & quyền (account.html?muc=thanh-vien),
-   Tra cứu PetID (petid-lookup.html). BACKEND: GET /api/me/pets
-   animal    mã loài cụ thể (PET_SPECIES.id): 'cho', 'tho', 'hamster'…
-   species   nhóm của loài đó (PET_SPECIES.group): 'cho' | 'meo' | 'khac' (cùng mã với trang Nhận nuôi)
-   petId     LUÔN có: mã PetID được cấp ngay khi tạo hồ sơ (add-pet.html). Mã ở đây là MÃ MẪU để thử trang Tra cứu PetID.
-   birth     ngày sinh 'yyyy-mm-dd', '' = chưa ghi (khi đó dùng tuổi mẫu `age`)
-   color, marks: hiện khi người khác tra cứu PetID (thông tin công khai của bé)
-   microchip, health: chỉ chủ nuôi xem (KHÔNG BAO GIỜ hiện khi tra cứu PetID)
-   placeProvince, placeWard, placeAddress, placeKind: "Nơi đang nuôi", không bắt buộc, chỉ chủ nuôi xem. Bé mẫu chưa có (undefined)
-   Bé chủ nuôi tự tạo ở add-pet.html được nối vào cuối danh sách khi nạp (PetsCreated, bên dưới). */
+/* Pets of the demo account. Single source for pet-profile, pet-transfer, adopt-post, account members and PetID lookup. BACKEND: GET /api/me/pets
+   petId: always present (issued on create); these are sample codes for trying the lookup · birth: 'yyyy-mm-dd' or '' (then the sample `age` is used) · color, marks: public in PetID lookup · microchip, health, place*: owner only, never in lookup
+   Pets created on add-pet.html are appended on load (PetsCreated below). */
 const ACCOUNT_PETS = [
   { id: 'milo', name: 'Milo', photo: 'assets/images/pets/cho-golden.jpg', animal: 'cho', species: 'cho', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
     weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '2024-09-14', microchip: '', health: '',
@@ -594,20 +532,19 @@ const ACCOUNT_PETS = [
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 
-/* Ảnh bé (p.photo): 1 ảnh có sẵn trong PET_STOCK, hoặc ảnh chủ nuôi tải lên (đã cắt vuông 320 × 320, JPEG data URL).
-   Không có photo → ô màu p.bg + chữ cái đầu. Vẽ bằng petPic() ở layout.js. Đổi ảnh: bấm ảnh ở đầu pet-profile.html.
-   Ảnh có sẵn: assets/images/pets/, Unsplash License (nguồn từng ảnh ghi ở README). BACKEND: PUT /api/pets/{id}/photo */
+/* p.photo is a PET_STOCK image or an uploaded 320 × 320 JPEG data URL; without it petPic() shows p.bg and
+   the first letter. Stock photos: assets/images/pets/, Unsplash License. BACKEND: PUT /api/pets/{id}/photo */
 const PET_STOCK = [
   ['cho-golden', 'cho', 'Chó Golden'], ['cho-corgi', 'cho', 'Chó Corgi'], ['cho-pug', 'cho', 'Chó Pug'], ['cho-nho', 'cho', 'Chó nhỏ lông xù'],
   ['meo-trang-nau', 'meo', 'Mèo trắng nâu'], ['meo-cam', 'meo', 'Mèo cam'], ['meo-den-trang', 'meo', 'Mèo đen trắng'], ['meo-xam', 'meo', 'Mèo xám'],
   ['tho-xam', 'khac', 'Thỏ xám'], ['tho-trang-nau', 'khac', 'Thỏ tai cụp'], ['hamster', 'khac', 'Hamster'], ['bo-u', 'khac', 'Bọ ú'], ['vet', 'khac', 'Vẹt']
 ].map(([id, species, label]) => ({ id, species, label, src: `assets/images/pets/${id}.jpg` }));
-const PET_PHOTO_MAX = 150000;   // ký tự data URL (ảnh 320 × 320 nén JPEG thường 15–40 KB)
-// Ảnh được chèn thẳng vào src → chỉ nhận đường dẫn ảnh có sẵn hoặc data URL JPEG đúng dạng base64
+const PET_PHOTO_MAX = 150000;   // data URL length (a 320px JPEG is usually 15–40 KB)
+// Goes straight into src, so only stock paths or a well-formed JPEG data URL
 const petPhotoOk = (v) => typeof v === 'string' && (PET_STOCK.some((s) => s.src === v)
   || (v.length < PET_PHOTO_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)));
 
-// Tuổi tính từ ngày sinh 'yyyy-mm-dd' theo giờ máy → { text: '2 tuổi 3 tháng', months: 27 }
+// { text: '2 tuổi 3 tháng', months: 27 }, using the local date
 function petAge(birth) {
   const [y, m, d] = String(birth).split('-').map(Number);
   const now = new Date();
@@ -619,18 +556,13 @@ function petAge(birth) {
   return { text, months };
 }
 
-/* Luật dữ liệu của 1 bé, dùng chung cho form Tạo hồ sơ (add-pet.html), hộp Sửa hồ sơ + Sổ cân nặng (pet-profile.html)
-   và bước đọc dữ liệu đã lưu (PetsCreated.ok, applyPetEdit). Đổi giới hạn ở đây là đổi cho mọi chỗ.
-   MAX       số ký tự tối đa; form đặt maxlength theo bảng này (PetRules.limit), không ghi trong HTML
-   kg(v)     chữ người gõ → số kg (tối đa 3 số nguyên, 2 số lẻ, dấu , hoặc .; 0 < kg < 200). Trống hoặc sai dạng → 0
-   chip(v)   số microchip bỏ dấu cách
-   msg.*     câu nhắc cho form, '' = hợp lệ
-   field(k, v) giá trị ĐÃ LƯU có đúng dạng không (localStorage có thể bị sửa tay → kiểm tra khi đọc) */
+/* Pet field rules shared by add-pet, the edit dialog, the weight log and the stored-data checks (PetsCreated.ok, applyPetEdit).
+   MAX: max lengths, applied by PetRules.limit (not in HTML) · kg(v): typed text → kg, 0 when empty or invalid · chip(v): strips spaces · msg.*: form messages, '' = valid · field(k, v): checks a stored value, since localStorage can be edited by hand */
 const PetRules = {
-  MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19,   // microchip 19 = 15 số + dấu cách
+  MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19,   // 15 digits + spaces
     placeWard: 60, placeAddress: 120 },
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
-  // "Nơi đang nuôi": 4 ô đều không bắt buộc, điền 1 phần cũng được. Tỉnh chọn từ VN_PROVINCES, phường / xã gõ tay
+  // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
   BIRTH_MIN: '1990-01-01',
@@ -647,7 +579,7 @@ const PetRules = {
     breed: (v) => (v.trim() ? '' : 'Nhập giống. Không rõ thì ghi "Lai" hoặc "Chưa rõ".'),
     birth: (v) => (!v ? '' : v > isoDay() ? 'Ngày sinh không được sau hôm nay.'
       : v < PetRules.BIRTH_MIN ? 'Ngày sinh chưa đúng, bạn kiểm tra lại năm.' : ''),
-    // required: bé đã có cân nặng thì không xóa được (hộp Sửa hồ sơ); bé chưa có thì để trống được
+    // a pet that already has a weight cannot clear it
     weight: (v, required) => (!v.trim() ? (required ? 'Bé đã có cân nặng nên không để trống được. Nhập số kg, VD: 28,2' : '')
       : PetRules.kg(v) ? '' : 'Nhập cân nặng hợp lệ (kg, dưới 200), VD: 28,2'),
     microchip: (v) => (/^(\d{15})?$/.test(PetRules.chip(v)) ? '' : 'Số microchip gồm đúng 15 chữ số.'),
@@ -660,7 +592,7 @@ const PetRules = {
       case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
       case 'sex': return PetRules.SEX.includes(v);
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
-      case 'weightKg': return v === null || PetRules.kgOk(v);   // null = chưa ghi cân nặng
+      case 'weightKg': return v === null || PetRules.kgOk(v);   // null = no weight yet
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
       case 'placeProvince': return v === '' || VN_PROVINCES.includes(v);
       case 'placeKind': return v === '' || PetRules.PLACE_KINDS.includes(v);
@@ -668,41 +600,33 @@ const PetRules = {
       default: return false;
     }
   },
-  // { name: input, breed: input… } → đặt maxlength theo MAX
   limit(els) { Object.keys(els).forEach((k) => { if (els[k] && PetRules.MAX[k]) els[k].maxLength = PetRules.MAX[k]; }); },
-  // Nơi đang nuôi thành 1 dòng: "Số 12 Kim Mã, Phường Giảng Võ, Hà Nội · Nuôi tại nhà". Chưa ghi gì → ''
+  // "Số 12 Kim Mã, Phường Giảng Võ, Hà Nội · Nuôi tại nhà", or ''
   placeText(p) {
     const addr = [p.placeAddress, p.placeWard, p.placeProvince].filter(Boolean).join(', ');
     return [addr, p.placeKind].filter(Boolean).join(' · ');
   }
 };
 
-// Chỗ sửa ở trang Hồ sơ thú cưng (nút "Sửa hồ sơ", ô ghi cân nặng) lưu tạm trong trình duyệt:
-// mypet_pet_edits = { milo: { name, breed, sex, birth, weightKg, color, marks, microchip, health, place…, photo } }  (photo '' = bỏ ảnh)
-// Gộp vào ACCOUNT_PETS ngay khi nạp → mọi trang dùng ACCOUNT_PETS thấy tên, cân nặng… mới.
-// BACKEND: PATCH /api/pets/{id}
+// Profile edits stored in the browser: mypet_pet_edits = { milo: { name, breed, …, photo } } (photo ''
+// = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: PATCH /api/pets/{id}
 const PET_EDITS_KEY = 'mypet_pet_edits';
 const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
 function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];
-    if (v === null || !PetRules.field(k, v)) return;   // sai dạng: giữ giá trị cũ. null cân nặng không xóa cân nặng đã có
+    if (v === null || !PetRules.field(k, v)) return;   // invalid values keep the old one; a null weight does not clear an existing one
     p[k] = v;
   });
   if (ed.photo === '') delete p.photo; else if (petPhotoOk(ed.photo)) p.photo = ed.photo;
   p.weight = petWeightText(p.weightKg);
-  if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; } else [p.age, p.ageMonths] = p.ageSample;   // xóa ngày sinh → về tuổi mẫu
+  if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; } else [p.age, p.ageMonths] = p.ageSample;
 }
-// Bé tạo ở add-pet.html có thể chưa ghi cân nặng (weightKg null)
+// Pets created on add-pet.html may have no weight
 function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 'Chưa cập nhật'; }
 
-/* Bé chủ nuôi tự tạo ở add-pet.html, bản demo lưu trong trình duyệt:
-   mypet_pets_created = [{ id: 'p-…', name, animal (PET_SPECIES.id), speciesLabel, breed, sex, birth, weightKg (số | null),
-                           color, marks, microchip, health, placeProvince, placeWard, placeAddress, placeKind,
-                           petId: 'MP-' + 32 hex, photo?, createdAt }]   (4 ô place… có thể thiếu ở bản ghi cũ)
-   species (nhóm) và bg suy ra từ PET_SPECIES, không lưu. Bản ghi cũ (trước khi có animal: lưu species + bg) đọc được nhờ legacy().
-   Nối vào cuối ACCOUNT_PETS khi nạp, TRƯỚC khi áp mypet_pet_edits / mypet_pet_order → sửa, sắp xếp được như bé mẫu.
-   id, petId, photo được chèn thẳng vào HTML (href, src) → chỉ nhận đúng dạng ở đây. BACKEND: POST /api/pets */
+/* Pets created on add-pet.html, stored in the browser: mypet_pets_created = [{ id: 'p-…', name, animal, speciesLabel, breed, sex, birth, weightKg (number | null), color, marks, microchip, health, place*, petId: 'MP-' + 32 hex, photo?, createdAt }]. species and bg come from PET_SPECIES. Old records (species + bg) are read through legacy(). Appended before edits and order are applied.
+   id, petId and photo go into href / src, so only well-formed values are accepted. BACKEND: POST /api/pets */
 const PET_CREATED_KEY = 'mypet_pets_created';
 const PetsCreated = {
   ok(x) {
@@ -713,7 +637,7 @@ const PetsCreated = {
       && /^MP-[0-9A-F]{32}$/.test(x.petId)
       && (x.photo === undefined || petPhotoOk(x.photo));
   },
-  // Bản ghi lưu trước khi có `animal` (species + bg): mỗi loài 1 màu nền riêng → tìm loài theo bg, không thấy thì theo nhóm
+  // Records from before `animal`: each species had its own bg, so match on bg, then on group
   legacy(x) {
     if (!x || typeof x !== 'object' || x.animal !== undefined) return x;
     const s = PET_SPECIES.find((sp) => sp.bg === x.bg) || petSpecies(x.species) || petSpecies('khac');
@@ -723,12 +647,11 @@ const PetsCreated = {
   all() {
     return readList(PET_CREATED_KEY).map((x) => this.legacy(x)).filter((x) => this.ok(x));
   },
-  // false = dữ liệu sai dạng hoặc trình duyệt không cho lưu (đầy bộ nhớ…): chưa tạo
+  // false = invalid data or storage refused
   add(x) {
     if (!this.ok(x)) return false;
     return writeJSON(PET_CREATED_KEY, this.all().concat(x));
   },
-  // Bản ghi đã lưu → 1 bé trong ACCOUNT_PETS (tuổi tính ở bước dưới, theo ngày sinh)
   toAccountPet(x) {
     const s = petSpecies(x.animal);
     const p = { id: x.id, name: x.name, animal: s.id, species: s.group, speciesLabel: x.speciesLabel, breed: x.breed, sex: x.sex,
@@ -741,16 +664,15 @@ const PetsCreated = {
 };
 PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(PetsCreated.toAccountPet(x)); });
 
-/* Bé đã xóa (nút "Xóa hồ sơ bé" ở pet-profile.html): mypet_pets_deleted = ['milo', 'p-…'].
-   Bé tự tạo còn bị gỡ khỏi mypet_pets_created; bé mẫu chỉ ẩn được bằng danh sách này. Bỏ khỏi ACCOUNT_PETS ngay khi nạp
-   → mọi trang không còn thấy bé. Dữ liệu riêng của bé (sổ sức khỏe, nhật ký…) do profile.js xóa lúc bấm xóa.
-   BACKEND: DELETE /api/pets/{id} */
+/* Deleted pets: mypet_pets_deleted = ['milo', 'p-…']. Created pets are also removed from
+   mypet_pets_created; sample pets can only be hidden here. Filtered out of ACCOUNT_PETS
+   on load. profile.js clears the pet's own data on delete. BACKEND: DELETE /api/pets/{id} */
 const PetsDeleted = {
   KEY: 'mypet_pets_deleted',
   ids() {
     return readList(this.KEY).filter((x) => typeof x === 'string');
   },
-  // false = trình duyệt không cho lưu: chưa xóa
+  // false = storage refused
   add(id) {
     try {
       localStorage.setItem(this.KEY, JSON.stringify(this.ids().filter((x) => x !== id).concat(id)));
@@ -767,21 +689,20 @@ const PetsDeleted = {
 
 ACCOUNT_PETS.forEach((p) => {
   p.ageSample = [p.age, p.ageMonths];
-  if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; }   // có ngày sinh mẫu → tuổi tính theo hôm nay
+  if (p.birth) { const a = petAge(p.birth); p.age = a.text; p.ageMonths = a.months; }
 });
 (function loadPetEdits() {
-  const saved = readObj(PET_EDITS_KEY);   // dữ liệu hỏng → {}: dùng dữ liệu mẫu
+  const saved = readObj(PET_EDITS_KEY);
   ACCOUNT_PETS.forEach((p) => { if (saved[p.id] && typeof saved[p.id] === 'object') applyPetEdit(p, saved[p.id]); });
 })();
 
-// Thứ tự các bé do chủ nuôi sắp ở trang Hồ sơ thú cưng: mypet_pet_order = ['mochi', 'milo', …].
-// Áp ngay khi nạp → mọi trang (lịch, chi phí, tài khoản, form báo mất…) cùng thứ tự. Bé không có trong danh sách giữ thứ tự gốc, xếp sau.
-// BACKEND: PUT /api/me/pets/order
+// Pet order set on the profile page: mypet_pet_order = ['mochi', 'milo', …]. Applied on load so
+// every page uses it; unknown pets keep their original order. BACKEND: PUT /api/me/pets/order
 const PET_ORDER_KEY = 'mypet_pet_order';
 function applyPetOrder(ids) {
   const rank = new Map(ids.map((id, i) => [id, i]));
   const at = (p) => (rank.has(p.id) ? rank.get(p.id) : ids.length);
-  ACCOUNT_PETS.sort((a, b) => at(a) - at(b));   // sort ổn định: bé ngoài danh sách giữ nguyên thứ tự gốc
+  ACCOUNT_PETS.sort((a, b) => at(a) - at(b));   // stable sort
 }
 (function loadPetOrder() {
   const ids = readList(PET_ORDER_KEY).filter((x) => typeof x === 'string');

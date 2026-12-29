@@ -1,26 +1,15 @@
-/* =========================================================
-   MYPET – PHẦN DÙNG CHUNG CHO MỌI TRANG (layout.js)
-   Header, footer, bộ icon và các tiện ích được viết MỘT lần ở đây.
-   Mỗi trang chỉ cần:
-     <body data-page="home|petshop|lost">
-       <div id="site-header"></div> ... <div id="site-footer"></div>
-     <script src="assets/js/data/data.js"></script>
-     <script src="assets/js/core/layout.js"></script>
-     <script src="assets/js/pages/<trang>.js"></script>
-   1. Tiện ích chung, tài khoản   4. Menu thả xuống (Hỗ trợ 24/7, Thông báo, Tài khoản), phím Esc
-   1b. Thông báo (chuông)
-   2. Chèn header/footer          5. Giỏ hàng (lưu trong trình duyệt)
-   3. Menu + mega menu            6. Tìm kiếm, nhận tin, link demo
-   ========================================================= */
+/* Shared by every page: header, footer, icons and utilities.
+   Each page needs <body data-page="…">, #site-header and #site-footer, then data.js, layout.js and its own script.
+   1 Utilities, account · 1b Notifications · 2 Header/footer · 3 Nav + mega menu · 4 Dropdowns, Esc · 5 Cart · 6 Search, newsletter, demo links */
 
-/* ---------- 1. TIỆN ÍCH CHUNG ---------- */
+/* 1. Utilities */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-// Chống chèn mã độc khi đưa chữ vào HTML (dữ liệu thật sau này lấy từ API)
+// Escape text before putting it in HTML
 const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
-// Ảnh bé dùng chung mọi trang: ảnh đã chọn (p.photo, hoặc của bé cùng id trong ACCOUNT_PETS) hoặc ô màu + chữ cái đầu.
-// cls = class khung ảnh của từng trang (kích thước, bo góc); fallback = chữ khi chưa có ảnh (mặc định chữ cái đầu tên).
+// Pet photo for any page: the chosen photo (or the one of the same id in ACCOUNT_PETS),
+// else a coloured circle with the first letter. cls sizes the frame per page.
 function petPic(p, cls, fallback) {
   const own = typeof accountPet === 'function' ? accountPet(p.id) : null;
   const photo = [p.photo, own && own.photo].find((v) => typeof petPhotoOk === 'function' && petPhotoOk(v));
@@ -28,13 +17,13 @@ function petPic(p, cls, fallback) {
   return `<span class="${cls} pet-pic${photo ? ' has-photo' : ''}" style="background:${p.bg || p.backgroundColor || ''}" aria-hidden="true">${photo ? `<img src="${photo}" alt="" decoding="async">` : esc(text)}</span>`;
 }
 const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
-// Link Đăng nhập rồi quay lại đúng trang (auth.js chỉ nhận next dạng "ten-trang.html?…")
+// auth.js only accepts next values like "page.html?…"
 const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
 
 let toastTimer;
-// showToast(msg, { undo }): có undo → thêm nút "Hoàn tác" (bấm hoặc Ctrl/⌘ + Z), toast ở lâu hơn và dừng đếm khi rê chuột / đặt con trỏ vào.
-// Dùng cho xóa đồ người dùng tự ghi: xóa ngay, không hỏi lại; undo() tự ghi lại và báo kết quả.
+// With undo: adds a "Hoàn tác" button (also Ctrl/⌘ + Z) and pauses on hover /
+// focus. Used when deleting the user's own entries: delete at once, no confirm.
 function showToast(message, { undo } = {}) {
   const toast = $('#toast');
   const ms = undo ? 7000 : 3200;
@@ -55,9 +44,8 @@ function showToast(message, { undo } = {}) {
   toast.hidden = false;
   arm();
 }
-// Form nhiều bước (báo mất, báo nhặt được, thêm thú cưng, chuyển chủ, đặt lịch, nộp đơn / đăng tin nhận nuôi):
-// hiện bước i, tô thanh bước (is-done + aria-current="step"), ẩn / hiện nút Quay lại · Tiếp · Gửi.
-// Phần riêng của từng form (đặt con trỏ, tóm tắt, nút Bỏ qua, kiểm tra ô) để trang tự làm sau khi gọi.
+// Multi-step forms: shows step i, updates the stepper and the Back / Next /
+// Submit buttons. Each form handles focus, summaries and validation itself.
 function paintSteps(i, { steps, stepper, back, next, submit }) {
   const last = i === steps.length - 1;
   steps.forEach((s, n) => { s.hidden = n !== i; });
@@ -70,8 +58,8 @@ function paintSteps(i, { steps, stepper, back, next, submit }) {
   $(submit).hidden = !last;
 }
 
-// Nút trong ô "chưa có gì" bấm hộ nút chính của trang: <button data-proxy="#hb-add"> → cùng luồng với nút "+ Thêm bản ghi".
-// Bộ chọn chỉ lấy từ markup của chính trang (không từ dữ liệu người dùng).
+// Empty-state buttons click the page's own button: <button
+// data-proxy="#hb-add">. Selectors only come from page markup.
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-proxy]');
   if (b) document.querySelector(b.dataset.proxy)?.click();
@@ -85,10 +73,8 @@ document.addEventListener('keydown', (e) => {
   b.click();
 });
 
-// Hộp xác nhận cùng kiểu trang, thay window.confirm (dùng cho việc ảnh hưởng người khác: rút đơn, gỡ tin, xóa thành viên…).
-// Trả Promise<boolean>: true = bấm nút đồng ý; Hủy / Esc / bấm ra ngoài = false. Chữ ghi bằng textContent (\n = xuống dòng).
-// Nút đang chọn sẵn là Hủy để lỡ bấm Enter không làm việc nguy hiểm. Xóa đồ tự ghi thì dùng showToast(…, { undo }) thay vì hỏi.
-// cancel: null → chỉ còn 1 nút (báo cho biết, không hỏi), luôn trả true.
+// Replaces window.confirm for actions that affect others. Resolves true only on the confirm
+// button. Cancel is focused so a stray Enter is safe. cancel: null shows a single-button notice.
 function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = false } = {}) {
   let dlg = document.getElementById('ask-dlg');
   if (!dlg) {
@@ -117,21 +103,20 @@ function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = fal
       const b = e.target.closest('[data-ask]');
       if (b) { done(b.dataset.ask === 'yes'); return; }
       if (e.target !== dlg) return;
-      const r = dlg.getBoundingClientRect();   // bấm vào lề trong hộp cũng có target = dialog → chỉ tính khi nằm ngoài khung
+      const r = dlg.getBoundingClientRect();   // clicks on the dialog padding also target the dialog, so check the box
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) done(false);
     };
-    // Esc. Hộp vừa đóng rồi mở lại ngay: sự kiện close của lần trước tới muộn khi hộp mới đang mở → bỏ qua
+    // A close event from the previous dialog can arrive after a new one opened
     const onClose = () => { if (!dlg.open) done(false); };
     dlg.addEventListener('click', onClick);
     dlg.addEventListener('close', onClose);
     dlg.showModal();
-    no.hidden = cancel === null;   // cancel: null → hộp báo 1 nút (VD "chưa xóa được vì…")
+    no.hidden = cancel === null;
     (cancel === null ? yes : no).focus();
   });
 }
 
-// Chia sẻ link trang đang xem: copyLink() sao chép; shareLink() mở bảng chia sẻ của máy (điện thoại), máy không có thì sao chép.
-// Nút data-share="native" chỉ nên hiện khi canNativeShare (gọi trước khi vẽ).
+// canNativeShare should be checked before rendering a data-share="native" button
 const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 function copyLink(url = location.href, okMsg = 'Đã sao chép link.') {
   return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
@@ -143,9 +128,8 @@ function shareLink({ title = document.title, text = '', url = location.href } = 
   return navigator.share({ title, text, url }).catch((e) => { if (e && e.name !== 'AbortError') copyLink(url); });
 }
 
-// Phím tắt (khi không gõ trong ô nhập và không có hộp thoại đang mở):
-//   "/" → ô tìm của trang (data-shortcut="search" đang hiện), không có thì ô tìm trên header
-//   "N" → nút data-shortcut="new" đang hiện (VD "+ Thêm khoản chi"). Ô / nút nên ghi aria-keyshortcuts để trình đọc màn hình biết.
+// Shortcuts outside inputs and dialogs: "/" focuses the page search (data-shortcut="search")
+// or the header search, "N" clicks data-shortcut="new". Set aria-keyshortcuts on them.
 const isShown = (el) => !!(el && el.getClientRects().length);
 document.addEventListener('keydown', (e) => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
@@ -160,12 +144,8 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Thanh lối tắt có mũi tên mở rộng (trang loài ở Kiến thức, Petshop). CSS: .quick--expand trong style.css.
-// Hàng đầu hiện sẵn `shown` mục; mũi tên tròn nhỏ ở giữa mép dưới → kéo ra (có hiệu ứng) các mục còn lại.
-//   box:   khung <div class="quick quick--expand" id="…"> (cần có id)
-//   items: mảng chuỗi HTML, mỗi chuỗi là 1 mục .quick__item (link hoặc nút)
-//   label: tên gọi các mục, dùng cho chữ gợi ý ở mũi tên, VD "Xem thêm 3 chủ đề"
-// Trả về hàm setOpen(true/false) để mở / đóng từ bên ngoài.
+// Expandable shortcut strip (.quick--expand in style.css). box needs an id; items
+// are HTML strings; label names the items in the arrow hint. Returns setOpen(bool).
 function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
   const extra = items.slice(shown);
   box.innerHTML = `<div class="quick__row">${items.slice(0, shown).join('')}</div>${extra.length ? `
@@ -176,20 +156,17 @@ function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
     if (!toggle) return;
     const text = open ? `Thu gọn ${label}` : `Xem thêm ${extra.length} ${label}`;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', text);   // nút chỉ có mũi tên: trình đọc màn hình đọc chữ này
-    toggle.title = text;                       // di chuột vào mũi tên thì hiện chữ gợi ý
-    $('.quick__more', box).classList.toggle('is-open', open);   // hiệu ứng kéo ra do CSS lo
+    toggle.setAttribute('aria-label', text);
+    toggle.title = text;
+    $('.quick__more', box).classList.toggle('is-open', open);
   }
   if (toggle) toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
   setOpen(false);
   return setOpen;
 }
 
-// Hàng ô tròn ảnh to trượt ngang (Kiến thức "Khám phá theo loài", Petshop "Mua theo thú cưng"). CSS: .circles trong style.css.
-//   box:        khung <div class="circles" id="…">
-//   items:      [{ href, label, bg, img }] – img null → ô hiện nền màu bg + chữ "Ảnh …"
-//   labelledby: id của tiêu đề phía trên (trình đọc màn hình đọc tên danh sách)
-// Nút ‹ › chỉ hiện khi còn ô bị khuất ở phía đó; bấm → trượt gần 1 khung nhìn (CSS scroll-snap cho dừng đúng đầu 1 ô).
+// Horizontal rail of round images (.circles in style.css). items: [{ href, label, bg, img
+// }]; img null shows the bg colour. Arrows appear only when items are hidden on that side.
 function circleRail(box, items, { labelledby = '' } = {}) {
   box.innerHTML = `
     <button type="button" class="circles__nav circles__nav--prev" aria-label="Xem phía trước" hidden>${icon('i-chev')}</button>
@@ -206,17 +183,17 @@ function circleRail(box, items, { labelledby = '' } = {}) {
   const prev = $('.circles__nav--prev', box);
   const next = $('.circles__nav--next', box);
   function update() {
-    const max = track.scrollWidth - track.clientWidth;   // trượt được tối đa bao nhiêu px (0 = vừa đủ chỗ, không cần nút)
+    const max = track.scrollWidth - track.clientWidth;
     const focused = document.activeElement;
     prev.hidden = track.scrollLeft <= 2;
     next.hidden = track.scrollLeft >= max - 2;
-    // Nút đang được chọn bằng bàn phím mà vừa bị ẩn (trượt hết) → chuyển sang nút còn lại, không để mất con trỏ
+    // keeps keyboard focus when the focused arrow hides
     if (focused === next && next.hidden && !prev.hidden) prev.focus();
     if (focused === prev && prev.hidden && !next.hidden) next.focus();
   }
   const slide = (dir) => track.scrollBy({
     left: dir * Math.max(track.clientWidth * 0.8, 200),
-    behavior: UIPrefs.scroll()   // máy / Cài đặt chung bật "giảm chuyển động": nhảy ngay (prefs.js)
+    behavior: UIPrefs.scroll()
   });
   prev.addEventListener('click', () => slide(-1));
   next.addEventListener('click', () => slide(1));
@@ -225,14 +202,8 @@ function circleRail(box, items, { labelledby = '' } = {}) {
   update();
 }
 
-// Nút Lưới / Hàng dọc ở trang danh sách (Petshop, Thú y, Nhận nuôi, Thất lạc, Kiến thức).
-// Web nhớ lựa chọn RIÊNG cho từng trang (UIPrefs.views trong prefs.js; "Khôi phục mặc định" đưa về Lưới).
-// Chọn Hàng → khung thẻ có class .is-rows; kiểu 1 thẻ = 1 hàng ngang viết trong CSS riêng của từng trang.
-//   seg:  nhóm nút .seg chứa 2 nút [data-layout="luoi"] và [data-layout="hang"]
-//   grid: khung chứa các thẻ
-//   key:  tên trang để lưu lựa chọn, VD 'petshop'
-// Trả về paint(listShown): trang có thêm nút Bản đồ (Thú y, Thất lạc) gọi paint(false) khi đang xem bản đồ
-// → bỏ đánh dấu cả 2 nút Lưới / Hàng.
+// Grid / list toggle for list pages. The choice is saved per page (UIPrefs.views). List view adds .is-rows
+// to the grid. Returns paint(listShown); pages with a map call paint(false) while the map is shown.
 function layoutToggle(seg, grid, key) {
   function paint(listShown = true) {
     const v = UIPrefs.view(key);
@@ -249,30 +220,27 @@ function layoutToggle(seg, grid, key) {
   return paint;
 }
 
-// Tài khoản người nuôi – bản demo lưu trong trình duyệt (localStorage), chưa có máy chủ.
-//   mypet_session = '1'  → đang đăng nhập. Vào bằng login.html (SĐT/email + mật khẩu bất kỳ)
-//                          hoặc thêm ?dangnhap=1 vào link bất kỳ; ?dangnhap=0 để đăng xuất.
-//   mypet_owner = {...}  → thông tin người nuôi, DÙNG CHUNG: hồ sơ (account.html) sửa ở đây,
-//                          form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch đọc lại để điền sẵn.
-// BACKEND: loggedIn() → kiểm tra phiên đăng nhập; get() → GET /api/me; save() → PATCH /api/me.
+// Demo account stored in localStorage (no server yet). mypet_session = '1' means
+// logged in (login.html, or ?dangnhap=1 / 0 on any link). mypet_owner holds the
+// owner details shared by account.html, add-pet, the ambassador form and booking.
+// BACKEND: loggedIn() → session check; get() → GET /api/me; save() → PATCH /api/me
 const Account = {
   SESSION: 'mypet_session',
   OWNER: 'mypet_owner',
   loggedIn() {
     try { return localStorage.getItem(this.SESSION) === '1'; } catch (e) { return false; }
   },
-  login() { try { localStorage.setItem(this.SESSION, '1'); } catch (e) { /* trình duyệt chặn lưu: bỏ qua */ } },
-  logout() { try { localStorage.removeItem(this.SESSION); } catch (e) { /* bỏ qua */ } },
+  login() { try { localStorage.setItem(this.SESSION, '1'); } catch (e) { /* storage blocked: ignore */ } },
+  logout() { try { localStorage.removeItem(this.SESSION); } catch (e) { } },
   get() {
     return readObj(this.OWNER);
   },
-  // Chỉ ghi đè các ô được truyền vào, các ô khác giữ nguyên
   save(patch) {
     const data = { ...this.get(), ...patch };
     writeJSON(this.OWNER, data);
     return data;
   },
-  // Tên gọi = chữ cuối của họ tên ("Nguyễn Văn An" → "An"); chữ cái đầu của tên gọi dùng làm ảnh đại diện tạm
+  // "Nguyễn Văn An" → "An"
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
   initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); }
 };
@@ -280,18 +248,16 @@ const LOGIN_QS = new URLSearchParams(location.search).get('dangnhap');
 if (LOGIN_QS === '1') Account.login();
 if (LOGIN_QS === '0') Account.logout();
 
-// Ô tròn ảnh đại diện: có ảnh thì hiện ảnh, chưa có thì hiện chữ cái đầu của tên (chưa có tên: icon người)
 function avatarHTML(owner, cls = 'avatar-me') {
   if (owner.ownerAvatar) return `<span class="${cls}"><img src="${esc(owner.ownerAvatar)}" alt=""></span>`;
   const letter = Account.initial(owner.ownerName);
   return `<span class="${cls}" aria-hidden="true">${letter ? esc(letter) : icon('i-user', 'icon icon--sm')}</span>`;
 }
 
-// Đầu menu tài khoản: ảnh + họ tên + SĐT
 const accountWhoHTML = (me) => `${avatarHTML(me, 'avatar-me avatar-me--lg')}
   <span><strong>${esc(me.ownerName || 'Chưa có tên')}</strong><span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
 
-// Vẽ lại tên + ảnh trên header khi người dùng vừa đổi (trang Tài khoản gọi sau khi lưu)
+// Called by the account page after saving
 function paintAccountHeader() {
   const btn = $('#btn-account');
   if (!btn) return;
@@ -303,7 +269,6 @@ function paintAccountHeader() {
   $('#account-menu .account-who').innerHTML = accountWhoHTML(me);
 }
 
-// Nút tài khoản trên header: chưa đăng nhập → link Đăng nhập; đã đăng nhập → nút mở menu tài khoản
 function accountHeaderHTML() {
   if (!Account.loggedIn()) return `
       <a class="header-link header-link--account" href="login.html" aria-label="Đăng nhập">
@@ -339,14 +304,11 @@ function accountHeaderHTML() {
       </div>`;
 }
 
-/* ---------- 1b. THÔNG BÁO (chuông trên header, chỉ khi đã đăng nhập) ----------
-   Bản demo: danh sách MẪU, ngày tính từ hôm nay. 3 việc chăm sóc khớp với TODOS ở profile.js (Milo tiêm dại còn 6 ngày,
-   Mochi tẩy giun còn 12 ngày, Bông khám lần đầu còn 14 ngày) – sửa 1 bên thì sửa cả bên kia.
-   Đã đọc lưu trong trình duyệt: mypet_notif_read = [id…]. Bấm 1 thông báo = đã đọc rồi mở link.
+/* 1b. Notifications (logged in only). Sample list with dates relative to today. The 3 care items match TODOS in profile.js; change both together. Read ids are saved in mypet_notif_read.
    BACKEND: GET /api/me/notifications · POST /api/me/notifications/read { ids | all } */
 const NOTIF_KEY = 'mypet_notif_read';
 const notifDue = (n) => `hạn ${isoDayIn(n).slice(8, 10)}/${isoDayIn(n).slice(5, 7)} · còn ${n} ngày`;
-// group: 'care' = Lịch chăm sóc sắp tới · 'update' = Cập nhật MyPet. pet: id bé (nếu thông báo về 1 bé). ago: cách đây mấy ngày (0 = hôm nay), at: giờ
+// group: 'care' | 'update'. pet: pet id when it is about one pet. ago: days ago (0 = today).
 function notifList() {
   return [
     { id: 'c-milo-dai', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(6)}&pet=milo` },
@@ -356,11 +318,11 @@ function notifList() {
     { id: 'u-lost', group: 'update', icon: 'i-alert', title: 'Có bé thất lạc gần bạn', sub: 'Chó Poodle nâu, vòng cổ đỏ · Cầu Giấy', ago: 3, at: '07:15', href: 'lost.html' },
     { id: 'u-health', pet: 'milo', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
     { id: 'u-petid', pet: 'milo', group: 'update', icon: 'i-shield', title: 'PetID của Milo đã được kích hoạt', sub: 'Người nhặt được bé quét mã QR là liên hệ được bạn', ago: 400, at: '10:05', href: 'pet-profile.html?pet=milo' }
-  ].filter((n) => !n.pet || accountPet(n.pet));   // bé đã xóa hồ sơ (PetsDeleted ở data.js) → bỏ thông báo của bé
+  ].filter((n) => !n.pet || accountPet(n.pet));   // drop notifications for deleted pets
 }
-const NOTIF_READ_SEED = ['u-health', 'u-petid'];   // lần đầu: 2 thông báo cũ coi như đã đọc
+const NOTIF_READ_SEED = ['u-health', 'u-petid'];   // first visit: the 2 old items count as read
 function notifRead() {
-  const v = readJSON(NOTIF_KEY);   // null = chưa từng lưu (hoặc hỏng)
+  const v = readJSON(NOTIF_KEY);   // null = never saved, or corrupt
   if (v === null) return new Set(NOTIF_READ_SEED);
   return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 }
@@ -404,7 +366,7 @@ function paintNotifs() {
   $('[data-notif-all]').disabled = !unread;
 }
 
-/* ---------- 2. CHÈN HEADER, FOOTER ---------- */
+/* 2. Header and footer */
 const SPRITE_HTML = `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="9" r="2.1"/><circle cx="10" cy="5.5" r="2.1"/><circle cx="14" cy="5.5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><path d="M12 10.5c-3 0-6 3.6-6 6.3 0 1.9 1.5 2.7 3 2.7 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.5 0 3-.8 3-2.7 0-2.7-3-6.3-6-6.3z"/></g></symbol>
@@ -433,18 +395,18 @@ const SPRITE_HTML = `
   <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 10h18M7 15h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <!-- i-heart: viền rỗng; đặt CSS --icon-fill: currentColor để tô kín (VD nút "Đã lưu" ở adopt.css) -->
+  <!-- i-heart is an outline; set CSS --icon-fill: currentColor to fill it (for example "Đã lưu" in adopt.css) -->
   <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="fill: var(--icon-fill, none)"/></symbol>
-  <!-- Chế độ màu Sáng / Tối / Theo máy (trang Tài khoản › Cài đặt chung) -->
+  <!-- Theme: light / dark / system (settings page) -->
   <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
   <symbol id="i-monitor" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g></symbol>
-  <!-- Kiểu xem Lưới / Hàng dọc ở trang danh sách; "Tùy chỉnh trang chủ" (thanh trượt); tay nắm kéo thả (6 chấm) -->
+  <!-- Grid / list view; "Tùy chỉnh trang chủ" (sliders); drag handle (6 dots) -->
   <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></g></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></g></symbol>
   <symbol id="i-rows" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="5" height="5" rx="1"/><rect x="3.5" y="14.5" width="5" height="5" rx="1"/><path d="M12 6h8.5M12 8.5h5M12 16h8.5M12 18.5h5"/></g></symbol>
   <symbol id="i-sliders" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></symbol>
-  <!-- Ô dịch vụ trong bảng tìm kiếm: Spa, Pet Hotel, TT Cứu hộ, Cộng đồng, Pet Cafe -->
+  <!-- Service tiles in the search panel: Spa, Pet Hotel, rescue, community, Pet Cafe -->
   <symbol id="i-spa" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="15" r="5"/><circle cx="17" cy="7" r="3"/><circle cx="18.5" cy="16" r="1.5"/><path d="M6 3v3M4.5 4.5h3"/></g></symbol>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9H4zM10 20v-5h4v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-shield-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="M12 15.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/></g></symbol>
@@ -456,7 +418,7 @@ const SPRITE_HTML = `
 const HEADER_HTML = `
 <a class="skip-link" href="#main">Bỏ qua menu, đến nội dung chính</a>
 <header class="site-header" id="site-header">
-  <!-- Tầng 1: logo, tìm kiếm, tài khoản -->
+  <!-- Row 1: logo, search, account -->
   <div class="container header-top">
     <a class="logo" href="index.html" aria-label="MyPet – Trang chủ">
       <svg class="logo__icon" aria-hidden="true"><use href="#i-paw"/></svg>
@@ -474,7 +436,7 @@ const HEADER_HTML = `
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       </button>
     </form>
-    <!-- Bảng gợi ý của ô tìm (mục 6): ngoài form vì form bo tròn + overflow hidden; JS đặt vị trí ngay dưới ô -->
+    <!-- Search suggestions (section 6): outside the form, whose rounded box has overflow hidden; JS places it under the input -->
     <div class="ssearch" id="search-panel" role="listbox" aria-label="Gợi ý tìm kiếm" hidden></div>
 
     <div class="header-actions">
@@ -499,7 +461,7 @@ const HEADER_HTML = `
         Đăng ký PetID
       </a>
       ${notifHeaderHTML()}
-      <!-- Giỏ hàng: chỉ hiện trên các trang Petshop (body data-page="petshop"); biểu tượng + số ở góc, cùng kiểu chuông -->
+      <!-- Cart: only on shop pages (body data-page="petshop"); icon with a corner count, styled like the bell -->
       <a class="header-link header-link--icon" href="cart.html" id="cart-link" title="Giỏ hàng" aria-label="Giỏ hàng" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
         <span class="notif-badge" id="cart-count" aria-hidden="true" hidden></span>
@@ -507,7 +469,7 @@ const HEADER_HTML = `
     </div>
   </div>
 
-  <!-- Tầng 2: menu chính (JS tạo các nút từ NAV_ITEMS trong data.js) -->
+  <!-- Row 2: main menu (JS builds the buttons from NAV_ITEMS in data.js) -->
   <nav class="main-nav" aria-label="Danh mục chính">
     <div class="container main-nav__inner">
       <div class="main-nav__list" id="nav-list"></div>
@@ -524,12 +486,12 @@ const HEADER_HTML = `
     </div>
   </nav>
 
-  <!-- Mega menu (JS đổ nội dung theo mục đang mở) -->
+  <!-- Mega menu (JS fills it for the open item) -->
   <div class="mega" id="mega" hidden></div>
 </header>
 <div class="backdrop" id="backdrop" hidden></div>`;
 
-// Footer: chỉ hiện dòng liên hệ / mạng xã hội đã có giá trị trong SITE_CONTACT (data.js)
+// Only contact rows that have a value in SITE_CONTACT
 function footerContactHTML() {
   const c = SITE_CONTACT;
   const lines = [c.company, c.address, c.hotline && `Hotline: ${c.hotline}`, c.email && `Email: ${c.email}`].filter(Boolean).map(esc);
@@ -577,21 +539,19 @@ const FOOTER_HTML = `
 document.body.insertAdjacentHTML('afterbegin', SPRITE_HTML);
 $('#site-header').outerHTML = HEADER_HTML;
 $('#site-footer').outerHTML = FOOTER_HTML;
-// Chế độ trình diễn đang bật → nhãn nhỏ góc dưới trái, bấm "Tắt" là ẩn lại các nút / ghi chú dành cho người trình bày
 if (DemoMode.on()) {
   document.body.insertAdjacentHTML('beforeend', '<div class="demo-badge" id="demo-badge" role="status">Chế độ trình diễn<button type="button" id="demo-off">Tắt</button></div>');
   $('#demo-off').addEventListener('click', () => { DemoMode.off(); $('#demo-badge').remove(); });
 }
-// Liên hệ trong trang tĩnh (help.html, petshop.html): <span data-contact="hotline"> lấy giá trị từ SITE_CONTACT.
-// Thiếu giá trị → ẩn dòng [data-contact-row] chứa nó; khối [data-contact-card] không còn dòng nào → ẩn cả khối
+// <span data-contact="hotline"> reads SITE_CONTACT. A missing value hides
+// its [data-contact-row]; an empty [data-contact-card] is hidden too.
 $$('[data-contact]').forEach((el) => {
   const v = SITE_CONTACT[el.dataset.contact];
   if (v) el.textContent = v; else (el.closest('[data-contact-row]') || el).hidden = true;
 });
 $$('[data-contact-card]').forEach((card) => { card.hidden = !$$('[data-contact-row]', card).some((r) => !r.hidden); });
 
-// Chiều cao header (header dính trên cùng) → biến CSS --header-h,
-// dùng cho banner trang chủ và các cột dính (bộ lọc, xem trước tin)
+// Header height → --header-h, used by the home banner and sticky columns
 const siteHeader = $('#site-header');
 function updateHeaderHeight() {
   document.documentElement.style.setProperty('--header-h', siteHeader.offsetHeight + 'px');
@@ -599,9 +559,9 @@ function updateHeaderHeight() {
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
 
-// Màn ≤900 (header 4 hàng): cuộn xuống thì ẩn hàng menu + 2 nút nhanh, chỉ còn logo và ô tìm; cuộn lên là hiện lại.
-// Header vẫn giữ nguyên chiều cao trong trang (phần dưới chỉ trong suốt, xem .is-compact trong style.css)
-// → nội dung không nhảy, --header-h không đổi. Đang mở menu / thả xuống / bảng tìm (aria-expanded="true") thì không thu.
+// ≤900px: scrolling down hides the nav row and quick buttons; scrolling up shows
+// them. The header keeps its height (.is-compact in style.css) so content and
+// --header-h do not change. Never while something is open (aria-expanded="true").
 const compactMq = matchMedia('(max-width: 900px)');
 let lastY = scrollY, compactTick = false;
 function updateCompact() {
@@ -616,13 +576,13 @@ function updateCompact() {
 addEventListener('scroll', () => { if (!compactTick) { compactTick = true; requestAnimationFrame(updateCompact); } }, { passive: true });
 compactMq.addEventListener('change', updateCompact);
 siteHeader.addEventListener('focusin', (e) => { if (e.target.closest('.main-nav')) siteHeader.classList.remove('is-compact'); });
-/* ---------- 3. MENU + MEGA MENU ---------- */
+/* 3. Nav + mega menu */
 const navList = $('#nav-list');
 const mega = $('#mega');
 const backdrop = $('#backdrop');
 let openMenuId = null;
 
-// Mục có href (VD Kiến thức) → link sang thẳng trang; mục không có href → nút mở mega menu
+// Items with href are links; the rest open a mega menu
 navList.innerHTML = NAV_ITEMS.map((item) => `
   ${item.sepBefore ? '<span class="nav-sep" aria-hidden="true"></span>' : ''}
   ${item.href
@@ -632,13 +592,12 @@ navList.innerHTML = NAV_ITEMS.map((item) => `
   </button>`}`).join('') + `
   <a class="nav-btn nav-link" href="petshop.html" data-nav="petshop">${icon('i-bag', 'icon icon--sm')}Petshop</a>`;
 
-// Đánh dấu mục đang ở (Petshop, Báo mất, Cộng đồng…) theo data-page của trang.
-// Link thì là "trang hiện tại" (page); nút mở menu thì chỉ là "mục hiện tại" (true).
+// Marks the current section from the page's data-page. Links get aria-current="page", menu buttons "true".
 $$('[data-nav]').forEach((el) => {
   if (el.dataset.nav === PAGE) { el.classList.add('is-active'); el.setAttribute('aria-current', el.tagName === 'A' ? 'page' : 'true'); }
 });
-// Màn hẹp: hàng menu kéo ngang. Mép phải mờ dần khi còn mục phía sau (bỏ khi đã kéo tới cuối);
-// mục đang ở nằm khuất bên phải (VD Petshop) thì kéo hàng menu tới đó lúc mở trang
+// Narrow screens: the nav scrolls sideways, fades on the right
+// until the end, and scrolls the current item into view on load
 const navFade = () => navList.classList.toggle('is-end', navList.scrollLeft + navList.clientWidth >= navList.scrollWidth - 2);
 const navActive = $('.nav-btn.is-active', navList);
 if (navActive) {
@@ -649,8 +608,7 @@ navList.addEventListener('scroll', navFade, { passive: true });
 new ResizeObserver(navFade).observe(navList);
 navFade();
 
-// Link trong mega menu: { label, href } khi đã có trang, { label, soon: true } khi chưa có
-// (nhãn "Sắp có"; bấm thì handler href="#" chung hiện toast data-demo)
+// { label, href }, or { label, soon: true } for pages that do not exist yet
 const megaLink = (l) => (l.soon
   ? `<a href="#" class="is-soon" data-demo="${esc(l.label)} sắp ra mắt.">${esc(l.label)} <span class="soon">Sắp có</span></a>`
   : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
@@ -714,17 +672,15 @@ navList.addEventListener('click', (e) => {
 });
 backdrop.addEventListener('click', closeMenu);
 
-/* ---------- 4. MENU THẢ XUỐNG (HỖ TRỢ 24/7, THÔNG BÁO, TÀI KHOẢN), PHÍM ESC ---------- */
-// Mỗi lúc chỉ mở 1 menu: mở cái này thì đóng cái kia (và đóng mega menu)
+/* 4. Dropdowns, Esc */
+// Only one open at a time; opening one closes the others and the mega menu
 const dropdowns = [['#btn-help', '#help-menu'], ['#btn-notif', '#notif-menu'], ['#btn-account', '#account-menu']]
   .map(([b, m]) => ({ btn: $(b), menu: $(m) }))
-  .filter((d) => d.btn);   // chưa đăng nhập thì không có menu tài khoản, chuông thông báo
+  .filter((d) => d.btn);   // no account menu or bell when logged out
 paintNotifs();
-// Màn hẹp: bảng thông báo cố định theo màn hình, mở ngay dưới nút chuông (header có thể xuống 2 dòng)
 $('#btn-notif')?.addEventListener('click', (e) => {
   $('#notif-menu').style.setProperty('--notif-top', `${Math.round(e.currentTarget.getBoundingClientRect().bottom + 6)}px`);
 });
-// Bấm 1 thông báo: đánh dấu đã đọc rồi đi theo link · "Đánh dấu đã đọc hết": vẽ lại, giữ menu mở
 $('#notif-menu')?.addEventListener('click', (e) => {
   const read = notifRead();
   const a = e.target.closest('[data-notif]');
@@ -734,7 +690,7 @@ $('#notif-menu')?.addEventListener('click', (e) => {
     saveNotifRead(read);
     paintNotifs();
     $('#notif-menu .notif-head h2').setAttribute('tabindex', '-1');
-    $('#notif-menu .notif-head h2').focus();   // nút vừa bấm bị khóa → đưa con trỏ về tiêu đề, không rơi khỏi menu
+    $('#notif-menu .notif-head h2').focus();   // the clicked button gets disabled, so keep focus inside the menu
     showToast('Đã đánh dấu đã đọc tất cả thông báo.');
   }
 });
@@ -747,7 +703,7 @@ dropdowns.forEach(({ btn, menu }) => {
     const willOpen = menu.hidden;
     closeMenu();
     closeDropdowns();
-    closeSearch();   // bảng gợi ý tìm kiếm (mục 6): mở menu khác thì đóng
+    closeSearch();
     menu.hidden = !willOpen;
     btn.setAttribute('aria-expanded', String(willOpen));
   });
@@ -762,10 +718,8 @@ document.addEventListener('keydown', (e) => {
   if (open) { closeDropdowns(); open.btn.focus(); }
 });
 
-// Đăng xuất (demo): xóa phiên, giữ thông tin người nuôi để các form vẫn điền sẵn.
-// Đang ở trang Tài khoản → về trang chủ; trang khác → tải lại để header về "Đăng nhập"
-// (bỏ ?dangnhap=1 khỏi link nếu có, không thì tải lại sẽ tự đăng nhập lại).
-// Nút nào có data-logout (menu header, menu trái trang Tài khoản) đều dùng chung.
+// Demo logout: clears the session but keeps the owner details for prefill. On the account
+// page go home; elsewhere reload (dropping ?dangnhap=1, which would log in again).
 $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
   Account.logout();   // BACKEND: POST /api/logout
   const url = new URL(location.href);
@@ -775,11 +729,9 @@ $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
   else location.reload();
 }));
 
-/* ---------- 5. GIỎ HÀNG ----------
-   mypet_cart = [{ id, qty, opts }] – id sản phẩm trong shop-data.js, qty 1–99, opts = phân loại đã chọn { 'Cỡ': 'M …' }.
-   Chỉ lưu id + số lượng: giá luôn lấy lại từ shop-data.js lúc hiện giỏ / thanh toán (giá trong trình duyệt không được tin).
-   File này nạp trước shop-data.js nên ở đây chỉ kiểm tra dạng dữ liệu; cart.js bỏ món không còn bán / phân loại sai.
-   Cùng sản phẩm + cùng phân loại = 1 dòng (cộng dồn số lượng). Bản thật: API giỏ hàng của backend. */
+/* 5. Cart. mypet_cart = [{ id, qty, opts }]. Only ids and quantities are stored; prices are always read
+   again from shop-data.js because the browser copy cannot be trusted. This file loads before shop-data.js,
+   so it only checks the shape; cart.js drops items no longer sold. Same product + same options = one line. */
 const Cart = {
   KEY: 'mypet_cart',
   MAX: 99,
@@ -788,7 +740,7 @@ const Cart = {
       && !!it.opts && typeof it.opts === 'object' && !Array.isArray(it.opts)
       && Object.entries(it.opts).every(([k, v]) => typeof v === 'string' && k.length <= 40 && v.length <= 60);
   },
-  // Mã dòng: "id|Nhóm=giá trị;…" (nhóm xếp theo chữ cái)
+  // "id|Group=value;…", groups sorted
   line: (it) => `${it.id}|${Object.keys(it.opts).sort().map((k) => `${k}=${it.opts[k]}`).join(';')}`,
   items() {
     return readList(this.KEY).filter((it) => this.ok(it));
@@ -799,7 +751,7 @@ const Cart = {
     return true;
   },
   count() { return this.items().reduce((s, it) => s + it.qty, 0); },
-  // Thêm vào giỏ (cộng dồn, tối đa MAX mỗi dòng). Trả về số lượng của dòng sau khi thêm, hoặc 0 nếu không lưu được
+  // Adds up to MAX per line. Returns the new line quantity, or 0 if saving failed.
   add(id, qty = 1, opts = {}) {
     const item = { id, qty, opts };
     if (!this.ok(item)) return 0;
@@ -815,7 +767,7 @@ const Cart = {
     it.qty = Math.min(this.MAX, qty);
     return this.save(list);
   },
-  // Bỏ 1 dòng → trả về { item, at } để Hoàn tác (put) đặt lại đúng chỗ cũ
+  // Returns { item, at } so undo can put it back in place
   remove(key) {
     const list = this.items();
     const at = list.findIndex((x) => this.line(x) === key);
@@ -835,26 +787,21 @@ const Cart = {
     const badge = $('#cart-count');
     if (!badge) return;
     badge.textContent = n > this.MAX ? `${this.MAX}+` : n;
-    badge.hidden = !n;   // giỏ trống: chỉ còn biểu tượng (giống chuông khi đã đọc hết)
+    badge.hidden = !n;
     $('#cart-link').setAttribute('aria-label', n ? `Giỏ hàng, ${n} sản phẩm` : 'Giỏ hàng, chưa có sản phẩm');
   }
 };
-try { localStorage.removeItem('mypet_cart_count'); } catch (e) { /* bản cũ chỉ lưu số đếm: bỏ */ }
+try { localStorage.removeItem('mypet_cart_count'); } catch (e) { /* old format stored only a count */ }
 if (PAGE === 'petshop') { $('#cart-link').hidden = false; Cart.render(); }
-// Tab khác đổi giỏ → số trên header cập nhật theo
 window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) Cart.render(); });
 
-/* ---------- 6. TÌM KIẾM, NHẬN TIN, LINK DEMO ---------- */
-// Trang nào tự xử lý Enter ở ô tìm trên header thì gán hàm vào đây.
-// VD vets.html: tìm → lọc danh sách cơ sở (xem assets/js/pages/vets.js). Chọn tỉnh / thành nằm ngay trên trang đó.
+/* 6. Search, newsletter, demo links */
+// Pages that handle Enter in the header search set this (e.g. vets.js filters the list)
 const SiteSearch = { onSearch: null };
 
-/* Bảng gợi ý khi bấm vào ô tìm (đồng bộ màn "Tìm kiếm trên MyPet" của app):
-   ô trống → Bé của tôi (đã đăng nhập) · Tìm gần đây · 8 ô dịch vụ
-   đang gõ → tra cứu mã (PetID / số microchip 15 số) · bé khớp tên / PetID · cơ sở thú y · ô dịch vụ khớp
-   Gõ không cần dấu. ↑↓ chọn, Enter mở, Esc đóng. Chỉ dùng dữ liệu data.js (trang nào cũng nạp).
-   Enter khi chưa chọn dòng nào: trang có SiteSearch.onSearch tự xử lý (VD vets.html lọc danh sách), không thì mở dòng đầu. */
-// Ô dịch vụ (cùng thứ tự app). Web chưa có trang thì trỏ trang gần nhất; Pet Cafe chưa có gì → "Sắp có"
+/* Search panel, matching the app's search screen. Empty: my pets, recent, 8 service tiles. Typing: code lookup (PetID / 15-digit chip), pets, clinics, tiles. Accent-insensitive. ↑↓ Enter Esc. Uses data.js only.
+   Enter with nothing selected: SiteSearch.onSearch if the page set it, else the first row. */
+// Same order as the app. Missing pages point to the closest one; Pet Cafe is "Sắp có".
 const SEARCH_TILES = [
   { label: 'Thú y', icon: 'i-steth', href: 'vets.html', keys: 'phong kham benh vien bac si cap cuu tiem phong xet nghiem' },
   { label: 'Spa', icon: 'i-spa', href: 'vets.html?service=spa', keys: 'grooming tam cat tia long lam dep' },
@@ -865,7 +812,7 @@ const SEARCH_TILES = [
   { label: 'Pet Shop', icon: 'i-bag', href: 'petshop.html', keys: 'petshop cua hang mua thuc an hat pate do choi phu kien' },
   { label: 'Pet Cafe', icon: 'i-cup', soon: true, keys: 'cafe ca phe' }
 ];
-const SEARCH_RECENT_KEY = 'mypet_search_recent';   // tối đa 5 chuỗi, mới nhất trước
+const SEARCH_RECENT_KEY = 'mypet_search_recent';   // up to 5, newest first
 function searchRecent() {
   return readList(SEARCH_RECENT_KEY).filter((s) => typeof s === 'string' && s.trim() && s.length <= 60).slice(0, 5);
 }
@@ -875,7 +822,7 @@ function rememberSearch(q) {
   const list = [q, ...searchRecent().filter((s) => foldText(s) !== foldText(q))].slice(0, 5);
   writeJSON(SEARCH_RECENT_KEY, list);
 }
-// Mã dán vào ô: PetID MP-… hoặc số microchip 15 số (bỏ dấu cách, gạch, chấm) → trang Tra cứu (petid-lookup.html?code=)
+// PetID or 15-digit chip (spaces, dashes, dots removed) → petid-lookup.html?code=
 function searchCode(q) {
   const c = q.replace(/\s+/g, '').toUpperCase();
   if (/^MP-[0-9A-F]{32}$/.test(c)) return { code: c, label: 'Tra cứu mã PetID' };
@@ -887,7 +834,7 @@ function searchCode(q) {
 const sForm = $('#search-form');
 const sInput = $('#search-input');
 const sPanel = $('#search-panel');
-let sActive = -1;   // dòng đang chọn bằng phím ↑↓ (-1 = chưa chọn)
+let sActive = -1;   // -1 = nothing selected
 const sItems = () => $$('[data-sr]', sPanel);
 const sGroup = (title, body, extra = '') =>
   `<div class="ssearch__group" role="group" aria-label="${esc(title)}"><div class="ssearch__head"><span>${esc(title)}</span>${extra}</div>${body}</div>`;
@@ -900,7 +847,7 @@ const sTile = (t) => t.soon
   : `<a class="ssearch__tile" role="option" data-sr href="${t.href}">${icon(t.icon)}<span>${esc(t.label)}</span></a>`;
 const sWords = (q) => foldText(q).split(/\s+/).filter(Boolean);
 const sHit = (words, ...fields) => { const hay = foldText(fields.join(' ')); return words.every((w) => hay.includes(w)); };
-// Ô dịch vụ: mỗi chữ gõ phải là đầu 1 từ khóa ("mi" không khớp "grooming")
+// each typed word must start a keyword ("mi" does not match "grooming")
 const sHitStart = (words, ...fields) => { const list = foldText(fields.join(' ')).split(/\s+/); return words.every((w) => list.some((k) => k.startsWith(w))); };
 
 function renderSearch() {
@@ -928,13 +875,14 @@ function renderSearch() {
     if (code) html += sGroup('Tra cứu', sRow(`petid-lookup.html?code=${encodeURIComponent(code.code)}`, sBadge('i-qr'), code.label, code.code));
     const myPets = pets.filter((p) => sHit(words, p.name, p.petId, p.breed || '', p.speciesLabel || ''));
     if (myPets.length) html += sGroup('Bé của tôi', myPets.slice(0, 5).map(petRow).join(''));
-    // Khớp tên / quận luôn tính và xếp trước; khớp địa chỉ / tỉnh chỉ khi gõ từ 3 ký tự (gõ "mi" không ra cả loạt "Hồ Chí Minh")
+    // Name / district always count; address / province only from
+    // 3 characters, so "mi" does not list every "Hồ Chí Minh"
     const byName = (c) => sHit(words, c.name, c.district || '');
     const wide = words.join('').length >= 3;
     const clinics = CLINICS.filter((c) => byName(c) || (wide && sHit(words, c.name, c.address || '', c.district || '', c.province || '')))
       .sort((a, b) => byName(b) - byName(a));
     if (clinics.length) {
-      // vets.html lọc theo 1 tỉnh: "Xem tất cả" mở tỉnh có nhiều cơ sở khớp nhất
+      // vets.html filters one province: "Xem tất cả" opens the one with the most matches
       const count = {};
       clinics.forEach((c) => { count[c.province] = (count[c.province] || 0) + 1; });
       const [prov, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
@@ -975,7 +923,7 @@ function moveSearch(step) {
   const items = sItems();
   if (!items.length) return;
   items[sActive]?.classList.remove('is-active');
-  sActive = ((sActive + 1 + step + items.length + 1) % (items.length + 1)) - 1;   // đi vòng, qua cả "chưa chọn" (-1)
+  sActive = ((sActive + 1 + step + items.length + 1) % (items.length + 1)) - 1;   // wraps through -1
   if (sActive < 0) { sInput.removeAttribute('aria-activedescendant'); return; }
   items[sActive].classList.add('is-active');
   items[sActive].scrollIntoView({ block: 'nearest' });
@@ -983,7 +931,7 @@ function moveSearch(step) {
 }
 
 sInput.addEventListener('focus', openSearch);
-sInput.addEventListener('click', openSearch);   // đã đóng bằng Esc mà con trỏ vẫn trong ô → bấm lại là mở
+sInput.addEventListener('click', openSearch);   // reopen after Esc while the input still has focus
 sInput.addEventListener('input', () => { renderSearch(); openSearch(); });
 sInput.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -991,14 +939,14 @@ sInput.addEventListener('keydown', (e) => {
     if (sPanel.hidden) openSearch();
     moveSearch(e.key === 'ArrowDown' ? 1 : -1);
   } else if (e.key === 'Escape' && !sPanel.hidden) {
-    e.preventDefault();   // đóng bảng, giữ chữ đã gõ (Esc lần nữa mới xóa ô như mặc định)
+    e.preventDefault();   // close but keep the text; a second Esc clears it
     closeSearch();
   }
 });
-sPanel.addEventListener('mousedown', (e) => { if (e.target.closest('[data-sr], button, a')) e.preventDefault(); });   // bấm dòng không làm ô mất con trỏ
+sPanel.addEventListener('mousedown', (e) => { if (e.target.closest('[data-sr], button, a')) e.preventDefault(); });   // keep focus in the input
 sPanel.addEventListener('click', (e) => {
   const clear = e.target.closest('[data-recent-clear]');
-  if (clear) { try { localStorage.removeItem(SEARCH_RECENT_KEY); } catch (err) { /* bỏ qua */ } renderSearch(); sInput.focus(); return; }
+  if (clear) { try { localStorage.removeItem(SEARCH_RECENT_KEY); } catch (err) { } renderSearch(); sInput.focus(); return; }
   const recent = e.target.closest('[data-recent]');
   if (recent) { sInput.value = recent.dataset.recent; renderSearch(); sInput.focus(); return; }
   const soon = e.target.closest('[data-soon]');
@@ -1037,7 +985,7 @@ $('#newsletter').addEventListener('submit', (e) => {
   showToast('Đăng ký thành công. MyPet sẽ gửi kiến thức chăm sóc thú cưng qua email của bạn.');
 });
 
-// Link href="#" (trang chưa làm) hiện thông báo nhỏ thay vì nhảy lên đầu trang
+// href="#" links (pages not built yet) show a toast instead of jumping to the top
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[href="#"]');
   if (!link) return;

@@ -1,11 +1,7 @@
-/* =========================================================
-   NHẬN NUÔI – giao diện riêng (nạp sau style.css + lost.css)
-   adopt.html · adopt-detail.html · adopt-apply.html · adopt-post.html
-   1. Dùng chung   2. Danh sách   3. Chi tiết 1 bé   4. Form nộp đơn   4b. Form đăng tin   5. Màn hình nhỏ
-   ========================================================= */
+/* Adoption pages (adopt, adopt-detail, adopt-apply, adopt-post). Loads after style.css and lost.css.
+   1 Shared · 2 List · 3 Detail · 4 Application · 4b Rehoming post · 5 Small screens */
 
-/* ---------- 1. DÙNG CHUNG ---------- */
-/* Màu vàng (--amber-badge, --amber-bg, --amber-line, --amber-text) khai báo ở đầu style.css, có cả bản cho chế độ tối */
+/* 1. Shared */
 .adopt-page .btn--block { width: 100%; }
 .adopt-page .btn:disabled { background: var(--disabled); color: var(--white); cursor: not-allowed; transform: none; }
 .adopt-page .lbl { font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); padding: 0; }
@@ -16,7 +12,6 @@
 .a-link:hover { text-decoration: underline; }
 .a-ok { font-size: calc(12.5px * var(--fs)); font-weight: 700; color: var(--green-darker); white-space: nowrap; }
 
-/* Nhãn trạng thái của bé */
 .ast { display: inline-block; font-size: calc(12px * var(--fs)); font-weight: 700; padding: 3px 10px; border-radius: 999px; line-height: 1.4; }
 .ast--ok { background: var(--btn); color: var(--white); }
 .ast--wait { background: var(--amber-badge); color: var(--amber-text); }
@@ -25,9 +20,9 @@
 .acard__img .ast, .preview__img .ast { position: absolute; top: 10px; left: 10px; }
 .st-pill { display: inline-block; font-size: calc(13px * var(--fs)); font-weight: 700; padding: 2px 10px; border-radius: 999px; background: var(--amber-badge); color: var(--amber-text); }
 
-/* ---------- 2. DANH SÁCH (adopt.html) ---------- */
+/* 2. List (adopt.html) */
 .adopt-page[data-adopt="list"] { padding-top: 0; }
-.ahero, .adopt-list { width: 100%; }   /* main là flex dọc: ép 2 khối giãn hết chiều ngang */
+.ahero, .adopt-list { width: 100%; }
 .ahero { background: linear-gradient(180deg, var(--mint) 0%, var(--mint-soft) 100%); border-bottom: 1px solid var(--mint-2); }
 .ahero__inner { display: flex; flex-direction: column; gap: 18px; padding-top: 20px; padding-bottom: 28px; }
 .ahero__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
@@ -53,8 +48,7 @@
 .acard__meta { font-size: calc(13px * var(--fs)); color: var(--muted); display: flex; gap: 4px; align-items: center; }
 .acard__ticks { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: calc(12.5px * var(--fs)); font-weight: 600; color: var(--green-darker); }
 .acard__cost { margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); font-size: calc(13px * var(--fs)); color: var(--text-2); }
-/* Kiểu xem HÀNG DỌC (nút Lưới / Hàng cạnh số kết quả, layoutToggle() trong layout.js):
-   ảnh bên trái · tên, loài, khu vực, ✓ ở giữa · chi phí bên phải */
+/* List view (layoutToggle() in layout.js): photo left, info middle, cost right */
 .agrid.is-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .is-rows .acard { flex-direction: row; }
 .is-rows .acard__img { flex: 0 0 200px; aspect-ratio: auto; min-height: 136px; }
@@ -67,9 +61,9 @@
   .is-rows .acard__cost { grid-column: 1; grid-row: auto; padding: 6px 0 0; border-left: 0; border-top: 1px dashed var(--line); }
 }
 
-/* ---------- 3. CHI TIẾT 1 BÉ (adopt-detail.html) ---------- */
+/* 3. Detail (adopt-detail.html) */
 .adetail-wrap { display: flex; flex-direction: column; gap: 18px; }
-.adetail { padding: 24px; display: grid; grid-template-columns: min(600px, 38%) minmax(0, 1fr); gap: 32px; }   /* ảnh = 38% bề ngang, tối đa 600px → màn ≥ 1366px thấy đủ 6 tab */
+.adetail { padding: 24px; display: grid; grid-template-columns: min(600px, 38%) minmax(0, 1fr); gap: 32px; }   /* photo capped at 38% / 600px so all 6 tabs fit from 1366px */
 
 .agallery { display: flex; flex-direction: column; gap: 10px; }
 .agallery__main { aspect-ratio: 4 / 3; border-radius: 14px; font-size: calc(15px * var(--fs)); }
@@ -79,7 +73,6 @@
 .agallery__main { position: relative; }
 .agallery__main .ast { position: absolute; top: 12px; left: 12px; }
 
-/* Cột phải: hàng tab (trên) · nội dung tab · khối Nộp đơn cố định (dưới, thẳng đáy ảnh) */
 .ainfo { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 .atabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
 .atabs::-webkit-scrollbar { display: none; }
@@ -87,7 +80,7 @@
 .atabs [role="tab"]:hover { color: var(--navy); }
 .atabs [role="tab"][aria-selected="true"] { color: var(--navy); border-bottom-color: var(--green-dark); }
 .atabs [role="tab"]:focus-visible { outline-offset: -3px; }
-/* Không đủ chỗ cho 6 tab → mép bên còn tab bị khuất mờ dần (adopt.js gắn fade-l / fade-r) */
+/* adopt.js adds fade-l / fade-r when the tabs overflow */
 .atabs.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
 .atabs.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%); mask-image: linear-gradient(90deg, transparent, #000 15%); }
 .atabs.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
@@ -107,7 +100,6 @@
 .poster__text { display: flex; flex-direction: column; gap: 2px; font-size: calc(14px * var(--fs)); }
 .poster__text .muted { font-size: calc(13px * var(--fs)); }
 .poster__text strong { color: var(--navy); }
-/* Khối cố định dưới các tab: tab nào cũng hiện */
 .adock { margin-top: auto; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
 .adock__row { display: flex; flex-wrap: wrap; gap: 10px; }
 .adock__row .btn { flex: 1 1 220px; width: auto; }
@@ -116,7 +108,6 @@
 .a-act:hover { border-color: var(--navy); }
 .a-act[aria-pressed="true"] { color: var(--pink); border-color: var(--pink-line); background: var(--pink-bg); --icon-fill: currentColor; }
 
-/* Nội dung các tab Chi phí / Y tế / Vệ sinh / Sức khỏe */
 .atab-panel .know__note { font-size: calc(13px * var(--fs)); color: var(--muted); }
 .know__list { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: calc(15px * var(--fs)); }
 .cost { width: 100%; max-width: 560px; border-collapse: collapse; font-size: calc(15px * var(--fs)); }
@@ -143,24 +134,23 @@
 .tips ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 8px; font-size: calc(14.5px * var(--fs)); color: var(--text-2); }
 .tips strong { color: var(--navy); }
 
-/* Máy tính (≥ 901px): khung ảnh + tab + nút Nộp đơn vừa khít 1 màn hình dưới header.
-   74px = khoảng trên trang + đường dẫn + khoảng cách + 16px chừa ở đáy. --header-h do layout.js đo.
-   Màn hình thấp (< ~640px) không đủ chỗ: khung giữ tối thiểu 440px, tab dài thì cuộn bên trong vùng nội dung tab. */
+/* Desktop: photo, tabs and apply block fit one screen under the header. 74px = page padding + breadcrumb +
+   16px bottom gap. --header-h is measured by layout.js. Short screens keep a 440px minimum and scroll inside. */
 @media (min-width: 901px) {
   .adetail {
     height: calc(100vh - var(--header-h, 126px) - 74px);
-    height: calc(100svh - var(--header-h, 126px) - 74px);   /* svh: trừ thanh địa chỉ trên trình duyệt mới */
+    height: calc(100svh - var(--header-h, 126px) - 74px);
     min-height: 440px; padding: 20px; grid-template-rows: minmax(0, 1fr);
   }
   .agallery { min-height: 0; }
-  .agallery__main { flex: 1; min-height: 0; aspect-ratio: auto; }   /* ảnh lớn co theo chiều cao còn lại */
+  .agallery__main { flex: 1; min-height: 0; aspect-ratio: auto; }
   .agallery__thumbs { flex: none; height: clamp(64px, 11vh, 100px); }
   .agallery__thumbs span { aspect-ratio: auto; height: 100%; }
   .ainfo { min-height: 0; gap: 14px; }
   .atab-panels { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
   .adock { margin-top: 0; }
 }
-/* Màn hình máy tính thấp (laptop 1366×768 → còn ~625px): thu gọn để tab Tổng quan vẫn vừa */
+/* Short laptop screens (1366×768): tighten so the overview tab still fits */
 @media (min-width: 901px) and (max-height: 700px) {
   .adetail { padding: 16px; }
   .ainfo { gap: 10px; }
@@ -175,13 +165,13 @@
   .adock__row .btn, .adock .a-act { height: 46px; }
 }
 
-/* Điện thoại: thanh nút nộp đơn dính đáy (chỉ hiện ở ≤ 760px, xem mục 5) */
+/* Mobile sticky apply bar, shown at 760px and below (section 5) */
 .cta-bar { display: none; }
 .cta-bar__name { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
 .cta-bar__name strong { color: var(--navy); }
 
-/* ---------- 4. FORM NỘP ĐƠN (adopt-apply.html) ---------- */
-.rstep > legend[tabindex="-1"]:focus, #ap-done:focus { outline: none; }   /* JS đưa con trỏ tới đây để trình đọc màn hình đọc; không cần viền */
+/* 4. Adoption application (adopt-apply.html) */
+.rstep > legend[tabindex="-1"]:focus, #ap-done:focus { outline: none; }   /* focused by JS for screen readers */
 .a-gate { padding: 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; max-width: 720px; }
 .a-gate p { color: var(--text-2); }
 
@@ -191,14 +181,12 @@
 .stepper--green li.is-done span { background: var(--mint-2); color: var(--green-darker); font-size: 0; }
 .stepper--green li.is-done span::after { content: "✓"; font-size: calc(14px * var(--fs)); font-weight: 800; }
 
-/* Mỗi câu hỏi = 1 khối .q (fieldset hoặc div) */
 .q { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.q > legend.lbl { margin-bottom: 8px; }   /* legend không nhận gap của flex */
+.q > legend.lbl { margin-bottom: 8px; }   /* legend ignores flex gap */
 .f-err { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--orange-text); }
 .f-err:empty { display: none; }
 .q.has-err input:not([type="radio"]):not([type="checkbox"]), .q.has-err textarea { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
 
-/* Lựa chọn dạng nút (radio / checkbox ẩn, bấm vào chữ) */
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .opt { position: relative; cursor: pointer; }
 .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -207,7 +195,6 @@
 .opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 .q.has-err .opt span { border-color: var(--orange); }
 
-/* Ô tick dạng thẻ (điều kiện bắt buộc, cam kết) */
 .check--a { align-items: flex-start; line-height: 1.5; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); }
 .check--a input { margin-top: 2px; }
 .check--a:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
@@ -224,30 +211,27 @@
 .media-list:empty { display: none; }
 .ap-summary { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 12px; }
 
-/* Cột phải: thẻ bé */
 .req-mini { background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: 12px; padding: 10px 12px; font-size: calc(13.5px * var(--fs)); color: var(--amber-text); }
 .req-mini ul { margin: 4px 0 0; padding-left: 18px; color: var(--text); }
 .req-mini p { margin-top: 4px; color: var(--text-2); }
 
-/* ---------- 4b. FORM ĐĂNG TIN CHO NUÔI (adopt-post.html) ----------
-   Dùng lại toàn bộ kiểu của form Nộp đơn ở trên (.q, .opt, .check--a, thanh bước xanh). */
+/* 4b. Rehoming post (adopt-post.html), reuses the application form styles */
 #po-done:focus { outline: none; }
 #po-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 #po-form .choice:has(input:disabled) { opacity: .6; cursor: not-allowed; }
 .q.has-err .choice { border-color: var(--orange); }
 .po-pet { align-items: flex-start; }
-/* Ảnh tạm của bé: nền là màu riêng của từng bé (luôn sáng, cả ở chế độ tối) → chữ tối cố định cho đủ tương phản */
+/* Pet colours stay light in dark mode, so the text colour is fixed for contrast */
 .po-pet__img { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(20px * var(--fs)); font-weight: 800; }
 .po-pet .po-pet__note { margin-top: 4px; color: var(--amber-text); font-weight: 600; }
 .po-fit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .po-reqs { display: flex; flex-direction: column; gap: 10px; }
 .po-empty { aspect-ratio: 4 / 3; border-radius: 14px; background: var(--ph); padding: 16px; text-align: center; }
-/* Thẻ xem trước: giống thẻ trong danh sách nhưng không bấm được */
 .acard--still:hover { border-color: var(--line); box-shadow: none; }
 .ast--mine { background: var(--navy-bg); color: var(--white); }
 .acard__img .ast--mine { left: auto; right: 10px; }
 
-/* ---------- 5. MÀN HÌNH NHỎ ---------- */
+/* 5. Small screens */
 @media (max-width: 1100px) {
   .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
@@ -265,7 +249,7 @@
   .cta-bar { display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(14,46,92,.08); }
   .cta-bar .btn { width: auto; flex: none; height: 46px; margin-left: auto; }
   body.has-cta-bar { padding-bottom: 76px; }
-  .adock__row .btn { display: none; }   /* nút Nộp đơn đã có ở thanh dính đáy */
+  .adock__row .btn { display: none; }   /* already in the sticky bar */
   .adock__row .a-act { flex: 1; height: 46px; }
   .a-gate { padding: 20px; }
 }

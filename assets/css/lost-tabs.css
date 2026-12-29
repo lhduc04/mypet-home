@@ -1,10 +1,7 @@
-/* =========================================================
-   THẤT LẠC – 3 TAB, THẢ RÔNG, TIN CỦA TÔI (dùng cùng style.css + lost.css)
-   Nạp ở: lost.html (tab), stray-detail.html (thông báo + đơn nhận lại), account.html?muc=tin-that-lac
-   1. Tab   2. Thả rông (nhãn, thẻ, trang chi tiết, đơn nhận lại)   3. Tin của tôi
-   ========================================================= */
+/* Lost: tabs, stray notices, my posts. Used with style.css and lost.css
+   on lost.html, stray-detail.html and account.html?muc=tin-that-lac. */
 
-/* ---------- 1. TAB Thất lạc · Thả rông · Tin của tôi ---------- */
+/* 1. Tabs */
 .ltabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .ltab { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: inherit; font-size: calc(15px * var(--fs)); font-weight: 700; white-space: nowrap; cursor: pointer; }
 .ltab:hover { color: var(--navy); }
@@ -15,15 +12,14 @@
 .ltab[aria-selected="true"] .ltab__n { background: var(--orange-bg); color: var(--orange-text); }
 .lost-panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 
-/* ---------- 2. THẢ RÔNG ---------- */
-/* Nhãn "Thông báo chính quyền": tin do đơn vị tiếp nhận (UBND phường, xã) đăng */
+/* 2. Strays */
+/* Posts by the receiving authority (ward / commune) */
 .gov-tag { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; background: var(--info-bg); color: var(--info-text); font-size: calc(12px * var(--fs)); font-weight: 700; }
 .stray-intro { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 14px; background: var(--info-bg); border: 1px solid var(--line); font-size: calc(14px * var(--fs)); color: var(--text-2); line-height: 1.55; }
 .stray-intro .gov-tag { background: var(--surface); }
 .stray-intro strong { color: var(--navy); }
 .stray-intro .muted { font-size: calc(13px * var(--fs)); }
 
-/* Trạng thái thông báo (nhãn trên ảnh) */
 .sst { display: inline-block; font-size: calc(12px * var(--fs)); font-weight: 700; padding: 3px 10px; border-radius: 999px; }
 .sst--wait { background: var(--amber-badge); color: var(--amber-text); }
 .sst--done { background: var(--btn); color: var(--white); }
@@ -34,7 +30,6 @@
 .lcard--stray .lcard__meta b { color: var(--text); }
 .pin--stray { background: var(--info-text); }
 
-/* Trang chi tiết thông báo */
 .stray-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stray-list { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: calc(14.5px * var(--fs)); color: var(--text-2); line-height: 1.5; }
 .stray-demo { font-size: calc(13px * var(--fs)); }
@@ -47,10 +42,10 @@
 .choice--sm .choice__img { width: 36px; height: 36px; font-size: calc(14px * var(--fs)); }
 .claim-proofs { display: flex; flex-direction: column; gap: 6px; font-weight: 400; }
 .upload--sm { padding: 14px; font-size: calc(13.5px * var(--fs)); }
-.claim-when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }   /* khung bên 340px: ô ngày cần rộng hơn ô giờ */
+.claim-when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
 @media (max-width: 1024px) { .claim-when { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* ---------- 3. TIN CỦA TÔI (lost.html tab + account.html) ---------- */
+/* 3. My posts (lost.html tab and account.html) */
 .my-lost { display: flex; flex-direction: column; gap: 20px; }
 .my-lost .empty-state .btn-row { justify-content: center; }
 .ml-group { display: flex; flex-direction: column; gap: 12px; }

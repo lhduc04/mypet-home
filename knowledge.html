@@ -14,26 +14,25 @@
 </head>
 <body data-page="kienthuc">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Trang chính Kiến thức (bấm "Kiến thức" trên menu là vào đây).
-     Phần có id="kt-…" do assets/js/pages/knowledge.js tạo từ knowledge-data.js -->
+<!-- Knowledge hub (the "Kiến thức" menu link). The id="kt-…"
+     parts are built by pages/knowledge.js from knowledge-data.js -->
 <main id="main" class="kt-page" data-kt="hub">
-  <!-- Trang không có banner nên tiêu đề chính chỉ dành cho trình đọc màn hình và Google (không hiện ra) -->
+  <!-- The page has no banner, so the main heading is for screen readers and search engines only -->
   <h1 class="visually-hidden">Kiến thức nuôi thú cưng</h1>
 
-  <!-- ============================ 1. LOÀI + BÀI VIẾT MỚI ============================
-       Trên: "Khám phá theo loài" – 1 hàng ô tròn to có ảnh, dưới chỉ ghi tên loài, trượt ngang (kiểu carousel).
-             Không đủ chỗ thì hiện nút tròn ‹ › ở 2 đầu (điện thoại: vuốt tay, không có nút).
-             Bấm 1 loài → knowledge-list.html?loai=…, trang đó có thanh Chủ đề để chọn tiếp.
-       Dưới (ngăn bằng 1 đường kẻ): Bài viết mới.
-       Không có khung viền. Trên máy tính cả khối giãn đầy màn hình (dưới header), thẻ bài viết tự cao lên cho kín. -->
+  <!-- 1. Species and latest articles. Top: "Khám phá theo loài", a scrolling row of large photo circles
+       with species names; round ‹ › buttons at both ends when it overflows (phones swipe, no buttons). A
+       species opens knowledge-list.html?loai=…, which has the topic bar. Below a divider: latest articles.
+       No border. On desktop the block fills the screen under the header and article cards grow to fill it. -->
   <section class="container section">
     <div class="kt-box">
       <div class="kt-pets">
         <h2 class="section-title" id="h-pets">Khám phá theo loài</h2>
-        <!-- Hàng ô tròn trượt ngang: circleRail() trong layout.js vẽ ô + nút ‹ › (dùng chung với Petshop) -->
+        <!-- Scrolling circle row: circleRail() in layout.js
+             draws circles and ‹ › buttons (shared with the shop) -->
         <div class="circles" id="kt-species"></div>
       </div>
       <div class="kt-box__latest">
@@ -46,9 +45,8 @@
     </div>
   </section>
 
-  <!-- ============================ 2. DÀNH CHO BÉ NHÀ BẠN ============================
-       CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP. Mặc định ẩn (thuộc tính hidden), knowledge.js bỏ hidden nếu đã đăng nhập.
-       Bản demo: đăng nhập ở login.html (hoặc thêm ?dangnhap=1 vào link) để xem, dùng hồ sơ mẫu (KT_MY_PETS). -->
+  <!-- 2. "Dành cho bé nhà bạn". ONLY when logged in: hidden by default, knowledge.js removes hidden for
+       logged-in users. Demo: log in on login.html (or add ?dangnhap=1) to see it with the account pets. -->
   <section class="container section" id="cho-be" aria-labelledby="h-forpet" hidden>
     <div class="panel kt-forpet">
       <div>
@@ -59,8 +57,7 @@
     </div>
   </section>
 
-  <!-- ============================ 3. CÂU HỎI THƯỜNG GẶP ============================
-       Dùng thẻ <details>: bấm câu hỏi để mở / đóng, không cần JS. Câu trả lời chưa có → [placeholder] -->
+  <!-- 3. FAQ. <details> opens and closes without JS. Missing answers show [placeholder]. -->
   <section class="container section" aria-labelledby="h-faq">
     <div class="section-head">
       <div>

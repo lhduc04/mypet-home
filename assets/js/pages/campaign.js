@@ -1,18 +1,8 @@
-/* =========================================================
-   CHIẾN DỊCH CỘNG ĐỒNG – campaign.html
-   Nạp sau: layout.js ($, $$, esc, Account, showToast, shareLink, loginUrl) và data/campaigns.js (CAMPAIGNS…).
-   Không ?id → danh sách; ?id=<id> → chi tiết. id lạ → danh sách + toast.
-   Ký tên (type 'sign'): không cần đăng nhập; mỗi trình duyệt ký 1 lần cho mỗi chiến dịch.
-     mypet_campaign_signs = { '<id>': { name, email, phone, province, at } }
-     (bản cũ lưu { name, contact, province, showName, at } → vẫn đọc được)
-   Biểu quyết (type 'vote'): cần đăng nhập; mỗi tài khoản 1 phiếu (demo: mỗi trình duyệt).
-     mypet_campaign_votes = { '<id>': { choice: 'agree'|'disagree'|'abstain', at } }
-     Chưa đăng nhập mà bấm chọn → lựa chọn giữ trong sessionStorage mypet_vote_pending, về lại trang thì gửi luôn.
-   Số hiển thị = số liệu chụp (campaign.count) + 1 nếu chính bạn đã tham gia trên trình duyệt này.
-   BACKEND: POST /api/campaigns/{id}/signatures (gửi email xác minh, chống ký trùng, captcha)
-            POST /api/campaigns/{id}/votes (theo tài khoản) · DELETE …/signatures/me · DELETE …/votes/me
-            GET /api/campaigns/{id} → số chữ ký / phiếu hợp lệ, mục tiêu, trạng thái
-   ========================================================= */
+/* Community campaigns (campaign.html). Loads after layout.js and data/campaigns.js. No ?id shows the list; ?id=<id> shows the detail; an unknown id shows the list with a toast.
+   Sign (type 'sign'): no login needed; one signature per campaign per browser. mypet_campaign_signs = { '<id>': { name, email, phone, province, at } } (the old shape { name, contact, province, showName, at } is still read).
+   Vote (type 'vote'): needs login; one vote per account (demo: per browser). mypet_campaign_votes = { '<id>': { choice: 'agree'|'disagree'|'abstain', at } }. Voting while logged out keeps the choice in sessionStorage mypet_vote_pending and sends it after login.
+   Shown count = snapshot (campaign.count) + 1 if this browser took part.
+   BACKEND: POST /api/campaigns/{id}/signatures (email check, duplicate check, captcha) · POST /api/campaigns/{id}/votes (per account) · DELETE …/signatures/me · DELETE …/votes/me · GET /api/campaigns/{id} → valid counts, goal, status */
 const CampaignStore = (key) => ({
   KEY: key,
   all() { return readObj(this.KEY); },
@@ -58,7 +48,7 @@ const params = new URLSearchParams(location.search);
 const C = params.has('id') ? CAMPAIGNS.find((c) => c.id === params.get('id')) : null;
 if (params.has('id') && !C) showToast('Không tìm thấy chiến dịch này. Xem các chiến dịch đang có bên dưới.');
 
-/* ---------- Danh sách ---------- */
+/* List */
 function progressHTML(c) {
   const n = shownCount(c);
   return `<div class="cp-bar" aria-hidden="true"><span style="width:${Math.min(100, (n / c.goal) * 100)}%"></span></div>
@@ -81,7 +71,7 @@ function renderList() {
   }).join('');
 }
 
-/* ---------- Chi tiết ---------- */
+/* Detail */
 function renderDetail(c) {
   const st = campStatus(c);
   document.title = `${c.title} – MyPet`;
@@ -94,7 +84,8 @@ function renderDetail(c) {
   img.src = c.banner; img.alt = c.bannerAlt || '';
   $('#cp-eyebrow').textContent = `${st.label.toUpperCase()} · ${isSign(c) ? 'KÝ TÊN' : 'BIỂU QUYẾT'}`;
   $('#cp-title').textContent = c.title;
-  $('#cp-summary').textContent = c.summary;     // \n giữ dòng nhờ white-space: pre-line
+  $('#cp-summary').textContent = c.summary;     // 
+  //  line breaks kept by white-space: pre-line
   const meta = [['Đơn vị tổ chức', c.organizer]];
   if (c.sponsors.length) meta.push(['Đơn vị tài trợ', c.sponsors.join(', ')]);
   meta.push([st.key === 'ended' ? 'Đã kết thúc' : 'Nhận ủng hộ đến', viDate(c.endsAt)]);
@@ -102,7 +93,7 @@ function renderDetail(c) {
   $('#cp-cta').textContent = isSign(c) ? 'Ký ủng hộ chiến dịch' : 'Bỏ phiếu ngay';
   $('#cp-cta').hidden = st.key !== 'live';
 
-  $('#cp-body').innerHTML = c.body;              // HTML hằng trong campaigns.js
+  $('#cp-body').innerHTML = c.body;              // constant HTML from campaigns.js
   $('#cp-policy').innerHTML = CAMPAIGN_POLICY;
   $('#cp-faq').innerHTML = CAMPAIGN_FAQ.map((f) => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('');
   $$('.cp-src').forEach((a) => { a.href = c.sourceUrl; });
@@ -125,7 +116,7 @@ function paintCount(c) {
     + (mine(c) ? ` · đã cộng ${isSign(c) ? 'chữ ký' : 'phiếu'} của bạn` : '');
 }
 
-/* ---------- Ký tên ---------- */
+/* Sign */
 function initSign(c) {
   const form = $('#cp-form');
   $('#cp-sign-box').hidden = false;
@@ -142,7 +133,7 @@ function initSign(c) {
     paintCount(c);
   };
 
-  // Điền sẵn từ tài khoản (nếu đã đăng nhập)
+  // Prefill from the account when logged in
   if (Account.loggedIn()) {
     const me = Account.get();
     form.name.value = me.ownerName || '';
@@ -175,7 +166,7 @@ function initSign(c) {
   });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (Signs.get(c.id)) { paint(); return; }   // tab khác vừa ký
+    if (Signs.get(c.id)) { paint(); return; }   // another tab just signed
     const bad = Object.keys(RULES).filter((n) => !check(n));
     if (bad.length) { form[bad[0]].focus(); return; }
     const v = (n) => form[n].value.trim();
@@ -185,7 +176,7 @@ function initSign(c) {
     $('#cp-thanks-title').focus();
   });
 
-  // Rút chữ ký: chữ ký của chính mình → rút ngay, có Hoàn tác (quy ước chung)
+  // Withdrawing your own signature is immediate, with Undo (site convention)
   $('#cp-withdraw').addEventListener('click', () => {
     const old = Signs.raw(c.id);
     if (!old || !Signs.set(c.id, null)) return;
@@ -205,7 +196,7 @@ function initSign(c) {
   paint();
 }
 
-/* ---------- Biểu quyết ---------- */
+/* Vote */
 function initVote(c) {
   $('#cp-vote-box').hidden = false;
   const box = $('#cp-vote');
@@ -235,11 +226,11 @@ function initVote(c) {
     const b = e.target.closest('[data-vote]');
     if (!b) return;
     if (!Account.loggedIn()) {
-      try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ id: c.id, choice: b.dataset.vote })); } catch { /* bị chặn: chỉ mất lựa chọn đã nhớ */ }
+      try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ id: c.id, choice: b.dataset.vote })); } catch { /* blocked: only the remembered choice is lost */ }
       location.href = loginUrl(location.pathname.split('/').pop() + location.search + '#ky-ten');
       return;
     }
-    if (Votes.get(c.id)) { paint(); return; }   // tab khác vừa bỏ phiếu
+    if (Votes.get(c.id)) { paint(); return; }   // another tab just voted
     cast(b.dataset.vote);
   });
 
@@ -258,7 +249,7 @@ function initVote(c) {
     });
   });
 
-  // Vừa đăng nhập xong: gửi lựa chọn đã nhớ (chỉ của đúng chiến dịch này, chỉ khi chưa có phiếu)
+  // Back from login: send the remembered choice, only for this campaign and only with no vote yet
   let pending = null;
   try { pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) || 'null'); sessionStorage.removeItem(PENDING_KEY); } catch { pending = null; }
   if (pending && pending.id === c.id && Account.loggedIn() && !Votes.get(c.id)
@@ -270,8 +261,8 @@ function initVote(c) {
   paint();
 }
 
-/* ---------- Chung ---------- */
-// Link "chính sách ghi nhận chữ ký" → mở khối chính sách rồi cuộn tới
+/* Shared */
+// "chính sách ghi nhận chữ ký" link opens the policy block and scrolls to it
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-open-policy]')) return;
   e.preventDefault();
@@ -288,7 +279,7 @@ $$('[data-cp-share]').forEach((b) => b.addEventListener('click', () => C && shar
 
 if (C) renderDetail(C); else renderList();
 
-// Nội dung vừa hiện ra sau khi trình duyệt xử lý #hash → cuộn lại tới đúng khối
+// Content appears after the browser handled #hash, so scroll to the block again
 if (C && location.hash) {
   const target = document.getElementById(location.hash.slice(1));
   if (target) requestAnimationFrame(() => target.scrollIntoView());

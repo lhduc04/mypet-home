@@ -1,8 +1,5 @@
-/* =========================================================
-   HỒ SƠ THÚ CƯNG – pet-profile.html, pet-calendar.html, pet-expenses.html, add-pet.html, pet-transfer.html
-   + pet-declaration-guide.html (mục cuối file, trang này không cần lost.css)
-   Dùng cùng style.css + lost.css (thanh bước, thẻ chọn, công tắc).
-   ========================================================= */
+/* Pet pages: pet-profile, pet-calendar, pet-expenses, add-pet, pet-transfer, and
+   pet-declaration-guide (last section, no lost.css). Used with style.css and lost.css. */
 .page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .stack--sm { gap: 8px; }
@@ -15,7 +12,6 @@
 .btn-link { background: none; border: 0; color: var(--green-dark); font: inherit; font-weight: 700; cursor: pointer; padding: 0 8px; }
 .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 
-/* Nhãn, thanh tiến độ (dùng ở Hồ sơ, Thêm thú cưng, Hướng dẫn khai báo) */
 .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: calc(12px * var(--fs)); font-weight: 800; }
 .tag--mint { background: var(--mint); color: var(--green-darker); }
 .tag--orange { background: var(--orange-bg); color: var(--orange-text); }
@@ -26,14 +22,12 @@
 .progress__bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
 .progress__miss { margin: 0; line-height: 1.45; }
 
-/* Việc sắp tới */
 .todo { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
 .todo__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
 .todo__head h2 { font-size: calc(20px * var(--fs)); color: var(--navy); }
 .todo__head .muted { font-weight: 600; }
 .todo__head .seg__btn { height: 36px; font-size: calc(13px * var(--fs)); padding: 0 14px; }
 .todo__list { list-style: none; margin: 0; padding: 0; }
-/* Việc sắp tới: mỗi việc 1 hàng gọn – [tick] [nhãn loại nhỏ] tên / "Hạn dd/mm · Còn N ngày" [nút] */
 .todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
 .todo-item input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green-dark); cursor: pointer; }
 .todo-item .todo-item__kind { width: 40px; height: 26px; border-radius: 8px; font-size: calc(10px * var(--fs)); }
@@ -45,10 +39,10 @@
 .todo-item__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
 .todo-item.is-done { opacity: .55; }
 .todo-item.is-done strong { text-decoration: line-through; }
-.todo-item__due { font-weight: 800; }   /* chữ màu theo mức gấp (inline style), không nền */
-.todo-item__act { flex: none; height: 32px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--navy); display: flex; align-items: center; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; text-decoration: none; cursor: pointer; }   /* dùng cho cả <a> và <button> ("Ghi lại") */
+.todo-item__due { font-weight: 800; }   /* colour comes from an inline style */
+.todo-item__act { flex: none; height: 32px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--navy); display: flex; align-items: center; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; text-decoration: none; cursor: pointer; }
 
-/* ---------- Phần dùng chung của hồ sơ (ô số, nhãn, tab, bảng tiêm, cân nặng, giấy tờ) ---------- */
+/* Shared profile parts */
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .stat-grid div { padding: 10px 12px; border-radius: 12px; background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
@@ -61,7 +55,7 @@
 .tabs-line button { height: 46px; padding: 0 16px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--text-2); font: inherit; font-size: calc(15px * var(--fs)); font-weight: 600; cursor: pointer; }
 .tabs-line [aria-selected="true"] { border-bottom-color: var(--green-dark); color: var(--green-darker); font-weight: 800; }
 .tab-panel { display: flex; flex-direction: column; gap: 12px; }
-/* Sổ sức khỏe 2 cột: lịch sử (rộng) | Sắp tới + Cân nặng (340px). Cột phải đứng trước trong HTML → 1 cột thì nằm trên */
+/* Right column comes first in the HTML so it sits on top in one column */
 .hb-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-areas: "main side"; gap: 12px; align-items: start; }
 .hb-main { grid-area: main; min-width: 0; }
 .hb-side { grid-area: side; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -79,7 +73,6 @@
 .bar.is-last i { background: var(--btn); }
 .bar-labels { display: flex; gap: 14px; padding: 0 4px; }
 .bar-labels span { flex: 1; text-align: center; font-size: calc(12px * var(--fs)); color: var(--muted); }
-/* Thẻ Cân nặng (cột hẹp): số mới nhất, biểu đồ thấp, form ngày + kg, nhật ký cân */
 .wt .bars { height: 120px; gap: 8px; }
 .wt .bar-labels { gap: 8px; }
 .wt .bar, .wt .bar-labels span { font-size: calc(11px * var(--fs)); }
@@ -89,7 +82,6 @@
 .wt-diff.is-up { color: var(--orange-text); }
 .wt-diff.is-down { color: var(--ok-darker); }
 .wt-form { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
-/* Cột hẹp: 2 ô nhỏ gọn, minmax(0, …) để ô không đẩy tràn khung */
 .wt-form__row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; }
 .wt-form__row .field { min-width: 0; gap: 4px; font-size: calc(12.5px * var(--fs)); }
 .wt-form__row .field input { width: 100%; min-width: 0; height: 36px; padding: 0 8px; border-radius: 8px; font-size: calc(13.5px * var(--fs)); }
@@ -102,7 +94,7 @@
 .wt-log strong { margin-left: auto; color: var(--navy); }
 .wt-log button, .wt-more { padding: 4px 2px; border: 0; background: none; color: var(--green-dark); font: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; }
 .wt-more { align-self: flex-start; }
-.wt .f-msg:empty { display: none; }   /* thông báo trống không chiếm khoảng trong thẻ */
+.wt .f-msg:empty { display: none; }
 .f-msg { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--green-darker); }
 .f-msg.is-error { color: var(--danger); }
 .note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-2); }
@@ -123,9 +115,8 @@
 .quick-row em { font-style: normal; font-size: calc(12px * var(--fs)); color: var(--muted); }
 .switch-row--between { justify-content: space-between; align-items: center; font-size: calc(14px * var(--fs)); color: var(--text); }
 
-/* ---------- Hồ sơ thú cưng (pet-profile.html) ----------
-   Cột trái 280px: danh sách bé (dính khi cuộn) · cột phải: hồ sơ bé đang chọn = phần đầu + 4 tab, mỗi tab gồm các thẻ .pp-card.
-   ≤ 1100px: các thẻ xếp 1 cột · ≤ 900px: danh sách bé thành hàng vuốt ngang ở trên · ≤ 600px: thu gọn khoảng cách */
+/* Pet profile (pet-profile.html). Pet list on the left (sticky), profile with 4 tabs on the right.
+   ≤1100px: cards in one column · ≤900px: pet list becomes a swipeable row · ≤600px: tighter spacing */
 .pp { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
 .pp-list { position: sticky; top: calc(var(--header-h, 126px) + 16px); padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .pp-list__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
@@ -133,7 +124,7 @@
 .pp-list__head .muted { font-size: calc(13px * var(--fs)); }
 .pp-list__head #pp-count { margin-left: auto; }
 .pp-sort-btn { font-size: calc(13px * var(--fs)); }
-/* Hộp "Sắp xếp thú cưng": ⠿ để kéo (touch-action: none → kéo bằng ngón tay không cuộn trang), ↑ ↓ cho bàn phím */
+/* touch-action: none so dragging the handle does not scroll the page; arrow buttons for keyboards */
 .sort-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .sort-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .sort-item.is-dragging { border-color: var(--green-dark); box-shadow: var(--shadow-lg); }
@@ -146,26 +137,24 @@
 .sort-item__btn { width: 32px; height: 32px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
 .sort-item__btn:hover:not(:disabled) { border-color: var(--green-dark); color: var(--green-darker); }
 .sort-item__btn:disabled { opacity: .35; cursor: default; }
-/* Danh sách gọn: mỗi bé 1 dòng ~48px. Nhiều bé → cuộn trong khung (~7 dòng), cột trái không dài quá màn hình */
+/* Many pets scroll inside the box so the column stays within the screen */
 .pp-pets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px;
   max-height: 372px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .pp-pet { display: flex; gap: 10px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 12px; color: var(--text); text-decoration: none; }
 .pp-pet:hover { border-color: var(--green-line-2); background: var(--bg); }
 .pp-pet[aria-current="page"] { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 4px 0 0 var(--green-dark); }
-/* Ảnh tạm của bé: nền màu riêng từng bé (luôn sáng, cả ở chế độ tối) → chữ tối cố định cho đủ tương phản */
+/* Pet colours stay light in dark mode, so the text colour is fixed for contrast */
 .pp-pet__img { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(15px * var(--fs)); font-weight: 800; }
 .pp-pet__text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: calc(12.5px * var(--fs)); color: var(--muted); line-height: 1.35; }
 .pp-pet__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
-.pp-pet__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* giống dài: cắt "…" thay vì xuống dòng */
-/* PetID: huy hiệu tròn ✓ (có) / ! (chưa có) */
+.pp-pet__text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-find input { width: 100%; height: 36px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: calc(13.5px * var(--fs)); }
 .pp-find p { margin: 8px 2px 0; font-size: calc(13px * var(--fs)); }
 .pp-add { min-height: 44px; padding: 8px 12px; border: 2px dashed var(--disabled); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; text-decoration: none; }
 .pp-add:hover { border-color: var(--green-dark); background: var(--bg); }
 
-.pp-main { min-width: 0; }   /* không dùng overflow: hidden, kẻo cắt mất menu "Thêm" */
-/* Phần đầu hồ sơ: ảnh | thông tin | 3 nút (góc phải), hộp chia sẻ trải ngang bên dưới.
-   ≤ 1100px: nút xuống dưới tên (thẳng cột chữ) · ≤ 600px: nút 1 hàng hết bề ngang */
+.pp-main { min-width: 0; }   /* overflow: hidden would clip the "Thêm" menu */
+/* ≤1100px: buttons go under the name · ≤600px: one full-width row */
 .pp-head { padding: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "photo info actions" "share share share";
   gap: 12px 20px; align-items: start; border-bottom: 1px solid var(--line); }
 .pp-head__photo { grid-area: photo; }
@@ -174,12 +163,10 @@
 .pp-head .share-box { grid-area: share; }
 @media (max-width: 1100px) { .pp-head { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "photo info" "photo actions" "share share"; } }
 .pp-head__photo { flex: none; width: 104px; height: 104px; border-radius: 50%; border: 4px solid var(--mint); display: grid; place-items: center; color: #6B5A2E; font-size: calc(40px * var(--fs)); font-weight: 800; }
-/* Ảnh đầu hồ sơ là nút: bấm để mở hộp "Ảnh của bé" (#pp-pic) */
 button.pp-head__photo { position: relative; padding: 0; background: var(--surface); font-family: inherit; cursor: pointer; }
 button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-head__pic { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; }
 .pp-head__cam { position: absolute; right: -4px; bottom: -4px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: #fff; border: 2px solid var(--surface); }
-/* Hộp "Ảnh của bé" */
 .pic-now { display: flex; align-items: center; gap: 16px; }
 .pic-now__img { flex: none; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(36px * var(--fs)); font-weight: 800; }
 .pic-now__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
@@ -210,10 +197,10 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-more__menu a, .pp-more__menu button { padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
 .pp-more__menu a:hover, .pp-more__menu a:focus-visible, .pp-more__menu button:hover, .pp-more__menu button:focus-visible { background: var(--bg); color: var(--green-darker); }
 .pp-more__menu .is-danger { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; color: var(--orange-text); }
-.pp-more__menu .is-danger + .is-danger { margin-top: 0; border-top: 0; border-radius: 10px; }   /* Báo mất + Xóa hồ sơ bé: 1 đường kẻ ở trên cả nhóm */
+.pp-more__menu .is-danger + .is-danger { margin-top: 0; border-top: 0; border-radius: 10px; }
 @media (max-width: 1100px) { .pp-more__menu { right: auto; left: 0; } }
 
-.pp-tabs { padding: 0 22px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }   /* màn hẹp: hàng tab vuốt ngang */
+.pp-tabs { padding: 0 22px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .pp-tabs::-webkit-scrollbar { display: none; }
 .pp-tabs button { flex: none; white-space: nowrap; }
 .pp-main > .tab-panel { padding: 22px; gap: 16px; }
@@ -226,7 +213,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-card.todo { gap: 6px; }
 .pp-card.todo .todo__head h2 { font-size: calc(17px * var(--fs)); }
 .todo__cal { align-self: flex-start; margin-top: 4px; font-weight: 700; }
-/* Thẻ Việc sắp tới hẹp (container query: đo bề ngang CHÍNH thẻ) → ẩn nhãn loại để dành chỗ cho tên việc */
+/* Container query on the card itself: narrow card hides the kind label */
 .pp-todo { container-type: inline-size; }
 @container (max-width: 400px) {
   .pp-todo .todo-item .todo-item__kind { display: none; }
@@ -240,7 +227,6 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-log time { flex: none; width: 128px; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .pp-log .tag { margin-left: 4px; vertical-align: middle; }
 
-/* Hộp "Sửa hồ sơ" và "Thêm mũi" (thẻ <dialog>: nền tối phía sau, Esc để đóng) */
 .pp-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; }
 .pp-dialog--sm { width: min(520px, calc(100% - 32px)); }
 .pp-dialog::backdrop { background: rgba(14, 46, 92, .45); }
@@ -265,15 +251,15 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-list { position: static; padding: 10px; flex-direction: row; align-items: center; gap: 8px; }
   .pp-list__head { display: none; }
   .pp-pets { flex: 1; min-width: 0; flex-direction: row; overflow-x: auto; scrollbar-width: none; max-height: none; overflow-y: hidden; }
-  .pp-find { display: none; }   /* hàng chip vuốt ngang: không ô tìm */
+  .pp-find { display: none; }
   .pp-pets::-webkit-scrollbar { display: none; }
   .pp-pets li { flex: none; }
   .pp-pet { padding: 6px 14px 6px 6px; border-radius: 999px; gap: 8px; }
   .pp-pet[aria-current="page"] { box-shadow: none; }
   .pp-pet__img { width: 36px; height: 36px; font-size: calc(15px * var(--fs)); }
-  .pp-pet__text span { display: none; }   /* hàng vuốt ngang: chỉ ảnh + tên */
+  .pp-pet__text span { display: none; }
   .pp-add { flex: none; width: 48px; min-height: 48px; padding: 0; border-radius: 50%; font-size: calc(20px * var(--fs)); }
-  .pp-add__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* ẩn chữ nhưng trình đọc màn hình vẫn đọc */
+  .pp-add__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* visually hidden, still read by screen readers */
   .pp-quick { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
@@ -281,10 +267,10 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-head__photo { width: 64px; height: 64px; border-width: 3px; font-size: calc(26px * var(--fs)); }
   .pp-head h1 { font-size: calc(26px * var(--fs)); }
   .pp-head { grid-template-areas: "photo info" "actions actions" "share share"; }
-  .pp-actions { position: relative; flex-wrap: nowrap; }   /* 1 hàng hết bề ngang: Sửa hồ sơ giãn, 2 nút kia vừa chữ */
+  .pp-actions { position: relative; flex-wrap: nowrap; }
   .pp-actions > .btn:first-child { flex: 1; }
   .pp-more { position: static; }
-  .pp-more__menu { left: 0; right: 0; }   /* menu "Thêm" mở ngay dưới hàng nút, rộng bằng hàng nút */
+  .pp-more__menu { left: 0; right: 0; }
   .pp-tabs { padding: 0 8px; }
   .pp-main > .tab-panel { padding: 14px; }
   .pp-card { padding: 14px; }
@@ -293,10 +279,8 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-dialog__body { grid-template-columns: minmax(0, 1fr); padding: 16px; }
 }
 
-/* ---------- Chăm sóc: Sổ sức khỏe, Nhật ký, Nhắc nhở, Thẻ PetID, Chi phí (pet-profile.html + pet-expenses.html) ----------
-   Màu hạng mục chi phí: 6 màu theo THỨ TỰ CỐ ĐỊNH (Thức ăn = 1 … Khác = 6, xem EXPENSE_CATS trong pet-care-data.js).
-   Màu đi theo hạng mục, không theo thứ hạng → lọc theo bé / tháng không đổi màu. Không đổi theo "Màu chủ đạo".
-   Chế độ Tối dùng bậc màu riêng (không tự đảo). Mọi chỗ dùng màu này đều có tên + số tiền đi kèm, không dựa vào màu. */
+/* Care: health book, diary, reminders, PetID card, expenses.
+   Expense colours follow a fixed category order (EXPENSE_CATS in pet-care-data.js), so filtering never changes a colour. They ignore the accent and have their own dark set. Every coloured item also shows a name and amount. */
 :root {
   --cat-1: #257de0; --cat-2: #f47230; --cat-3: #00b894; --cat-4: #f2a600; --cat-5: #ee7fac; --cat-6: #008a17;
 }
@@ -304,25 +288,21 @@ html[data-theme="dark"] {
   --cat-1: #338ced; --cat-2: #e76624; --cat-3: #00a888; --cat-4: #d28e05; --cat-5: #e24d8b; --cat-6: #0aac23;
 }
 
-/* Nút nhỏ có icon, nút thấp trong đầu thẻ */
 .pp-btn-icon { display: inline-flex; align-items: center; gap: 6px; }
 .pp-btn-tight { height: 38px; padding: 0 14px; font-size: calc(13px * var(--fs)); }
 .pp-card > .pp-btn-tight { align-self: flex-start; }
 
-/* Link "Chi phí nuôi" dưới danh sách bé */
 .pp-list__link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--bg); color: var(--navy); text-decoration: none; }
 .pp-list__link:hover { background: var(--mint); }
 .pp-list__link-tag { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--mint); color: var(--green-darker); font-size: calc(16px * var(--fs)); font-weight: 800; }
 .pp-list__link strong { display: block; font-size: calc(14px * var(--fs)); }
 .pp-list__link em { font-style: normal; font-size: calc(12px * var(--fs)); color: var(--muted); }
 
-/* Tổng quan: Làm nhanh (hẹp hơn) + Chi phí tháng này */
 .pp-grid--wide-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .pp-grid--wide-left .pp-quick { grid-template-columns: minmax(0, 1fr); }
 .pp-cost__total { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .pp-cost__total strong { font-size: calc(26px * var(--fs)); line-height: 1.1; color: var(--navy); }
 .pp-cost__total span { font-size: calc(13px * var(--fs)); color: var(--muted); }
-/* Thanh chia phần mảnh (không chữ, số liệu nằm ở danh sách bên dưới); khe 2px màu nền giữa các phần */
 .seg-bar { display: flex; gap: 2px; height: 10px; margin: 12px 0 4px; border-radius: 4px; overflow: hidden; background: var(--surface); }
 .seg-bar i { min-width: 3px; }
 .cost-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -332,7 +312,6 @@ html[data-theme="dark"] {
 .cost-legend span { flex: 1; min-width: 0; }
 .cost-legend strong { color: var(--navy); font-variant-numeric: tabular-nums; }
 
-/* Sổ sức khỏe */
 .hb-next { list-style: none; margin: 0; padding: 0; }
 .hb-next .todo-item:first-child { border-top: 0; }
 .hb-filter { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
@@ -350,7 +329,6 @@ html[data-theme="dark"] {
 .hb-item__side .tag { white-space: nowrap; }
 .hb-item__side a { font-weight: 700; }
 
-/* Nhật ký */
 .diary { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .diary-item { display: grid; grid-template-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
 .diary-item.has-photo { grid-template-columns: 168px minmax(0, 1fr); }
@@ -362,7 +340,6 @@ html[data-theme="dark"] {
 .diary-item p { margin: 0; font-size: calc(14px * var(--fs)); line-height: 1.6; color: var(--text); white-space: pre-line; overflow-wrap: anywhere; }
 .diary-item .btn-link { padding: 0; font-size: calc(13px * var(--fs)); }
 
-/* Hộp thoại: chọn loại bản ghi, nút Xóa bên trái, ô chọn ảnh nhật ký */
 .pp-seg { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .pp-seg legend { width: 100%; margin-bottom: 6px; padding: 0; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-seg label { position: relative; }
@@ -380,8 +357,8 @@ html[data-theme="dark"] {
 .diary-photo strong { display: block; font-size: calc(15px * var(--fs)); color: var(--green-darker); }
 .diary-photo em { font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
 
-/* Thẻ PetID: 2 mặt chồng lên nhau, bấm "Xem mặt sau" để lật (tắt hiệu ứng khi bật Giảm chuyển động).
-   Mặt trước theo màu chủ đạo; mặt sau luôn nền trắng chữ navy (mã QR cần nền sáng để máy quét đọc được). */
+/* PetID card: two faces, flipped with "Xem mặt sau" (no animation with
+   reduced motion). The back is always white so the QR stays readable. */
 .pp-dialog--card { width: min(560px, calc(100% - 32px)); }
 .petcard-wrap { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
 .petcard { display: grid; }
@@ -413,18 +390,18 @@ html[data-theme="dark"] {
 .petcard__scan strong { font-size: calc(16px * var(--fs)); color: #0E2E5C; }
 .petcard__scan .petcard__label { margin-top: 6px; color: #5E6B7E; opacity: 1; }
 .petcard__scan code { color: #0E2E5C; }
-.petcard-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }   /* 3 nút gọn 1 hàng */
+.petcard-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .petcard-actions .btn { min-height: 36px; padding: 6px 8px; justify-content: center; white-space: nowrap; font-size: calc(13.5px * var(--fs)); }
 
 @media (max-width: 1100px) {
   .pp-grid--wide-left { grid-template-columns: minmax(0, 1fr); }
 }
-@media (max-width: 900px) {   /* hàng bé vuốt ngang: link Chi phí thu thành nút tròn như nút "+" */
+@media (max-width: 900px) {
   .pp-list__link { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; justify-content: center; }
   .pp-list__link-tag { background: transparent; }
   .pp-list__link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
-@media (max-width: 480px) {   /* hàng bé chiếm trọn 1 dòng, 3 nút tròn (+, Lịch, Chi phí) xuống dòng dưới */
+@media (max-width: 480px) {
   .pp-list { flex-wrap: wrap; }
   .pp-pets { flex-basis: 100%; }
 }
@@ -432,8 +409,8 @@ html[data-theme="dark"] {
   .diary-item.has-photo { grid-template-columns: minmax(0, 1fr); }
   .diary-item__photo { height: auto; }
   .hb-item { flex-wrap: wrap; row-gap: 8px; }
-  .hb-item__text { flex-basis: calc(100% - 58px); }   /* chữ chiếm hết hàng → nhãn trạng thái + nút xuống hàng dưới */
-  .hb-item__side { flex-direction: row; align-items: center; margin-left: 58px; }   /* 58 = nhãn 44 + khoảng cách 14 */
+  .hb-item__text { flex-basis: calc(100% - 58px); }
+  .hb-item__side { flex-direction: row; align-items: center; margin-left: 58px; }   /* badge 44 + gap 14 */
   .petcard-wrap { padding: 14px; }
   .petcard__face { padding: 16px; min-height: 0; }
   .petcard__photo { width: 72px; height: 72px; font-size: calc(28px * var(--fs)); }
@@ -442,9 +419,7 @@ html[data-theme="dark"] {
   .pp-dialog__foot { flex-wrap: wrap; }
 }
 
-/* ---------- Chi phí nuôi (pet-expenses.html) ----------
-   Hàng đầu: tiêu đề + nút Thêm · thanh chọn tháng / Toàn bộ / lọc bé · 3 thẻ (Tổng + hạng mục, 6 tháng, Theo thú cưng) · danh sách khoản chi.
-   Biểu đồ cột & thanh theo bé dùng 1 màu (--btn): cột tháng đang xem đậm, cột khác nhạt (--green-line-2, giống biểu đồ cân nặng). */
+/* Expenses (pet-expenses.html). Charts use one colour (--btn): current month strong, others light. */
 .ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; margin-bottom: 16px; }
 .ex-head p { margin: 6px 0 0; }
 .ex-bar { padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -534,7 +509,6 @@ html[data-theme="dark"] {
   .ex-pets::-webkit-scrollbar { display: none; }
   .ex-pets .chip { flex: none; }
   .ex-total strong { font-size: calc(34px * var(--fs)); }
-  /* Hẹp: 2 dòng – tên + số tiền ở trên; ngày · hạng mục · bé + "Sửa" ở dưới */
   .ex-row { display: grid; grid-template-columns: 4px auto minmax(0, 1fr) auto; grid-template-areas: "sw title title amount" "sw date meta edit"; column-gap: 8px; row-gap: 2px; align-items: baseline; }
   .ex-row__text { display: contents; }
   .ex-row__sw { grid-area: sw; height: auto; align-self: stretch; }
@@ -546,10 +520,8 @@ html[data-theme="dark"] {
   .ex-row .btn-link { grid-area: edit; justify-self: end; }
 }
 
-/* ---------- Lịch chăm sóc (pet-calendar.html) ----------
-   Thanh trên dùng lại .ex-bar / .ex-pets của Chi phí. Lịch (trái) + việc của ngày đang chọn (phải).
-   Mỗi ngày là 1 nút .cal-day: số ngày + thẻ việc .cal-chip (màn hẹp: chấm màu .cal-key thay cho thẻ).
-   Trạng thái: cần làm = màu nhãn loại (KIND ở profile.js) · quá hạn = thêm vạch cam bên trái · đã làm = xám. */
+/* Care calendar (pet-calendar.html). Reuses .ex-bar / .ex-pets. Narrow screens show .cal-key dots instead of chips.
+   Status: to do = kind colour (KIND in profile.js) · overdue = orange bar · done = grey */
 .cal-view { display: flex; gap: 6px; }
 .cal-nav { display: flex; align-items: center; gap: 6px; }
 .cal-nav__label { min-width: 150px; text-align: center; font-size: calc(17px * var(--fs)); color: var(--navy); }
@@ -558,7 +530,7 @@ html[data-theme="dark"] {
 .cal-dow, .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-dow span { padding: 4px 6px 8px; font-size: calc(12px * var(--fs)); font-weight: 800; color: var(--muted); }
 .cal-grid--tuan + .cal-legend { margin-top: 10px; }
-.cal-main:has(.cal-grid--tuan) .cal-dow { display: none; }   /* xem tuần: thứ đã ghi trong từng ô */
+.cal-main:has(.cal-grid--tuan) .cal-dow { display: none; }
 .cal-day { min-width: 0; min-height: 108px; padding: 6px; border: 1px solid var(--line-soft); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
 .cal-grid--tuan .cal-day { min-height: 280px; }
 .cal-day:hover { border-color: var(--line-2); }
@@ -591,7 +563,7 @@ html[data-theme="dark"] {
   .cal-layout { grid-template-columns: minmax(0, 1fr); }
   .cal-agenda { position: static; }
 }
-@media (max-width: 700px) {   /* màn hẹp: ô ngày chỉ còn số + chấm màu, chi tiết xem ở danh sách bên dưới */
+@media (max-width: 700px) {
   .cal-bar .ex-pets { margin-left: 0; }
   .cal-nav { width: 100%; }
   .cal-nav__label { flex: 1; min-width: 0; }
@@ -606,31 +578,30 @@ html[data-theme="dark"] {
   .cal-day__dots { display: flex; justify-content: center; }
 }
 
-/* ---------- Thêm thú cưng ---------- */
+/* Add pet */
 .stepper--green li[aria-current] { border-color: var(--green-dark); }
 .stepper--green li[aria-current] span { background: var(--btn); }
-.owner-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--bg); font-size: calc(14px * var(--fs)); color: var(--text-2); }   /* "Chủ nuôi: tên · SĐT" lấy từ tài khoản */
+.owner-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--bg); font-size: calc(14px * var(--fs)); color: var(--text-2); }
 .owner-line strong { color: var(--navy); }
 .owner-line a { margin-left: auto; font-weight: 700; }
-.pet-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }   /* chưa đăng nhập */
+.pet-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .pet-gate h1 { font-size: calc(24px * var(--fs)); }
 #pet-form .choice:has(input:checked), #tr-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 loài 1 hàng; màn hẹp 3 × 3 (mục @media 760px) */
+.sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 in a row, 3 × 3 at 760px and below */
 .sp-card { position: relative; min-height: 88px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; text-align: center; }
 .sp-card input { position: absolute; opacity: 0; }
 .sp-card:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
 .sp-card:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
 .sp-card__dot { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: calc(10px * var(--fs)); font-weight: 800; line-height: 1; color: var(--text-2); }
-.sp-card__dot img { width: 100%; height: 100%; object-fit: cover; }   /* ảnh loài (PET_SPECIES.img) cắt tròn */
+.sp-card__dot img { width: 100%; height: 100%; object-fit: cover; }
 .sp-card:has(input:checked) .sp-card__dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--green-dark); }
-/* Form tạo hồ sơ gọn: ảnh nhỏ cạnh ô Tên + Giống; ô phụ gập trong .more-fields */
 #pet-form { gap: 18px; }
 #pet-form .rstep { gap: 14px; }
 #pet-form .rstep legend { margin-bottom: 4px; }
 .req-note { margin: -6px 0 0; font-size: calc(13px * var(--fs)); }
 .pet-head { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: start; }
-.avatar-up--sm { width: 88px; height: 88px; align-self: start; margin-top: calc(21px * var(--fs) + 6px); font-size: calc(12px * var(--fs)); }   /* margin = cao nhãn + khoảng cách → mép trên ảnh ngang mép trên ô Tên bé */
+.avatar-up--sm { width: 88px; height: 88px; align-self: start; margin-top: calc(21px * var(--fs) + 6px); font-size: calc(12px * var(--fs)); }   /* lines the photo up with the top of the name input */
 .pet-head__fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; align-items: start; }
 .more-fields { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .more-fields summary { cursor: pointer; color: var(--navy); font-size: calc(14px * var(--fs)); }
@@ -646,7 +617,7 @@ html[data-theme="dark"] {
 .done-list a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 700; }
 .done-list a span { font-weight: 400; color: var(--text-2); }
 .legal-box, .phone-warn { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
-/* Ô chọn giống .bp (combobox): ô nhập + nút mũi tên + danh sách xổ xuống, nhóm "Phổ biến / Giống khác / Không rõ" */
+/* Breed combobox */
 .bp { position: relative; }
 .bp input { width: 100%; padding-right: 44px; }
 .bp__toggle { position: absolute; top: 1px; right: 1px; width: 42px; height: 44px; border: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
@@ -659,7 +630,6 @@ html[data-theme="dark"] {
 .bp__opt[aria-selected="true"] span { font-weight: 700; color: var(--green-dark); }
 .bp__opt[aria-selected="true"] span::after { content: " ✓"; }
 .bp__none { margin: 0; padding: 12px 10px; font-size: calc(14px * var(--fs)); color: var(--muted); }
-/* Ô tải ảnh tròn .avatar-up: đã chuyển sang style.css (dùng chung với trang Đại sứ) */
 .vac-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); }
 .vac-row:has(input:checked) { border-color: var(--green-dark); background: var(--mint-soft); }
 .vac-row .check { flex: 1 1 260px; font-weight: 600; }
@@ -683,7 +653,7 @@ html[data-theme="dark"] {
   .choice-grid--2 { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .sp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .pet-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }   /* ảnh lên trên, ô nhập dùng hết bề ngang */
+  .pet-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .avatar-up--sm { width: 80px; height: 80px; margin-top: 0; justify-self: center; }
   .pet-head__fields { grid-template-columns: minmax(0, 1fr); }
   .doc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -691,11 +661,9 @@ html[data-theme="dark"] {
 }
 .field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
 
-/* ---------- Chuyển chủ / tặng (pet-transfer.html) ----------
-   Bố cục, thanh bước, thẻ chọn: dùng chung với Thêm thú cưng (lost.css + mục "Thêm thú cưng" ở trên). */
-.rstep > legend[tabindex="-1"]:focus, #tr-done:focus { outline: none; }   /* JS đưa con trỏ tới đây để trình đọc màn hình đọc; không cần viền */
+/* Transfer (pet-transfer.html), reuses the add-pet layout */
+.rstep > legend[tabindex="-1"]:focus, #tr-done:focus { outline: none; }   /* focused by JS for screen readers */
 #tr-form .req, #pet-form .req { color: var(--danger); }
-/* Kết quả tra số chủ mới (profile.js 6a'): có tài khoản = xanh, chưa có = nền thông tin */
 .tr-lookup { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--info-bg); color: var(--text); font-size: calc(13px * var(--fs)); line-height: 1.45; }
 .tr-lookup.is-found { background: var(--mint); color: var(--ok-darker); font-weight: 600; }
 #tr-form .f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
@@ -703,14 +671,14 @@ html[data-theme="dark"] {
 #tr-form .field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
 #tr-pets[aria-invalid="true"] .choice { border-color: var(--danger); }
 .tr-pet { align-items: flex-start; }
-/* Ảnh tạm của bé: nền là màu riêng của từng bé (luôn sáng, cả ở chế độ tối) → chữ tối cố định cho đủ tương phản */
+/* Pet colours stay light in dark mode, so the text colour is fixed for contrast */
 .tr-pet__img { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(20px * var(--fs)); font-weight: 800; }
 .tr-pet .tr-pet__wait { margin-top: 4px; color: var(--orange-text); font-weight: 600; }
 #tr-pv-img.has-pet { color: #6B5A2E; font-size: calc(26px * var(--fs)); font-weight: 800; }
 .tr-next { margin: 6px 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 #tr-summary .tag { margin-left: 6px; vertical-align: middle; }
 
-/* ---------- Hướng dẫn khai báo với phường / xã (pet-declaration-guide.html) ---------- */
+/* Ward / commune declaration guide (pet-declaration-guide.html) */
 .gd-intro { display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
 .gd-intro .muted { font-size: calc(16px * var(--fs)); line-height: 1.6; }
 .gd-step { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
@@ -718,7 +686,7 @@ html[data-theme="dark"] {
 .gd-num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--btn); color: var(--white); display: grid; place-items: center; font-size: calc(15px * var(--fs)); font-weight: 800; }
 .gd-step h2 { font-size: calc(19px * var(--fs)); color: var(--navy); }
 .gd-step__head p { margin-top: 4px; font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-2); }
-.gd-step details { margin-left: 50px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }   /* 50 = số bước 36 + khoảng cách 14: thẳng hàng với chữ */
+.gd-step details { margin-left: 50px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }   /* step number 36 + gap 14 */
 .gd-step summary { cursor: pointer; font-size: calc(14.5px * var(--fs)); font-weight: 700; color: var(--green-darker); }
 .gd-step ul { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: calc(14.5px * var(--fs)); line-height: 1.55; color: var(--text); }
 .gd-link { margin-left: 50px; font-size: calc(14px * var(--fs)); color: var(--text-2); }
@@ -734,17 +702,16 @@ html[data-theme="dark"] {
   .gd-step details, .gd-link { margin-left: 0; }
   .gd-side { position: static; }
 }
-/* In: chỉ in khung "Giấy tờ cần chuẩn bị" (nút In danh sách), bỏ header, footer, nút bấm.
-   body:has(.gd-print): chỉ áp ở trang Hướng dẫn khai báo, các trang khác dùng profile.css vẫn in bình thường */
+/* Print only the documents box. Scoped with body:has(.gd-print)
+   so other pages using profile.css print normally. */
 @media print {
   body:has(.gd-print) * { visibility: hidden; }
-  body:has(.gd-print) .gd-print, body:has(.gd-print) .gd-print * { visibility: visible; }   /* cùng tiền tố → mạnh hơn dòng trên */
+  body:has(.gd-print) .gd-print, body:has(.gd-print) .gd-print * { visibility: visible; }
   .gd-print { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
   .gd-print .gd-btns { display: none; }
   .gd-item { break-inside: avoid; }
 }
 
-/* Tạo hồ sơ thú cưng: khối PetID ở bước cuối (luôn cấp mã) + mã vừa cấp ở màn hình hoàn tất */
 .petid-box { padding-top: 14px; border-top: 1px solid var(--line); }
 .petid-box__title { margin: 0; font-size: calc(16px * var(--fs)); color: var(--navy); }
 .done-id { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px; color: var(--muted); }

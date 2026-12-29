@@ -14,12 +14,12 @@
 </head>
 <body data-page="thuy">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- vet-booking.html?id=… : đã chọn sẵn cơ sở (đến từ trang chi tiết)
-     vet-booking.html       : chưa chọn cơ sở → bước 1 có ô chọn cơ sở (đến từ banner, lối tắt)
-     &pet=milo              : chọn sẵn bé (đến từ hồ sơ thú cưng) -->
+<!-- vet-booking.html?id=…: clinic preselected (from the detail page)
+     vet-booking.html: no clinic yet, step 1 has a clinic select (from the banner, shortcuts)
+     &pet=milo: pet preselected (from the pet profile) -->
 <main id="main" class="container page-main" data-vets="booking">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span id="vb-crumb"></span><span aria-current="page">Đặt lịch khám</span></nav>
 
@@ -30,7 +30,6 @@
         <li><span>1</span>Dịch vụ</li><li><span>2</span>Thú cưng</li><li><span>3</span>Ngày &amp; giờ</li><li><span>4</span>Liên hệ</li>
       </ol>
 
-      <!-- Bước 1 -->
       <fieldset class="rstep">
         <legend>Cơ sở và dịch vụ cần khám</legend>
         <div id="vb-clinic"></div>
@@ -46,7 +45,7 @@
           <div id="vb-services" hidden></div>
           <p class="f-err" id="err-services" aria-live="polite"></p>
         </div>
-        <!-- Tạm tính: chỉ hiện khi đã tích ít nhất 1 dịch vụ -->
+        <!-- Estimate: shown once at least one service is ticked -->
         <div class="vb-est" id="vb-est" hidden>
           <p class="vb-est__head">Tạm tính <span id="vb-est-tag"></span></p>
           <dl class="vb-est__list" id="vb-est-list"></dl>
@@ -56,7 +55,6 @@
         <span class="muted">Cơ sở sẽ xác nhận lại dịch vụ khi liên hệ bạn.</span>
       </fieldset>
 
-      <!-- Bước 2 -->
       <fieldset class="rstep" hidden>
         <legend>Thú cưng cần khám</legend>
         <div class="choice-grid" id="vb-pets" aria-describedby="err-pet"></div>
@@ -73,7 +71,6 @@
         <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg><span>Chọn bé có hồ sơ: giống, tuổi, cân nặng và lịch tiêm được gửi kèm để bác sĩ chuẩn bị trước.</span></p>
       </fieldset>
 
-      <!-- Bước 3 -->
       <fieldset class="rstep" hidden>
         <legend>Ngày và khung giờ dự kiến</legend>
         <label class="field vb-date">Ngày khám
@@ -89,7 +86,6 @@
         <p class="muted">Đây là giờ dự kiến. Cơ sở sẽ gọi lại để chốt giờ chính xác.</p>
       </fieldset>
 
-      <!-- Bước 4 -->
       <fieldset class="rstep" hidden>
         <legend>Thông tin liên hệ và ghi chú</legend>
         <p class="hint" id="vb-prefill" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg><span>Đã điền sẵn từ hồ sơ người nuôi của bạn. Bạn có thể sửa.</span></p>
@@ -117,7 +113,7 @@
       </div>
     </form>
 
-    <!-- ============ MÀN HÌNH XÁC NHẬN ============ -->
+    <!-- Confirmation screen -->
     <section class="panel report-done" id="booking-done" hidden>
       <span class="done-icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-check"/></svg></span>
       <h1 tabindex="-1">Đã gửi yêu cầu đặt lịch</h1>
@@ -143,7 +139,7 @@
       </div>
     </section>
 
-    <!-- ============ XEM TRƯỚC (cập nhật khi điền) ============ -->
+    <!-- Preview (updates while filling in) -->
     <aside class="report-aside" id="booking-aside" aria-label="Xem trước yêu cầu">
       <div class="panel preview">
         <span class="muted"><strong>YÊU CẦU CỦA BẠN</strong></span>

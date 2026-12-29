@@ -14,13 +14,13 @@
 </head>
 <body data-page="congdong">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="container page-main adopt-page" data-adopt="apply">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="adopt.html">Nhận nuôi</a> › <a href="adopt.html" id="ap-crumb-pet">…</a> › <span aria-current="page">Nộp đơn</span></nav>
 
-  <!-- Không nộp được (chưa đăng nhập / không có bé / bé chưa sẵn sàng / đã nộp rồi): JS điền nội dung -->
+  <!-- Shown when the user cannot apply (logged out, unknown pet, pet not available, already applied) -->
   <section class="panel a-gate" id="ap-gate" hidden></section>
 
   <div class="report-layout" id="ap-page" hidden>
@@ -31,11 +31,11 @@
       </ol>
       <p class="muted">Ô có dấu <b class="req">*</b> là bắt buộc. Khai đúng hoàn cảnh thực tế, kể cả khi bạn ở trọ hay còn là sinh viên.</p>
 
-      <!-- ========== BƯỚC 1: Bạn & tài chính ========== -->
+      <!-- Step 1: you and your finances -->
       <fieldset class="rstep" data-step="0">
         <legend>Bạn &amp; khả năng tài chính</legend>
 
-        <!-- Tự kiểm tra điều kiện bắt buộc: CHẶN CỨNG – chưa tick đủ thì không sang bước 2 được -->
+        <!-- Hard gate: step 2 stays locked until every required condition is ticked -->
         <div class="q selfcheck" data-msg="Bạn cần đáp ứng đủ các điều kiện bắt buộc mới nộp đơn được.">
           <p class="selfcheck__title" id="sc-title">Tự kiểm tra điều kiện bắt buộc <b class="req">*</b></p>
           <div class="selfcheck__list" id="sc-list" role="group" aria-labelledby="sc-title"></div>
@@ -97,7 +97,7 @@
         </fieldset>
       </fieldset>
 
-      <!-- ========== BƯỚC 2: Chỗ ở & chăm sóc ========== -->
+      <!-- Step 2: home and care -->
       <fieldset class="rstep" data-step="1" hidden>
         <legend>Chỗ ở &amp; chăm sóc</legend>
         <fieldset class="q" data-msg="Chọn loại nhà bạn đang ở.">
@@ -117,7 +117,7 @@
           </div>
           <p class="f-err"></p>
         </fieldset>
-        <!-- Chỉ hiện khi chọn "Đi thuê" -->
+        <!-- Only for renters -->
         <div class="q" id="ap-landlord" data-msg="Cần chủ nhà / ban quản lý đồng ý trước khi nhận nuôi." hidden>
           <label class="check check--a"><input type="checkbox" name="landlordOk"><span>Chủ nhà / ban quản lý đã đồng ý cho tôi nuôi thú cưng <b class="req">*</b></span></label>
           <p class="f-err"></p>
@@ -126,7 +126,7 @@
           <label class="check check--a"><input type="checkbox" name="familyOk"><span>Tất cả thành viên gia đình / người ở cùng đã đồng ý đón bé <b class="req">*</b></span></label>
           <p class="f-err"></p>
         </div>
-        <!-- Câu hỏi an toàn đổi theo loài (JS điền chữ): mèo → lưới; chó → cổng / sân rào; khác → chuồng -->
+        <!-- Safety question depends on species: cat → window nets, dog → gate / fenced yard, other → cage -->
         <fieldset class="q" data-msg="Chọn 1 câu trả lời về biện pháp an toàn.">
           <legend class="lbl"><span id="ap-safety-q">Biện pháp an toàn</span> <b class="req">*</b></legend>
           <div class="opts">
@@ -170,7 +170,7 @@
         </div>
       </fieldset>
 
-      <!-- ========== BƯỚC 3: Cam kết & gửi (phần thêm không bắt buộc → cam kết → xem lại đơn) ========== -->
+      <!-- Step 3: optional extras, commitments, review -->
       <fieldset class="rstep" data-step="2" hidden>
         <legend>Cam kết &amp; gửi đơn</legend>
         <h3 class="a-h3">Thêm để hồ sơ đáng tin hơn <span class="muted">(không bắt buộc)</span></h3>
@@ -199,7 +199,7 @@
           <label class="check check--a"><input type="checkbox" name="c1"><span>Tôi cam kết nuôi dưỡng, chăm sóc y tế đầy đủ; không bỏ rơi, không buôn bán, không tự ý cho lại người khác khi chưa trao đổi với bên cho nuôi. <b class="req">*</b></span></label>
           <p class="f-err"></p>
         </div>
-        <!-- Chỉ hiện khi bé chưa triệt sản -->
+        <!-- Only when the pet is not neutered -->
         <div class="q" id="ap-neuter" data-msg="Cần đồng ý cam kết này để nộp đơn." hidden>
           <label class="check check--a"><input type="checkbox" name="c2"><span>Tôi cam kết triệt sản cho bé đúng độ tuổi bác sĩ thú y khuyến nghị. <b class="req">*</b></span></label>
           <p class="f-err"></p>
@@ -227,10 +227,8 @@
       </div>
     </form>
 
-    <!-- Màn hình sau khi gửi -->
     <section class="panel report-done" id="ap-done" hidden tabindex="-1" aria-labelledby="ap-done-title"></section>
 
-    <!-- Bé đang xin nhận nuôi (dính bên phải khi cuộn) -->
     <aside class="report-aside" aria-label="Bé bạn đang nộp đơn">
       <div class="panel preview" id="ap-pet"></div>
     </aside>

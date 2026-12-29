@@ -1,19 +1,12 @@
-/* =========================================================
-   DỮ LIỆU MẪU – THẤT LẠC, THẢ RÔNG & TIN CỦA TÔI
-   Dùng cho lost.html (3 tab), lost-detail.html, stray-detail.html, lost-report.html, found-report.html
-   và account.html?muc=tin-that-lac. Cần nạp sau layout.js (esc, icon).
-   1. Tin thất lạc mẫu        3. Tin của tôi (LostMine, lưu trong trình duyệt)
-   2. Thông báo thả rông      4. Hiển thị dùng chung (thẻ tin, thẻ thông báo, danh sách "Tin của tôi")
-   Vị trí chỉ hiện gần đúng (phường/quận) để bảo vệ chủ nuôi. Thời gian tính lùi từ lúc mở trang.
-   BACKEND: LOST_POSTS → GET /api/lost-posts?status=&species=&area=&radius=
-            STRAY_NOTICES → GET /api/stray-notices (do đơn vị tiếp nhận đăng)
-            LostMine → API tin + đơn của tài khoản (xem mục 3)
-   ========================================================= */
+/* Sample lost, stray and "my posts" data for lost.html, lost-detail, stray-detail, lost-report, found-report and account.html?muc=tin-that-lac. Loads after layout.js.
+   1 Lost posts · 2 Stray notices · 3 My posts (LostMine) · 4 Shared rendering
+   Locations are approximate (ward / district) to protect owners. Times count back from page load.
+   BACKEND: LOST_POSTS → GET /api/lost-posts · STRAY_NOTICES → GET /api/stray-notices · LostMine → see section 3 */
 
-/* ---------- 1. TIN THẤT LẠC MẪU ---------- */
+/* 1. Lost posts */
 const lostHoursAgo = (h) => new Date(Date.now() - h * 3600e3).toISOString();
 
-// "Vừa xong" · "35 phút trước" · "5 giờ trước" · "3 ngày trước" · quá 30 ngày → ngày cụ thể
+// Relative time; after 30 days a date
 function lostAgo(iso) {
   const min = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60e3));
   if (min < 2) return 'Vừa xong';
@@ -23,8 +16,8 @@ function lostAgo(iso) {
   return d <= 30 ? `${d} ngày trước` : new Date(iso).toLocaleDateString('vi-VN');
 }
 
-// status: 'lost' (bé bị mất) | 'found' (được tìm thấy) | 'home' (đã đoàn tụ)
-// at = lúc mất / lúc nhặt được · breed, color, marks, wear: trang chi tiết · x, y: vị trí ghim trên bản đồ minh họa (%)
+// status: 'lost' | 'found' | 'home' (reunited). at = when
+// lost / found. x, y: % position on the illustrative map.
 const LOST_POSTS = [
   { id: 1, status: 'lost', species: 'cho', name: 'Bơ', desc: 'Chó Poodle nâu, vòng cổ đỏ', area: 'Dịch Vọng Hậu, Cầu Giấy', at: lostHoursAgo(5), petid: true, bg: '#F4E9D8', x: 30, y: 40,
     breed: 'Poodle tiny', color: 'Nâu đỏ', marks: 'Lông xoăn cắt kiểu gấu, đuôi cụt, nghe gọi "Bơ" sẽ quay lại', wear: 'Vòng cổ đỏ, thẻ PetID',
@@ -57,11 +50,8 @@ const LOST_STATUS = {
 const LOST_SPECIES = { cho: 'Chó', meo: 'Mèo', khac: 'Khác' };
 
 
-/* ---------- 2. THÔNG BÁO THẢ RÔNG ----------
-   Thú nuôi bị thả rông nơi công cộng được đơn vị tiếp nhận (UBND phường/xã) bắt giữ, lưu giữ có thời hạn
-   và đăng thông báo để chủ nuôi làm đơn nhận lại. Đây là DỮ LIỆU MẪU: tên đơn vị có chữ "(đơn vị mẫu)",
-   không phải thông báo thật của cơ quan nhà nước; phí và thủ tục thật theo quy định của từng địa phương.
-   caught = lúc bắt giữ · keepDays = số ngày lưu giữ trước khi hết hạn nhận lại · claimed = chủ đã nhận lại */
+/* 2. Stray notices. Strays picked up in public by the ward / commune are held for a limited time and listed so owners can claim them. SAMPLE DATA: authority names say "(đơn vị mẫu)"; real fees and steps depend on the locality.
+   caught = pick-up time · keepDays = holding period · claimed = returned to the owner */
 const STRAY_NOTICES = [
   { id: 'tb-1', code: 'TB-0412', species: 'cho', title: 'Chó ta vàng, đực, khoảng 2 tuổi', marks: 'Lông ngắn vàng, tai dựng, vết sẹo nhỏ ở mũi. Hiền, ăn uống bình thường.',
     wear: 'Vòng cổ da nâu, không có thẻ', chip: 'Đã quét: không có microchip', place: 'Vườn hoa Nghĩa Đô', ward: 'Nghĩa Đô', district: 'Cầu Giấy',
@@ -94,32 +84,30 @@ function strayStatus(n) {
 }
 const lostDmy = (d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
-// Giấy tờ chứng minh là chủ nuôi (đơn nhận lại). Bản thật: đơn vị tiếp nhận quy định danh sách cụ thể.
+// Proof of ownership; the real list is set by the authority
 const CLAIM_PROOFS = [
   ['petid', 'Thẻ PetID / mã microchip của bé'],
   ['vaccine', 'Sổ tiêm phòng có tên bé'],
   ['photo', 'Ảnh chụp chung với bé'],
   ['paper', 'Giấy mua bán / nhận nuôi']
 ];
-// Các bước của 1 đơn nhận lại. next = việc tiếp theo hiện cho người làm đơn.
+// next = what the claimant should do next
 const CLAIM_STEPS = [
   { id: 'cho-duyet', label: 'Chờ xác minh', next: 'Đơn vị tiếp nhận đối chiếu giấy tờ và ảnh bạn gửi với bé đang được giữ, rồi gọi lại cho bạn.' },
   { id: 'hen-nhan', label: 'Đã hẹn nhận', next: 'Mang CCCD và giấy tờ bản gốc đến điểm lưu giữ đúng giờ hẹn. Phí lưu giữ (nếu có) theo quy định địa phương.' },
   { id: 'da-nhan', label: 'Đã nhận lại bé', next: 'Bé đã về nhà. Gắn thẻ PetID để lần sau bé được tìm lại nhanh hơn.' }
 ];
-const CLAIM_CLOSED = { id: 'da-dong', label: 'Đã đóng' };   // bạn rút đơn hoặc giấy tờ không khớp
+const CLAIM_CLOSED = { id: 'da-dong', label: 'Đã đóng' };   // withdrawn or documents did not match
 
-/* ---------- 3. TIN CỦA TÔI (LostMine) ----------
-   Bản demo lưu trong trình duyệt (localStorage 'mypet_lost_mine'):
-     posts  – tin báo mất / nhặt được do bạn đăng (lost-report.html, found-report.html); cùng dạng 1 tin LOST_POSTS,
-              thêm mine: true, id dạng 'm-…' (chuỗi) để không trùng id số của tin mẫu.
-              Tin báo mất bé trong hồ sơ có thêm fromPet (id bé), để pet-profile chặn xóa bé khi tin còn mở.
-     claims – đơn nhận lại vật nuôi (stray-detail.html): { id, noticeId, petName, proofs, files, phone, pickupDate, pickupTime, note, status, createdAt }
+/* 3. My posts, stored in localStorage 'mypet_lost_mine'.
+   posts: lost / found posts by the user, LOST_POSTS shape plus mine: true and a string id 'm-…'. Lost posts for a profiled pet carry fromPet so the pet cannot be deleted while the post is open.
+   claims: stray claims { id, noticeId, petName, proofs, files, phone, pickupDate, pickupTime, note, status, createdAt }
    BACKEND: GET/POST/PATCH /api/me/lost-posts · /api/me/stray-claims */
 const LostMine = {
   KEY: 'mypet_lost_mine',
-  // id, màu nền, toạ độ ghim được in thẳng vào thuộc tính HTML (không qua esc) → chỉ nhận đúng dạng newId() / lost.js tạo ra
-  ID: /^[a-z]+-[a-z0-9]+$/i,   // tin: 'm-…' (newId), đơn: 'DN-1234'
+  // id, colour and pin coordinates go into HTML attributes
+  // unescaped, so only accept the shapes lost.js creates
+  ID: /^[a-z]+-[a-z0-9]+$/i,   // post 'm-…', claim 'DN-1234'
   okPos: (n) => Number.isFinite(n) && n >= 0 && n <= 100,
   read() {
     try {
@@ -138,15 +126,15 @@ const LostMine = {
   removePost(id) { const d = this.read(); d.posts = d.posts.filter((p) => p.id !== id); this.write(d); },
   addClaim(c) { const d = this.read(); d.claims.unshift(c); this.write(d); },
   updateClaim(id, patch) { const d = this.read(); d.claims = d.claims.map((c) => (c.id === id ? { ...c, ...patch } : c)); this.write(d); },
-  // Đơn còn hiệu lực cho 1 thông báo → không cho nộp trùng
+  // blocks a second open claim for the same notice
   activeClaim(noticeId) { return this.claims().find((c) => c.noticeId === noticeId && c.status !== CLAIM_CLOSED.id); },
   newId: (prefix) => `${prefix}-${Date.now().toString(36)}`
 };
-// Tin của bạn lên đầu danh sách Thất lạc. Tin mẫu có id số, tin của bạn id chuỗi → so sánh bằng String(id).
+// The user's posts come first. Sample ids are numbers, the user's are strings, so compare with String(id).
 const allLostPosts = () => [...LostMine.posts().map((p) => ({ ...p, mine: true })), ...LOST_POSTS];
 const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id));
 
-/* ---------- 4. HIỂN THỊ DÙNG CHUNG ---------- */
+/* 4. Shared rendering */
 const statusBadge = (s) => `<span class="st ${LOST_STATUS[s].cls}">${LOST_STATUS[s].label}</span>`;
 function lostCard(p) {
   return `
@@ -162,7 +150,7 @@ function lostCard(p) {
 
 const govTag = () => `<span class="gov-tag">${icon('i-shield', 'icon icon--xs')} Thông báo chính quyền</span>`;
 const strayBadge = (n) => { const s = STRAY_STATUS[strayStatus(n)]; return `<span class="sst ${s.cls}">${s.label}</span>`; };
-// Dòng hạn nhận lại (HTML). label = false khi đã có nhãn "Hạn nhận lại" đứng trước (trang chi tiết)
+// label = false when "Hạn nhận lại" is already shown before it
 function strayWhen(n, label = true) {
   const st = strayStatus(n);
   if (st === 'da-nhan') return 'Bé đã về với chủ';
@@ -170,7 +158,7 @@ function strayWhen(n, label = true) {
   const left = strayDaysLeft(n);
   const day = lostDmy(strayDeadline(n));
   const pre = label ? 'Hạn nhận lại: ' : '';
-  const shown = label ? day.slice(0, 5) : day;   // thẻ: 27/12 · chi tiết: 27/12/2026
+  const shown = label ? day.slice(0, 5) : day;   // card: 27/12 · detail: 27/12/2026
   return left <= 1 ? `${pre}<b class="sst-due">${shown} · sắp hết hạn</b>` : `${pre}<b>${shown}</b> · còn ${left} ngày`;
 }
 function strayCard(n) {
@@ -187,10 +175,10 @@ function strayCard(n) {
     </a>`;
 }
 
-// "Tin của tôi": tin bạn đăng + đơn nhận lại. Dùng ở lost.html (tab) và account.html?muc=tin-that-lac.
+// "Tin của tôi": the user's posts and claims, used on lost.html and account.html?muc=tin-that-lac
 const CLAIM_IDS = CLAIM_STEPS.map((s) => s.id);
 function myPostRow(p) {
-  const kind = (p.kind || p.status) === 'found' ? 'Tin nhặt được' : 'Tin báo mất';   // kind giữ loại tin gốc khi đã chuyển "Đã đoàn tụ"
+  const kind = (p.kind || p.status) === 'found' ? 'Tin nhặt được' : 'Tin báo mất';   // kind keeps the original type after "reunited"
   const open = p.status !== 'home';
   return `
     <article class="mlc" aria-labelledby="mlp-${p.id}">
@@ -246,14 +234,14 @@ function myLostHTML() {
         </div>
       </div>`;
   }
-  // Đơn/tin còn mở lên trước, đã xong/đã đóng xuống cuối
+  // open items first
   const sortedClaims = [...claims].sort((x, y) => (x.status === CLAIM_CLOSED.id) - (y.status === CLAIM_CLOSED.id));
   const sortedPosts = [...posts].sort((x, y) => (x.status === 'home') - (y.status === 'home'));
   return `
     ${claims.length ? `<section class="ml-group" aria-labelledby="ml-claims"><h2 id="ml-claims" tabindex="-1">Đơn nhận lại vật nuôi <span class="muted">(${claims.length})</span></h2>${sortedClaims.map(myClaimRow).join('')}</section>` : ''}
     ${posts.length ? `<section class="ml-group" aria-labelledby="ml-posts"><h2 id="ml-posts" tabindex="-1">Tin tôi đã đăng <span class="muted">(${posts.length})</span></h2>${sortedPosts.map(myPostRow).join('')}</section>` : ''}`;
 }
-// Gắn nút trong danh sách "Tin của tôi". afterChange(focusSel) vẽ lại rồi đưa con trỏ về chỗ hợp lý.
+// afterChange(focusSel) re-renders and puts focus back somewhere sensible
 function bindMyLost(box, afterChange) {
   box.addEventListener('click', (e) => {
     const home = e.target.closest('[data-ml-home]');
@@ -281,7 +269,7 @@ function bindMyLost(box, afterChange) {
         showToast('Đã rút đơn.');
       });
     }
-    if (next) {   // chỉ có ở bản demo: giả làm đơn vị tiếp nhận chuyển đơn sang bước sau
+    if (next) {   // demo only: plays the authority moving the claim on
       const id = next.dataset.mlNext;
       const i = CLAIM_IDS.indexOf(LostMine.claims().find((c) => c.id === id).status);
       LostMine.updateClaim(id, { status: CLAIM_IDS[i + 1] });

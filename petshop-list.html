@@ -13,18 +13,18 @@
 </head>
 <body data-page="petshop">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="container page-main shop">
-  <!-- Trang của 1 loài: ?loai=cho|meo|chim|bo-sat|thu-nho|ca (không ghi → Chó), ?danh-muc=… (danh mục đang chọn).
-       Tên trang, đường dẫn, thanh Danh mục do petshop.js tạo theo loài. Bản demo mới có sản phẩm mẫu cho Chó. -->
+  <!-- One species page: ?loai=cho|meo|chim|bo-sat|thu-nho|ca (missing = dogs), ?danh-muc=…
+       (selected category). Title, breadcrumb and category bar are built by petshop.js per species. -->
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span id="list-crumb"><span aria-current="page">Chó</span></span></nav>
 
   <div class="list-head">
     <h1 class="shop-title shop-title--lg" id="h-list">Mua sắm cho chó</h1>
     <span class="muted" id="list-count" aria-live="polite"></span>
-    <!-- Tìm theo tên sản phẩm trong loài đang xem, ghi ?q= lên link (petshop.js) -->
+    <!-- Search by product name within this species, writes ?q= to the URL (petshop.js) -->
     <form class="shop-search" id="list-search" role="search" aria-label="Tìm sản phẩm">
       <label for="list-q" class="visually-hidden">Tìm sản phẩm theo tên</label>
       <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
@@ -32,12 +32,14 @@
     </form>
   </div>
 
-  <!-- Danh mục của loài đang xem: 1 hàng nút nhỏ "Tất cả" + từng danh mục (petshop.js).
-       Chỉ điện thoại (≤ 760): 1 hàng vuốt ngang. Màn rộng: danh mục nằm trong cột Bộ lọc (#side-cats). Bấm lại danh mục đang chọn để bỏ lọc. -->
+  <!-- Categories of this species: a row of small buttons, "Tất cả" plus each category
+       (petshop.js). Phones only (≤ 760): one swipe row. Wide screens put the categories
+       in the filter column (#side-cats). Click the picked category again to clear it. -->
   <div class="cat-chips" id="list-cats" role="group" aria-label="Danh mục"></div>
 
   <div class="list-layout" id="shop-list">
-    <!-- Bộ lọc (220px). Màn hẹp ≤760 (bộ lọc nằm trên danh sách): thu gọn sẵn, bấm "Bộ lọc" để mở (petshop.js) -->
+    <!-- Filters (220px). At ≤760 (filters above the list) the
+         panel starts collapsed; "Bộ lọc" opens it (petshop.js) -->
     <aside class="panel shop-filter" id="shop-filter" aria-label="Bộ lọc">
       <div class="shop-filter__head">
         <button type="button" class="shop-filter__toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-body">
@@ -48,7 +50,8 @@
         <button type="button" class="text-btn" id="filter-clear">Xóa lọc</button>
       </div>
       <div class="shop-filter__body" id="filter-body">
-      <!-- Danh mục ở cột lọc: chỉ màn rộng (> 760). Điện thoại dùng hàng nút #list-cats phía trên (petshop.js vẽ cả hai) -->
+      <!-- Categories in the filter column: wide screens only (> 760).
+           Phones use the #list-cats row above (petshop.js draws both) -->
       <div class="fgroup fgroup--cats" role="group" aria-labelledby="side-cats-h">
         <h2 class="fgroup__title" id="side-cats-h">Danh mục</h2>
         <div class="side-cats" id="side-cats"></div>
@@ -67,7 +70,8 @@
     <section class="list-main" aria-label="Sản phẩm">
       <div class="sort-bar" id="sort-wrap">
         <span class="muted sort-bar__label">Sắp xếp theo</span>
-        <!-- Khung hẹp (bảng lọc nằm trên, điện thoại): ô chọn thay cho 5 nút. Hai bên luôn cùng giá trị (petshop.js) -->
+        <!-- Narrow layout (filters on top, phones): a select replaces
+             the 5 buttons. Both always hold the same value (petshop.js) -->
         <label class="sort-select"><span class="visually-hidden">Sắp xếp theo</span>
           <select id="sort-select">
             <option value="pho-bien">Phổ biến</option><option value="moi-nhat">Mới nhất</option><option value="ban-chay">Bán chạy</option>
@@ -82,7 +86,7 @@
           <button type="button" class="seg__btn" data-sort="gia-giam" aria-pressed="false">Giá cao → thấp</button>
         </div>
         <span class="grow"></span>
-        <!-- Kiểu xem Lưới / Hàng dọc: web nhớ lựa chọn (layoutToggle() trong layout.js) -->
+        <!-- Grid / list view, remembered (layoutToggle() in layout.js) -->
         <div class="seg seg--view" id="list-view" role="group" aria-label="Kiểu xem">
           <button type="button" class="seg__btn" data-layout="luoi" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
           <button type="button" class="seg__btn" data-layout="hang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>

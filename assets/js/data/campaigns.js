@@ -1,19 +1,11 @@
-/* =========================================================
-   CHIẾN DỊCH CỘNG ĐỒNG – dữ liệu cho campaign.html
-   Nguồn: mypet.com.vn/chien-dich (2 chiến dịch đang diễn ra), lấy ngày 29/12/2026.
-   Nội dung, mục tiêu, ngày, số liệu, nhà tài trợ chép nguyên văn từ trang nguồn; không tự thêm.
-   count = số liệu chụp ngày countAt, không phải số thật theo thời gian thực.
-   body / CAMPAIGN_POLICY là HTML hằng do repo viết (không phải dữ liệu người dùng) → chèn thẳng.
-   Chính sách trên trang nguồn bị cắt giữa Điều 8 ("Lựa chọn…"): chỉ chép tới đó, dẫn link nguồn.
-   Đại sứ chiến dịch (4 người trên trang nguồn) không lặp lại ở đây: họ nằm trong AMBASSADORS (ambassador-data.js) trên ambassadors.html.
-   BACKEND: GET /api/campaigns, GET /api/campaigns/{id}
-   ========================================================= */
+/* Community campaigns for campaign.html, copied from mypet.com.vn/chien-dich on 2026-12-29. Counts are a snapshot taken at countAt. body and CAMPAIGN_POLICY are trusted HTML. The source policy stops mid Article 8, so the copy stops there with a link. Campaign ambassadors live in AMBASSADORS.
+   BACKEND: GET /api/campaigns, GET /api/campaigns/{id} */
 const CAMPAIGN_SOURCE = 'https://mypet.com.vn/chien-dich';
 const CAMPAIGN_COUNT_AT = '2026-12-29';
 
 const CAMPAIGNS = [
   {
-    id: 'thit-cho-meo',            // giữ id cũ: chữ ký đã lưu trong mypet_campaign_signs vẫn dùng được
+    id: 'thit-cho-meo',            // old id kept so signatures in mypet_campaign_signs still match
     type: 'sign',
     title: 'Chiến dịch 1 triệu chữ ký chống lại nạn buôn bán thịt chó mèo ở Việt Nam',
     summary: '1 triệu chữ ký – 1 triệu tiếng nói – Vì một Việt Nam nhân ái với động vật.',
@@ -90,7 +82,7 @@ const CAMPAIGNS = [
     banner: 'assets/images/campaigns/lo-mo-banner.jpg',
     thumb: 'assets/images/campaigns/lo-mo-thumb.jpg',
     bannerAlt: 'Chó và mèo đeo khăn xanh, bên cạnh cánh cửa lò mổ bị gạch chéo',
-    textSide: 'right',             // chó mèo ở nửa trái ảnh → chữ đặt bên phải
+    textSide: 'right',
     sourceUrl: 'https://mypet.com.vn/chien-dich-dong-cua-lo-mo-cho-meo-tai-viet-nam.html',
     body: `
 <h3>1. Thông điệp chiến dịch</h3>
@@ -147,14 +139,13 @@ const CAMPAIGNS = [
   }
 ];
 
-// Nhãn lựa chọn biểu quyết (đúng chữ trên trang nguồn)
 const CAMPAIGN_VOTE_OPTIONS = [
   { v: 'agree', label: 'Tôi đồng ý' },
   { v: 'disagree', label: 'Tôi không đồng ý' },
   { v: 'abstain', label: 'Tôi không bỏ phiếu (biểu quyết)' }
 ];
 
-// Câu hỏi thường gặp: giống nhau ở cả 2 chiến dịch. Link đăng ký đại sứ đổi sang trang của repo; sửa lỗi gõ "hưởng ướng".
+// Same FAQ for both campaigns. The ambassador link points to this site; fixed the source typo "hưởng ướng".
 const CAMPAIGN_FAQ = [
   { q: 'Tôi muốn trở thành Đại sứ của MyPet thì làm thế nào?',
     a: 'Để trở thành đại sứ của MyPet bạn khai báo thông tin tại <a href="ambassadors.html#dang-ky">trang Đại sứ MyPet</a> và được phê duyệt.' },
@@ -162,7 +153,7 @@ const CAMPAIGN_FAQ = [
     a: 'Khi đăng ký làm Đại sứ hoặc Tình nguyện viên của MyPet bạn được cấp giấy chứng nhận và ghi nhận sự đóng góp bằng các công việc cụ thể như vận động tuyên truyền các thành viên hưởng ứng các chiến dịch do MyPet và Đối tác tổ chức.' }
 ];
 
-// Chính sách ghi nhận chữ ký (phiên bản v1.0, dùng chung). Nguồn cắt giữa Điều 8 → dừng ở mục cuối còn đủ câu.
+// Signature policy v1.0. Stops at the last complete item before the source cuts off.
 const CAMPAIGN_POLICY = `
 <p>Áp dụng trên nền tảng MyPet – mypet.com.vn</p>
 <h4>Điều 1. Mục đích</h4>

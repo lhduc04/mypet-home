@@ -1,7 +1,4 @@
-/* =========================================================
-   GIỚI THIỆU (about.html)
-   Khung .panel, .eyebrow, .section-title, .btn lấy từ style.css. File này chỉ chứa phần riêng.
-   ========================================================= */
+/* About page (about.html). Shared parts come from style.css. */
 .about { display: flex; flex-direction: column; gap: 40px; }
 .about h3 { font-size: calc(18px * var(--fs)); color: var(--navy); }
 .about-lead { max-width: 760px; margin-top: 8px; color: var(--text-2); line-height: 1.65; }

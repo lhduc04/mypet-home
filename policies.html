@@ -13,15 +13,14 @@
 </head>
 <body data-page="policies">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Chính sách & điều khoản: 1 trang, 3 mục. Link thẳng tới từng mục:
-       policies.html#bao-mat     Chính sách bảo mật (footer, ô đồng ý nhận tin)
-       policies.html#dieu-khoan  Điều khoản sử dụng (footer, form đăng ký, đăng ký đối tác)
-       policies.html#du-lieu     Chính sách bảo vệ dữ liệu cá nhân (form đăng ký)
-     BẢN KHUNG: chỉ có đề mục. Nội dung pháp lý trong [ … ] do MyPet và bộ phận pháp chế viết, đối chiếu luật hiện hành.
-     JS: assets/js/pages/policies.js (tô mục đang đọc ở mục lục) · CSS: assets/css/policies.css -->
+<!-- Policies: one page, 3 sections, each linkable:
+     policies.html#bao-mat: privacy policy (footer, newsletter consent)
+     policies.html#dieu-khoan: terms of use (footer, sign-up, partner sign-up)
+     policies.html#du-lieu: personal data protection (sign-up)
+     OUTLINE ONLY: the legal text in [ … ] is for MyPet and its legal team to write against current law. JS: pages/policies.js (marks the section being read) · CSS: policies.css -->
 <main id="main" class="container page-main">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Chính sách &amp; điều khoản</span></nav>
 

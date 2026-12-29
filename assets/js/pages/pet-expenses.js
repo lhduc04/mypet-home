@@ -1,12 +1,7 @@
-/* =========================================================
-   CHI PHÍ NUÔI THÚ CƯNG – pet-expenses.html
-   Dữ liệu + hàm tính: pet-care-data.js mục 3 (readExpenses, saveExpenses, sumByCat…); định dạng tiền: money() ở util.js.
-   Header/footer, $, $$, esc, showToast lấy từ layout.js. Bé lấy từ ACCOUNT_PETS (data.js).
-   1. Trạng thái + link      3. Vẽ trang                 4. Hộp thêm / sửa khoản chi
-   2. Thanh tháng, lọc bé
-   ========================================================= */
+/* Pet expenses (pet-expenses.html). Data and sums live in pet-care-data.js section 3 (readExpenses, saveExpenses, sumByCat…); money() is in util.js. Pets come from ACCOUNT_PETS.
+   1 State and URL · 2 Month bar, pet filter · 3 Render · 4 Add / edit dialog */
 if ($('[data-profile="expenses"]')) {
-  /* ---------- 1. TRẠNG THÁI (ghi lên link để tải lại / chia sẻ vẫn giữ) ---------- */
+  /* 1. State (written to the URL so reload and sharing keep it) */
   const CURRENT = monthKey(isoDay());
   const q = new URLSearchParams(location.search);
   const state = {
@@ -14,21 +9,21 @@ if ($('[data-profile="expenses"]')) {
     all: q.get('thang') === 'tat-ca',
     pet: accountPet(q.get('pet')) ? q.get('pet') : 'all'
   };
-  const OLDEST = shiftMonth(CURRENT, -23);   // xem lùi tối đa 2 năm
+  const OLDEST = shiftMonth(CURRENT, -23);   // at most 2 years back
   function writeUrl() {
     const p = new URLSearchParams();
     if (state.pet !== 'all') p.set('pet', state.pet);
     if (state.all) p.set('thang', 'tat-ca'); else if (state.month !== CURRENT) p.set('thang', state.month);
     const s = p.toString();
-    try { history.replaceState(null, '', s ? `?${s}` : location.pathname); } catch (e) { /* file:// có trình duyệt chặn: bỏ qua */ }
+    try { history.replaceState(null, '', s ? `?${s}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
   }
   const petName = (id) => (accountPet(id) || { name: '?' }).name;
   const firstChar = (s) => Array.from(s)[0] || '?';
   const pct = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 
-  /* ---------- 2. THANH THÁNG + LỌC THEO BÉ ---------- */
+  /* 2. Month bar and pet filter */
   function paintBar() {
-    // 3 tháng liền nhau, tháng đang chọn ở giữa (tháng này thì ở cuối, không hiện tháng tương lai)
+    // 3 consecutive months with the chosen one in the middle (the current month sits last; no future months)
     const end = state.month === CURRENT ? CURRENT : shiftMonth(state.month, 1);
     const months = [-2, -1, 0].map((n) => shiftMonth(end, n));
     $('#ex-month-list').innerHTML = months.map((m) => `
@@ -59,7 +54,7 @@ if ($('[data-profile="expenses"]')) {
     $(`#ex-pets [data-pet="${state.pet}"]`).focus();
   });
 
-  /* ---------- 3. VẼ TRANG ---------- */
+  /* 3. Render */
   let data = readExpenses();
   const ofPet = (items) => (state.pet === 'all' ? items : items.filter((x) => x.pet === state.pet));
   const ofPeriod = (items) => (state.all ? items : items.filter((x) => monthKey(x.date) === state.month));
@@ -88,8 +83,8 @@ if ($('[data-profile="expenses"]')) {
       : '<li class="pp-empty">Chưa có khoản chi nào trong khoảng này.</li>';
   }
 
-  // Cột theo tháng: 1 màu, tháng đang xem đậm hơn (các tháng khác là bối cảnh). Số tiền ghi trên cột đang xem;
-  // rê chuột / Tab tới cột khác thì dòng dưới biểu đồ hiện số của cột đó. Mỗi cột là nút bấm có nhãn đọc được.
+  // Monthly bars: one colour, the viewed month darker (the rest is context). The amount shows on the viewed
+  // bar; hovering or tabbing to another bar shows its amount under the chart. Each bar is a labelled button.
   function paintTrend(petItems) {
     const end = state.all || state.month >= shiftMonth(CURRENT, -5) ? CURRENT : shiftMonth(state.month, 5);
     const months = [-5, -4, -3, -2, -1, 0].map((n) => shiftMonth(end, n));
@@ -119,7 +114,8 @@ if ($('[data-profile="expenses"]')) {
     $(`#ex-trend [data-col="${state.month}"]`).focus();
   });
 
-  // Theo thú cưng (chỉ khi xem "Tất cả bé"): mỗi bé 1 dòng tên – thanh – số tiền, lớn nhất trước. Bấm để lọc bé đó.
+  // By pet (only with "Tất cả bé"): one row per pet with name,
+  // bar and amount, largest first. Click to filter by that pet.
   function paintByPet(period) {
     $('#ex-bypet-card').hidden = state.pet !== 'all';
     if (state.pet !== 'all') return;
@@ -143,12 +139,12 @@ if ($('[data-profile="expenses"]')) {
     $(`#ex-pets [data-pet="${state.pet}"]`).focus();
   });
 
-  // Danh sách khoản chi: mới nhất trước, mỗi khoản 1 dòng, EX_PAGE khoản / trang.
-  // Đổi tháng / bé / "Toàn bộ" → về trang 1; thêm / sửa / xóa thì giữ trang (lùi lại nếu trang đó hết khoản).
+  // Expense list: newest first, one row each, EX_PAGE per page. Changing month / pet / "Toàn
+  // bộ" goes to page 1; add / edit / delete keep the page (or step back if it empties).
   const EX_PAGE = 10;
   let page = 0;
   let pageKey = '';
-  function pageNums(n, cur) {   // 1 … 4 5 6 … 12  (đủ ≤ 7 trang thì hiện hết)
+  function pageNums(n, cur) {   // 1 … 4 5 6 … 12 (all pages when ≤ 7)
     if (n <= 7) return Array.from({ length: n }, (_, i) => i);
     const set = [...new Set([0, n - 1, cur - 1, cur, cur + 1].filter((i) => i >= 0 && i < n))].sort((a, b) => a - b);
     return set.flatMap((i, k) => (k && i - set[k - 1] > 1 ? ['…', i] : [i]));
@@ -156,7 +152,7 @@ if ($('[data-profile="expenses"]')) {
   function paintList(period) {
     const q = $('#ex-q').value.trim().toLowerCase();
     const all = period.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
-    // Ô tìm: nội dung, ghi chú, hạng mục, tên bé (không phân biệt hoa / thường)
+    // Search: title, note, category, pet name (case-insensitive)
     const list = q ? all.filter((x) => [x.title, x.note, expenseCat(x.cat).label, petName(x.pet)].join(' ').toLowerCase().includes(q)) : all;
     const key = `${state.pet}|${state.all ? 'all' : state.month}|${q}`;
     if (key !== pageKey) { pageKey = key; page = 0; }
@@ -173,7 +169,8 @@ if ($('[data-profile="expenses"]')) {
       return;
     }
     const shown = list.slice(page * EX_PAGE, (page + 1) * EX_PAGE);
-    // Ngày ghi ở mỗi dòng; dòng cùng ngày với dòng trên thì ghi mờ đi để mắt dễ gom nhóm
+    // Each row shows its date; a row with the same date as
+    // the one above shows it faded, so days group visually
     $('#ex-items').innerHTML = `<ul class="ex-rows">${shown.map((x, i) => `
         <li class="ex-row">
           <time class="ex-row__date${i && shown[i - 1].date === x.date ? ' is-same' : ''}" datetime="${esc(x.date)}">${state.all ? careDate(x.date) : careDate(x.date).replace(/\/\d{4}$/, '')}</time>
@@ -203,8 +200,8 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-q').focus();
   });
 
-  // Xuất CSV: đúng các khoản đang xem (tháng / toàn bộ, bé, ô tìm), mới nhất trước. Có BOM để Excel đọc đúng tiếng Việt.
-  // Ô bắt đầu bằng = + - @ được thêm dấu ' để Excel không chạy như công thức.
+  // CSV export: exactly the rows in view (month / all, pet, search), newest first. A BOM lets Excel read
+  // Vietnamese. Cells starting with = + - @ get a leading ' so Excel does not run them as formulas.
   const csvCell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   $('#ex-csv').addEventListener('click', () => {
     const q = $('#ex-q').value.trim().toLowerCase();
@@ -246,15 +243,16 @@ if ($('[data-profile="expenses"]')) {
     paintList(period);
   }
 
-  /* ---------- 4. HỘP THÊM / SỬA KHOẢN CHI ---------- */
-  // Khoản mẫu: sửa = ẩn khoản mẫu + tạo khoản của bạn thay thế; xóa = ẩn. BACKEND: POST / PATCH / DELETE /api/me/expenses
+  /* 4. Add / edit dialog */
+  // Sample entries: edit = hide the sample and create your own copy;
+  // delete = hide. BACKEND: POST / PATCH / DELETE /api/me/expenses
   const dlg = $('#ex-dlg');
   const F = $('#ex-form').elements;
   let editing = null;
   $('#ex-cat').innerHTML = EXPENSE_CATS.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
   $('#ex-pet').innerHTML = ACCOUNT_PETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
   const parseAmount = (v) => Number(String(v).replace(/\D/g, '')) || 0;
-  F.amount.addEventListener('input', () => {   // gõ tới đâu thêm dấu chấm tới đó: 250000 → 250.000
+  F.amount.addEventListener('input', () => {   // add thousands dots while typing: 250000 → 250.000
     const n = parseAmount(F.amount.value);
     F.amount.value = n ? n.toLocaleString('vi-VN') : '';
   });
@@ -293,7 +291,8 @@ if ($('[data-profile="expenses"]')) {
     return true;
   }
   $('#ex-add').addEventListener('click', () => openForm());
-  // Khoản chi định kỳ (hạt, cát, thuốc…): "Ghi lại hôm nay" biến hộp sửa thành hộp thêm mới, giữ số tiền / nội dung / hạng mục / bé
+  // Recurring costs (food, litter, medicine…): "Ghi lại hôm nay" turns the
+  // edit dialog into a new entry, keeping amount, title, category and pet
   $('#ex-repeat').addEventListener('click', () => {
     editing = null;
     $('#ex-dlg-title').textContent = 'Thêm khoản chi';
@@ -323,7 +322,7 @@ if ($('[data-profile="expenses"]')) {
       own.push(Object.assign({ id: careId('e') }, item));
     }
     const moved = !state.all && monthKey(item.date) !== state.month;
-    if (moved) state.month = monthKey(item.date);   // khoản thuộc tháng khác → chuyển sang tháng đó để thấy ngay
+    if (moved) state.month = monthKey(item.date);   // entry moved to another month: switch to it so it shows
     persist(own, hidden, `${editing ? 'Đã lưu' : 'Đã thêm'} ${money(item.amount)} cho ${petName(item.pet)}${moved ? ` · đang xem ${monthLabel(state.month, true).toLowerCase()}` : ''}.`);
     $('#ex-add').focus();
   });
@@ -331,11 +330,12 @@ if ($('[data-profile="expenses"]')) {
     if (!editing) return;
     const gone = editing;
     const at = data.own.findIndex((x) => x.id === gone.id);
-    const raw = data.own[at];   // bản lưu gốc (data sẽ được đọc lại sau khi xóa)
+    const raw = data.own[at];   // stored record (data is re-read after the delete)
     const hidden = new Set(data.hidden);
     const own = data.own.filter((x) => x.id !== gone.id);
     if (gone.sample) hidden.add(gone.id);
-    // Xóa ngay, không hỏi lại; Hoàn tác đọc lại dữ liệu mới nhất rồi trả khoản về đúng chỗ (không ghi đè khoản thêm sau đó).
+    // Delete at once with no prompt; Undo re-reads the latest data and
+    // puts the entry back in place (without overwriting later entries)
     const undo = () => {
       const now = readExpenses();
       const back = new Set(now.hidden);

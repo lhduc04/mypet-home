@@ -1,15 +1,11 @@
-/* =========================================================
-   DỮ LIỆU – TRANG ĐẠI SỨ MYPET
-   AMBASSADORS chép từ mypet.com.vn/dai-su (API /api/v1/ambassadors/public, trang 1, hasMore = false), lấy ngày 29/12/2026.
-   Giữ nguyên thứ tự, tên, tiêu đề, khu vực, tiểu sử, link Facebook như nguồn; không tự thêm.
-   Ảnh chân dung tải từ nguồn, cắt sẵn khung 3:4 (assets/images/ambassadors/<id>.jpg). id = 2 số cuối mã nguồn demo_amb_20261111_XX.
-   facebook null = nguồn không có. Bản thật lấy từ API backend.
-   ========================================================= */
-// Nhóm đại sứ (giống app MyPet): dùng cho chip lọc, nhãn trên thẻ đại sứ, câu hỏi "Nhóm đại sứ" trong form đăng ký và mẫu giấy chứng nhận.
-// desc = 1 dòng giải thích dưới tên nhóm trong form. askJob = bắt buộc ghi nghề nghiệp / chuyên môn khi chọn nhóm này.
-// cert = mẫu giấy chứng nhận của nhóm: title, short (góc trên phải), tag (danh hiệu), code (tiền tố số hiệu), seal (chữ trên dấu niêm),
-//   desc (câu ghi nhận), emblem (nét vẽ SVG 24×24 trên dấu niêm, hằng do repo viết → chèn thẳng). Màu từng nhóm: [data-cert] trong ambassador.css.
-//   Danh hiệu, tiền tố số hiệu là đề xuất thiết kế, MyPet chốt lại.
+/* Ambassadors, copied from mypet.com.vn/dai-su (API /api/v1/ambassadors/public, page 1,
+   hasMore false) on 2026-12-29. Order and text as in the source. Portraits are pre-cropped
+   to 3:4; id = last 2 digits of demo_amb_20261111_XX. facebook null = not in the source. */
+// Ambassador groups, as in the MyPet app: filter chips, card labels, the
+// sign-up question and the certificate. askJob makes the job field required.
+// cert: title, short (top right), tag (honour name), code (number prefix), seal (seal
+// text), desc, emblem (trusted SVG paths, inserted as is). Colours: [data-cert] in
+// ambassador.css. Honour names and prefixes are design proposals for MyPet to confirm.
 const AMB_ROLES = [
   { id: 'cong-dong', label: 'Đại sứ cộng đồng', desc: 'Kết nối người nuôi quanh bạn: tìm bé thất lạc, nhận nuôi, chiến dịch.',
     cert: { title: 'Đại sứ Cộng đồng', short: 'Cộng đồng', tag: 'Người kết nối', code: 'DS-CĐ', seal: 'CỘNG ĐỒNG',
@@ -28,7 +24,7 @@ const AMB_ROLES = [
       desc: 'là Đại sứ Sáng tạo MyPet, ghi nhận những đóng góp trong việc lan tỏa văn hóa nuôi thú cưng có trách nhiệm qua nội dung sáng tạo.',
       emblem: '<path d="M12 3l6 7-6 11-6-11z"/><circle cx="12" cy="11" r="1.6"/><path d="M12 12.6V21"/>' } }
 ];
-// Nhóm trên nguồn: COMMUNITY → cong-dong, EXPERT → chuyen-mon, TRAVEL → du-lich, CREATOR → sang-tao
+// Source groups: COMMUNITY → cong-dong, EXPERT → chuyen-mon, TRAVEL → du-lich, CREATOR → sang-tao
 const AMBASSADORS = [
   { id: '05', name: 'Trung Đinh', role: 'du-lich', area: 'Thành phố Hà Nội',
     headline: 'Trải nghiệm ngoài trời cùng thú cưng',

@@ -1,14 +1,12 @@
-/* =========================================================
-   CHIẾN DỊCH CỘNG ĐỒNG – campaign.html (dùng cùng assets/css/style.css)
-   ========================================================= */
+/* Community campaigns (campaign.html). Used with style.css. */
 .cp { display: flex; flex-direction: column; gap: 20px; }
 .cp-hero { position: relative; border-radius: 16px; overflow: hidden; min-height: 340px; display: flex; align-items: flex-end; background: var(--navy-bg); }
 .cp-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.cp-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 24, 48, .85), rgba(8, 24, 48, .35) 70%, rgba(8, 24, 48, 0)); }   /* chữ trắng trên ảnh: luôn nền tối */
+.cp-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 24, 48, .85), rgba(8, 24, 48, .35) 70%, rgba(8, 24, 48, 0)); }   /* white text on a photo needs a dark overlay in every theme */
 .cp-hero__text { position: relative; z-index: 1; max-width: 560px; padding: 32px 40px; display: flex; flex-direction: column; gap: 12px; color: var(--white); }
 .cp-hero h1 { font-size: calc(32px * var(--fs)); line-height: 1.2; color: var(--white); }
 .cp-hero p { color: #E3ECF5; white-space: pre-line; }
-/* Ảnh có chủ thể bên trái → chữ bên phải, nền tối phía phải */
+/* Subject on the left, so the text sits right */
 .cp-hero--right { justify-content: flex-end; }
 .cp-hero--right::after { background: linear-gradient(270deg, rgba(8, 24, 48, .85), rgba(8, 24, 48, .35) 70%, rgba(8, 24, 48, 0)); }
 .cp-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: calc(13.5px * var(--fs)); }
@@ -16,7 +14,6 @@
 .cp-meta dt { color: #9FE3C4; font-weight: 600; }
 .cp-meta dd { margin: 0; color: var(--white); font-weight: 700; }
 
-/* Danh sách chiến dịch */
 .cp-listing { display: flex; flex-direction: column; gap: 16px; }
 .cp-listing__head h1 { font-size: calc(28px * var(--fs)); color: var(--navy); }
 .cp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -32,7 +29,7 @@
 .cp-card__foot { margin-top: auto; display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: calc(14px * var(--fs)); }
 .cp-card .link-strong { color: var(--green-dark); white-space: nowrap; }
 
-/* Thanh tiến độ: số nhỏ vẫn thấy vạch */
+/* small counts still show a sliver */
 .cp-bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .cp-bar span { display: block; height: 100%; min-width: 6px; border-radius: inherit; background: var(--green); }
 
@@ -42,7 +39,7 @@
 .cp-sec h2, .cp-sign h2 { font-size: calc(20px * var(--fs)); color: var(--navy); }
 .cp-sec p { color: var(--text-2); line-height: 1.7; }
 .cp-sec:focus { outline: none; }
-/* Nội dung chép từ nguồn (HTML hằng trong campaigns.js) */
+/* Source text (HTML constants in campaigns.js) */
 .cp-prose { display: flex; flex-direction: column; gap: 10px; color: var(--text-2); line-height: 1.7; }
 .cp-prose h3 { margin-top: 10px; font-size: calc(17px * var(--fs)); color: var(--navy); }
 .cp-prose h3:first-child { margin-top: 0; }
