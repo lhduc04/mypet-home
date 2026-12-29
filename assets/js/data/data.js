@@ -11,6 +11,7 @@
 const SITE_CONTACT = {
   company: null, address: null, hotline: null, email: null, zalo: null,
   bct: null,   // số / link xác nhận đã thông báo Bộ Công Thương (website bán hàng)
+  app: null,   // link tải app MyPet (trang tải / App Store / Google Play). null → menu Hỗ trợ không có dòng "Tải app MyPet"
   socials: { Facebook: null, Zalo: null, YouTube: null, TikTok: null }
 };
 
@@ -26,7 +27,7 @@ const NAV_ITEMS = [
 /* Nội dung mega menu của từng mục.
    type 'cols'  = các cột link + 1 thẻ nổi bật bên phải
    type 'cards' = 4 thẻ dịch vụ + 1 hàng link nhanh
-   Mỗi link là chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang. */
+   Mỗi link là { label, href } khi đã có trang, hoặc { label, soon: true } khi chưa có (nhãn "Sắp có", bấm hiện thông báo). */
 const MEGA_MENUS = {
   petid: {
     type: 'cards',
@@ -49,7 +50,7 @@ const MEGA_MENUS = {
       { title: 'Tìm cơ sở thú y', desc: 'Lọc theo dịch vụ, loài chữa được và đánh giá.', cta: 'Mở bản đồ', href: 'vets.html?view=map' },
       { title: 'Đặt lịch khám', desc: 'Chọn cơ sở, giờ khám và hồ sơ của bé.', cta: 'Đặt lịch', href: 'vet-booking.html' },
       { title: 'Cấp cứu 24/7', desc: 'Cơ sở đang mở cửa, gần bạn nhất.', cta: 'Tìm ngay', href: 'vets.html?emergency=1' },
-      { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm' }
+      { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm', href: 'article.html?id=11' }
     ],
     linksLabel: 'Theo dịch vụ:',
     links: [
@@ -59,7 +60,8 @@ const MEGA_MENUS = {
       { label: 'Xét nghiệm', href: 'vets.html?service=xet-nghiem' },
       { label: 'Pet hotel', href: 'vets.html?stay=1' },
       { label: 'Spa / Grooming', href: 'vets.html?service=spa' },
-      'Dinh dưỡng', 'Huấn luyện'
+      { label: 'Dinh dưỡng', href: 'knowledge-list.html?chu-de=dinh-duong' },
+      { label: 'Huấn luyện', href: 'knowledge-list.html?chu-de=hanh-vi' }
     ]
   },
   // Kiến thức không có mega menu: bấm "Kiến thức" là sang thẳng knowledge.html (xem NAV_ITEMS)
@@ -72,7 +74,7 @@ const MEGA_MENUS = {
       { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ', href: 'ambassadors.html' }
     ],
     linksLabel: 'Khác:',
-    links: ['Mua / bán vật nuôi', 'Hỏi đáp', 'Nhóm theo khu vực']
+    links: [{ label: 'Mua / bán vật nuôi', soon: true }, { label: 'Hỏi đáp', href: 'help.html' }, { label: 'Nhóm theo khu vực', soon: true }]
   }
 };
 

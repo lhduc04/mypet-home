@@ -491,7 +491,7 @@ const HEADER_HTML = `
           ${SITE_CONTACT.zalo || SITE_CONTACT.hotline ? '<hr>' : ''}
           <a href="help.html">Trung tâm trợ giúp</a>
           <a href="account.html?muc=lich-hen">Tra cứu lịch hẹn</a>
-          <a href="#">Tải app MyPet</a>
+          ${SITE_CONTACT.app ? `<a href="${esc(SITE_CONTACT.app)}" target="_blank" rel="noopener">Tải app MyPet</a>` : '' }
         </div>
       </div>
       <a class="btn btn--primary btn--sm header-cta" href="add-pet.html">
@@ -547,7 +547,7 @@ const FOOTER_HTML = `
     </div>
     <nav class="footer-col" aria-label="Về MyPet">
       <h3>Về MyPet</h3>
-      <a href="#">Giới thiệu</a><a href="#">Blog</a><a href="#">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
+      <a href="about.html">Giới thiệu</a><a href="knowledge.html">Blog</a><a href="lost.html">Cộng đồng</a><a href="register-partner.html">Trở thành đối tác</a>
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>
@@ -649,8 +649,11 @@ navList.addEventListener('scroll', navFade, { passive: true });
 new ResizeObserver(navFade).observe(navList);
 navFade();
 
-// Link trong mega menu: chữ (chưa có trang → href="#") hoặc { label, href } khi đã có trang
-const megaLink = (l) => (typeof l === 'string' ? `<a href="#">${esc(l)}</a>` : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
+// Link trong mega menu: { label, href } khi đã có trang, { label, soon: true } khi chưa có
+// (nhãn "Sắp có"; bấm thì handler href="#" chung hiện toast data-demo)
+const megaLink = (l) => (l.soon
+  ? `<a href="#" class="is-soon" data-demo="${esc(l.label)} sắp ra mắt.">${esc(l.label)} <span class="soon">Sắp có</span></a>`
+  : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
 
 function renderMega(menu) {
   if (menu.type === 'cols') {
