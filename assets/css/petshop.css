@@ -12,7 +12,8 @@
 .text-btn { background: none; border: 0; color: var(--green-dark); font-weight: 700; font-size: calc(13px * var(--fs)); cursor: pointer; }
 .full { width: 100%; justify-content: center; }
 
-.shop-top { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 16px; }
+.shop-top { display: flex; flex-direction: column; }
+.shop-top > .shop-banner { flex: 1 1 auto; }
 .shop-banner { position: relative; min-height: 300px; border-radius: 16px; overflow: hidden; color: var(--white); display: flex; align-items: center; padding: 32px 40px; transition: background .3s; }
 .shop-banner__content { position: relative; z-index: 1; max-width: 460px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .shop-banner h1 { font-size: calc(34px * var(--fs)); line-height: 1.2; color: var(--white); }
@@ -22,12 +23,18 @@
 .shop-banner__dot { width: 44px; height: 24px; background: none; border: 0; display: grid; place-items: center; cursor: pointer; }
 .shop-banner__dot span { width: 36px; height: 4px; border-radius: 4px; background: rgba(255,255,255,.4); }
 .shop-banner__dot[aria-current="true"] span { background: var(--white); }
-.shop-mini { display: grid; gap: 16px; }
-.mini-banner { border-radius: 16px; padding: 20px 24px; display: flex; flex-direction: column; justify-content: center; gap: 6px; color: var(--navy); text-decoration: none; border: 1px solid var(--line); }
-.mini-banner strong { font-size: calc(18px * var(--fs)); line-height: 1.35; }
+/* Reorder + freeship: one row of two links under the banner */
+.shop-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shop-strip__item { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--mint); color: var(--navy); text-decoration: none; font-size: calc(14px * var(--fs)); }
+.shop-strip__item--ship { background: var(--orange-bg); }
+.shop-strip__item .icon { flex: none; color: var(--green-dark); }
+.shop-strip__item--ship .icon { color: var(--orange-text); }
+.shop-strip__go { margin-left: auto; flex: none; font-weight: 700; color: var(--green-dark); }
+.shop-strip__item--ship .shop-strip__go { color: var(--orange-text); }
+.shop-strip__item:hover { border-color: currentColor; }
 
-/* First screen fits header + banner + side banners + promises, like .first-screen on the home page.
-   Only above 1024px, where the banners sit side by side. 36px = .page-main padding 20px + gap 16px. */
+/* First screen fits header + banner + reorder/freeship row + promises, like .first-screen on the home page.
+   Only above 1024px. 36px = .page-main padding 20px + gap 16px. */
 .shop-first-screen { display: flex; flex-direction: column; gap: 16px; }
 @media (min-width: 1025px) and (min-height: 560px) {
   .shop-first-screen {
@@ -37,7 +44,7 @@
     padding-bottom: 16px;
   }
   .shop-first-screen .shop-top { flex: 1 1 0; min-height: 0; }
-  .shop-first-screen .promises { flex: none; }
+  .shop-first-screen .promises, .shop-first-screen .shop-strip { flex: none; }
 }
 
 .promises { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; }
@@ -312,10 +319,9 @@ fieldset.co-sec { border: 1px solid var(--line); }
   .product-grid--row > :nth-child(n+6) { display: none; }
 }
 @media (max-width: 1024px) {
-  .shop-top, .product-layout, .cart-layout { grid-template-columns: 1fr; }
+  .product-layout, .cart-layout { grid-template-columns: 1fr; }
   .shop-banner { padding-bottom: 56px; }   /* room for the slide dots so they never cover the button */
   .cart-sum { position: static; }
-  .shop-mini { grid-template-columns: 1fr 1fr; }
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pd { grid-template-columns: 1fr; }
   .product-grid:not(.product-grid--list) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -337,7 +343,8 @@ fieldset.co-sec { border: 1px solid var(--line); }
   .shop-banner.is-flash { flex-direction: column; align-items: stretch; gap: 16px; }
   .shop-banner.is-flash .shop-banner__content { max-width: none; }
   .shop-banner__deals { position: static; transform: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .shop-mini { grid-template-columns: 1fr; }
+  .shop-strip { grid-template-columns: 1fr; gap: 8px; }
+  .shop-strip__go { display: none; }   /* the whole row is the link */
   /* 2 × 2 promises without the subtitle, so the pet rail moves up */
   .promises { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .promises li { gap: 8px; padding: 10px 12px; }
