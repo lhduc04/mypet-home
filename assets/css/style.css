@@ -253,6 +253,7 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .link-strong { font-weight: 700; }
 .link-strong--orange { color: var(--orange-text); }
 .link-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.link-row--split { align-items: center; justify-content: space-between; gap: 10px 16px; }   /* link chính bên trái, nút phụ bên phải (thẻ Đại sứ ở trang chủ) */
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;
