@@ -18,7 +18,7 @@ GSAP, html5-qrcode and qrcode-generator load from a CDN. If one fails, the page 
 
 ## Demo shortcuts
 
-- `?dangnhap=1` on any URL logs you in, `?dangnhap=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password, or with the Google button. Google sign-in is a mock: a dialog lets you pick a sample account or type an email and name. The sample account (`an.nguyen.demo@gmail.com`, `data/demo-account.js`) comes with a full profile, three vet appointments and three shop orders. It only fills fields and lists that are still empty. The real flow needs a Google client ID and a backend endpoint, see the `BACKEND` note in `auth.js`.
+- `?login=1` on any URL logs you in, `?login=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password, or with the Google button. Google sign-in is a mock: a dialog lets you pick a sample account or type an email and name. The sample account (`an.nguyen.demo@gmail.com`, `data/demo-account.js`) comes with a full profile, three vet appointments and three shop orders. It only fills fields and lists that are still empty. The real flow needs a Google client ID and a backend endpoint, see the `BACKEND` note in `auth.js`.
 - `?demo=1` on any URL turns on presenter mode until `?demo=0` or the "Tắt" button on the badge. It shows the "Demo: …" buttons that stand in for the other side (a clinic confirming, the shop shipping an order) and the notes on how to drive the mock. Without it they stay hidden, so the site reads like the product. Mark anything presenter-only with `class="demo-only"`.
 - Sample PetID: `MP-6FB9E274928FF98F670CFF6AA342BBB8` (Milo). In presenter mode `petid-lookup.html` has a button that fills it in.
 - Sample microchips:
@@ -28,7 +28,7 @@ GSAP, html5-qrcode and qrcode-generator load from a CDN. If one fails, the page 
   - `977200009876543` not registered
 - Transferring a pet to someone who has an account: `0987 654 321` or `0912 345 678`
 - OTP: any 6 digits
-- `vets.html?demo=loi` shows the error state
+- `vets.html?demo=error` shows the error state
 - To wipe the demo data, clear localStorage in DevTools. "Khôi phục mặc định" in settings only resets display options.
 
 Lost reports, adoption applications, adoption posts and transfers need login. Found reports don't, so someone who just found a pet can post right away.
@@ -40,16 +40,16 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | Home | `index.html` |
 | Pet profile | `pet-profile.html?pet=…`, `add-pet.html`, `pet-transfer.html`, `pet-calendar.html`, `pet-expenses.html`, `my-pets.html` (redirects to pet-profile) |
 | PetID | `petid-lookup.html?code=…`, `pet-declaration-guide.html` |
-| Lost & found | `lost.html?tab=tha-rong\|cua-toi`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
+| Lost & found | `lost.html?tab=stray\|mine`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
 | Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` (clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
-| Shop | `petshop.html`, `petshop-list.html?loai=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?loai=meo` holds the real products from mypet.com.vn) |
+| Shop | `petshop.html`, `petshop-list.html?species=…&category=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?species=cat` holds the real products from mypet.com.vn) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` (the footer "Blog" link goes here too) |
 | Community | `ambassadors.html` (the 10 ambassadors, their portraits and Facebook links are copied from `mypet.com.vn/dai-su`; the sample certificate has one style per ambassador group, set in `AMB_ROLES[].cert`), `campaign.html` lists the 2 campaigns from `mypet.com.vn/chien-dich`, `campaign.html?id=…` shows one (text, dates and counts copied from the source on 2026-12-29, data in `data/campaigns.js`). Signing needs no login and works once per browser; voting needs login, one vote per account |
 | About | `about.html` (copy follows mypet.com.vn/gioi-thieu; edit it there first) |
 | Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
-| Policies | `policies.html` (`#bao-mat`, `#dieu-khoan`, `#du-lieu`) |
-| Account | `account.html?muc=thanh-vien\|don-nhan-nuoi\|lich-hen\|don-hang\|tin-that-lac\|cai-dat-chung`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
+| Policies | `policies.html` (`#privacy`, `#terms`, `#data-protection`) |
+| Account | `account.html?section=members\|adoptions\|appointments\|orders\|lost-posts\|settings`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
 
 ## Code layout
 
@@ -68,7 +68,9 @@ assets/
 
 Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `util.js` and `auth.js`.
 
-`<body data-page="…">` tells layout.js which nav item to highlight: `home`, `profile`, `petid`, `lost`, `congdong`, `thuy`, `petshop`, `kienthuc` or `account`.
+`<body data-page="…">` tells layout.js which nav item to highlight: `home`, `profile`, `petid`, `lost`, `community`, `vets`, `petshop`, `knowledge` or `account`.
+
+Codes in the data, URLs, ids and localStorage are English (`dog`, `pending`, `?section=`); only the text people read is Vietnamese. Sites saved before that change used Vietnamese slugs (`cho`, `cho-xac-nhan`, `?muc=`). prefs.js converts old stored data once (`mypet_codes_v`) and rewrites old links in the address bar, so bookmarks and printed links keep working. When you rename a code, add the old value to those two tables.
 
 Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Run any text through `esc()` before putting it into HTML.
 
