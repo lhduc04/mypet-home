@@ -59,7 +59,7 @@
 .shop .circle-card { gap: 6px; }
 .shop .circle-card__img { font-size: calc(11px * var(--fs)); }
 .shop .circle-card__name { font-size: calc(14px * var(--fs)); }
-.shop .shop-title + .circles { margin-top: -4px; }   /* tiêu đề sát hàng ô hơn (16px → 12px) */
+.shop .shop-title + .circles, .shop .shop-sec__head + .circles { margin-top: -4px; }   /* tiêu đề sát hàng ô hơn (16px → 12px) */
 @media (max-width: 760px) {
   .shop .circles { --circle: 72px; }
   .shop .circles__track { gap: 14px; }
@@ -164,7 +164,17 @@
 .field--sm { font-size: calc(12px * var(--fs)); font-weight: 600; gap: 4px; }
 .field--sm input { height: 38px; padding: 0 10px; font-size: calc(16px * var(--fs)); width: 100%; min-width: 0; }
 .list-main { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.list-head { display: flex; align-items: baseline; gap: 12px; }
+.list-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+/* Ô "Tìm sản phẩm" (trang chủ Petshop + trang danh sách) */
+.shop-search { display: flex; align-items: center; gap: 8px; flex: 0 1 380px; min-width: 0; margin-left: auto; height: 42px; padding: 0 4px 0 12px;
+  border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); align-self: center; }
+.shop-search:focus-within { border-color: var(--green-dark); }
+.shop-search .icon { flex: none; color: var(--muted); }
+.shop-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font: inherit; font-size: calc(14px * var(--fs)); color: var(--text); }
+.shop-search .btn { flex: none; }
+.fchip--q { border: 0; cursor: pointer; font-family: inherit; }
+.fchip--q:hover { background: var(--mint-2); }
+@media (max-width: 760px) { .shop-search { flex-basis: 100%; margin-left: 0; } }
 .sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; scroll-margin-top: calc(var(--header-h, 130px) + 12px); }   /* đổi trang cuộn tới đây, không bị header che */
 .sort-bar .seg__btn { height: 34px; font-size: calc(13px * var(--fs)); padding: 0 12px; }
 .active-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

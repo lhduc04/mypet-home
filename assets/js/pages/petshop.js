@@ -40,6 +40,16 @@ function productCard(p, { sold = true } = {}) {
 }
 const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)).join(''); };
 
+// Sản phẩm của từng loài ở trang danh sách: Chó = mẫu (DOG_FOOD), Mèo = sản phẩm thật (CAT_SHOP), loài khác chưa có
+const LIST_SOURCE = { cho: DOG_FOOD, meo: CAT_SHOP };
+// Tìm theo tên sản phẩm (kèm hãng): không cần dấu, đủ mọi từ đã gõ. BACKEND: GET /api/products?q=
+const SHOP_Q_MAX = 80;
+function productHit(p, q) {
+  const text = foldText(`${p.name} ${p.brand || ''}`);
+  return foldText(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
+}
+const listSearchUrl = (q, loai) => `petshop-list.html?${new URLSearchParams(loai ? { loai, q } : { q })}`;
+
 /* ---------- 2. TRANG CHỦ PETSHOP ---------- */
 if ($('#shop-home')) {
   // Flash sale: 6 sản phẩm đang giảm giá. FLASH_TOP = xếp theo % giảm, dùng cho slide Flash sale ở banner
@@ -142,6 +152,14 @@ if ($('#shop-home')) {
   let shown = 12;
   $('#feed-tabs').innerHTML = TABS.map(([label], i) =>
     `<button type="button" role="tab" class="seg__btn" data-i="${i}" aria-selected="${i === 0}">${esc(label)}</button>`).join('');
+  // Ô "Tìm sản phẩm" (khối Mua theo thú cưng) và Enter ở ô tìm trên header: sang trang danh sách với ?q=
+  const goSearch = (q) => { q = q.trim().slice(0, SHOP_Q_MAX); if (q) location.href = listSearchUrl(q); };
+  $('#shop-search').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if ($('#shop-q').value.trim()) goSearch($('#shop-q').value); else $('#shop-q').focus();
+  });
+  SiteSearch.onSearch = goSearch;
+
   function paintFeed() {
     const key = TABS[tab][1];
     const pool = PRODUCTS.concat(CAT_SHOP).filter((p) => !key || (key === 'fit' ? fitsPet(p) : p.kind === key || p.kind === 'all'));
@@ -162,11 +180,15 @@ if ($('#shop-home')) {
 if ($('#shop-list')) {
   // Loài + danh mục đọc từ link, VD ?loai=cho&danh-muc=hat (không ghi loài → Chó; giá trị lạ thì bỏ qua)
   const qs = new URLSearchParams(location.search);
-  const pet = SHOP_PETS.find((p) => p.id === qs.get('loai')) || SHOP_PETS[0];
+  // ?q= từ ô tìm ở trang chủ Petshop không ghi loài → chọn loài đầu tiên có sản phẩm khớp
+  const q0 = (qs.get('q') || '').trim().slice(0, SHOP_Q_MAX);
+  const pet = SHOP_PETS.find((p) => p.id === qs.get('loai'))
+    || (q0 && SHOP_PETS.find((s) => (LIST_SOURCE[s.id] || []).some((p) => productHit(p, q0))))
+    || SHOP_PETS[0];
   const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // danh mục của loài này
-  // Sản phẩm: Chó = mẫu (DOG_FOOD), Mèo = sản phẩm thật (CAT_SHOP). Loài khác: ẩn bộ lọc, sắp xếp, phân trang và báo chưa có sản phẩm
-  const source = { cho: DOG_FOOD, meo: CAT_SHOP }[pet.id] || [];
-  const state = { fitOnly: false, checked: {}, sort: 'pho-bien', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
+  // Loài chưa có sản phẩm (LIST_SOURCE): ẩn bộ lọc, ô tìm, sắp xếp, phân trang và báo chưa có sản phẩm
+  const source = LIST_SOURCE[pet.id] || [];
+  const state = { q: q0, fitOnly: false, checked: {}, sort: 'pho-bien', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
   const PAGE_SIZE = 8;
   // Sắp xếp (nút data-sort ở thanh "Sắp xếp theo"). Phổ biến = thứ tự gốc của dữ liệu; Mới nhất = id lớn trước
   const SORTS = {
@@ -180,6 +202,7 @@ if ($('#shop-list')) {
     $('#shop-filter').hidden = true;
     $('#shop-list').classList.add('list-layout--full');
     $('#sort-wrap').hidden = true;
+    $('#list-search').hidden = true;
   }
   layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // nút Lưới / Hàng dọc ở thanh Sắp xếp (layout.js)
 
@@ -220,6 +243,7 @@ if ($('#shop-list')) {
     // Ghi loài + danh mục lên link: tải lại trang hoặc gửi link vẫn giữ đúng
     const p = new URLSearchParams({ loai: pet.id });
     if (state.cat) p.set('danh-muc', state.cat);
+    if (state.q) p.set('q', state.q);
     try { history.replaceState(null, '', `?${p}`); } catch (err) { /* mở bằng file:// có trình duyệt chặn: bỏ qua */ }
   }
 
@@ -233,6 +257,7 @@ if ($('#shop-list')) {
     </details>`).join('');
 
   function matches(p) {
+    if (state.q && !productHit(p, state.q)) return false;
     if (state.cat && p.cat !== state.cat) return false;
     if (state.fitOnly && !fitsPet(p)) return false;
     for (const [key, values] of Object.entries(state.checked)) {
@@ -250,6 +275,16 @@ if ($('#shop-list')) {
     if (state.max !== null && p.price > state.max) return false;
     return true;
   }
+
+  // Bộ lọc đang bật ở cột trái (chip "Đang lọc:" + số trên nút "Bộ lọc")
+  function filterChips() {
+    const chips = [];
+    if (state.fitOnly) chips.push(fitLabel);
+    Object.values(state.checked).forEach((v) => chips.push(...v));
+    if (state.min !== null || state.max !== null) chips.push(`Giá ${state.min !== null ? money(state.min) : '0đ'} – ${state.max !== null ? money(state.max) : 'trở lên'}`);
+    return chips;
+  }
+  const chipCount = () => filterChips().length;
 
   // Dãy số trang: chỉ hiện khi nhiều hơn 1 trang
   function paintPager(pages) {
@@ -271,16 +306,22 @@ if ($('#shop-list')) {
       $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
       $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
+    } else if (state.q) {
+      // Không khớp: gợi ý loài khác có sản phẩm khớp từ khóa
+      const other = SHOP_PETS.filter((s) => s.id !== pet.id).map((s) => ({ s, n: (LIST_SOURCE[s.id] || []).filter((p) => productHit(p, state.q)).length })).find((x) => x.n);
+      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Không có sản phẩm cho ${esc(pet.label.toLowerCase())} khớp “${esc(state.q)}”</strong>
+        <p class="muted">Thử từ khóa ngắn hơn${chipCount() ? ' hoặc bỏ bớt bộ lọc' : ''}.</p>
+        ${other ? `<a class="btn btn--primary btn--sm" href="${esc(listSearchUrl(state.q, other.s.id))}">Xem ${other.n} sản phẩm cho ${esc(other.s.label.toLowerCase())}</a>` : ''}
+        <button type="button" class="btn btn--outline btn--sm" data-action="clear-q">Xóa từ khóa</button></div>`;
     } else {
       $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm phù hợp</strong><p class="muted">Thử bỏ bớt bộ lọc.</p></div>';
     }
 
-    const chips = [];
-    if (state.fitOnly) chips.push(fitLabel);
-    Object.values(state.checked).forEach((v) => chips.push(...v));
-    if (state.min !== null || state.max !== null) chips.push(`Giá ${state.min !== null ? money(state.min) : '0đ'} – ${state.max !== null ? money(state.max) : 'trở lên'}`);
-    $('#active-filters').innerHTML = chips.length
-      ? '<span class="muted">Đang lọc:</span>' + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
+    const chips = filterChips();
+    // Từ khóa là 1 nút (bấm để bỏ), không tính vào số trên nút "Bộ lọc"
+    const qChip = state.q ? `<button type="button" class="fchip fchip--q" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” ×</button>` : '';
+    $('#active-filters').innerHTML = chips.length || qChip
+      ? '<span class="muted">Đang lọc:</span>' + qChip + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
       : '';
     $('#filter-count').hidden = !chips.length;   // số bộ lọc đang bật, hiện cả khi bảng lọc đang thu gọn
     $('#filter-count').textContent = chips.length;
@@ -333,6 +374,27 @@ if ($('#shop-list')) {
     state.min = min; state.max = max; state.page = 1;
     paint();
   });
+
+  // Ô "Tìm sản phẩm": lọc ngay khi gõ (chờ 250 ms), Enter lọc luôn. Enter ở ô tìm trên header cũng lọc danh sách này
+  const qInput = $('#list-q');
+  qInput.maxLength = SHOP_Q_MAX;
+  qInput.value = state.q;
+  const setQ = (q) => { q = q.trim().slice(0, SHOP_Q_MAX); if (q === state.q) return; state.q = q; state.page = 1; paint(); };
+  let typing;
+  qInput.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => setQ(qInput.value), 250); });
+  $('#list-search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); setQ(qInput.value); });
+  $('#shop-list').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-action="clear-q"]')) return;
+    clearTimeout(typing);
+    qInput.value = '';
+    setQ('');
+    qInput.focus();
+  });
+  SiteSearch.onSearch = (q) => {
+    qInput.value = q.trim().slice(0, SHOP_Q_MAX);
+    setQ(q);
+    $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
+  };
 
   // Sắp xếp + phân trang. BACKEND: gọi API với ?sap-xep=&trang= khi có nhiều sản phẩm
   $('#sort-bar').addEventListener('click', (e) => {

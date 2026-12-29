@@ -61,7 +61,16 @@
        (circleRail() trong layout.js vẽ ô + nút ‹ ›). Bấm 1 loài → petshop-list.html?loai=…, trang đó có thanh Danh mục.
        Không có khối Danh mục riêng ở đây (danh mục nằm trong trang của từng loài). -->
   <section class="shop-sec shop-sec--plain" aria-labelledby="h-pets">
-    <h2 class="shop-title" id="h-pets">Mua theo thú cưng</h2>
+    <div class="shop-sec__head">
+      <h2 class="shop-title" id="h-pets">Mua theo thú cưng</h2>
+      <!-- Tìm theo tên sản phẩm → petshop-list.html?q=… (petshop.js) -->
+      <form class="shop-search" id="shop-search" role="search" aria-label="Tìm sản phẩm">
+        <label for="shop-q" class="visually-hidden">Tìm sản phẩm theo tên</label>
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="shop-q" type="search" placeholder="Tìm sản phẩm theo tên" autocomplete="off" enterkeyhint="search" maxlength="80">
+        <button type="submit" class="btn btn--primary btn--sm">Tìm</button>
+      </form>
+    </div>
     <div class="circles" id="shop-pets"></div>
   </section>
 

@@ -24,6 +24,12 @@
   <div class="list-head">
     <h1 class="shop-title shop-title--lg" id="h-list">Mua sắm cho chó</h1>
     <span class="muted" id="list-count" aria-live="polite"></span>
+    <!-- Tìm theo tên sản phẩm trong loài đang xem, ghi ?q= lên link (petshop.js) -->
+    <form class="shop-search" id="list-search" role="search" aria-label="Tìm sản phẩm">
+      <label for="list-q" class="visually-hidden">Tìm sản phẩm theo tên</label>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="list-q" type="search" placeholder="Tìm sản phẩm theo tên" autocomplete="off" enterkeyhint="search">
+    </form>
   </div>
 
   <!-- Danh mục của loài đang xem: thanh lối tắt, 5 mục + mũi tên nhỏ ở mép dưới kéo ra phần còn lại
