@@ -2,7 +2,7 @@
    TRANG ĐẠI SỨ MYPET (ambassadors.html)
    Cần chạy sau: data.js → layout.js → ambassador-data.js
    1. Gặp các đại sứ: chip lọc theo nhóm đại sứ + Xem thêm
-   2. Giấy chứng nhận: bấm vào giấy mẫu → mở hộp nổi xem cỡ lớn
+   2. Giấy chứng nhận: mỗi nhóm một mẫu (chip chọn nhóm), bấm vào giấy mẫu → mở hộp nổi xem cỡ lớn
    3. Form đăng ký: điền sẵn, kiểm tra, gửi
    ========================================================= */
 
@@ -75,23 +75,60 @@ ambList.addEventListener('click', (e) => {
 });
 renderAmbassadors();
 
-/* ---------- 2. GIẤY CHỨNG NHẬN: XEM CỠ LỚN ---------- */
+/* ---------- 2. GIẤY CHỨNG NHẬN: MẪU THEO NHÓM + XEM CỠ LỚN ---------- */
 const certDialog = $('#cert-dialog');
 const certSample = $('#cert-sample');
+const certTabs = $('#cert-tabs');
+const CERT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+let certRole = AMB_ROLES[0].id;   // nhóm đang xem trên tờ giấy mẫu
+
+certTabs.innerHTML = AMB_ROLES
+  .map((r) => `<button type="button" class="chip" data-cert-role="${r.id}" aria-pressed="${r.id === certRole}">${esc(r.cert.short)}</button>`)
+  .join('');
+
+// Điền nội dung của nhóm vào 1 tờ giấy (.cert). Chữ đi qua textContent; emblem là hằng trong ambassador-data.js.
+function fillCert(el, r) {
+  const c = r.cert;
+  el.dataset.cert = r.id;
+  const put = (sel, text) => { const n = $(sel, el); if (n) n.textContent = text; };
+  put('.cert__code', c.code);
+  put('.cert__short', c.short);
+  put('.cert__group-name', c.title);
+  put('.cert__tag-name', c.tag);
+  put('.cert__desc', c.desc);
+  put('.cert__seal-name', c.seal);
+  $('.cert__emblem', el).innerHTML = CERT_SVG + c.emblem + '</svg>';
+  el.setAttribute('aria-label', `Mẫu giấy chứng nhận ${c.title}, danh hiệu “${c.tag}”, số hiệu ${c.code}: MyPet chứng nhận ông/bà (để trống), khu vực (để trống) ${c.desc}`);
+}
+
+function setCert(id) {
+  const r = AMB_ROLES.find((x) => x.id === id);
+  if (!r) return;
+  certRole = id;
+  $$('[data-cert-role]', certTabs).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.certRole === id)));
+  $$('.cert').forEach((el) => fillCert(el, r));   // tờ mẫu + bản trong hộp nổi (nếu đang có)
+}
+certTabs.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-cert-role]');
+  if (btn) setCert(btn.dataset.certRole);
+});
+// Lọc đại sứ theo 1 nhóm thì tờ giấy mẫu cũng đổi sang nhóm đó
+ambChips.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-role]');
+  if (btn && btn.dataset.role !== 'all') setCert(btn.dataset.role);
+});
+setCert(certRole);
 
 function openCert() {
   if (!certDialog.showModal) { showToast('Trình duyệt chưa hỗ trợ xem cỡ lớn.'); return; }
-  const body = $('#cert-dialog-body');
-  if (!body.firstElementChild) {                 // lần mở đầu tiên: chép tờ giấy mẫu vào hộp (giấy chỉ viết 1 lần trong HTML)
-    const copy = certSample.cloneNode(true);
-    // Bản trong hộp chỉ để xem: bỏ id (không được trùng), bỏ vai trò "nút bấm", bỏ con trỏ kính lúp và bóng đổ
-    ['id', 'role', 'tabindex', 'aria-label'].forEach((attr) => copy.removeAttribute(attr));
-    copy.classList.remove('amb-cert__sample');
-    body.append(copy);
-  }
+  // Mỗi lần mở: chép lại tờ giấy mẫu (đang ở nhóm nào thì hộp hiện đúng nhóm đó)
+  const copy = certSample.cloneNode(true);
+  // Bản trong hộp chỉ để xem: bỏ id (không được trùng), bỏ vai trò "nút bấm", bỏ con trỏ kính lúp và bóng đổ
+  ['id', 'role', 'tabindex', 'aria-label'].forEach((attr) => copy.removeAttribute(attr));
+  copy.classList.remove('amb-cert__sample');
+  $('#cert-dialog-body').replaceChildren(copy);
   certDialog.showModal();                        // mở dạng modal: nền tối, phím Esc tự đóng
-}
-certSample.addEventListener('click', openCert);
+}certSample.addEventListener('click', openCert);
 // Giấy mẫu là thẻ div đóng vai nút (role="button") → tự xử lý phím Enter / Space cho người dùng bàn phím
 certSample.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCert(); }
