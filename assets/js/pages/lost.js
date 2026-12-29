@@ -5,30 +5,30 @@ const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOStrin
 
 /* 2. List (3 tabs: lost · stray · mine) */
 if ($('#lost-page')) {
-  const TABS = ['that-lac', 'tha-rong', 'cua-toi'];
+  const TABS = ['lost', 'stray', 'mine'];
   // Tab, species and map view go into the URL
-  // (?tab=tha-rong&loai=meo&xem=ban-do) so sharing and going back keep them
+  // (?tab=stray&species=cat&view=map) so sharing and going back keep them
   const qs = new URLSearchParams(location.search);
   const state = {
-    tab: TABS.includes(qs.get('tab')) ? qs.get('tab') : 'that-lac',
-    species: ['cho', 'meo', 'khac'].includes(qs.get('loai')) ? qs.get('loai') : 'all',
-    view: qs.get('xem') === 'ban-do' ? 'map' : 'list',
+    tab: TABS.includes(qs.get('tab')) ? qs.get('tab') : 'lost',
+    species: ['dog', 'cat', 'other'].includes(qs.get('species')) ? qs.get('species') : 'all',
+    view: qs.get('view') === 'map' ? 'map' : 'list',
   };
   function syncUrl() {
     const url = new URL(location.href);
     const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
-    set('tab', state.tab === 'that-lac' ? '' : state.tab);
-    set('loai', state.species === 'all' ? '' : state.species);
-    set('xem', state.view === 'map' ? 'ban-do' : '');
+    set('tab', state.tab === 'lost' ? '' : state.tab);
+    set('species', state.species === 'all' ? '' : state.species);
+    set('view', state.view === 'map' ? 'map' : '');
     try { history.replaceState(null, '', url); } catch (e) { /* file:// may block it */ }
   }
-  const STRAY_ORDER = { 'cho-nhan': 0, 'da-nhan': 1, 'het-han': 2 };
+  const STRAY_ORDER = { 'awaiting-owner': 0, 'collected': 1, 'expired': 2 };
 
   function counts() {
-    $('#n-that-lac').textContent = allLostPosts().filter((p) => p.status !== 'home').length;
-    $('#n-tha-rong').textContent = STRAY_NOTICES.filter((n) => strayStatus(n) === 'cho-nhan').length;
+    $('#n-lost').textContent = allLostPosts().filter((p) => p.status !== 'home').length;
+    $('#n-stray').textContent = STRAY_NOTICES.filter((n) => strayStatus(n) === 'awaiting-owner').length;
     const mine = LostMine.read();
-    $('#n-cua-toi').textContent = Account.loggedIn() && (mine.posts.length + mine.claims.length) ? mine.posts.length + mine.claims.length : '';
+    $('#n-mine').textContent = Account.loggedIn() && (mine.posts.length + mine.claims.length) ? mine.posts.length + mine.claims.length : '';
   }
 
   function paintMine() {
@@ -36,14 +36,14 @@ if ($('#lost-page')) {
       <div class="empty-state">
         <strong>Đăng nhập để xem tin của bạn</strong>
         <p class="muted">Tin báo mất, tin nhặt được và đơn nhận lại bé bị thả rông được lưu theo tài khoản.</p>
-        <a class="btn btn--primary btn--sm" href="${loginUrl('lost.html?tab=cua-toi')}">Đăng nhập</a>
+        <a class="btn btn--primary btn--sm" href="${loginUrl('lost.html?tab=mine')}">Đăng nhập</a>
       </div>`;
   }
 
   function paint() {
-    const mine = state.tab === 'cua-toi';
+    const mine = state.tab === 'mine';
     $('#lost-filter').hidden = mine;
-    $('#stray-intro').hidden = state.tab !== 'tha-rong';
+    $('#stray-intro').hidden = state.tab !== 'stray';
     $('#my-lost').hidden = !mine;
     $('#lost-grid').hidden = mine || state.view !== 'list';
     $('#lost-map').hidden = mine || state.view !== 'map';
@@ -52,7 +52,7 @@ if ($('#lost-page')) {
 
     const bySpecies = (x) => state.species === 'all' || x.species === state.species;
     const allSpeciesBtn = state.species === 'all' ? '' : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>';
-    if (state.tab === 'tha-rong') {
+    if (state.tab === 'stray') {
       const list = STRAY_NOTICES.filter(bySpecies)
         .sort((a, b) => STRAY_ORDER[strayStatus(a)] - STRAY_ORDER[strayStatus(b)] || strayDeadline(a) - strayDeadline(b));
       $('#lost-grid').innerHTML = list.length ? list.map(strayCard).join('')
@@ -94,7 +94,7 @@ if ($('#lost-page')) {
   });
   bindMyLost($('#my-lost'), (focusSel) => {
     paint();
-    const el = $(focusSel) || $('#tab-cua-toi');
+    const el = $(focusSel) || $('#tab-mine');
     el.focus();
   });
 
@@ -112,7 +112,7 @@ if ($('#lost-page')) {
     showToast('Lọc theo khu vực, bán kính, thời gian cần vị trí thật từ backend.')));
 
   // View: grid / list (layoutToggle() in layout.js) or map
-  const paintLayout = layoutToggle($('#view-toggle'), $('#lost-grid'), 'that-lac');
+  const paintLayout = layoutToggle($('#view-toggle'), $('#lost-grid'), 'lost');
   function paintView() {
     $('#view-toggle [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
     paintLayout(state.view === 'list');   // map view: clear the grid / list mark
@@ -230,7 +230,7 @@ if ($('#report-form') && Account.loggedIn()) {
     const pet = ownPet();
     const isOwn = !!pet;
     const wear = $$('input[name="wear"]:checked', form).map((c) => c.value);
-    const species = isOwn ? pet.species : ({ 'Chó': 'cho', 'Mèo': 'meo' }[form.species.value] || 'khac');
+    const species = isOwn ? pet.species : ({ 'Chó': 'dog', 'Mèo': 'cat' }[form.species.value] || 'other');
     const marks = form.desc.value.trim();
     const post = {
       id: LostMine.newId('m'), kind: 'lost', status: 'lost', species,
@@ -348,7 +348,7 @@ if ($('#found-form')) {
   const form = $('#found-form');
   const steps = $$('.rstep', form);
   let current = 0;
-  const SPECIES = { cho: 'Chó', meo: 'Mèo', khac: 'Thú cưng' };
+  const SPECIES = { dog: 'Chó', cat: 'Mèo', other: 'Thú cưng' };
 
   function showStep(i) {
     current = i;
@@ -390,7 +390,7 @@ if ($('#found-form')) {
     $('#pv-keep').textContent = $(`input[name="keep"]:checked`).closest('label').querySelector('strong').textContent;
     const ch = $$('input[name="channel"]:checked').map((c) => c.nextElementSibling.nextElementSibling.textContent.replace('Tin nhắn ', '').replace('Gọi điện thoại', 'Gọi điện'));
     $('#pv-contact').textContent = (ch.join(' · ') || 'chưa chọn') + (form.hideContact.checked ? ' (ẩn số, ẩn email)' : '');
-    const kind = sp === 'khac' ? 'khac' : sp;
+    const kind = sp === 'other' ? 'other' : sp;
     const list = allLostPosts().filter((p) => p.status === 'lost' && p.species === kind);
     $('#matches').innerHTML = list.length
       ? list.map((p) => `<a class="match" href="lost-detail.html?id=${encodeURIComponent(p.id)}"><span class="match__img" style="background:${p.bg}"></span><span><strong>${esc(p.name)} · ${esc(p.desc)}</strong>Mất tại ${esc(p.area)} · ${lostAgo(p.at)}</span></a>`).join('')
@@ -428,8 +428,8 @@ if ($('#found-form')) {
 }
 
 /* 6. Stray notice and claim (stray-detail.html?id=tb-…). Claims go into
-   LostMine.claims (lost-data.js section 3), tracked on lost.html?tab=cua-toi
-   and account.html?muc=tin-that-lac. Login required; one open claim per notice. */
+   LostMine.claims (lost-data.js section 3), tracked on lost.html?tab=mine
+   and account.html?section=lost-posts. Login required; one open claim per notice. */
 if ($('#stray-detail')) {
   const n = strayNotice(new URLSearchParams(location.search).get('id')) || STRAY_NOTICES[0];
   const unit = STRAY_UNIT(n);
@@ -467,10 +467,10 @@ if ($('#stray-detail')) {
         <h2 tabindex="-1" id="claim-done">Bạn đã gửi đơn nhận lại</h2>
         <p><span class="mlc-badge mlc-badge--${claim.status}">${step.label}</span> <span class="muted">Mã đơn ${esc(claim.id)}</span></p>
         <p class="muted">${step.next}</p>
-        <a class="btn btn--primary full" href="lost.html?tab=cua-toi">Theo dõi ở "Tin của tôi"</a>`);
-    } else if (st === 'da-nhan') {
-      showState('<h2>Bé đã về với chủ</h2><p class="muted">Chủ nuôi đã nhận lại bé này. Cảm ơn bạn đã quan tâm.</p><a class="btn btn--outline full" href="lost.html?tab=tha-rong">Xem thông báo khác</a>');
-    } else if (st === 'het-han') {
+        <a class="btn btn--primary full" href="lost.html?tab=mine">Theo dõi ở "Tin của tôi"</a>`);
+    } else if (st === 'collected') {
+      showState('<h2>Bé đã về với chủ</h2><p class="muted">Chủ nuôi đã nhận lại bé này. Cảm ơn bạn đã quan tâm.</p><a class="btn btn--outline full" href="lost.html?tab=stray">Xem thông báo khác</a>');
+    } else if (st === 'expired') {
       showState(`<h2>Đã hết hạn nhận lại</h2><p class="muted">Hạn nhận lại là ngày ${lostDmy(deadline)}. Nếu đây là bé của bạn, hãy liên hệ trực tiếp ${esc(unit)} để hỏi tình trạng của bé.</p>`);
     } else if (!Account.loggedIn()) {
       showState(`<h2>Đây là bé của bạn?</h2><p class="muted">Đăng nhập để gửi đơn nhận lại. Thông tin liên hệ và hồ sơ thú cưng của bạn sẽ được điền sẵn.</p><a class="btn btn--primary full" href="${loginUrl(here)}">Đăng nhập để làm đơn</a>`);

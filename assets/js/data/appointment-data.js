@@ -1,15 +1,15 @@
-/* Vet appointments, stored in the browser for the demo. Written by vet-booking.html, read by account.html?muc=lich-hen.
+/* Vet appointments, stored in the browser for the demo. Written by vet-booking.html, read by account.html?section=appointments.
    mypet_appointments = [{ id, clinicId, clinicName, clinicAddress, services, estimate, pet, petId ('' = no profile), date, slot, time, fullName, phone, note, status, createdAt, cancelledAt? }]. The clinic name and address are copied at booking time.
-   BACKEND: POST /api/appointments → { id, status: 'cho-xac-nhan' } · GET /api/me/appointments · POST /api/appointments/{id}/cancel */
+   BACKEND: POST /api/appointments → { id, status: 'pending' } · GET /api/me/appointments · POST /api/appointments/{id}/cancel */
 // Same 5 states as the legend on the booking confirmation. cls = .appt--<cls> in style.css.
 const APPT_STATUS = {
-  'cho-xac-nhan': { label: 'Chờ xác nhận', cls: 'pending', icon: 'i-clock' },
-  'da-xac-nhan': { label: 'Đã xác nhận', cls: 'confirmed', icon: 'i-check' },
-  'da-hoan-thanh': { label: 'Đã hoàn thành', cls: 'done', icon: 'i-flag' },
-  'da-huy': { label: 'Đã hủy', cls: 'cancel', icon: 'i-x' },
-  'tu-choi': { label: 'Từ chối', cls: 'reject', icon: 'i-x' }
+  'pending': { label: 'Chờ xác nhận', cls: 'pending', icon: 'i-clock' },
+  'confirmed': { label: 'Đã xác nhận', cls: 'confirmed', icon: 'i-check' },
+  'completed': { label: 'Đã hoàn thành', cls: 'done', icon: 'i-flag' },
+  'cancelled': { label: 'Đã hủy', cls: 'cancel', icon: 'i-x' },
+  'rejected': { label: 'Từ chối', cls: 'reject', icon: 'i-x' }
 };
-const APPT_OPEN = ['cho-xac-nhan', 'da-xac-nhan'];   // can still be cancelled
+const APPT_OPEN = ['pending', 'confirmed'];   // can still be cancelled
 const apptBadge = (status) => {
   const s = APPT_STATUS[status];
   return `<span class="appt appt--${s.cls}">${icon(s.icon)}${s.label}</span>`;
@@ -36,7 +36,7 @@ const Appointments = {
     const day = isoDay(d).slice(2).replace(/-/g, '');
     let id;
     do { id = `LK${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((a) => a.id === id));
-    const rec = { ...data, id, clinicId: String(data.clinicId), status: 'cho-xac-nhan', createdAt: d.toISOString() };
+    const rec = { ...data, id, clinicId: String(data.clinicId), status: 'pending', createdAt: d.toISOString() };
     if (!this.ok(rec)) return null;
     return this.save([rec, ...list]) ? rec : null;
   },

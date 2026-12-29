@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <!-- Experiment: full-screen banner with a GSAP transition (pages/home-fullscreen.js). Turned on before
        the page paints to avoid a flicker. Reduced motion (device or settings) keeps the normal page. -->
-  <script>if (document.documentElement.dataset.motion !== 'giam' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
+  <script>if (document.documentElement.dataset.motion !== 'reduced' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
 </head>
 <body data-page="home">
 
@@ -59,7 +59,7 @@
             <h2 class="hero__title hero__title--long">Chiến dịch chống lại nạn buôn bán thịt chó mèo ở Việt Nam</h2>
             <p>Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch tại Việt Nam.</p>
             <div class="btn-row">
-              <a class="btn btn--primary" href="campaign.html?id=thit-cho-meo#ky-ten">Ký tên ủng hộ chiến dịch</a>
+              <a class="btn btn--primary" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ chiến dịch</a>
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@
   <div class="home-rest" id="home-rest">
 
   <!-- Vet clinics -->
-  <section class="container section" id="vets" data-home-block="thu-y">
+  <section class="container section" id="vets" data-home-block="vets">
     <div class="section-head">
       <div>
         <span class="eyebrow">THÚ Y</span>
@@ -153,7 +153,7 @@
   </section>
 
   <!-- Lost pets -->
-  <section class="container section" id="lost" data-home-block="that-lac">
+  <section class="container section" id="lost" data-home-block="lost">
     <div class="lost">
       <div class="lost__intro">
         <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
@@ -167,7 +167,7 @@
   </section>
 
   <!-- Pet profile -->
-  <section class="profile-cta" data-home-block="khai-bao">
+  <section class="profile-cta" data-home-block="registration">
     <div class="container profile-cta__inner">
       <div class="profile-cta__text">
         <span class="eyebrow">HỒ SƠ THÚ CƯNG</span>
@@ -192,7 +192,7 @@
           <span class="badge badge--green">Đã định danh</span>
         </div>
         <div class="pet-card__id">
-          <div class="pet-card__photo"><img src="assets/images/pets/cho-golden.jpg" alt="" width="64" height="64" loading="lazy"></div>
+          <div class="pet-card__photo"><img src="assets/images/pets/dog-golden.jpg" alt="" width="64" height="64" loading="lazy"></div>
           <div>
             <div class="pet-card__name">Milo</div>
             <div class="muted">Golden Retriever · Đực · 2 tuổi 3 tháng</div>
@@ -231,7 +231,7 @@
   </section>
 
   <!-- Community -->
-  <section class="container section" data-home-block="cong-dong">
+  <section class="container section" data-home-block="community">
     <span class="eyebrow">CỘNG ĐỒNG</span>
     <h2 class="section-title">Cùng nhau vì thú cưng</h2>
     <div class="card-grid card-grid--3">
@@ -244,7 +244,7 @@
         <span class="eyebrow eyebrow--light">CHIẾN DỊCH</span>
         <h3>Chống nạn buôn bán thịt chó mèo ở Việt Nam</h3>
         <p class="grow">Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch.</p>
-        <a class="btn btn--white btn--sm" href="campaign.html?id=thit-cho-meo#ky-ten">Ký tên ủng hộ</a>
+        <a class="btn btn--white btn--sm" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ</a>
       </article>
       <article class="card card--padded">
         <h3>Đại sứ MyPet</h3>
@@ -253,13 +253,13 @@
           <span class="avatar">TV</span><span class="avatar">AD</span><span class="avatar">PN</span><span class="avatar">HN</span>
           <span class="muted avatars__more">và các đại sứ khác</span>
         </div>
-        <div class="link-row link-row--split"><a class="link-strong" href="ambassadors.html">Gặp đại sứ →</a><a class="btn btn--outline btn--sm" href="ambassadors.html#dang-ky">Đăng ký làm đại sứ</a></div>
+        <div class="link-row link-row--split"><a class="link-strong" href="ambassadors.html">Gặp đại sứ →</a><a class="btn btn--outline btn--sm" href="ambassadors.html#signup">Đăng ký làm đại sứ</a></div>
       </article>
     </div>
   </section>
 
   <!-- Articles -->
-  <section class="container section" id="blog" data-home-block="bai-viet">
+  <section class="container section" id="blog" data-home-block="articles">
     <div class="section-head">
       <div>
         <span class="eyebrow">KIẾN THỨC</span>
@@ -273,7 +273,7 @@
   <!-- Link to Settings › Home, shown only when logged in (home.js).
        data-home-block blocks are always placed BEFORE this link. -->
   <div class="container home-tune" id="home-tune" hidden>
-    <a href="account.html?muc=cai-dat-chung#trang-chu"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Tùy chỉnh trang chủ</a>
+    <a href="account.html?section=settings#trang-chu"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Tùy chỉnh trang chủ</a>
   </div>
 
   <!-- CTA -->

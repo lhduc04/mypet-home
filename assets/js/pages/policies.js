@@ -10,5 +10,5 @@ if ($('.pol-toc') && 'IntersectionObserver' in window) {
     entries.filter((e) => e.isIntersecting).forEach((e) => mark(e.target.id));
   }, { rootMargin: `-${(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--header-h'), 10) || 130) + 20}px 0px -60% 0px` });
   $$('.pol-doc').forEach((s) => io.observe(s));
-  mark((location.hash || '#bao-mat').slice(1));
+  mark((location.hash || '#privacy').slice(1));
 }

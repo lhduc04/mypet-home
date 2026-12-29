@@ -1,5 +1,5 @@
 /* Lost: tabs, stray notices, my posts. Used with style.css and lost.css
-   on lost.html, stray-detail.html and account.html?muc=tin-that-lac. */
+   on lost.html, stray-detail.html and account.html?section=lost-posts. */
 
 /* 1. Tabs */
 .ltabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
@@ -62,9 +62,9 @@
 .mlc-badge { padding: 3px 10px; border-radius: 999px; font-size: calc(12.5px * var(--fs)); font-weight: 700; white-space: nowrap; }
 .mlc-badge--lost { background: var(--orange-bg); color: var(--orange-text); }
 .mlc-badge--found { background: var(--info-bg); color: var(--info-text); }
-.mlc-badge--home, .mlc-badge--da-nhan { background: var(--btn); color: var(--white); }
-.mlc-badge--cho-duyet { background: var(--amber-badge); color: var(--amber-text); }
-.mlc-badge--hen-nhan { background: var(--mint-2); color: var(--green-darker); }
+.mlc-badge--home, .mlc-badge--collected { background: var(--btn); color: var(--white); }
+.mlc-badge--under-review { background: var(--amber-badge); color: var(--amber-text); }
+.mlc-badge--pickup-set { background: var(--mint-2); color: var(--green-darker); }
 .mlc-badge--closed { background: var(--surface-2); color: var(--muted); }
 .mlc-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .mlc-track li { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 3px solid var(--line); font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); }

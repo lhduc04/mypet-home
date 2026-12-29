@@ -21,13 +21,13 @@ function careWrite(key, v) {
 }
 
 /* 2. Diary, reminders, health book (per pet)
-   diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'kham' | 'thuoc' | 'xet-nghiem', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (profile.js section 2).
+   diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'visit' | 'medicine' | 'lab-test', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (profile.js section 2).
    BACKEND: /api/pets/{id}/diary · /reminders · /health-records */
 const HEALTH_TYPES = {
-  'tiem': { label: 'Tiêm chủng', tag: 'TIÊM' },
-  'kham': { label: 'Khám bệnh', tag: 'KHÁM' },
-  'thuoc': { label: 'Thuốc', tag: 'THUỐC' },
-  'xet-nghiem': { label: 'Xét nghiệm', tag: 'XN' }
+  vaccination: { label: 'Tiêm chủng', kind: 'vaccine' },
+  visit: { label: 'Khám bệnh', kind: 'visit' },
+  medicine: { label: 'Thuốc', kind: 'medicine' },
+  'lab-test': { label: 'Xét nghiệm', kind: 'lab' }
 };
 
 function petCare(id) {
@@ -37,7 +37,7 @@ function petCare(id) {
   return {   // drop broken parts instead of breaking the page
     diary: list('diary', (x) => ISO_MIN.test(x.at) && typeof x.title === 'string'),
     reminders: list('reminders', (x) => ISO_MIN.test(x.at) && typeof x.title === 'string'),
-    health: list('health', (x) => HEALTH_TYPES[x.type] && x.type !== 'tiem' && ISO_DAY.test(x.date) && typeof x.title === 'string')
+    health: list('health', (x) => HEALTH_TYPES[x.type] && x.type !== 'vaccination' && ISO_DAY.test(x.date) && typeof x.title === 'string')
   };
 }
 function savePetCare(id, care) {
@@ -55,8 +55,8 @@ const CARE_SAMPLE = {
       { id: 's-d2', at: daysAgo(6, '09:15'), title: 'Lần đầu tắm ở nhà', body: 'Dùng sữa tắm mới, bé hơi sợ máy sấy. Lần sau sấy ở mức nhỏ và cho ăn thưởng.' }
     ],
     health: [
-      { id: 's-h1', type: 'thuoc', title: 'Thuốc chống ngứa, kháng viêm da (theo đơn)', date: daysAgo(20).slice(0, 10), end: daysAgo(6).slice(0, 10), dose: '1 viên × 2 lần / ngày, sau ăn', note: 'Theo đơn sau lần khám da' },
-      { id: 's-h2', type: 'xet-nghiem', title: 'Xét nghiệm máu tổng quát', date: daysAgo(20).slice(0, 10), place: 'Phòng khám Thú y An Bình (mẫu)', note: 'Các chỉ số trong giới hạn bình thường, bạch cầu ái toan hơi cao (hay gặp khi dị ứng)' }
+      { id: 's-h1', type: 'medicine', title: 'Thuốc chống ngứa, kháng viêm da (theo đơn)', date: daysAgo(20).slice(0, 10), end: daysAgo(6).slice(0, 10), dose: '1 viên × 2 lần / ngày, sau ăn', note: 'Theo đơn sau lần khám da' },
+      { id: 's-h2', type: 'lab-test', title: 'Xét nghiệm máu tổng quát', date: daysAgo(20).slice(0, 10), place: 'Phòng khám Thú y An Bình (mẫu)', note: 'Các chỉ số trong giới hạn bình thường, bạch cầu ái toan hơi cao (hay gặp khi dị ứng)' }
     ]
   },
   mochi: {
@@ -70,12 +70,12 @@ const careSample = (id) => CARE_SAMPLE[id] || { diary: [], health: [] };
 /* 3. Expenses (all pets). item { id, pet, date, cat, amount (whole VND), title, note }. Colours follow a fixed category order (--cat-1 … --cat-6 in profile.css).
    BACKEND: GET /api/me/expenses?from=&to=&pet= · POST · PATCH /{id} · DELETE /{id} */
 const EXPENSE_CATS = [
-  { id: 'an', label: 'Thức ăn & đồ ăn vặt' },
-  { id: 'yte', label: 'Thú y & thuốc' },
-  { id: 'vesinh', label: 'Spa & vệ sinh' },
-  { id: 'phukien', label: 'Phụ kiện & đồ chơi' },
-  { id: 'dichvu', label: 'Lưu trú & huấn luyện' },
-  { id: 'khac', label: 'Khác' }
+  { id: 'food', label: 'Thức ăn & đồ ăn vặt' },
+  { id: 'vet-care', label: 'Thú y & thuốc' },
+  { id: 'grooming', label: 'Spa & vệ sinh' },
+  { id: 'accessories', label: 'Phụ kiện & đồ chơi' },
+  { id: 'services', label: 'Lưu trú & huấn luyện' },
+  { id: 'other', label: 'Khác' }
 ];
 const expenseCat = (id) => EXPENSE_CATS.find((c) => c.id === id) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
 const catSlot = (id) => Math.max(0, EXPENSE_CATS.findIndex((c) => c.id === id)) + 1;
@@ -86,20 +86,20 @@ function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d
 // Sample entries for the last 6 months; future days in this month are skipped
 const EXPENSE_PLAN = [
   // [pet, day of month, category, amount, title, only in month N back (null = every month)]
-  ['milo', 2, 'an', 1250000, 'Hạt khô túi 8 kg', null],
-  ['milo', 14, 'an', 180000, 'Xương gặm, bánh thưởng', null],
-  ['milo', 9, 'vesinh', 350000, 'Tắm, cắt móng', null],
-  ['milo', 18, 'yte', 450000, 'Tiêm nhắc vắc xin dại', 2],
-  ['milo', 11, 'yte', 820000, 'Khám da + thuốc', 1],
-  ['milo', 20, 'phukien', 290000, 'Dây dắt phản quang', 3],
-  ['milo', 5, 'dichvu', 600000, 'Gửi khách sạn 3 đêm', 4],
-  ['mochi', 3, 'an', 420000, 'Pate + hạt cho mèo', null],
-  ['mochi', 7, 'vesinh', 160000, 'Cát đậu nành 2 túi', null],
-  ['mochi', 16, 'yte', 250000, 'Tẩy giun', 0],
-  ['mochi', 12, 'phukien', 390000, 'Cây cào móng', 2],
-  ['bong', 4, 'an', 150000, 'Cỏ khô Timothy', null],
-  ['bong', 19, 'khac', 120000, 'Lót chuồng', null],
-  ['bong', 8, 'yte', 200000, 'Khám tổng quát', 5]
+  ['milo', 2, 'food', 1250000, 'Hạt khô túi 8 kg', null],
+  ['milo', 14, 'food', 180000, 'Xương gặm, bánh thưởng', null],
+  ['milo', 9, 'grooming', 350000, 'Tắm, cắt móng', null],
+  ['milo', 18, 'vet-care', 450000, 'Tiêm nhắc vắc xin dại', 2],
+  ['milo', 11, 'vet-care', 820000, 'Khám da + thuốc', 1],
+  ['milo', 20, 'accessories', 290000, 'Dây dắt phản quang', 3],
+  ['milo', 5, 'services', 600000, 'Gửi khách sạn 3 đêm', 4],
+  ['mochi', 3, 'food', 420000, 'Pate + hạt cho mèo', null],
+  ['mochi', 7, 'grooming', 160000, 'Cát đậu nành 2 túi', null],
+  ['mochi', 16, 'vet-care', 250000, 'Tẩy giun', 0],
+  ['mochi', 12, 'accessories', 390000, 'Cây cào móng', 2],
+  ['bong', 4, 'food', 150000, 'Cỏ khô Timothy', null],
+  ['bong', 19, 'other', 120000, 'Lót chuồng', null],
+  ['bong', 8, 'vet-care', 200000, 'Khám tổng quát', 5]
 ];
 function sampleExpenses() {
   const now = new Date();

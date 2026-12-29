@@ -229,17 +229,17 @@
     <div class="pp-dialog__head"><h2 id="pp-rec-title">Thêm vào sổ sức khỏe</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
     <div class="pp-dialog__body">
       <fieldset class="pp-f--wide pp-seg"><legend>Loại bản ghi</legend>
-        <label><input type="radio" name="type" value="tiem" checked><span>Tiêm chủng</span></label>
-        <label><input type="radio" name="type" value="kham"><span>Khám bệnh</span></label>
-        <label><input type="radio" name="type" value="thuoc"><span>Thuốc</span></label>
-        <label><input type="radio" name="type" value="xet-nghiem"><span>Xét nghiệm</span></label>
+        <label><input type="radio" name="type" value="vaccination" checked><span>Tiêm chủng</span></label>
+        <label><input type="radio" name="type" value="visit"><span>Khám bệnh</span></label>
+        <label><input type="radio" name="type" value="medicine"><span>Thuốc</span></label>
+        <label><input type="radio" name="type" value="lab-test"><span>Xét nghiệm</span></label>
       </fieldset>
       <div class="pp-f--wide"><label class="field"><span><span data-rec-label="name">Loại mũi</span> <span class="req" aria-hidden="true">*</span></span><input name="name" maxlength="80" autocomplete="off" aria-describedby="pr-err-name"></label><p class="f-err" id="pr-err-name"></p></div>
       <div><label class="field"><span><span data-rec-label="date">Ngày thực hiện</span> <span class="req" aria-hidden="true">*</span></span><input name="date" type="date" aria-describedby="pr-err-date"></label><p class="f-err" id="pr-err-date"></p></div>
-      <div data-rec-for="tiem thuoc"><label class="field"><span><span data-rec-label="next">Hạn nhắc lại</span> <span class="muted">(không bắt buộc)</span></span><input name="next" type="date" aria-describedby="pr-err-next"></label><p class="f-err" id="pr-err-next"></p></div>
-      <div class="pp-f--wide" data-rec-for="thuoc"><label class="field"><span>Liều dùng <span class="muted">(không bắt buộc)</span></span><input name="dose" maxlength="80" placeholder="VD: 1 viên × 2 lần / ngày, sau ăn"></label></div>
-      <div class="pp-f--wide" data-rec-for="tiem kham xet-nghiem"><label class="field"><span>Nơi thực hiện <span class="muted">(không bắt buộc)</span></span><input name="place" maxlength="60" placeholder="VD: Tự làm tại nhà, tên phòng khám"></label></div>
-      <div class="pp-f--wide" data-rec-for="kham thuoc xet-nghiem"><label class="field"><span><span data-rec-label="note">Kết luận, chỉ định</span> <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="3" maxlength="300"></textarea></label></div>
+      <div data-rec-for="vaccination medicine"><label class="field"><span><span data-rec-label="next">Hạn nhắc lại</span> <span class="muted">(không bắt buộc)</span></span><input name="next" type="date" aria-describedby="pr-err-next"></label><p class="f-err" id="pr-err-next"></p></div>
+      <div class="pp-f--wide" data-rec-for="medicine"><label class="field"><span>Liều dùng <span class="muted">(không bắt buộc)</span></span><input name="dose" maxlength="80" placeholder="VD: 1 viên × 2 lần / ngày, sau ăn"></label></div>
+      <div class="pp-f--wide" data-rec-for="vaccination visit lab-test"><label class="field"><span>Nơi thực hiện <span class="muted">(không bắt buộc)</span></span><input name="place" maxlength="60" placeholder="VD: Tự làm tại nhà, tên phòng khám"></label></div>
+      <div class="pp-f--wide" data-rec-for="visit medicine lab-test"><label class="field"><span><span data-rec-label="note">Kết luận, chỉ định</span> <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="3" maxlength="300"></textarea></label></div>
     </div>
     <datalist id="vac-kinds"><option value="Vắc xin dại"></option><option value="Vắc xin phòng nhiều bệnh"></option><option value="Tẩy giun"></option><option value="Phòng ve, rận"></option></datalist>
     <div class="pp-dialog__foot">

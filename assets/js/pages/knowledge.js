@@ -9,7 +9,7 @@ const ktUrl = (a) => `article.html?id=${a.id}`;
 
 // Species label on cards: "Chó", "Mèo", "Chó & mèo"; other animals show their group ("Chim", "Cá cảnh"…)
 function ktSpeciesLabel(a) {
-  if (a.species.includes('khac')) return (ktFind(KT_GROUPS, a.group) || ktFind(KT_SPECIES, 'khac')).label;
+  if (a.species.includes('other')) return (ktFind(KT_GROUPS, a.group) || ktFind(KT_SPECIES, 'other')).label;
   return a.species.map((id, i) => (i ? ktFind(KT_SPECIES, id).label.toLowerCase() : ktFind(KT_SPECIES, id).label)).join(' & ');
 }
 
@@ -34,32 +34,32 @@ if ($('[data-kt="hub"]')) {
   /* 2a. Browse by species: one scrolling row of large photo circles with names.
      Dogs, cats and the 4 other-animal groups (birds, reptiles, small mammals, fish). */
   const circles = [
-    ...KT_SPECIES.filter((s) => s.id !== 'khac').map((s) => ({ ...s, href: `knowledge-list.html?loai=${s.id}` })),
-    ...KT_GROUPS.map((g) => ({ ...g, href: `knowledge-list.html?loai=khac&nhom=${g.id}` }))
+    ...KT_SPECIES.filter((s) => s.id !== 'other').map((s) => ({ ...s, href: `knowledge-list.html?species=${s.id}` })),
+    ...KT_GROUPS.map((g) => ({ ...g, href: `knowledge-list.html?species=other&group=${g.id}` }))
   ];
   circleRail($('#kt-species'), circles, { labelledby: 'h-pets' });   // circles and ‹ › buttons (layout.js, shared with the shop)
 
-  /* 2b. "Dành cho bé nhà bạn": ONLY when logged in; otherwise the whole section stays hidden. Demo: log in on login.html (or add ?dangnhap=1). Pets come from ACCOUNT_PETS (created pets included, deleted ones gone).
+  /* 2b. "Dành cho bé nhà bạn": ONLY when logged in; otherwise the whole section stays hidden. Demo: log in on login.html (or add ?login=1). Pets come from ACCOUNT_PETS (created pets included, deleted ones gone).
      BACKEND: Account.loggedIn() checks the real session; ACCOUNT_PETS ← GET /api/me/pets. */
   const loggedIn = Account.loggedIn();
   const forPet = $('#kt-forpet');
   const KT_MY_PETS = ACCOUNT_PETS.map((p) => ({
     id: p.id, name: p.name, bg: p.bg, species: p.species,
     info: [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · '),
-    ...(p.species === 'khac' && KT_ANIMAL_GROUP[p.animal] ? { group: KT_ANIMAL_GROUP[p.animal] } : {}),
+    ...(p.species === 'other' && KT_ANIMAL_GROUP[p.animal] ? { group: KT_ANIMAL_GROUP[p.animal] } : {}),
     age: ktAgeOf(p.ageMonths)
   }));
   let petId = KT_MY_PETS[0].id;
   // An article fits a pet when the species matches (group for
   // other animals) and the age matches (no age = every age)
   const fitsPet = (a, p) => a.species.includes(p.species)
-    && (p.species !== 'khac' || a.group === p.group)
+    && (p.species !== 'other' || a.group === p.group)
     && (!a.ages.length || a.ages.includes(p.age));
 
   function renderForPet() {
     const pet = ktFind(KT_MY_PETS, petId);
     const list = ARTICLES.filter((a) => fitsPet(a, pet)).slice(0, 4);
-    const moreHref = `knowledge-list.html?loai=${pet.species}${pet.group ? `&nhom=${pet.group}` : ''}`;
+    const moreHref = `knowledge-list.html?species=${pet.species}${pet.group ? `&group=${pet.group}` : ''}`;
     forPet.innerHTML = `
       <div class="chips" role="group" aria-label="Chọn bé">
         ${KT_MY_PETS.map((p) => `<button type="button" class="chip" data-pet="${p.id}" aria-pressed="${p.id === petId}"><span class="kt-pet-dot" style="background:${p.bg}"></span>${esc(p.name)}<span class="kt-forpet__info">· ${esc(p.info)}</span></button>`).join('')}
@@ -71,7 +71,7 @@ if ($('[data-kt="hub"]')) {
       <a class="link-strong" href="${moreHref}">Xem thêm bài cho ${esc(pet.name)} →</a>`;
   }
   if (loggedIn) {
-    $('#cho-be').hidden = false;
+    $('#for-your-pet').hidden = false;
     forPet.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pet]');
       if (!btn) return;
@@ -97,30 +97,30 @@ if ($('[data-kt="hub"]')) {
 /* 3. List (knowledge-list.html) */
 if ($('[data-kt="list"]')) {
   const PAGE_SIZE = 8;                                   // 2 rows × 4 cards
-  // Filters come from the URL, for example ?loai=cho&chu-de=dinh-duong (unknown
+  // Filters come from the URL, for example ?species=dog&topic=nutrition (unknown
   // values are ignored). Species and group come from the circle clicked on the
   // hub (this page has no species chips); topic from the 8 topic tiles.
-  const FILTERS = { loai: KT_SPECIES, nhom: KT_GROUPS, chuDe: KT_TOPICS };
-  const PARAMS = { loai: 'loai', nhom: 'nhom', chuDe: 'chu-de' };   // URL names
+  const FILTERS = { species: KT_SPECIES, group: KT_GROUPS, topic: KT_TOPICS };
+  const PARAMS = { species: 'species', group: 'group', topic: 'topic' };   // URL names
   const state = {};
   Object.entries(PARAMS).forEach(([k, param]) => { state[k] = ktFind(FILTERS[k], KT_QS.get(param)) ? KT_QS.get(param) : ''; });
-  if (state.nhom) state.loai = 'khac';                   // groups always belong to "other animals"
+  if (state.group) state.species = 'other';                   // groups always belong to "other animals"
   let shown = PAGE_SIZE;
 
   // Species / group filter without the topic, used to count articles per topic tile
-  const matchesBase = (a) => (!state.loai || a.species.includes(state.loai))
-    && (!state.nhom || a.group === state.nhom);
-  const matches = (a) => matchesBase(a) && (!state.chuDe || a.topic === state.chuDe);
+  const matchesBase = (a) => (!state.species || a.species.includes(state.species))
+    && (!state.group || a.group === state.group);
+  const matches = (a) => matchesBase(a) && (!state.topic || a.topic === state.topic);
 
   // Title from the filters: "Dinh dưỡng · Chó", "Kiến thức nuôi mèo", "Sơ cứu tại nhà"…
   function pageTitle() {
-    const s = ktFind(KT_SPECIES, state.loai);
-    const g = ktFind(KT_GROUPS, state.nhom);
-    const t = ktFind(KT_TOPICS, state.chuDe);
+    const s = ktFind(KT_SPECIES, state.species);
+    const g = ktFind(KT_GROUPS, state.group);
+    const t = ktFind(KT_TOPICS, state.topic);
     const who = g ? g.label : (s ? s.label : '');
     if (t && who) return `${t.label} · ${who}`;
     if (t) return t.label;
-    if (s && s.id === 'khac' && !g) return 'Vật nuôi khác';
+    if (s && s.id === 'other' && !g) return 'Vật nuôi khác';
     if (who) return `Kiến thức nuôi ${who.toLowerCase()}`;
     return 'Tất cả bài viết';
   }
@@ -144,12 +144,12 @@ if ($('[data-kt="list"]')) {
     </button>`;
   const openExtraTopics = quickExpand(topicBox, KT_TOPICS.map((t) => topicBtn(t)), { shown: TOPICS_SHOWN, label: 'chủ đề' });
   // A link whose topic sits in the hidden row (for example
-  // ?chu-de=du-lich) opens that row so the selection shows
-  openExtraTopics(KT_TOPICS.slice(TOPICS_SHOWN).some((t) => t.id === state.chuDe));
+  // ?topic=travel) opens that row so the selection shows
+  openExtraTopics(KT_TOPICS.slice(TOPICS_SHOWN).some((t) => t.id === state.topic));
 
   const grid = $('#kt-grid');
   const more = $('#kt-more');
-  layoutToggle($('#kt-view'), grid, 'kien-thuc');   // grid / list buttons next to the count (layout.js)
+  layoutToggle($('#kt-view'), grid, 'knowledge');   // grid / list buttons next to the count (layout.js)
   function render() {
     const list = ARTICLES.filter(matches);
     const title = pageTitle();
@@ -159,10 +159,10 @@ if ($('[data-kt="list"]')) {
     $('#kt-count').textContent = `${list.length} bài viết`;
     grid.innerHTML = list.length
       ? list.slice(0, shown).map((a) => ktCard(a)).join('')
-      : `<div class="empty-state"><strong>Chưa có bài viết phù hợp</strong>${state.chuDe ? '<span class="muted">Chủ đề này chưa có bài cho loài đang xem.</span><button type="button" class="btn btn--outline btn--sm" id="kt-clear">Bỏ chọn chủ đề</button>' : ''}</div>`;
+      : `<div class="empty-state"><strong>Chưa có bài viết phù hợp</strong>${state.topic ? '<span class="muted">Chủ đề này chưa có bài cho loài đang xem.</span><button type="button" class="btn btn--outline btn--sm" id="kt-clear">Bỏ chọn chủ đề</button>' : ''}</div>`;
     more.hidden = shown >= list.length;
     $$('[data-topic]', topicBox).forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.topic === state.chuDe));
+      b.setAttribute('aria-pressed', String(b.dataset.topic === state.topic));
       $('[data-count]', b).textContent = `${ARTICLES.filter((a) => matchesBase(a) && a.topic === b.dataset.topic).length} bài viết`;
     });
     saveToUrl();
@@ -172,7 +172,7 @@ if ($('[data-kt="list"]')) {
   topicBox.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-topic]');
     if (!btn) return;
-    state.chuDe = state.chuDe === btn.dataset.topic ? '' : btn.dataset.topic;
+    state.topic = state.topic === btn.dataset.topic ? '' : btn.dataset.topic;
     shown = PAGE_SIZE;
     render();
   });
@@ -180,8 +180,8 @@ if ($('[data-kt="list"]')) {
   // keep the species, clear the topic, focus the cleared tile
   grid.addEventListener('click', (e) => {
     if (!e.target.closest('#kt-clear')) return;
-    const prev = state.chuDe;
-    state.chuDe = '';
+    const prev = state.topic;
+    state.topic = '';
     shown = PAGE_SIZE;
     render();
     $(`[data-topic="${prev}"]`, topicBox).focus();
@@ -208,13 +208,13 @@ if ($('[data-kt="article"]')) {
     document.title = `${a.title} – Kiến thức – MyPet`;
 
     // Breadcrumb: Trang chủ › Kiến thức › Chó › Mới nuôi › title
-    const speciesCrumb = oneSpecies ? ` › <a href="knowledge-list.html?loai=${oneSpecies}">${esc(ktSpeciesLabel(a))}</a>` : '';
-    const topicHref = `knowledge-list.html?${oneSpecies ? `loai=${oneSpecies}&` : ''}chu-de=${a.topic}`;
+    const speciesCrumb = oneSpecies ? ` › <a href="knowledge-list.html?species=${oneSpecies}">${esc(ktSpeciesLabel(a))}</a>` : '';
+    const topicHref = `knowledge-list.html?${oneSpecies ? `species=${oneSpecies}&` : ''}topic=${a.topic}`;
     $('#kt-crumb').insertAdjacentHTML('beforeend', `${speciesCrumb} › <a href="${topicHref}">${esc(topic.label)}</a> › <span aria-current="page">${esc(a.title)}</span>`);
 
     // Sections: real articles use sections; samples without them show placeholder headings
     const sections = a.sections || ['[Tiêu đề mục 1]', '[Tiêu đề mục 2]', '[Tiêu đề mục 3]'];
-    const tocList = `<ol>${sections.map((s, i) => `<li><a href="#muc-${i + 1}">${esc(s)}</a></li>`).join('')}</ol>`;
+    const tocList = `<ol>${sections.map((s, i) => `<li><a href="#section-${i + 1}">${esc(s)}</a></li>`).join('')}</ol>`;
     // Two tables of contents: right column (desktop, open) and top of
     // the article (narrow screens, collapsed). CSS hides the unused one.
     const toc = (cls, open) => `<details class="panel kt-toc ${cls}"${open ? ' open' : ''}><summary>Mục lục${icon('i-chev', 'icon icon--sm')}</summary>${tocList}</details>`;
@@ -246,7 +246,7 @@ if ($('[data-kt="article"]')) {
           <div class="kt-art__cover ph">Ảnh bìa</div>
           ${toc('kt-toc--inline', false)}
           <div class="kt-art__body">
-            ${sections.map((s, i) => `<h2 id="muc-${i + 1}">${esc(s)}</h2><p class="kt-todo">[Nội dung đoạn này: MyPet cung cấp]</p>`).join('')}
+            ${sections.map((s, i) => `<h2 id="section-${i + 1}">${esc(s)}</h2><p class="kt-todo">[Nội dung đoạn này: MyPet cung cấp]</p>`).join('')}
           </div>
           <div class="kt-note" role="note">
             ${icon('i-steth')}

@@ -227,7 +227,7 @@ function initVote(c) {
     if (!b) return;
     if (!Account.loggedIn()) {
       try { sessionStorage.setItem(PENDING_KEY, JSON.stringify({ id: c.id, choice: b.dataset.vote })); } catch { /* blocked: only the remembered choice is lost */ }
-      location.href = loginUrl(location.pathname.split('/').pop() + location.search + '#ky-ten');
+      location.href = loginUrl(location.pathname.split('/').pop() + location.search + '#sign');
       return;
     }
     if (Votes.get(c.id)) { paint(); return; }   // another tab just voted
@@ -267,8 +267,8 @@ document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-open-policy]')) return;
   e.preventDefault();
   $('#cp-policy-box').open = true;
-  $('#chinh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  $('#chinh-sach').focus({ preventScroll: true });
+  $('#policy').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  $('#policy').focus({ preventScroll: true });
 });
 
 $$('[data-cp-share]').forEach((b) => b.addEventListener('click', () => C && shareLink({

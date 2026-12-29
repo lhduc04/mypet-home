@@ -75,9 +75,9 @@
 }
 
 /* 1b. Display settings. prefs.js sets attributes on <html> before paint: data-theme="dark",
-   data-font="nho|lon" (changes --fs), data-motion="giam". All font sizes use calc(… * var(--fs)). */
-html[data-font="nho"] { --fs: .9; }
-html[data-font="lon"] { --fs: 1.125; }
+   data-font="small|large" (changes --fs), data-motion="reduced". All font sizes use calc(… * var(--fs)). */
+html[data-font="small"] { --fs: .9; }
+html[data-font="large"] { --fs: 1.125; }
 
 html[data-theme="dark"] {
   color-scheme: dark;        /* native inputs and scrollbars follow the theme */
@@ -143,45 +143,45 @@ html[data-theme="dark"] [style*="background: #"]:not(i) {
 html[data-theme="dark"] img { filter: brightness(.92); }
 
 /* Reduced motion turns off all transitions (home.js stops its own autoplay) */
-html[data-motion="giam"] *,
-html[data-motion="giam"] *::before,
-html[data-motion="giam"] *::after {
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
   animation-duration: .01ms !important; animation-iteration-count: 1 !important;
   transition: none !important; scroll-behavior: auto !important;
 }
 
-/* 1c. Accent colour. prefs.js sets data-accent="bien|tim|hong"; default green has no attribute. Each
+/* 1c. Accent colour. prefs.js sets data-accent="blue|purple|pink"; default green has no attribute. Each
    accent has light and dark values, checked for 4.5:1 contrast. No orange: it is reserved for lost
    reports and warnings. To add one: 2 blocks here, a button in account.html, an id in prefs.js. */
-html[data-accent="bien"] {
+html[data-accent="blue"] {
   --green: #2563EB; --green-dark: #1D4ED8; --green-darker: #1E3A8A; --mint: #EBF2FF; --mint-2: #DBE7FE; --mint-soft: #F5F8FF;
   --green-line: #C5D8FB; --green-line-2: #93B6F6; --btn: #1D4ED8; --btn-hover: #1E3A8A;
   --green-dark-l: #1D4ED8; --green-darker-l: #1E3A8A;
 }
-html[data-theme="dark"][data-accent="bien"] {
+html[data-theme="dark"][data-accent="blue"] {
   --green: #5B9BFF; --green-dark: #7FB0FF; --green-darker: #A9CAFF; --mint: #16274A; --mint-2: #1C3260; --mint-soft: #121C30;
   --green-line: #2A4A80; --green-line-2: #3D64A8; --btn: #2563EB; --btn-hover: #1D4ED8;
 }
-html[data-accent="tim"] {
+html[data-accent="purple"] {
   --green: #7C3AED; --green-dark: #6D28D9; --green-darker: #4C1D95; --mint: #F3EEFF; --mint-2: #E8DEFE; --mint-soft: #FAF7FF;
   --green-line: #DCCCFB; --green-line-2: #BFA0F6; --btn: #6D28D9; --btn-hover: #5B21B6;
   --green-dark-l: #6D28D9; --green-darker-l: #4C1D95;
 }
-html[data-theme="dark"][data-accent="tim"] {
+html[data-theme="dark"][data-accent="purple"] {
   --green: #A67CF7; --green-dark: #BB9AF9; --green-darker: #D4BEFC; --mint: #271A45; --mint-2: #312056; --mint-soft: #1C1530;
   --green-line: #4A3285; --green-line-2: #6545AD; --btn: #6D28D9; --btn-hover: #5B21B6;
 }
-html[data-accent="hong"] {
+html[data-accent="pink"] {
   --green: #DB2777; --green-dark: #BE185D; --green-darker: #831843; --mint: #FDEEF5; --mint-2: #FBDCEA; --mint-soft: #FFF7FB;
   --green-line: #F6C4DB; --green-line-2: #EE95BD; --btn: #BE185D; --btn-hover: #9D174D;
   --green-dark-l: #BE185D; --green-darker-l: #831843;
 }
-html[data-theme="dark"][data-accent="hong"] {
+html[data-theme="dark"][data-accent="pink"] {
   --green: #F0609F; --green-dark: #F583B5; --green-darker: #F9AFD0; --mint: #3B1729; --mint-2: #491D33; --mint-soft: #29121E;
   --green-line: #7A2C50; --green-line-2: #A33C6C; --btn: #BE185D; --btn-hover: #9D174D;
 }
 /* "Ok / safe" badges stay green under any accent. Add new badges with that meaning to this list. */
-.badge--green, .tag--ok, .open-st--on, .acc-ok, .app-badge--duoc-chap-nhan, .app-badge--da-hoan-tat,
+.badge--green, .tag--ok, .open-st--on, .acc-ok, .app-badge--accepted, .app-badge--completed,
 .a-ok, .ast--ok, .acard__ticks, .ainfo__ticks .is-ok, .ptag--mint, .st--home, .pin--home, .rules li.ok,
 .done__icon, .done-icon, .tag--mint, .vac-table .ok-mark {
   --green: var(--ok); --green-dark: var(--ok-dark); --green-darker: var(--ok-darker);
@@ -205,8 +205,8 @@ a { color: var(--green-dark); text-decoration: none; }
 a:hover { text-decoration: underline; }
 button, input, select { font: inherit; }
 /* The small font setting keeps inputs at 16px or more so iOS does not zoom */
-html[data-font="nho"] input:not([type="checkbox"]):not([type="radio"]),
-html[data-font="nho"] select, html[data-font="nho"] textarea { font-size: max(16px, 1em); }
+html[data-font="small"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-font="small"] select, html[data-font="small"] textarea { font-size: max(16px, 1em); }
 button { cursor: pointer; }
 h1, h2, h3 { margin: 0; color: var(--navy); line-height: 1.2; }
 p { margin: 0; }

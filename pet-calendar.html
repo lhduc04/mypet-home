@@ -18,7 +18,7 @@
 
 <!-- Care calendar: every account pet (ACCOUNT_PETS), week / month view, pet filter. Collects
      upcoming tasks, reminders, next shot dates, medicine courses, past shots / visits /
-     tests. ?xem=tuan|thang · ?ngay=2026-12-21 (selected day) · ?pet=milo. Data: careEvents()
+     tests. ?view=week|thang · ?day=2026-12-21 (selected day) · ?pet=milo. Data: careEvents()
      in profile.js 3b. Behaviour: profile.js section 7. CSS: profile.css "Lịch chăm sóc". -->
 <main id="main" class="container page-main" data-profile="calendar">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Lịch chăm sóc</span></nav>
@@ -32,8 +32,8 @@
 
   <div class="panel ex-bar cal-bar">
     <div class="cal-view" role="group" aria-label="Kiểu xem">
-      <button type="button" class="chip" data-view="tuan" aria-pressed="false">Tuần</button>
-      <button type="button" class="chip" data-view="thang" aria-pressed="true">Tháng</button>
+      <button type="button" class="chip" data-view="week" aria-pressed="false">Tuần</button>
+      <button type="button" class="chip" data-view="month" aria-pressed="true">Tháng</button>
     </div>
     <div class="cal-nav">
       <button type="button" class="ex-months__arrow" id="cal-prev" aria-label="Tháng trước">‹</button>

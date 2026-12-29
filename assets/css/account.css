@@ -89,10 +89,10 @@
 .app-card__info h2 .muted { font-size: calc(14px * var(--fs)); font-weight: 500; }
 /* Badge colours: amber = waiting, blue = in talks, green = accepted / done, grey = closed */
 .app-badge { flex: none; padding: 4px 12px; border-radius: 999px; font-size: calc(13px * var(--fs)); font-weight: 700; white-space: nowrap; }
-.app-badge--cho-xem-xet { background: var(--amber-badge); color: var(--amber-text); }
-.app-badge--dang-trao-doi { background: var(--info-bg); color: var(--info-text); }
-.app-badge--duoc-chap-nhan { background: var(--mint-2); color: var(--green-darker); }
-.app-badge--da-hoan-tat { background: var(--btn); color: var(--white); }
+.app-badge--in-review { background: var(--amber-badge); color: var(--amber-text); }
+.app-badge--in-talks { background: var(--info-bg); color: var(--info-text); }
+.app-badge--accepted { background: var(--mint-2); color: var(--green-darker); }
+.app-badge--completed { background: var(--btn); color: var(--white); }
 .app-badge--closed { background: var(--surface-2); color: var(--muted); }
 .app-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .app-track li { display: flex; align-items: center; gap: 8px; padding-bottom: 8px; border-bottom: 3px solid var(--line); font-size: calc(13.5px * var(--fs)); font-weight: 600; color: var(--muted); }
@@ -143,7 +143,7 @@
 .ui-swatch[aria-pressed="true"] .ui-swatch__dot::after { content: ""; width: 14px; height: 8px; border: solid var(--white); border-width: 0 0 3px 3px; transform: translateY(-2px) rotate(-45deg); }
 
 /* Home blocks list. Drag and drop: account.js section 8b. */
-#trang-chu { scroll-margin-top: calc(var(--header-h, 130px) + 16px); }   /* keeps the target clear of the sticky header */
+#home-settings { scroll-margin-top: calc(var(--header-h, 130px) + 16px); }   /* keeps the target clear of the sticky header */
 .hblocks { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; }
 .hblock { position: relative; display: flex; align-items: center; gap: 10px 12px; min-height: 58px; padding: 8px 16px 8px 8px; border-top: 1px solid var(--line-soft); background: var(--surface); }
 .hblock:first-child { border-top: 0; border-radius: 13px 13px 0 0; }

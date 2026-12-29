@@ -12,9 +12,9 @@
   <link rel="stylesheet" href="assets/css/ambassador.css">
   <!-- Full-screen GSAP banner like the home page (home-fullscreen.js).
        Set before paint to avoid a flash; skipped with reduced motion. -->
-  <script>if (document.documentElement.dataset.motion !== 'giam' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
+  <script>if (document.documentElement.dataset.motion !== 'reduced' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
 <!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
@@ -37,8 +37,8 @@
             <h1 id="amb-title">Lan tỏa yêu thương cùng Đại sứ MyPet</h1>
             <p>Những người bạn lan tỏa việc nuôi thú cưng có trách nhiệm và đồng hành cùng cộng đồng MyPet.</p>
             <div class="btn-row">
-              <a class="btn btn--primary" href="#dang-ky">Đăng ký làm đại sứ</a>
-              <a class="btn btn--ghost-light" href="#dai-su">Gặp các đại sứ</a>
+              <a class="btn btn--primary" href="#signup">Đăng ký làm đại sứ</a>
+              <a class="btn btn--ghost-light" href="#ambassadors">Gặp các đại sứ</a>
             </div>
           </div>
         </div>
@@ -94,13 +94,13 @@
   </section>
 
   <!-- 3. Meet the ambassadors (built by ambassador.js from ambassador-data.js) -->
-  <section class="container section" id="dai-su" aria-labelledby="h-amb">
+  <section class="container section" id="ambassadors" aria-labelledby="h-amb">
     <div class="section-head">
       <div>
         <span class="eyebrow">GẶP GỠ</span>
         <h2 class="section-title" id="h-amb">Các Đại sứ MyPet</h2>
       </div>
-      <a class="link-strong" href="#dang-ky">Bạn cũng muốn làm đại sứ? →</a>
+      <a class="link-strong" href="#signup">Bạn cũng muốn làm đại sứ? →</a>
     </div>
     <div class="chips" id="amb-chips" role="group" aria-label="Lọc theo nhóm đại sứ"></div>
     <div class="card-grid amb-grid" id="amb-list"></div>
@@ -125,7 +125,7 @@
 
   <!-- 5. Certificate. Built in HTML/CSS so real names and dates can be filled in and
        printed later. Sizes are in em off the frame width, so it scales at A4 ratio. -->
-  <section class="container section" id="chung-nhan" aria-labelledby="h-cert">
+  <section class="container section" id="certificate" aria-labelledby="h-cert">
     <div class="amb-cert">
       <div class="amb-cert__info">
         <div>
@@ -146,7 +146,7 @@
              and ambassador.js fills the cert__* slots -->
         <div class="chips cert-tabs" id="cert-tabs" role="group" aria-label="Xem mẫu giấy chứng nhận theo nhóm đại sứ"></div>
         <div class="cert-frame amb-cert__sample" id="cert-sample" role="button" tabindex="0" aria-label="Xem cỡ lớn mẫu giấy chứng nhận Đại sứ MyPet">
-          <div class="cert" data-cert="cong-dong" role="img" aria-label="">
+          <div class="cert" data-cert="community" role="img" aria-label="">
             <div class="cert__gold">
               <div class="cert__paper">
                 <div class="cert__inner">
@@ -201,7 +201,7 @@
   </section>
 
   <!-- 6. Sign-up -->
-  <section class="container section" id="dang-ky" aria-labelledby="h-signup">
+  <section class="container section" id="signup" aria-labelledby="h-signup">
     <div class="section-head">
       <div>
         <span class="eyebrow">THAM GIA</span>
@@ -240,7 +240,7 @@
       <div class="panel amb-done layout-2col__main" id="amb-done" hidden>
         <span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
         <h3 tabindex="-1">Đã gửi đăng ký</h3>
-        <p>Cảm ơn bạn! MyPet sẽ liên hệ qua số <strong id="amb-done-phone"></strong> để trao đổi các bước tiếp theo. Khi hoàn thành tập huấn, bạn sẽ nhận giấy chứng nhận như <a href="#chung-nhan">mẫu</a>.</p>
+        <p>Cảm ơn bạn! MyPet sẽ liên hệ qua số <strong id="amb-done-phone"></strong> để trao đổi các bước tiếp theo. Khi hoàn thành tập huấn, bạn sẽ nhận giấy chứng nhận như <a href="#certificate">mẫu</a>.</p>
         <p class="muted demo-only">Bản demo chưa lưu đăng ký.</p>
       </div>
 
@@ -250,7 +250,7 @@
           <li><span class="amb-steps__num">1</span><span><strong>Gửi đăng ký</strong><span class="muted">Điền và gửi form đăng ký.</span></span></li>
           <li><span class="amb-steps__num">2</span><span><strong>MyPet liên hệ</strong><span class="muted">Đội ngũ MyPet gọi điện trao đổi trong [số ngày] ngày làm việc.</span></span></li>
           <li><span class="amb-steps__num">3</span><span><strong>Tập huấn</strong><span class="muted">Tham gia buổi tập huấn kiến thức cơ bản.</span></span></li>
-          <li><span class="amb-steps__num">4</span><span><strong>Nhận huy hiệu &amp; giấy chứng nhận</strong><span class="muted">Huy hiệu hiện trên hồ sơ MyPet của bạn, kèm giấy chứng nhận (<a href="#chung-nhan">xem mẫu</a>).</span></span></li>
+          <li><span class="amb-steps__num">4</span><span><strong>Nhận huy hiệu &amp; giấy chứng nhận</strong><span class="muted">Huy hiệu hiện trên hồ sơ MyPet của bạn, kèm giấy chứng nhận (<a href="#certificate">xem mẫu</a>).</span></span></li>
         </ol>
       </aside>
     </div>

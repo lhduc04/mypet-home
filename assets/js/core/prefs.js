@@ -1,35 +1,35 @@
 /* Display settings. Loads first in <head>, before the CSS, so the theme applies before paint.
-   localStorage 'mypet_ui' = { theme: 'sang' | 'toi' | 'may' (follow OS), font: 'nho' | 'vua' | 'lon', motion: true = reduced, accent: 'xanh' | 'bien' | 'tim' | 'hong', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
-   Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?muc=cai-dat-chung (account.js section 8).
+   localStorage 'mypet_ui' = { theme: 'light' | 'dark' | 'system' (follow OS), font: 'small' | 'medium' | 'large', motion: true = reduced, accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
+   Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?section=settings (account.js section 8).
    BACKEND: save per account (PATCH /api/me/preferences) */
 const UIPrefs = (() => {
   const KEY = 'mypet_ui';
-  const ACCENTS = ['xanh', 'bien', 'tim', 'hong'];
+  const ACCENTS = ['green', 'blue', 'purple', 'pink'];
   // Home blocks that can be hidden or reordered. The banner stays first,
   // "join" and the footer stay last. id = data-home-block in index.html.
   const HOME_BLOCKS = [
-    { id: 'thu-y', label: 'Cơ sở thú y' },
-    { id: 'that-lac', label: 'Thú cưng thất lạc gần bạn' },
-    { id: 'khai-bao', label: 'Khai báo thông tin (PetID)' },
-    { id: 'cong-dong', label: 'Cùng nhau vì thú cưng' },
-    { id: 'bai-viet', label: 'Bài viết cho người nuôi' }
+    { id: 'vets', label: 'Cơ sở thú y' },
+    { id: 'lost', label: 'Thú cưng thất lạc gần bạn' },
+    { id: 'registration', label: 'Khai báo thông tin (PetID)' },
+    { id: 'community', label: 'Cùng nhau vì thú cưng' },
+    { id: 'articles', label: 'Bài viết cho người nuôi' }
   ];
   // Shortcuts under the home banner (user picks 3–5). icon = id in the layout.js sprite.
   const SHORTCUTS = [
-    { id: 'dat-lich', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
-    { id: 'thu-y', label: 'Cơ sở thú y', href: 'vets.html', icon: 'i-pin' },
-    { id: 'that-lac', label: 'Tìm thú cưng thất lạc', href: 'lost.html', icon: 'i-search' },
-    { id: 'mua-sam', label: 'Mua sắm phụ kiện', href: 'petshop.html', icon: 'i-bag' },
-    { id: 'kien-thuc', label: 'Kiến thức nuôi thú cưng', href: 'knowledge.html', icon: 'i-book' },
-    { id: 'nhan-nuoi', label: 'Nhận nuôi thú cưng', href: 'adopt.html', icon: 'i-heart' },
-    { id: 'thu-cung', label: 'Thú cưng của tôi', href: 'pet-profile.html', icon: 'i-paw' },
-    { id: 'nhat-duoc', label: 'Tôi nhặt được thú cưng', href: 'found-report.html', icon: 'i-flag' },
-    { id: 'dai-su', label: 'Đại sứ MyPet', href: 'ambassadors.html', icon: 'i-user' }
+    { id: 'booking', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
+    { id: 'vets', label: 'Cơ sở thú y', href: 'vets.html', icon: 'i-pin' },
+    { id: 'lost', label: 'Tìm thú cưng thất lạc', href: 'lost.html', icon: 'i-search' },
+    { id: 'shop', label: 'Mua sắm phụ kiện', href: 'petshop.html', icon: 'i-bag' },
+    { id: 'knowledge', label: 'Kiến thức nuôi thú cưng', href: 'knowledge.html', icon: 'i-book' },
+    { id: 'adopt', label: 'Nhận nuôi thú cưng', href: 'adopt.html', icon: 'i-heart' },
+    { id: 'my-pets', label: 'Thú cưng của tôi', href: 'pet-profile.html', icon: 'i-paw' },
+    { id: 'found', label: 'Tôi nhặt được thú cưng', href: 'found-report.html', icon: 'i-flag' },
+    { id: 'ambassadors', label: 'Đại sứ MyPet', href: 'ambassadors.html', icon: 'i-user' }
   ];
   const SHORTCUT_MIN = 3;
   const SHORTCUT_MAX = 5;
   const DEFAULTS = {
-    theme: 'sang', font: 'vua', motion: false, accent: 'xanh',
+    theme: 'light', font: 'medium', motion: false, accent: 'green',
     homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: [], quickOff: false,
     shortcuts: SHORTCUTS.slice(0, 5).map((s) => s.id),
     views: {}
@@ -55,11 +55,11 @@ const UIPrefs = (() => {
     return p;
   }
   function apply(p = get()) {
-    const dark = p.theme === 'toi' || (p.theme === 'may' && darkOS.matches);
+    const dark = p.theme === 'dark' || (p.theme === 'system' && darkOS.matches);
     root.dataset.theme = dark ? 'dark' : 'light';
-    if (p.font === 'nho' || p.font === 'lon') root.dataset.font = p.font; else delete root.dataset.font;
-    if (p.motion) root.dataset.motion = 'giam'; else delete root.dataset.motion;
-    if (p.accent !== 'xanh') root.dataset.accent = p.accent; else delete root.dataset.accent;
+    if (p.font === 'small' || p.font === 'large') root.dataset.font = p.font; else delete root.dataset.font;
+    if (p.motion) root.dataset.motion = 'reduced'; else delete root.dataset.motion;
+    if (p.accent !== 'green') root.dataset.accent = p.accent; else delete root.dataset.accent;
   }
   // Overwrites only the given fields
   function set(patch) {
@@ -85,8 +85,8 @@ const UIPrefs = (() => {
     get, set, apply, reset,
     reduced,
     scroll: () => (reduced() ? 'auto' : 'smooth'),
-    // 'luoi' (default) | 'hang'. key = page name.
-    view: (key) => (get().views[key] === 'hang' ? 'hang' : 'luoi'),
+    // 'grid' (default) | 'list'. key = page name.
+    view: (key) => (get().views[key] === 'list' ? 'list' : 'grid'),
     setView: (key, v) => set({ views: { ...get().views, [key]: v } }),
     HOME_BLOCKS, SHORTCUTS, SHORTCUT_MIN, SHORTCUT_MAX
   };

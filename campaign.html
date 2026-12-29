@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/campaign.css">
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
 <!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
@@ -39,7 +39,7 @@
         <p id="cp-summary"></p>
         <dl class="cp-meta" id="cp-meta"></dl>
         <div class="btn-row">
-          <a class="btn btn--primary" href="#ky-ten" id="cp-cta"></a>
+          <a class="btn btn--primary" href="#sign" id="cp-cta"></a>
           <button type="button" class="btn btn--white" data-cp-share>Chia sẻ</button>
         </div>
       </div>
@@ -52,7 +52,7 @@
           <div class="cp-prose" id="cp-body"></div>
         </section>
 
-        <section class="panel cp-sec" id="chinh-sach" aria-labelledby="h-policy" tabindex="-1">
+        <section class="panel cp-sec" id="policy" aria-labelledby="h-policy" tabindex="-1">
           <h2 id="h-policy">Chính sách ghi nhận chữ ký</h2>
           <details class="cp-policy" id="cp-policy-box">
             <summary>Xem chính sách đầy đủ</summary>
@@ -70,7 +70,7 @@
       </div>
 
       <aside class="cp-side">
-        <section class="panel cp-sign" id="ky-ten" aria-labelledby="h-act" tabindex="-1">
+        <section class="panel cp-sign" id="sign" aria-labelledby="h-act" tabindex="-1">
           <div class="cp-progress">
             <p class="cp-count"><strong id="cp-count"></strong> <span id="cp-unit"></span></p>
             <div class="cp-bar" aria-hidden="true"><span id="cp-bar"></span></div>
@@ -87,7 +87,7 @@
               <label class="field">Email * <input name="email" type="email" autocomplete="email" maxlength="80" placeholder="VD: ten@gmail.com" aria-describedby="e-cp-email" required><p class="f-err" id="e-cp-email"></p></label>
               <label class="field">Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" aria-describedby="e-cp-phone"><p class="f-err" id="e-cp-phone"></p></label>
               <label class="field">Tỉnh / Thành phố * <select name="province" aria-describedby="e-cp-province" required><option value="">Chọn tỉnh / thành phố</option></select><p class="f-err" id="e-cp-province"></p></label>
-              <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý <a href="#chinh-sach" data-open-policy>chính sách ghi nhận chữ ký</a>. *</span></label>
+              <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý <a href="#policy" data-open-policy>chính sách ghi nhận chữ ký</a>. *</span></label>
               <p class="f-err" id="e-cp-consent"></p>
               <button type="submit" class="btn btn--primary full">Gửi chữ ký ủng hộ</button>
               <p class="muted cp-note">Chữ ký là ý kiến ủng hộ, không thay thế chữ ký số pháp lý. Liên hệ của bạn không hiện công khai.<span class="demo-only"> Bản demo không gửi email xác minh, chỉ lưu trên trình duyệt này.</span></p>

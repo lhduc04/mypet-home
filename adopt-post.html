@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/css/lost.css">
   <link rel="stylesheet" href="assets/css/adopt.css">
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
 <!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
@@ -59,16 +59,16 @@
         <fieldset class="q" data-msg="Chọn tình trạng tiêm phòng.">
           <legend class="lbl">Tiêm phòng <b class="req">*</b></legend>
           <div class="opts">
-            <label class="opt"><input type="radio" name="vaccinated" value="co"><span>Đã tiêm đủ theo tuổi</span></label>
-            <label class="opt"><input type="radio" name="vaccinated" value="chua"><span>Chưa tiêm đủ</span></label>
+            <label class="opt"><input type="radio" name="vaccinated" value="yes"><span>Đã tiêm đủ theo tuổi</span></label>
+            <label class="opt"><input type="radio" name="vaccinated" value="not-yet"><span>Chưa tiêm đủ</span></label>
           </div>
           <p class="f-err"></p>
         </fieldset>
         <fieldset class="q" data-msg="Chọn tình trạng triệt sản.">
           <legend class="lbl">Triệt sản <b class="req">*</b></legend>
           <div class="opts">
-            <label class="opt"><input type="radio" name="neutered" value="co"><span>Đã triệt sản</span></label>
-            <label class="opt"><input type="radio" name="neutered" value="chua"><span>Chưa triệt sản</span></label>
+            <label class="opt"><input type="radio" name="neutered" value="yes"><span>Đã triệt sản</span></label>
+            <label class="opt"><input type="radio" name="neutered" value="not-yet"><span>Chưa triệt sản</span></label>
           </div>
           <p class="f-err"></p>
         </fieldset>
@@ -111,25 +111,25 @@
           <fieldset class="q">
             <legend class="lbl">Hợp trẻ nhỏ</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="kids" value="co"><span>Có</span></label>
-              <label class="opt"><input type="radio" name="kids" value="khong"><span>Không</span></label>
-              <label class="opt"><input type="radio" name="kids" value="chua-ro" checked><span>Chưa rõ</span></label>
+              <label class="opt"><input type="radio" name="kids" value="yes"><span>Có</span></label>
+              <label class="opt"><input type="radio" name="kids" value="no"><span>Không</span></label>
+              <label class="opt"><input type="radio" name="kids" value="unknown" checked><span>Chưa rõ</span></label>
             </div>
           </fieldset>
           <fieldset class="q">
             <legend class="lbl">Hợp mèo khác</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="cats" value="co"><span>Có</span></label>
-              <label class="opt"><input type="radio" name="cats" value="khong"><span>Không</span></label>
-              <label class="opt"><input type="radio" name="cats" value="chua-ro" checked><span>Chưa rõ</span></label>
+              <label class="opt"><input type="radio" name="cats" value="yes"><span>Có</span></label>
+              <label class="opt"><input type="radio" name="cats" value="no"><span>Không</span></label>
+              <label class="opt"><input type="radio" name="cats" value="unknown" checked><span>Chưa rõ</span></label>
             </div>
           </fieldset>
           <fieldset class="q">
             <legend class="lbl">Hợp chó khác</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="dogs" value="co"><span>Có</span></label>
-              <label class="opt"><input type="radio" name="dogs" value="khong"><span>Không</span></label>
-              <label class="opt"><input type="radio" name="dogs" value="chua-ro" checked><span>Chưa rõ</span></label>
+              <label class="opt"><input type="radio" name="dogs" value="yes"><span>Có</span></label>
+              <label class="opt"><input type="radio" name="dogs" value="no"><span>Không</span></label>
+              <label class="opt"><input type="radio" name="dogs" value="unknown" checked><span>Chưa rõ</span></label>
             </div>
           </fieldset>
         </div>

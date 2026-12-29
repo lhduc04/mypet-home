@@ -1,7 +1,7 @@
 /* Breed suggestions for the add-pet breed field. Keys match PET_SPECIES ids. Each entry: [name (stored), short note, aliases for search, common in VN?]. Species without a list (reptiles, other) hide the field. Size notes help recognise a breed; they are not weight standards.
    BACKEND: GET /api/breeds?species=cho */
 const BREEDS = {
-  cho: [
+  dog: [
     ['Chó ta', 'Cỡ vừa · Việt Nam', 'cho co, cho noi, cho viet', true],
     ['Poodle', 'Cỡ nhỏ · Pháp', 'tiny, toy, teacup', true],
     ['Phốc sóc', 'Cỡ rất nhỏ · Đức', 'pomeranian, phoc soc', true],
@@ -51,7 +51,7 @@ const BREEDS = {
     ['Jindo Hàn Quốc', 'Cỡ vừa · Hàn Quốc', 'jindo', false],
     ['Pomsky', 'Lai Phốc sóc × Husky', 'pomeranian husky', false]
   ],
-  meo: [
+  cat: [
     ['Mèo ta', 'Mướp, tam thể… · Việt Nam', 'meo viet, meo muop, tam the', true],
     ['Anh lông ngắn', 'Mặt tròn, lông dày · Anh', 'aln, british shorthair', true],
     ['Anh lông dài', 'Lông dài · Anh', 'ald, british longhair', true],
@@ -88,7 +88,7 @@ const BREEDS = {
     ['Mèo Thái', 'Xiêm mặt tròn, Xiêm cổ · Thái Lan', 'thai, xiem mat tron, xiem co', false],
     ['Toyger', 'Lông vằn như hổ · Mỹ', 'meo van ho', false]
   ],
-  chim: [
+  bird: [
     ['Chào mào', 'Chim hót', 'chao mao', true],
     ['Yến phụng', 'Vẹt nhỏ', 'budgie, vet yen phung', true],
     ['Vẹt Cockatiel', 'Vẹt cỡ vừa, có mào', 'cockatiel, vet mao', true],
@@ -121,7 +121,7 @@ const BREEDS = {
     ['Chim bảy màu', 'Gouldian Finch', 'gouldian finch, bay mau', false],
     ['Sẻ Java', 'Java Sparrow', 'java sparrow, se java', false]
   ],
-  tho: [
+  rabbit: [
     ['Thỏ ta', 'Thỏ nuôi phổ biến · Việt Nam', 'tho viet, tho co', true],
     ['Hà Lan', 'Cỡ nhỏ', 'netherland, tho ha lan', true],
     ['Mini Lop', 'Tai cụp, cỡ nhỏ', 'tai cup, lop', true],
@@ -153,7 +153,7 @@ const BREEDS = {
     ['Britannia Petite', 'Cỡ rất nhỏ, dáng thon', 'britannia', false],
     ['Silver Fox', 'Thỏ cáo bạc', 'cao bac', false]
   ],
-  ca: [
+  fish: [
     ['Cá vàng', 'Ranchu, Oranda, Ryukin…', 'ca vang, goldfish, oranda, ranchu', true],
     ['Cá betta', 'Cá xiêm, nuôi riêng từng con', 'ca xiem, ca choi, betta', true],
     ['Cá koi', 'Hồ ngoài trời', 'koi, chep nhat', true],
@@ -194,7 +194,7 @@ const BREEDS = {
     ['Campbell', 'Hamster lùn, dễ nhầm với Winter White', 'campbell', true],
     ['Hamster Trung Quốc', 'Thân dài, đuôi dài hơn hamster khác', 'chinese hamster', false]
   ],
-  bou: [
+  'guinea-pig': [
     ['American', 'Bọ ú lông ngắn mượt', 'bo u my, guinea pig', true],
     ['Abyssinian', 'Lông xoáy nhiều chỏm', 'aby, long xoay', true],
     ['Peruvian', 'Lông rất dài', 'peru', true],

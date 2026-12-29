@@ -5,15 +5,15 @@ if ($('[data-profile="expenses"]')) {
   const CURRENT = monthKey(isoDay());
   const q = new URLSearchParams(location.search);
   const state = {
-    month: /^\d{4}-\d{2}$/.test(q.get('thang') || '') && q.get('thang') <= CURRENT ? q.get('thang') : CURRENT,
-    all: q.get('thang') === 'tat-ca',
+    month: /^\d{4}-\d{2}$/.test(q.get('month') || '') && q.get('month') <= CURRENT ? q.get('month') : CURRENT,
+    all: q.get('month') === 'all',
     pet: accountPet(q.get('pet')) ? q.get('pet') : 'all'
   };
   const OLDEST = shiftMonth(CURRENT, -23);   // at most 2 years back
   function writeUrl() {
     const p = new URLSearchParams();
     if (state.pet !== 'all') p.set('pet', state.pet);
-    if (state.all) p.set('thang', 'tat-ca'); else if (state.month !== CURRENT) p.set('thang', state.month);
+    if (state.all) p.set('month', 'all'); else if (state.month !== CURRENT) p.set('month', state.month);
     const s = p.toString();
     try { history.replaceState(null, '', s ? `?${s}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
   }
@@ -214,7 +214,7 @@ if ($('[data-profile="expenses"]')) {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = `chi-phi-${state.all ? 'toan-bo' : state.month}${state.pet === 'all' ? '' : `-${state.pet}`}.csv`;
+    a.download = `expenses-${state.all ? 'all' : state.month}${state.pet === 'all' ? '' : `-${state.pet}`}.csv`;
     document.body.append(a);
     a.click();
     a.remove();
@@ -348,5 +348,5 @@ if ($('[data-profile="expenses"]')) {
   });
 
   update();
-  if (q.get('them') === '1') openForm();
+  if (q.get('add') === '1') openForm();
 }

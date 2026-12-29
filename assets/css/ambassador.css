@@ -70,10 +70,10 @@
     repeating-radial-gradient(circle at 100% 0, rgba(255, 255, 255, .22) 0 1px, transparent 1px 6px),
     repeating-radial-gradient(circle at 50% 120%, rgba(255, 255, 255, .18) 0 1px, transparent 1px 6px);
 }
-.cert[data-cert="cong-dong"] { --cert-c: #0F6B47; }
-.cert[data-cert="chuyen-mon"] { --cert-c: #1B2A4A; }
-.cert[data-cert="du-lich"] { --cert-c: #0E5C8A; }
-.cert[data-cert="sang-tao"] { --cert-c: #7A1F3D; }
+.cert[data-cert="community"] { --cert-c: #0F6B47; }
+.cert[data-cert="expert"] { --cert-c: #1B2A4A; }
+.cert[data-cert="travel"] { --cert-c: #0E5C8A; }
+.cert[data-cert="creator"] { --cert-c: #7A1F3D; }
 .cert p { margin: 0; }
 .cert__gold { height: 100%; padding: .1875em; background: linear-gradient(135deg, #A9873A, #EBD593 40%, #B8954A 60%, #E2C67C); }
 .cert__paper {

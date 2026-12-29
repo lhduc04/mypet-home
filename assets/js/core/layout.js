@@ -207,7 +207,7 @@ function circleRail(box, items, { labelledby = '' } = {}) {
 function layoutToggle(seg, grid, key) {
   function paint(listShown = true) {
     const v = UIPrefs.view(key);
-    grid.classList.toggle('is-rows', v === 'hang');
+    grid.classList.toggle('is-rows', v === 'list');
     $$('[data-layout]', seg).forEach((b) => b.setAttribute('aria-pressed', String(listShown && b.dataset.layout === v)));
   }
   seg.addEventListener('click', (e) => {
@@ -221,7 +221,7 @@ function layoutToggle(seg, grid, key) {
 }
 
 // Demo account stored in localStorage (no server yet). mypet_session = '1' means
-// logged in (login.html, or ?dangnhap=1 / 0 on any link). mypet_owner holds the
+// logged in (login.html, or ?login=1 / 0 on any link). mypet_owner holds the
 // owner details shared by account.html, add-pet, the ambassador form and booking.
 // BACKEND: loggedIn() → session check; get() → GET /api/me; save() → PATCH /api/me
 const Account = {
@@ -244,7 +244,7 @@ const Account = {
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
   initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); }
 };
-const LOGIN_QS = new URLSearchParams(location.search).get('dangnhap');
+const LOGIN_QS = new URLSearchParams(location.search).get('login');
 if (LOGIN_QS === '1') Account.login();
 if (LOGIN_QS === '0') Account.logout();
 
@@ -295,9 +295,9 @@ function accountHeaderHTML() {
           <hr>
           <a href="account.html">Hồ sơ của tôi</a>
           <a href="pet-profile.html">Thú cưng của tôi</a>
-          <a href="account.html?muc=lich-hen">Lịch hẹn thú y</a>
-          <a href="account.html?muc=don-hang">Đơn hàng Petshop</a>
-          <a href="account.html?muc=cai-dat-chung">Cài đặt chung</a>
+          <a href="account.html?section=appointments">Lịch hẹn thú y</a>
+          <a href="account.html?section=orders">Đơn hàng Petshop</a>
+          <a href="account.html?section=settings">Cài đặt chung</a>
           <hr>
           <button type="button" class="dropdown__item" data-logout>Đăng xuất</button>
         </div>
@@ -311,10 +311,10 @@ const notifDue = (n) => `hạn ${isoDayIn(n).slice(8, 10)}/${isoDayIn(n).slice(5
 // group: 'care' | 'update'. pet: pet id when it is about one pet. ago: days ago (0 = today).
 function notifList() {
   return [
-    { id: 'c-milo-dai', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(6)}&pet=milo` },
-    { id: 'c-mochi-giun', pet: 'mochi', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(12)}&pet=mochi` },
-    { id: 'c-bong-kham', pet: 'bong', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?ngay=${isoDayIn(14)}&pet=bong` },
-    { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Người cùng chăm giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?muc=thanh-vien' },
+    { id: 'c-milo-rabies', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?day=${isoDayIn(6)}&pet=milo` },
+    { id: 'c-mochi-deworm', pet: 'mochi', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?day=${isoDayIn(12)}&pet=mochi` },
+    { id: 'c-bong-checkup', pet: 'bong', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?day=${isoDayIn(14)}&pet=bong` },
+    { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Người cùng chăm giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?section=members' },
     { id: 'u-lost', group: 'update', icon: 'i-alert', title: 'Có bé thất lạc gần bạn', sub: 'Chó Poodle nâu, vòng cổ đỏ · Cầu Giấy', ago: 3, at: '07:15', href: 'lost.html' },
     { id: 'u-health', pet: 'milo', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
     { id: 'u-petid', pet: 'milo', group: 'update', icon: 'i-shield', title: 'PetID của Milo đã được kích hoạt', sub: 'Người nhặt được bé quét mã QR là liên hệ được bạn', ago: 400, at: '10:05', href: 'pet-profile.html?pet=milo' }
@@ -452,7 +452,7 @@ const HEADER_HTML = `
           ${SITE_CONTACT.hotline ? `<a href="tel:${esc(phoneDigits(SITE_CONTACT.hotline))}">Hotline: ${esc(SITE_CONTACT.hotline)}</a>` : ''}
           ${SITE_CONTACT.zalo || SITE_CONTACT.hotline ? '<hr>' : ''}
           <a href="help.html">Trung tâm trợ giúp</a>
-          <a href="account.html?muc=lich-hen">Tra cứu lịch hẹn</a>
+          <a href="account.html?section=appointments">Tra cứu lịch hẹn</a>
           ${SITE_CONTACT.app ? `<a href="${esc(SITE_CONTACT.app)}" target="_blank" rel="noopener">Tải app MyPet</a>` : '' }
         </div>
       </div>
@@ -513,7 +513,7 @@ const FOOTER_HTML = `
     </nav>
     <nav class="footer-col" aria-label="Dịch vụ">
       <h3>Dịch vụ</h3>
-      <a href="vets.html?type=phong-kham">Phòng khám thú y</a><a href="vets.html?type=benh-vien">Bệnh viện thú y</a><a href="vets.html?service=tiem-phong">Tiêm phòng</a><a href="vets.html?service=xet-nghiem">Xét nghiệm</a><a href="vets.html?stay=1">Pet hotel</a>
+      <a href="vets.html?type=clinic">Phòng khám thú y</a><a href="vets.html?type=hospital">Bệnh viện thú y</a><a href="vets.html?service=vaccination">Tiêm phòng</a><a href="vets.html?service=lab-test">Xét nghiệm</a><a href="vets.html?stay=1">Pet hotel</a>
     </nav>
     <nav class="footer-col" aria-label="Hỗ trợ">
       <h3>Hỗ trợ</h3>
@@ -525,13 +525,13 @@ const FOOTER_HTML = `
         <input id="nl-email" type="email" placeholder="Email của bạn" autocomplete="email">
         <button type="submit" class="btn btn--primary btn--sm">Đăng ký</button>
       </div>
-      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="policies.html#bao-mat" target="_blank" rel="noopener">Chính sách bảo mật</a>.</span></label>
+      <label class="check check--light"><input type="checkbox" id="nl-consent"><span>Tôi đồng ý nhận tin từ MyPet và đã đọc <a href="policies.html#privacy" target="_blank" rel="noopener">Chính sách bảo mật</a>.</span></label>
       <p class="newsletter__error" id="nl-error" role="alert"></p>
     </form>
   </div>
   <div class="container footer-bottom">
     <span>© 2026 MyPet · Một sản phẩm trong hệ sinh thái TG Corp</span>
-    <span class="footer-bottom__links"><a href="policies.html#bao-mat">Chính sách bảo mật</a><a href="policies.html#dieu-khoan">Điều khoản sử dụng</a></span>
+    <span class="footer-bottom__links"><a href="policies.html#privacy">Chính sách bảo mật</a><a href="policies.html#terms">Điều khoản sử dụng</a></span>
   </div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>`;
@@ -719,11 +719,11 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Demo logout: clears the session but keeps the owner details for prefill. On the account
-// page go home; elsewhere reload (dropping ?dangnhap=1, which would log in again).
+// page go home; elsewhere reload (dropping ?login=1, which would log in again).
 $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
   Account.logout();   // BACKEND: POST /api/logout
   const url = new URL(location.href);
-  url.searchParams.delete('dangnhap');
+  url.searchParams.delete('login');
   if (PAGE === 'account') location.assign('index.html');
   else if (url.href !== location.href) location.replace(url.href);
   else location.reload();

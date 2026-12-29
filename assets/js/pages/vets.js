@@ -69,7 +69,7 @@ if ($('[data-vets="list"]')) {
     + state.types.length + state.services.length + state.species.length + FLAGS.filter((k) => state[k]).length;
 
   // Title for the current view (links from the menu, footer, banner)
-  const TITLES = { 'phong-kham': 'Phòng khám thú y', 'benh-vien': 'Bệnh viện thú y', 'tiem-phong': 'Dịch vụ tiêm phòng', 'xet-nghiem': 'Xét nghiệm và chẩn đoán' };
+  const TITLES = { 'clinic': 'Phòng khám thú y', 'hospital': 'Bệnh viện thú y', 'vaccination': 'Dịch vụ tiêm phòng', 'lab-test': 'Xét nghiệm và chẩn đoán' };
   function pageTitle() {
     if (state.emergency) return 'Cấp cứu thú y 24/7';
     if (state.stay) return 'Khách sạn thú cưng';
@@ -94,7 +94,7 @@ if ($('[data-vets="list"]')) {
 
   /* 2b. Render results */
   const grid = $('#vgrid');
-  const paintLayout = layoutToggle($('#vres-view'), grid, 'thu-y');   // grid / list buttons (layout.js); the map is handled in 2d
+  const paintLayout = layoutToggle($('#vres-view'), grid, 'vets');   // grid / list buttons (layout.js); the map is handled in 2d
   const EMPTY_HTML = `
     <div class="empty-state">
       <strong>Không tìm thấy phòng khám phù hợp</strong>
@@ -288,8 +288,8 @@ if ($('[data-vets="list"]')) {
   isSheet.addEventListener('change', () => { if (!isSheet.matches) closeSheet(false); });
 
   /* 2g. Load data. BACKEND: replace with fetch('/api/clinics?province=…'). The demo waits 0.5 s
-     so the loading skeleton shows. Add ?demo=loi to see the error state (Retry then succeeds). */
-  let failOnce = QS.get('demo') === 'loi';
+     so the loading skeleton shows. Add ?demo=error to see the error state (Retry then succeeds). */
+  let failOnce = QS.get('demo') === 'error';
   const loadClinics = () => new Promise((resolve, reject) => {
     setTimeout(() => {
       if (failOnce) { failOnce = false; reject(new Error('demo')); } else resolve(CLINICS);
@@ -718,7 +718,7 @@ if ($('[data-vets="booking"]')) {
   function showDone(s, rec) {
     $('#done-code').textContent = rec.id;
     // Logged out: the link goes through login and back to the appointments section
-    $('#done-mine').href = Account.loggedIn() ? 'account.html?muc=lich-hen' : loginUrl('account.html?muc=lich-hen');
+    $('#done-mine').href = Account.loggedIn() ? 'account.html?section=appointments' : loginUrl('account.html?section=appointments');
     $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
       .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
     $('#done-phone').textContent = prettyPhone(f.phone.value);

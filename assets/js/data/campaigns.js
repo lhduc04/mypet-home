@@ -5,7 +5,7 @@ const CAMPAIGN_COUNT_AT = '2026-12-29';
 
 const CAMPAIGNS = [
   {
-    id: 'thit-cho-meo',            // old id kept so signatures in mypet_campaign_signs still match
+    id: 'dog-cat-meat',
     type: 'sign',
     title: 'Chiến dịch 1 triệu chữ ký chống lại nạn buôn bán thịt chó mèo ở Việt Nam',
     summary: '1 triệu chữ ký – 1 triệu tiếng nói – Vì một Việt Nam nhân ái với động vật.',
@@ -15,8 +15,8 @@ const CAMPAIGNS = [
     count: 21117,
     startsAt: '2026-11-11T13:27:00.000Z',
     endsAt: '2027-11-11T13:27:00.000Z',
-    banner: 'assets/images/campaigns/thit-cho-meo-banner.jpg',
-    thumb: 'assets/images/campaigns/thit-cho-meo-thumb.jpg',
+    banner: 'assets/images/campaigns/dog-cat-meat-banner.jpg',
+    thumb: 'assets/images/campaigns/dog-cat-meat-thumb.jpg',
     bannerAlt: 'Hai đại sứ MyPet cầm bảng #NóiKHÔNG với buôn bán, tiêu thụ thịt chó mèo',
     textSide: 'left',
     sourceUrl: 'https://mypet.com.vn/chien-dich-1-trieu-chu-ky-chong-lai-nan-buon-ban-thit-cho-meo-o-viet-nam.html',
@@ -69,7 +69,7 @@ const CAMPAIGNS = [
 <p>MyPet – Kết nối yêu thương, chung tay bảo vệ động vật.</p>`
   },
   {
-    id: 'lo-mo',
+    id: 'slaughterhouse',
     type: 'vote',
     title: 'Chiến dịch đóng cửa lò mổ Chó Mèo tại Việt Nam',
     summary: 'Hội An, thành phố đầu tiên ở Việt Nam cam kết không tiêu thụ thịt chó, mèo.\nHãy hành động chấm dứt giết mổ chó, mèo – Vì một Việt Nam nhân ái.\nĐừng để những người bạn bốn chân trở thành nạn nhân của hoạt động buôn bán và giết mổ.',
@@ -79,8 +79,8 @@ const CAMPAIGNS = [
     count: 6,
     startsAt: '2026-11-15T13:27:00.000Z',
     endsAt: '2027-11-17T13:27:00.000Z',
-    banner: 'assets/images/campaigns/lo-mo-banner.jpg',
-    thumb: 'assets/images/campaigns/lo-mo-thumb.jpg',
+    banner: 'assets/images/campaigns/slaughterhouse-banner.jpg',
+    thumb: 'assets/images/campaigns/slaughterhouse-thumb.jpg',
     bannerAlt: 'Chó và mèo đeo khăn xanh, bên cạnh cánh cửa lò mổ bị gạch chéo',
     textSide: 'right',
     sourceUrl: 'https://mypet.com.vn/chien-dich-dong-cua-lo-mo-cho-meo-tai-viet-nam.html',
@@ -148,7 +148,7 @@ const CAMPAIGN_VOTE_OPTIONS = [
 // Same FAQ for both campaigns. The ambassador link points to this site; fixed the source typo "hưởng ướng".
 const CAMPAIGN_FAQ = [
   { q: 'Tôi muốn trở thành Đại sứ của MyPet thì làm thế nào?',
-    a: 'Để trở thành đại sứ của MyPet bạn khai báo thông tin tại <a href="ambassadors.html#dang-ky">trang Đại sứ MyPet</a> và được phê duyệt.' },
+    a: 'Để trở thành đại sứ của MyPet bạn khai báo thông tin tại <a href="ambassadors.html#signup">trang Đại sứ MyPet</a> và được phê duyệt.' },
   { q: 'Nhiệm vụ của Đại sứ và Tình nguyện viên là gì?',
     a: 'Khi đăng ký làm Đại sứ hoặc Tình nguyện viên của MyPet bạn được cấp giấy chứng nhận và ghi nhận sự đóng góp bằng các công việc cụ thể như vận động tuyên truyền các thành viên hưởng ứng các chiến dịch do MyPet và Đối tác tổ chức.' }
 ];

@@ -1,10 +1,10 @@
-/* Account page (account.html): profile, members (?muc=thanh-vien), adoption applications (?muc=don-nhan-nuoi), appointments (?muc=lich-hen), orders (?muc=don-hang), my lost posts (?muc=tin-that-lac), settings (?muc=cai-dat-chung).
+/* Account page (account.html): profile, members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
    Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
    1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections · 8 Settings · 9 Members */
 
 /* 1. Utilities */
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
-const GENDERS = { nam: 'Nam', nu: 'Nữ', khac: 'Khác', 'khong-noi': 'Không muốn nói' };
+const GENDERS = { male: 'Nam', female: 'Nữ', other: 'Khác', 'unspecified': 'Không muốn nói' };
 const EMPTY = '<span class="acc-empty">Chưa cập nhật</span>';
 const show = (v) => (v ? esc(v) : EMPTY);
 
@@ -19,9 +19,9 @@ function setErr(input, msg) {
 // BACKEND: redirect to login.html and back
 if (!Account.loggedIn()) {
   $('#acc-gate').hidden = false;
-  // Come back to the same section after login. Only ?muc= is kept; carrying ?dangnhap=0 would log out again.
-  const back = new URLSearchParams(location.search).get('muc');
-  $('#acc-gate a').href = loginUrl(back && /^[a-z-]+$/.test(back) ? `account.html?muc=${back}` : 'account.html');
+  // Come back to the same section after login. Only ?section= is kept; carrying ?login=0 would log out again.
+  const back = new URLSearchParams(location.search).get('section');
+  $('#acc-gate a').href = loginUrl(back && /^[a-z-]+$/.test(back) ? `account.html?section=${back}` : 'account.html');
 } else {
   $('#acc').hidden = false;
 
@@ -297,21 +297,21 @@ if (!Account.loggedIn()) {
   paintMe();
   paintQr();
 
-  /* 7. Sections (?muc=). Each is a <div class="acc-main" data-muc="…">; to add one, add the block and a MUC entry.
+  /* 7. Sections (?section=). Each is a <div class="acc-main" data-section="…">; to add one, add the block and a SECTIONS entry.
      Applications come from adopt-apply.html (AdoptApps). BACKEND: GET /api/me/adoption-applications */
-  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'lich-hen': 'Lịch hẹn thú y', 'don-hang': 'Đơn hàng Petshop', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
-  const mucQS = new URLSearchParams(location.search).get('muc');
-  const muc = MUC[mucQS] ? mucQS : '';
-  $$('[data-muc]').forEach((box) => { box.hidden = box.dataset.muc !== muc; });
-  $$('[data-muc-link]').forEach((a) => {
-    if (a.dataset.mucLink !== muc) { a.removeAttribute('aria-current'); return; }
+  const SECTIONS = { 'members': 'Thành viên & quyền', 'adoptions': 'Đơn nhận nuôi', 'appointments': 'Lịch hẹn thú y', 'orders': 'Đơn hàng Petshop', 'lost-posts': 'Tin thất lạc của tôi', 'settings': 'Cài đặt chung' };
+  const sectionParam = new URLSearchParams(location.search).get('section');
+  const section = SECTIONS[sectionParam] ? sectionParam : '';
+  $$('[data-section]').forEach((box) => { box.hidden = box.dataset.section !== section; });
+  $$('[data-section-link]').forEach((a) => {
+    if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
     a.setAttribute('aria-current', 'page');
     const nav = a.parentElement;
     nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // phones: scroll the open tab into view
   });
-  if (muc) {
-    document.title = `${MUC[muc]} – Tài khoản MyPet`;
-    $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${MUC[muc]}</span>`;
+  if (section) {
+    document.title = `${SECTIONS[section]} – Tài khoản MyPet`;
+    $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${SECTIONS[section]}</span>`;
   }
 
   const STEP_IDS = ADOPT_APP_STEPS.map((s) => s.id);
@@ -323,7 +323,7 @@ if (!Account.loggedIn()) {
     const closed = a.status === ADOPT_APP_CLOSED.id;
     const at = STEP_IDS.indexOf(a.status);
     const url = `adopt-detail.html?id=${p.id}`;
-    const canWithdraw = !closed && a.status !== 'da-hoan-tat';
+    const canWithdraw = !closed && a.status !== 'completed';
     return `
       <article class="panel app-card${closed ? ' is-closed' : ''}" aria-labelledby="app-${a.id}">
         <div class="app-card__top">
@@ -381,22 +381,22 @@ if (!Account.loggedIn()) {
       showToast(`Demo: đơn chuyển sang "${ADOPT_APP_STEPS[i + 1].label}".`);
     }
   });
-  if (muc === 'don-nhan-nuoi') paintApps();
+  if (section === 'adoptions') paintApps();
 
   // Same list as the "Tin của tôi" tab on lost.html (lost-data.js section 4)
   const myLostBox = $('#acc-my-lost');
   const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
   bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
-  if (muc === 'tin-that-lac') paintMyLost();
+  if (section === 'lost-posts') paintMyLost();
   // Orders from checkout.html. BACKEND: GET /api/me/orders
   const ordBox = $('#orders');
-  const ORD_OPEN = 'cho-xac-nhan';   // only unconfirmed orders can be cancelled
+  const ORD_OPEN = 'pending';   // only unconfirmed orders can be cancelled
   function orderCard(o) {
     const st = ORDER_STATUS[o.status];
     const at = ORDER_FLOW.indexOf(o.status);   // unpaid transfer / wallet orders wait for payment, so the next-step button hides
     const count = o.items.reduce((s, it) => s + it.qty, 0);
     return `
-      <article class="panel app-card${o.status === 'da-huy' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
+      <article class="panel app-card${o.status === 'cancelled' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
         <div class="app-card__top">
           <div class="app-card__info">
             <h2 id="ord-${o.id}" tabindex="-1">Đơn ${esc(o.id)}</h2>
@@ -415,8 +415,8 @@ if (!Account.loggedIn()) {
         <div class="app-card__btns">
           <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
           ${o.status === ORD_OPEN ? `<button type="button" class="acc-link acc-link--muted" data-ord-cancel="${o.id}">Hủy đơn</button>` : ''}
-          ${o.payStatus === 'cho-thanh-toan' && o.status !== 'da-huy' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
-          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'cho-thanh-toan' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
+          ${o.payStatus === 'awaiting-payment' && o.status !== 'cancelled' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
+          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'awaiting-payment' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
         </div>
       </article>`;
   }
@@ -450,15 +450,15 @@ if (!Account.loggedIn()) {
         const o = findOrder(id);
         if (!yes || !o || o.status !== ORD_OPEN) return;
         // BACKEND: POST /api/orders/{id}/cancel (paid orders get a refund request)
-        if (!Orders.update(id, { status: 'da-huy', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
+        if (!Orders.update(id, { status: 'cancelled', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
         paintOrders();
         focusOrder(id);
-        showToast(o.payStatus === 'da-thanh-toan' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
+        showToast(o.payStatus === 'paid' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
       });
     }
     if (paid) {   // demo only: plays the gateway confirming payment (real: server webhook)
       const id = paid.dataset.ordPaid;
-      Orders.update(id, { payStatus: 'da-thanh-toan' });
+      Orders.update(id, { payStatus: 'paid' });
       paintOrders();
       focusOrder(id);
       showToast('Demo: đơn đã thanh toán.');
@@ -470,20 +470,20 @@ if (!Account.loggedIn()) {
       if (i < 0 || i >= ORDER_FLOW.length - 1) return;
       const to = ORDER_FLOW[i + 1];
       // a delivered COD order is paid
-      Orders.update(id, to === 'da-giao' && o.payStatus === 'cod' ? { status: to, payStatus: 'da-thanh-toan' } : { status: to });
+      Orders.update(id, to === 'delivered' && o.payStatus === 'cod' ? { status: to, payStatus: 'paid' } : { status: to });
       paintOrders();
       focusOrder(id);
       showToast(`Demo: đơn chuyển sang "${ORDER_STATUS[to].label}".`);
     }
   });
-  if (muc === 'don-hang') paintOrders();
+  if (section === 'orders') paintOrders();
 
   /* Appointments from vet-booking.html. Upcoming (open, not past) first, nearest first; the rest below,
      newest first. Cancelling affects the clinic, so it asks first. BACKEND: GET /api/me/appointments */
   const apptBox = $('#appts');
   const APPT_NEXT = {
-    'cho-xac-nhan': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
-    'da-xac-nhan': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
+    'pending': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
+    'confirmed': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
   };
   const apptWhen = (a) => `${a.slot}, ${vnDate(a.date)}`;
   function apptCard(a, upcoming) {
@@ -504,7 +504,7 @@ if (!Account.loggedIn()) {
         <div class="app-card__btns">
           <a class="btn btn--outline btn--sm" href="vet-booking.html?id=${a.clinicId}">${closed ? 'Đặt lịch lại' : 'Đặt thêm lịch'}</a>
           ${canCancel ? `<button type="button" class="acc-link acc-link--muted" data-ap-cancel="${a.id}">Hủy lịch</button>` : ''}
-          ${upcoming && a.status === 'cho-xac-nhan' ? `<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
+          ${upcoming && a.status === 'pending' ? `<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
         </div>
       </article>`;
   }
@@ -537,7 +537,7 @@ if (!Account.loggedIn()) {
       askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhen(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
         if (!ok) return;
         // BACKEND: POST /api/appointments/{id}/cancel
-        if (!Appointments.update(a.id, { status: 'da-huy', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
+        if (!Appointments.update(a.id, { status: 'cancelled', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
         paintAppts();
         $('#ap-title').focus();   // the clicked button is gone, focus the heading
         showToast('Đã hủy lịch hẹn.');
@@ -545,13 +545,13 @@ if (!Account.loggedIn()) {
     }
     if (demo) {   // demo only: plays the clinic confirming
       const id = demo.dataset.apConfirm;
-      Appointments.update(id, { status: 'da-xac-nhan' });
+      Appointments.update(id, { status: 'confirmed' });
       paintAppts();
       $(`#ap-${id} a`).focus();
       showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
     }
   });
-  if (muc === 'lich-hen') paintAppts();
+  if (section === 'appointments') paintAppts();
 
   /* 8. Settings: theme, accent, font size, reduced motion (8a); home blocks and shortcuts (8b); reset (8c). Saved with UIPrefs and applied to every page and open tab.
      BACKEND: PATCH /api/me/preferences */
@@ -690,7 +690,7 @@ if (!Account.loggedIn()) {
     $('#sc-count').textContent = `${picked.length}/${max}`;
   });
   paintHome();
-  if (muc === 'cai-dat-chung' && location.hash === '#trang-chu') $('#trang-chu').scrollIntoView();
+  if (section === 'settings' && location.hash === '#home-settings') $('#home-settings').scrollIntoView();
 
   /* 8c. Reset display, home and list views (asks first) */
   $('#ui-reset').addEventListener('click', () => {
@@ -706,21 +706,21 @@ if (!Account.loggedIn()) {
   window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // changed in another tab
 
   /* 9. Members & permissions. Invite by email, with permissions per pet: view, add, edit, del. Add / edit / del need view: ticking one turns view on, unticking view clears the rest.
-     mypet_members = [{ id, name, email, status: 'cho' | 'da-nhan', sample, invitedAt, perms: { milo: { view, add, edit, del } } }]. A sample member is shown on first visit.
+     mypet_members = [{ id, name, email, status: 'pending' | 'accepted', sample, invitedAt, perms: { milo: { view, add, edit, del } } }]. A sample member is shown on first visit.
      BACKEND: GET / POST /api/me/members · PATCH /api/me/members/{id}/permissions · DELETE /api/me/members/{id} */
   const MB_KEY = 'mypet_members';
   const PERMS = [['view', 'Xem'], ['add', 'Thêm'], ['edit', 'Sửa'], ['del', 'Xóa']];
   const PRESETS = {
-    xem: { view: true, add: false, edit: false, del: false },
-    sua: { view: true, add: true, edit: true, del: false },
-    bo: { view: false, add: false, edit: false, del: false }
+    view: { view: true, add: false, edit: false, del: false },
+    edit: { view: true, add: true, edit: true, del: false },
+    none: { view: false, add: false, edit: false, del: false }
   };
   const permsFor = (fn) => Object.fromEntries(ACCOUNT_PETS.map((p) => [p.id, fn(p)]));
   // Missing pets mean no permissions; no view means nothing else
-  const fixPerm = (x) => { const v = { ...PRESETS.bo, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
+  const fixPerm = (x) => { const v = { ...PRESETS.none, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
   const savedPerms = (m) => permsFor((p) => fixPerm(m.perms && m.perms[p.id]));
   const SEED = [{
-    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'da-nhan', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
+    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
     perms: { milo: { view: true, add: true }, mochi: { view: true } }
   }];
   function loadMembers() {
@@ -763,9 +763,9 @@ if (!Account.loggedIn()) {
           ${m.name ? `<span>${esc(m.email)}</span>` : ''}
           <span class="mb-row__perm">${esc(permSummary(m))}</span>
         </span>
-        <span class="mb-pill mb-pill--${m.status === 'da-nhan' ? 'ok' : 'wait'}">${m.status === 'da-nhan' ? 'Đã nhận lời' : 'Chờ nhận lời'}</span>
+        <span class="mb-pill mb-pill--${m.status === 'accepted' ? 'ok' : 'wait'}">${m.status === 'accepted' ? 'Đã nhận lời' : 'Chờ nhận lời'}</span>
         <span class="mb-row__btns">
-          ${m.status === 'da-nhan' ? '' : `<button type="button" class="acc-link app-demo" data-mb-accept="${esc(m.id)}">Demo: đã nhận lời</button>`}
+          ${m.status === 'accepted' ? '' : `<button type="button" class="acc-link app-demo" data-mb-accept="${esc(m.id)}">Demo: đã nhận lời</button>`}
           <button type="button" class="btn-edit" data-mb-edit="${esc(m.id)}" aria-expanded="${editing === m.id}" aria-controls="mb-perm" aria-describedby="mb-n-${esc(m.id)}">Sửa quyền</button>
         </span>
       </li>`).join('')}
@@ -845,7 +845,7 @@ if (!Account.loggedIn()) {
     if (edit) openPerm(edit.dataset.mbEdit);
     if (accept) {   // demo only: plays the invitee accepting
       const m = memberById(accept.dataset.mbAccept);
-      m.status = 'da-nhan';
+      m.status = 'accepted';
       saveMembers();
       paintMembers();
       $(`[data-mb-edit="${m.id}"]`).focus();
@@ -885,7 +885,7 @@ if (!Account.loggedIn()) {
     setErr(nameIn, nameMsg);
     if (msg || nameMsg) { (msg ? emailIn : nameIn).focus(); return; }
     // BACKEND: POST /api/me/members sends the invite. Starts with view on every pet.
-    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'cho', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.xem })) };
+    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'pending', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.view })) };
     members.push(m);
     saveMembers();
     showInvite(false);
@@ -896,5 +896,5 @@ if (!Account.loggedIn()) {
 
   // warn before leaving with unsaved permissions
   window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-  if (muc === 'thanh-vien') paintMembers();
+  if (section === 'members') paintMembers();
 }

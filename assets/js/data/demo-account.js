@@ -11,7 +11,7 @@ const DemoAccount = (() => {
   // mypet_owner fields, same names as the inputs on account.html
   const PROFILE = {
     ownerName: NAME, ownerEmail: EMAIL, ownerPhone: PHONE,
-    ownerBirthday: '1992-05-18', ownerGender: 'nam',
+    ownerBirthday: '1992-05-18', ownerGender: 'male',
     ownerProvince: 'Hà Nội', ownerWard: 'Phường Cầu Giấy', ownerStreet: 'Số 12, ngõ 34 Trần Thái Tông',
     emergencyName: 'Trần Thị Bình', emergencyPhone: '0987 654 321', emergencyRelation: 'Vợ / chồng'
   };
@@ -37,14 +37,14 @@ const DemoAccount = (() => {
     return [
       appt({ n: 3, booked: -2, slot: '09:00', clinicId: 1, clinicName: 'Bệnh viện thú y PetHealth Cầu Giấy',
         clinicAddress: '455 Nguyễn Khang, Yên Hoà, Cầu Giấy, Hà Nội', services: ['Tiêm phòng'],
-        pet: 'Milo · Chó · Golden Retriever · 2 tuổi 3 tháng', petId: 'milo', status: 'da-xac-nhan',
+        pet: 'Milo · Chó · Golden Retriever · 2 tuổi 3 tháng', petId: 'milo', status: 'confirmed',
         note: 'Tiêm nhắc lại vắc xin dại. Bé hơi sợ kim tiêm, nhờ bác sĩ nhẹ tay.' }),
       appt({ n: -20, booked: -24, slot: '15:00', clinicId: 5, clinicName: 'Bệnh Viện Thú Y PetHealth Hai Bà Trưng',
         clinicAddress: '255A Đường Trần Khát Chân, Bạch Mai, Hà Nội', services: ['Spa & Làm đẹp'],
-        pet: 'Mochi · Mèo · Anh lông ngắn · 1 tuổi', petId: 'mochi', status: 'da-hoan-thanh', note: 'Tắm, cắt móng, vệ sinh tai.' }),
+        pet: 'Mochi · Mèo · Anh lông ngắn · 1 tuổi', petId: 'mochi', status: 'completed', note: 'Tắm, cắt móng, vệ sinh tai.' }),
       appt({ n: -45, booked: -50, slot: '10:00', clinicId: 2, clinicName: 'Bệnh viện thú y PetHealth Long Biên',
         clinicAddress: '443 Nguyễn Văn Cừ, Ngọc Lâm, Long Biên, Hà Nội', services: ['Khám tổng quát'],
-        pet: 'Bông · Thỏ · Hà Lan · 8 tháng', petId: 'bong', status: 'da-huy', note: '', cancelled: -47 })
+        pet: 'Bông · Thỏ · Hà Lan · 8 tháng', petId: 'bong', status: 'cancelled', note: '', cancelled: -47 })
     ];
   }
 
@@ -57,14 +57,14 @@ const DemoAccount = (() => {
     };
     // Prices from PRODUCTS. Shipping 30.000đ, free from 300.000đ or when every item ships free.
     return [
-      order({ n: 0, seq: '3107', status: 'cho-xac-nhan', pay: 'cod', payStatus: 'cod', ship: 30000, note: '',
+      order({ n: 0, seq: '3107', status: 'pending', pay: 'cod', payStatus: 'cod', ship: 30000, note: '',
         items: [{ id: 11, name: 'Sữa tắm dịu nhẹ cho chó da nhạy cảm', price: 155000, qty: 1, opts: {}, freeship: false }] }),
-      order({ n: -2, seq: '2481', status: 'dang-giao', pay: 'bank', payStatus: 'da-thanh-toan', ship: 0, note: 'Giao giờ hành chính.',
+      order({ n: -2, seq: '2481', status: 'shipping', pay: 'bank', payStatus: 'paid', ship: 0, note: 'Giao giờ hành chính.',
         items: [
           { id: 1, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', price: 285000, qty: 1, opts: {}, freeship: true },
           { id: 4, name: 'Vòng cổ phản quang có khắc tên', price: 120000, qty: 1, opts: { 'Cỡ': 'L (cổ 40–50 cm)' }, freeship: false }
         ] }),
-      order({ n: -16, seq: '1956', status: 'da-giao', pay: 'cod', payStatus: 'da-thanh-toan', ship: 0, note: '',
+      order({ n: -16, seq: '1956', status: 'delivered', pay: 'cod', payStatus: 'paid', ship: 0, note: '',
         items: [
           { id: 2, name: 'Pate cho mèo vị cá ngừ, hộp 85 g', price: 22000, qty: 6, opts: {}, freeship: true },
           { id: 3, name: 'Cát đậu nành cho mèo, khử mùi, túi 6 L', price: 135000, qty: 2, opts: {}, freeship: false }

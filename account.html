@@ -34,24 +34,24 @@
     <aside class="panel acc-side" aria-label="Tài khoản của tôi">
       <div class="acc-me" id="acc-me"></div>
       <nav class="acc-nav" aria-label="Mục trong tài khoản">
-        <!-- data-muc-link holds the section's ?muc= value; account.js marks the open one -->
-        <a href="account.html" data-muc-link="" aria-current="page">Thông tin cá nhân</a>
+        <!-- data-section-link holds the section's ?section= value; account.js marks the open one -->
+        <a href="account.html" data-section-link="" aria-current="page">Thông tin cá nhân</a>
         <a href="#" data-demo="Sổ địa chỉ (nhiều địa chỉ nhận hàng): mục này sẽ làm sau.">Sổ địa chỉ <span class="soon">Sắp có</span></a>
         <a href="pet-profile.html">Thú cưng của tôi</a>
-        <a href="account.html?muc=thanh-vien" data-muc-link="thanh-vien">Thành viên &amp; quyền</a>
-        <a href="account.html?muc=don-nhan-nuoi" data-muc-link="don-nhan-nuoi">Đơn nhận nuôi</a>
-        <a href="account.html?muc=lich-hen" data-muc-link="lich-hen">Lịch hẹn thú y</a>
-        <a href="account.html?muc=don-hang" data-muc-link="don-hang">Đơn hàng Petshop</a>
-        <a href="account.html?muc=tin-that-lac" data-muc-link="tin-that-lac">Tin thất lạc của tôi</a>
+        <a href="account.html?section=members" data-section-link="members">Thành viên &amp; quyền</a>
+        <a href="account.html?section=adoptions" data-section-link="adoptions">Đơn nhận nuôi</a>
+        <a href="account.html?section=appointments" data-section-link="appointments">Lịch hẹn thú y</a>
+        <a href="account.html?section=orders" data-section-link="orders">Đơn hàng Petshop</a>
+        <a href="account.html?section=lost-posts" data-section-link="lost-posts">Tin thất lạc của tôi</a>
         <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
         <a href="#" data-demo="Thông báo (SMS, email, Zalo): mục này sẽ làm sau.">Thông báo <span class="soon">Sắp có</span></a>
-        <a href="account.html?muc=cai-dat-chung" data-muc-link="cai-dat-chung">Cài đặt chung</a>
+        <a href="account.html?section=settings" data-section-link="settings">Cài đặt chung</a>
         <hr>
         <button type="button" data-logout>Đăng xuất</button>
       </nav>
     </aside>
 
-    <div class="acc-main" data-muc="">
+    <div class="acc-main" data-section="">
       <div class="acc-head">
         <h1 class="acc-title">Thông tin cá nhân</h1>
         <p class="muted">Thông tin này được tự điền khi bạn tạo hồ sơ thú cưng, đặt lịch khám và đăng ký Đại sứ. Ô có dấu <span class="req">*</span> là bắt buộc.</p>
@@ -87,10 +87,10 @@
           </div>
           <fieldset class="radio-row">
             <legend>Giới tính</legend>
-            <label class="check"><input type="radio" name="ownerGender" value="nam">Nam</label>
-            <label class="check"><input type="radio" name="ownerGender" value="nu">Nữ</label>
-            <label class="check"><input type="radio" name="ownerGender" value="khac">Khác</label>
-            <label class="check"><input type="radio" name="ownerGender" value="khong-noi">Không muốn nói</label>
+            <label class="check"><input type="radio" name="ownerGender" value="male">Nam</label>
+            <label class="check"><input type="radio" name="ownerGender" value="female">Nữ</label>
+            <label class="check"><input type="radio" name="ownerGender" value="other">Khác</label>
+            <label class="check"><input type="radio" name="ownerGender" value="unspecified">Không muốn nói</label>
           </fieldset>
           <div class="acc-form__btns"><button type="submit" class="btn btn--primary btn--sm">Lưu</button><button type="button" class="btn btn--outline btn--sm" data-cancel>Hủy</button></div>
         </form>
@@ -213,9 +213,9 @@
       </section>
     </div>
 
-    <!-- Members & permissions (?muc=thanh-vien): family or sitters can
+    <!-- Members & permissions (?section=members): family or sitters can
          view and update pets, with per-pet View / Add / Edit / Delete. -->
-    <div class="acc-main" data-muc="thanh-vien" hidden>
+    <div class="acc-main" data-section="members" hidden>
       <div class="acc-head acc-head--row">
         <div>
           <h1 class="acc-title" id="mb-title" tabindex="-1">Thành viên &amp; quyền</h1>
@@ -254,9 +254,9 @@
         <div class="acc-card__head"><h2 id="h-mb-perm" tabindex="-1">Quyền</h2></div>
         <p class="acc-card__note">Thêm / Sửa / Xóa cần có quyền Xem. Bỏ Xem thì bé đó không còn được chia sẻ.</p>
         <div class="mb-presets" role="group" aria-label="Chọn nhanh cho tất cả các bé">
-          <button type="button" class="btn-edit" data-preset="xem">Chỉ xem tất cả</button>
-          <button type="button" class="btn-edit" data-preset="sua">Được sửa tất cả</button>
-          <button type="button" class="btn-edit" data-preset="bo">Bỏ chia sẻ tất cả</button>
+          <button type="button" class="btn-edit" data-preset="view">Chỉ xem tất cả</button>
+          <button type="button" class="btn-edit" data-preset="edit">Được sửa tất cả</button>
+          <button type="button" class="btn-edit" data-preset="none">Bỏ chia sẻ tất cả</button>
         </div>
         <div class="table-wrap">
           <table class="mb-table">
@@ -276,7 +276,7 @@
     </div>
 
     <!-- Adoption applications sent from adopt-apply.html -->
-    <div class="acc-main" data-muc="don-nhan-nuoi" hidden>
+    <div class="acc-main" data-section="adoptions" hidden>
       <div class="acc-head">
         <h1 class="acc-title" id="apps-title" tabindex="-1">Đơn nhận nuôi</h1>
         <p class="muted">Theo dõi các đơn bạn đã nộp. Khi bên cho nuôi đổi trạng thái, đơn ở đây cập nhật theo.</p>
@@ -287,7 +287,7 @@
 
     <!-- Vet appointments booked on vet-booking.html (Appointments in
          appointment-data.js). Upcoming first, past and cancelled last. -->
-    <div class="acc-main" data-muc="lich-hen" hidden>
+    <div class="acc-main" data-section="appointments" hidden>
       <div class="acc-head acc-head--row">
         <div>
           <h1 class="acc-title" id="ap-title" tabindex="-1">Lịch hẹn thú y</h1>
@@ -300,7 +300,7 @@
     </div>
 
     <!-- Shop orders placed on checkout.html (Orders in order-data.js) -->
-    <div class="acc-main" data-muc="don-hang" hidden>
+    <div class="acc-main" data-section="orders" hidden>
       <div class="acc-head acc-head--row">
         <div>
           <h1 class="acc-title" id="ord-title" tabindex="-1">Đơn hàng Petshop</h1>
@@ -313,7 +313,7 @@
     </div>
 
     <!-- Same data as the "Tin của tôi" tab on lost.html (LostMine in lost-data.js) -->
-    <div class="acc-main" data-muc="tin-that-lac" hidden>
+    <div class="acc-main" data-section="lost-posts" hidden>
       <div class="acc-head">
         <h1 class="acc-title" id="ml-title" tabindex="-1">Tin thất lạc của tôi</h1>
         <p class="muted">Tin báo mất, tin nhặt được bạn đã đăng và đơn nhận lại bé bị thả rông. <a href="lost.html">Mở trang Thất lạc &amp; tìm thấy →</a></p>
@@ -322,7 +322,7 @@
     </div>
 
     <!-- General settings, saved with UIPrefs (core/prefs.js) and applied on every page -->
-    <div class="acc-main" data-muc="cai-dat-chung" hidden>
+    <div class="acc-main" data-section="settings" hidden>
       <div class="acc-head acc-head--row">
         <div>
           <h1 class="acc-title">Cài đặt chung</h1>
@@ -339,9 +339,9 @@
             <em>Theo máy: tự đổi theo chế độ sáng / tối của điện thoại, máy tính.</em>
           </div>
           <div class="ui-seg" role="group" aria-labelledby="uip-theme">
-            <button type="button" data-ui-set="theme" data-val="sang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sun"/></svg>Sáng</button>
-            <button type="button" data-ui-set="theme" data-val="toi" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-moon"/></svg>Tối</button>
-            <button type="button" data-ui-set="theme" data-val="may" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-monitor"/></svg>Theo máy</button>
+            <button type="button" data-ui-set="theme" data-val="light" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sun"/></svg>Sáng</button>
+            <button type="button" data-ui-set="theme" data-val="dark" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-moon"/></svg>Tối</button>
+            <button type="button" data-ui-set="theme" data-val="system" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-monitor"/></svg>Theo máy</button>
           </div>
         </div>
         <!-- Palettes live in style.css section 1c; --sw is the swatch colour -->
@@ -351,10 +351,10 @@
             <em>Màu của logo, nút bấm, đường link và mục đang chọn. Nhãn trạng thái (Sẵn sàng, Thất lạc…) giữ màu riêng.</em>
           </div>
           <div class="ui-swatches" role="group" aria-labelledby="uip-accent">
-            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="xanh" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#078553"></span>Xanh MyPet<small>mặc định</small></button>
-            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="bien" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#1D4ED8"></span>Xanh biển</button>
-            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="tim" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#6D28D9"></span>Tím</button>
-            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="hong" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#BE185D"></span>Hồng</button>
+            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="green" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#078553"></span>Xanh MyPet<small>mặc định</small></button>
+            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="blue" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#1D4ED8"></span>Xanh biển</button>
+            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="purple" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#6D28D9"></span>Tím</button>
+            <button type="button" class="ui-swatch" data-ui-set="accent" data-val="pink" aria-pressed="false"><span class="ui-swatch__dot" style="--sw:#BE185D"></span>Hồng</button>
           </div>
         </div>
         <div class="ui-opt">
@@ -363,17 +363,17 @@
             <em>Chữ trên mọi trang to / nhỏ theo.</em>
           </div>
           <div class="ui-seg" role="group" aria-labelledby="uip-font">
-            <button type="button" data-ui-set="font" data-val="nho" aria-pressed="false">Nhỏ</button>
-            <button type="button" data-ui-set="font" data-val="vua" aria-pressed="false">Vừa</button>
-            <button type="button" data-ui-set="font" data-val="lon" aria-pressed="false">Lớn</button>
+            <button type="button" data-ui-set="font" data-val="small" aria-pressed="false">Nhỏ</button>
+            <button type="button" data-ui-set="font" data-val="medium" aria-pressed="false">Vừa</button>
+            <button type="button" data-ui-set="font" data-val="large" aria-pressed="false">Lớn</button>
           </div>
         </div>
         <label class="switch-row"><input type="checkbox" name="uiMotion"><span>Giảm chuyển động<em>Tắt hiệu ứng trượt, mờ dần và banner tự chạy. Máy đã bật "giảm chuyển động" trong cài đặt hệ thống thì web luôn giảm.</em></span></label>
       </section>
 
       <!-- Home blocks (show/hide, drag to reorder) and 3–5 shortcuts. Lists are UIPrefs.HOME_BLOCKS
-           / SHORTCUTS; home.js reads them. The home page links here via #trang-chu. -->
-      <section class="panel acc-card" id="trang-chu" aria-labelledby="h-home">
+           / SHORTCUTS; home.js reads them. The home page links here via #home-settings. -->
+      <section class="panel acc-card" id="home-settings" aria-labelledby="h-home">
         <div class="acc-card__head"><h2 id="h-home">Trang chủ</h2><a class="link-strong" href="index.html">Xem trang chủ →</a></div>
         <p class="acc-card__note">Bấm giữ một khối rồi kéo lên / xuống để đổi thứ tự. Bật / tắt công tắc để hiện / ẩn khối.</p>
         <ul class="hblocks" id="home-blocks" aria-label="Các khối trên trang chủ, từ trên xuống"></ul>

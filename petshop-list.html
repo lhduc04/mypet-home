@@ -17,7 +17,7 @@
 <div id="site-header"></div>
 
 <main id="main" class="container page-main shop">
-  <!-- One species page: ?loai=cho|meo|chim|bo-sat|thu-nho|ca (missing = dogs), ?danh-muc=…
+  <!-- One species page: ?species=dog|meo|chim|bo-sat|thu-nho|ca (missing = dogs), ?category=…
        (selected category). Title, breadcrumb and category bar are built by petshop.js per species. -->
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span id="list-crumb"><span aria-current="page">Chó</span></span></nav>
 
@@ -74,22 +74,22 @@
              the 5 buttons. Both always hold the same value (petshop.js) -->
         <label class="sort-select"><span class="visually-hidden">Sắp xếp theo</span>
           <select id="sort-select">
-            <option value="pho-bien">Phổ biến</option><option value="moi-nhat">Mới nhất</option><option value="ban-chay">Bán chạy</option>
-            <option value="gia-tang">Giá thấp → cao</option><option value="gia-giam">Giá cao → thấp</option>
+            <option value="popular">Phổ biến</option><option value="newest">Mới nhất</option><option value="best-selling">Bán chạy</option>
+            <option value="price-asc">Giá thấp → cao</option><option value="price-desc">Giá cao → thấp</option>
           </select>
         </label>
         <div class="seg" id="sort-bar">
-          <button type="button" class="seg__btn" data-sort="pho-bien" aria-pressed="true">Phổ biến</button>
-          <button type="button" class="seg__btn" data-sort="moi-nhat" aria-pressed="false">Mới nhất</button>
-          <button type="button" class="seg__btn" data-sort="ban-chay" aria-pressed="false">Bán chạy</button>
-          <button type="button" class="seg__btn" data-sort="gia-tang" aria-pressed="false">Giá thấp → cao</button>
-          <button type="button" class="seg__btn" data-sort="gia-giam" aria-pressed="false">Giá cao → thấp</button>
+          <button type="button" class="seg__btn" data-sort="popular" aria-pressed="true">Phổ biến</button>
+          <button type="button" class="seg__btn" data-sort="newest" aria-pressed="false">Mới nhất</button>
+          <button type="button" class="seg__btn" data-sort="best-selling" aria-pressed="false">Bán chạy</button>
+          <button type="button" class="seg__btn" data-sort="price-asc" aria-pressed="false">Giá thấp → cao</button>
+          <button type="button" class="seg__btn" data-sort="price-desc" aria-pressed="false">Giá cao → thấp</button>
         </div>
         <span class="grow"></span>
         <!-- Grid / list view, remembered (layoutToggle() in layout.js) -->
         <div class="seg seg--view" id="list-view" role="group" aria-label="Kiểu xem">
-          <button type="button" class="seg__btn" data-layout="luoi" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
-          <button type="button" class="seg__btn" data-layout="hang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
+          <button type="button" class="seg__btn" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
+          <button type="button" class="seg__btn" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
         </div>
       </div>
       <div class="active-filters" id="active-filters"></div>

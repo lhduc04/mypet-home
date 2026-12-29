@@ -88,25 +88,25 @@ if (ADOPT_PAGE === 'list') {
   const panel = $('#f-panel');
   const areaSel = $('#f-area');
   const state = { species: 'all', area: '', allStatus: false };
-  if (['cho', 'meo', 'khac'].includes(AQS.get('loai'))) state.species = AQS.get('loai');
-  if ([...areaSel.options].some((o) => o.value && o.value === AQS.get('khu-vuc'))) state.area = AQS.get('khu-vuc');
+  if (['dog', 'cat', 'other'].includes(AQS.get('species'))) state.species = AQS.get('species');
+  if ([...areaSel.options].some((o) => o.value && o.value === AQS.get('area'))) state.area = AQS.get('area');
   areaSel.value = state.area;
   // Panel filters also go into the URL; only known values are accepted
-  const PANEL_QS = { age: 'tuoi', sex: 'gioi', health: 'suc-khoe', fit: 'hop', fee: 'phi' };
+  const PANEL_QS = { age: 'age', sex: 'sex', health: 'health', fit: 'fit', fee: 'fee' };
   Object.entries(PANEL_QS).forEach(([name, key]) => {
     const want = (AQS.get(key) || '').split(',');
     $$(`input[name="${name}"]`, panel).forEach((i) => { i.checked = want.includes(i.value); });
   });
-  state.allStatus = AQS.get('tat-ca') === '1';
+  state.allStatus = AQS.get('all') === '1';
   $('#f-all-status').checked = state.allStatus;
   if ($$('input:checked', panel).length) { panel.hidden = false; $('#f-more').setAttribute('aria-expanded', 'true'); }
 
   const checked = (name) => $$(`input[name="${name}"]:checked`, panel).map((i) => i.value);
   // Unknown age (created pet without a birth date) matches
   // no age group, so it only shows when age is not filtered
-  const ageGroup = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'non' : months <= 84 ? 'lon' : 'gia');
+  const ageGroup = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'young' : months <= 84 ? 'adult' : 'senior');
   function matches(p) {
-    if (!state.allStatus && p.status !== 'san-sang') return false;
+    if (!state.allStatus && p.status !== 'ready') return false;
     if (state.species !== 'all' && p.species !== state.species) return false;
     if (state.area && p.province !== state.area) return false;
     const ages = checked('age');
@@ -114,7 +114,7 @@ if (ADOPT_PAGE === 'list') {
     const sexes = checked('sex');
     if (sexes.length && !sexes.includes(p.sex)) return false;
     if (checked('health').some((k) => !p[k])) return false;
-    if (checked('fit').some((k) => p.temper[k] !== 'co')) return false;
+    if (checked('fit').some((k) => p.temper[k] !== 'yes')) return false;
     if (checked('fee').length && p.fee) return false;
     return true;
   }
@@ -134,10 +134,10 @@ if (ADOPT_PAGE === 'list') {
     $('#f-clear').hidden = !(extra || state.species !== 'all' || state.area || state.allStatus);
     $$('#f-species .seg__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.species === state.species)));
     const qs = new URLSearchParams();
-    if (state.species !== 'all') qs.set('loai', state.species);
-    if (state.area) qs.set('khu-vuc', state.area);
+    if (state.species !== 'all') qs.set('species', state.species);
+    if (state.area) qs.set('area', state.area);
     Object.entries(PANEL_QS).forEach(([name, key]) => { const v = checked(name); if (v.length) qs.set(key, v.join(',')); });
-    if (state.allStatus) qs.set('tat-ca', '1');
+    if (state.allStatus) qs.set('all', '1');
     try { history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname); } catch (e) { /* file:// may block it */ }
   }
 
@@ -164,8 +164,8 @@ if (ADOPT_PAGE === 'list') {
   }
   $('#f-clear').addEventListener('click', clearAll);
   $('#a-grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearAll(); });
-  layoutToggle($('#a-view'), $('#a-grid'), 'nhan-nuoi');
-  if (AQS.get('go-tin')) showToast('Đã gỡ tin của bạn.');   // just removed a post on the detail page (paint() drops ?go-tin)
+  layoutToggle($('#a-view'), $('#a-grid'), 'adopt');
+  if (AQS.get('removed')) showToast('Đã gỡ tin của bạn.');   // just removed a post on the detail page (paint() drops ?removed)
   paint();
 }
 
@@ -189,12 +189,12 @@ if (ADOPT_PAGE === 'detail') {
         btn: '<button type="button" class="btn btn--outline btn--block" data-unpost>Gỡ tin</button>',
         note: `Đây là tin bạn đăng ngày ${vnDay(p.createdAt)}. Đơn của người xin nhận nuôi sẽ hiện ở đây.`
       };
-      if (p.status !== 'san-sang') return {
+      if (p.status !== 'ready') return {
         btn: '<button type="button" class="btn btn--primary btn--block" disabled>Nộp đơn nhận nuôi</button>',
-        note: `${esc(p.name)} ${p.status === 'da-co-chu' ? 'đã có chủ mới.' : 'đang điều trị, bên cho nuôi chưa nhận đơn.'} <a href="adopt.html">Xem các bé khác →</a>`
+        note: `${esc(p.name)} ${p.status === 'adopted' ? 'đã có chủ mới.' : 'đang điều trị, bên cho nuôi chưa nhận đơn.'} <a href="adopt.html">Xem các bé khác →</a>`
       };
       if (mine) return {
-        btn: '<a class="btn btn--primary btn--block" href="account.html?muc=don-nhan-nuoi">Xem đơn của bạn</a>',
+        btn: '<a class="btn btn--primary btn--block" href="account.html?section=adoptions">Xem đơn của bạn</a>',
         note: `Bạn đã nộp đơn cho ${esc(p.name)} ngày ${vnDay(mine.createdAt)}.`
       };
       if (!Account.loggedIn()) return {
@@ -232,7 +232,7 @@ if (ADOPT_PAGE === 'detail') {
             ${poster.rehomed ? `<span class="muted">${poster.rehomed} bé đã tìm được chủ</span>` : ''}
           </span>
         </div>`,
-      'chi-phi': `
+      'costs': `
         <table class="cost">
           <tbody>${p.monthly.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody>
           <tfoot><tr><th scope="row">Tổng khoảng</th><td>${esc(p.monthlyTotal)} / tháng</td></tr></tfoot>
@@ -242,14 +242,14 @@ if (ADOPT_PAGE === 'detail') {
         <ul class="know__list">${p.medical.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
         <p class="fee"><strong>${p.fee ? `Phí hỗ trợ đề xuất: ${money(p.fee)}` : 'Không có phí hỗ trợ'}</strong>${p.fee ? `<span>Gồm: ${esc(p.feeNote)}</span>` : ''}</p>
         ${p.fee ? '<p class="know__note">Hai bên tự thỏa thuận khi trao đổi; MyPet không thu hộ khoản này. Nên nhận biên nhận khi thanh toán.</p>' : ''}`,
-      've-sinh': `
+      'toilet': `
         <dl class="know__dl">
           <dt>Rụng lông</dt><dd><span class="dots" aria-hidden="true">${'●'.repeat(p.care.shed)}${'○'.repeat(3 - p.care.shed)}</span> ${ADOPT_SHED[p.care.shed]}</dd>
           <dt>Chải lông / tắm</dt><dd>${esc(p.care.groom)}</dd>
           <dt>Đi vệ sinh</dt><dd>${esc(p.care.toilet)}</dd>
           <dt>Vận động</dt><dd>${esc(p.care.move)}</dd>
         </dl>`,
-      'tinh-cach': `
+      'personality': `
         <p>${esc(p.temper.note)}</p>
         <dl class="know__dl">
           <dt>Hợp trẻ nhỏ</dt><dd>${fit('kids')}</dd>
@@ -257,7 +257,7 @@ if (ADOPT_PAGE === 'detail') {
           <dt>Hợp chó khác</dt><dd>${fit('dogs')}</dd>
           <dt>Ăn uống / thuốc riêng</dt><dd>${esc(p.temper.diet)}</dd>
         </dl>`,
-      'cau-chuyen': `<p class="astory">${esc(p.story)}</p>`
+      'story': `<p class="astory">${esc(p.story)}</p>`
     };
     Object.entries(TABS).forEach(([k, html]) => { $(`#tp-${k}`).innerHTML = html; });
 
@@ -340,7 +340,7 @@ if (ADOPT_PAGE === 'detail') {
       askConfirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`, { ok: 'Gỡ tin', danger: true }).then((ok) => {
         if (!ok) return;
         AdoptPosts.remove(p.id);
-        location.href = 'adopt.html?go-tin=1';
+        location.href = 'adopt.html?removed=1';
       });
     });
   }
@@ -371,12 +371,12 @@ if (ADOPT_PAGE === 'apply') {
   } else if (p.mine) {
     showGate(`<h1 class="a-h2">Đây là tin bạn đăng</h1><p>Bạn không cần nộp đơn nhận nuôi ${esc(p.name)}. Người xin sẽ nộp đơn vào tin này.</p>
       <a class="btn btn--primary btn--sm" href="${detailUrl(p)}">Xem tin của ${esc(p.name)}</a>`);
-  } else if (p.status !== 'san-sang') {
+  } else if (p.status !== 'ready') {
     showGate(`<h1 class="a-h2">${esc(p.name)} chưa nhận đơn</h1><p>Trạng thái hiện tại: <strong>${aStatus(p).label}</strong>.</p>
       <a class="btn btn--primary btn--sm" href="adopt.html">Xem các bé khác</a>`);
   } else if (mine) {
     showGate(`<h1 class="a-h2">Bạn đã nộp đơn cho ${esc(p.name)}</h1><p>Nộp ngày ${vnDay(mine.createdAt)}, mã đơn ${esc(mine.id)}. Mỗi bé chỉ cần 1 đơn.</p>
-      <a class="btn btn--primary btn--sm" href="account.html?muc=don-nhan-nuoi">Xem đơn của bạn</a>`);
+      <a class="btn btn--primary btn--sm" href="account.html?section=adoptions">Xem đơn của bạn</a>`);
   } else {
     setupApply(p);
   }
@@ -409,9 +409,9 @@ function setupApply(p) {
   $('#sc-list').innerHTML = p.reqs.map((r) => `<label class="check check--a"><input type="checkbox" name="req-${r}"><span>${esc(REQ[r].self)}</span></label>`).join('');
   $('#ap-cost-hint').textContent = `(chi phí của ${p.name} ≈ ${p.monthlyTotal})`;
   $('#ap-safety-q').textContent = {
-    meo: 'Ban công / cửa sổ có lưới an toàn',
-    cho: 'Cổng / sân rào kín, bé không bị thả rông',
-    khac: 'Chuồng / lồng chắc chắn, an toàn cho bé'
+    cat: 'Ban công / cửa sổ có lưới an toàn',
+    dog: 'Cổng / sân rào kín, bé không bị thả rông',
+    other: 'Chuồng / lồng chắc chắn, an toàn cho bé'
   }[p.species];
   $('#ap-neuter').hidden = p.neutered;   // a neutered pet needs no neutering promise
   $('#ap-poster').textContent = poster.name;
@@ -495,7 +495,7 @@ function setupApply(p) {
     answers.media = media;
     const app = {
       id: `NN-${Date.now().toString(36).slice(-6).toUpperCase()}`,
-      petId: p.id, status: 'cho-xem-xet', createdAt: new Date().toISOString(), answers
+      petId: p.id, status: 'in-review', createdAt: new Date().toISOString(), answers
     };
     // BACKEND: POST /api/adoptions/{petId}/applications (with photos / videos), then notify the poster
     AdoptApps.add(app);
@@ -508,7 +508,7 @@ function setupApply(p) {
       <p>Mã đơn <strong>${app.id}</strong> · Trạng thái: <span class="st-pill">${ADOPT_APP_STEPS[0].label}</span></p>
       <p>${esc(poster.name)} sẽ đọc đơn và liên hệ bạn qua số ${esc(answers.phone)}. Bạn theo dõi trạng thái đơn trong trang Tài khoản.</p>
       <div class="btn-row">
-        <a class="btn btn--primary" href="account.html?muc=don-nhan-nuoi">Xem đơn của tôi</a>
+        <a class="btn btn--primary" href="account.html?section=adoptions">Xem đơn của tôi</a>
         <a class="btn btn--outline" href="adopt.html">Xem thêm bé khác</a>
       </div>`;
     done.hidden = false;
@@ -566,8 +566,8 @@ function setupPost() {
 
   /* 5b. Required conditions: pick from the shared list (REQ), plus "Chỉ
      giao trong <tỉnh>" for the chosen province, plus up to 3 custom lines */
-  const BASE_REQS = ['dongY', 'luoi', 'rao', 'tiemNha', 'oNha'];
-  $('#po-reqs').innerHTML = BASE_REQS.map((k) => `<label class="check check--a"><input type="checkbox" name="reqs" value="${k}"${k === 'dongY' ? ' checked' : ''}><span>${esc(REQ[k].text)}</span></label>`).join('')
+  const BASE_REQS = ['consent', 'screens', 'fence', 'vaccinatedPets', 'someoneHome'];
+  $('#po-reqs').innerHTML = BASE_REQS.map((k) => `<label class="check check--a"><input type="checkbox" name="reqs" value="${k}"${k === 'consent' ? ' checked' : ''}><span>${esc(REQ[k].text)}</span></label>`).join('')
     + '<label class="check check--a"><input type="checkbox" name="areaReq" checked><span id="po-area-text"></span></label>';
   const lines = (v, max) => v.split('\n').map((s) => s.trim()).filter(Boolean).slice(0, max);
   const feeValue = () => { const v = F.fee.value.replace(/[.,\s]/g, ''); return /^\d+$/.test(v) ? Math.min(Number(v), 5000000) : 0; };
@@ -582,25 +582,25 @@ function setupPost() {
 
   // Species hints for the toilet / exercise fields
   const HINTS = {
-    meo: ['VD: Đã dùng khay cát', 'VD: Chủ yếu trong nhà'],
-    cho: ['VD: Đi vệ sinh khi được dắt ra ngoài', 'VD: Cần dắt đi dạo 2 lần mỗi ngày'],
-    khac: ['VD: Đã dùng khay trong chuồng', 'VD: Thả chơi ngoài chuồng 2–3 giờ mỗi ngày']
+    cat: ['VD: Đã dùng khay cát', 'VD: Chủ yếu trong nhà'],
+    dog: ['VD: Đi vệ sinh khi được dắt ra ngoài', 'VD: Cần dắt đi dạo 2 lần mỗi ngày'],
+    other: ['VD: Đã dùng khay trong chuồng', 'VD: Thả chơi ngoài chuồng 2–3 giờ mỗi ngày']
   };
 
   /* 5c. Build one post, in the same shape as an ADOPT_PETS entry */
   function build() {
     const x = accountPet(F.pet.value);
     if (!x) return null;
-    const id = `toi-${x.id}`;
+    const id = `mine-${x.id}`;
     const area = ADOPT_AREA_REQ[F.province.value];
     const custom = lines(F.otherReqs.value, 3).map((text, i) => ({ key: `${id}-${i}`, text: text.slice(0, 120) }));
-    const vacc = F.vaccinated.value === 'co';
-    const neut = F.neutered.value === 'co';
+    const vacc = F.vaccinated.value === 'yes';
+    const neut = F.neutered.value === 'yes';
     const fee = feeValue();
     return {
       id, fromPet: x.id, name: x.name, species: x.species, kind: `${x.speciesLabel} ${x.breed}`,
       sex: x.sex, age: x.age, ageMonths: x.ageMonths, weight: x.weight,
-      status: 'san-sang', province: F.province.value || '[Tỉnh / thành]', ward: F.ward.value.trim() || '[Phường / xã]', bg: x.bg,
+      status: 'ready', province: F.province.value || '[Tỉnh / thành]', ward: F.ward.value.trim() || '[Phường / xã]', bg: x.bg,
       vaccinated: vacc, neutered: neut, petid: !!x.petId,
       medical: [F.vaccinated.value ? (vacc ? 'Đã tiêm phòng đủ theo tuổi' : 'Chưa tiêm phòng đủ') : '', F.neutered.value ? (neut ? 'Đã triệt sản' : 'Chưa triệt sản') : '', ...lines(F.medical.value, 6)].filter(Boolean),
       // "Thức ăn hạt – 200–250k" → ['Thức ăn hạt', '200–250k'] (split on a spaced dash or a colon)

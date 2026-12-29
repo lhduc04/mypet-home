@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/knowledge.css">
 </head>
-<body data-page="kienthuc">
+<body data-page="knowledge">
 
 <!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
@@ -25,7 +25,7 @@
 
   <!-- 1. Species and latest articles. Top: "Khám phá theo loài", a scrolling row of large photo circles
        with species names; round ‹ › buttons at both ends when it overflows (phones swipe, no buttons). A
-       species opens knowledge-list.html?loai=…, which has the topic bar. Below a divider: latest articles.
+       species opens knowledge-list.html?species=…, which has the topic bar. Below a divider: latest articles.
        No border. On desktop the block fills the screen under the header and article cards grow to fill it. -->
   <section class="container section">
     <div class="kt-box">
@@ -46,8 +46,8 @@
   </section>
 
   <!-- 2. "Dành cho bé nhà bạn". ONLY when logged in: hidden by default, knowledge.js removes hidden for
-       logged-in users. Demo: log in on login.html (or add ?dangnhap=1) to see it with the account pets. -->
-  <section class="container section" id="cho-be" aria-labelledby="h-forpet" hidden>
+       logged-in users. Demo: log in on login.html (or add ?login=1) to see it with the account pets. -->
+  <section class="container section" id="for-your-pet" aria-labelledby="h-forpet" hidden>
     <div class="panel kt-forpet">
       <div>
         <span class="eyebrow">DÀNH CHO BÉ NHÀ BẠN</span>

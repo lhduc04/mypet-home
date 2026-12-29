@@ -38,7 +38,7 @@ const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)
 
 // Products per species on the list page: dogs = samples (DOG_FOOD),
 // cats = real products (CAT_SHOP), others have none yet
-const LIST_SOURCE = { cho: DOG_FOOD, meo: CAT_SHOP };
+const LIST_SOURCE = { dog: DOG_FOOD, cat: CAT_SHOP };
 // Search by product name (and brand): ignores diacritics,
 // needs every typed word. BACKEND: GET /api/products?q=
 const SHOP_Q_MAX = 80;
@@ -46,7 +46,7 @@ function productHit(p, q) {
   const text = foldText(`${p.name} ${p.brand || ''}`);
   return foldText(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
 }
-const listSearchUrl = (q, loai) => `petshop-list.html?${new URLSearchParams(loai ? { loai, q } : { q })}`;
+const listSearchUrl = (q, species) => `petshop-list.html?${new URLSearchParams(species ? { species, q } : { q })}`;
 
 /* 2. Shop home */
 if ($('#shop-home')) {
@@ -122,7 +122,7 @@ if ($('#shop-home')) {
 
   // Shop by pet: a scrolling row of large circles (circleRail() in layout.js,
   // shared with Knowledge). A species opens its list page with the category bar.
-  circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?loai=${p.id}` })), { labelledby: 'h-pets' });
+  circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?species=${p.id}` })), { labelledby: 'h-pets' });
 
   // Full Flash sale section: clock, 6 cards, sold bar
   $('#flash-list').innerHTML = FLASH.map((p) => `
@@ -149,7 +149,7 @@ if ($('#shop-home')) {
   $('#brand-list').closest('section').hidden = !SHOP_BRANDS.length;
 
   // Today's picks: tabs and "Xem thêm"
-  const TABS = [['Tất cả', null], ['Cho chó', 'cho'], ['Cho mèo', 'meo'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
+  const TABS = [['Tất cả', null], ['Cho chó', 'dog'], ['Cho mèo', 'cat'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
   let tab = 0;
   let shown = 12;
   $('#feed-tabs').innerHTML = TABS.map(([label], i) =>
@@ -181,25 +181,25 @@ if ($('#shop-home')) {
 /* 3. List */
 if ($('#shop-list')) {
   // Species and category come from the URL, for example
-  // ?loai=cho&danh-muc=hat (no species = dogs; unknown values are ignored)
+  // ?species=dog&category=dry-food (no species = dogs; unknown values are ignored)
   const qs = new URLSearchParams(location.search);
   // ?q= from the shop home has no species: pick the first species with matching products
   const q0 = (qs.get('q') || '').trim().slice(0, SHOP_Q_MAX);
-  const pet = SHOP_PETS.find((p) => p.id === qs.get('loai'))
+  const pet = SHOP_PETS.find((p) => p.id === qs.get('species'))
     || (q0 && SHOP_PETS.find((s) => (LIST_SOURCE[s.id] || []).some((p) => productHit(p, q0))))
     || SHOP_PETS[0];
   const cats = SHOP_CATEGORIES.filter((c) => !c.pets || c.pets.includes(pet.id));   // categories for this species
   // Species without products (LIST_SOURCE): hide filters, search, sort, pager and say there are none yet
   const source = LIST_SOURCE[pet.id] || [];
-  const state = { q: q0, fitOnly: false, checked: {}, sort: 'pho-bien', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('danh-muc')) ? qs.get('danh-muc') : '' };
+  const state = { q: q0, fitOnly: false, checked: {}, sort: 'popular', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('category')) ? qs.get('category') : '' };
   const PAGE_SIZE = 8;
   // Sorting (data-sort buttons). Popular = data order; newest = highest id first
   const SORTS = {
-    'pho-bien': null,
-    'moi-nhat': (a, b) => b.id - a.id,
-    'ban-chay': (a, b) => (b.soldN || 0) - (a.soldN || 0),   // real products have no sold count yet, so they sort last
-    'gia-tang': (a, b) => a.price - b.price,
-    'gia-giam': (a, b) => b.price - a.price
+    'popular': null,
+    'newest': (a, b) => b.id - a.id,
+    'best-selling': (a, b) => (b.soldN || 0) - (a.soldN || 0),   // real products have no sold count yet, so they sort last
+    'price-asc': (a, b) => a.price - b.price,
+    'price-desc': (a, b) => b.price - a.price
   };
   if (!source.length) {
     $('#shop-filter').hidden = true;
@@ -261,12 +261,12 @@ if ($('#shop-list')) {
     $('#h-list').textContent = title;
     document.title = `${title} – MyPet Petshop`;
     $('#list-crumb').innerHTML = cat
-      ? `<a href="petshop-list.html?loai=${pet.id}">${esc(pet.label)}</a> › <span aria-current="page">${esc(cat.label)}</span>`
+      ? `<a href="petshop-list.html?species=${pet.id}">${esc(pet.label)}</a> › <span aria-current="page">${esc(cat.label)}</span>`
       : `<span aria-current="page">${esc(pet.label)}</span>`;
     catButtons().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
     // Write species and category to the URL so reload and shared links keep them
-    const p = new URLSearchParams({ loai: pet.id });
-    if (state.cat) p.set('danh-muc', state.cat);
+    const p = new URLSearchParams({ species: pet.id });
+    if (state.cat) p.set('category', state.cat);
     if (state.q) p.set('q', state.q);
     try { history.replaceState(null, '', `?${p}`); } catch (err) { /* some browsers block it on file:// */ }
   }
@@ -327,7 +327,7 @@ if ($('#shop-list')) {
     paintPager(list.length ? pages : 0);
     if (list.length) renderGrid($('#list-grid'), list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE));
     else if (!source.length) {
-      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?loai=cho">Xem đồ cho chó</a></div>`;
+      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?species=dog">Xem đồ cho chó</a></div>`;
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
       $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
     } else if (state.q) {
@@ -472,8 +472,8 @@ if (pdProduct) {
     : [p.brand && `Nhà cung cấp ${p.brand}`, p.sku && `Mã ${p.sku}`, 'Chưa có đánh giá'].filter(Boolean).join(' · ');
   // Breadcrumb: products of the dog / cat list (DOG_FOOD, CAT_SHOP with cat) link back to their category
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
-  const listPet = p.kind === 'meo' ? ['meo', 'mèo'] : ['cho', 'chó'];
-  $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?loai=${listPet[0]}&amp;danh-muc=${cat.id}">${esc(cat.label)} cho ${listPet[1]}</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
+  const listPet = p.kind === 'cat' ? ['cat', 'mèo'] : ['dog', 'chó'];
+  $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?species=${listPet[0]}&amp;category=${cat.id}">${esc(cat.label)} cho ${listPet[1]}</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
   $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}${p.real ? '' : '<span class="tag tag--sample">Giá mẫu</span>'}`;
   // Real products: description and specs copied from the source
   // page (shop-data.js) replace the placeholders in product.html
@@ -594,7 +594,7 @@ if (pdProduct) {
   });
 
   // Similar: real cat products show other real cat products; the rest as before
-  const similar = p.real ? CAT_SHOP.filter((x) => x.id !== p.id) : PRODUCTS.filter((x) => x.id !== p.id && x.kind !== 'meo');
+  const similar = p.real ? CAT_SHOP.filter((x) => x.id !== p.id) : PRODUCTS.filter((x) => x.id !== p.id && x.kind !== 'cat');
   renderGrid($('#similar-list'), similar.slice(0, 6));
-  if (p.real) $('#pd-similar .link-strong').href = 'petshop-list.html?loai=meo';
+  if (p.real) $('#pd-similar .link-strong').href = 'petshop-list.html?species=cat';
 }

@@ -6,9 +6,9 @@ if ($('#help-groups')) {
   // "Đổi lịch" and "doi lich" find the same question (foldText in util.js)
 
   /* 1. Render */
-  $('#help-topics').innerHTML = HELP_TOPICS.map((t) => `<a class="chip" href="#chu-de-${t.id}">${esc(t.label)}</a>`).join('');
+  $('#help-topics').innerHTML = HELP_TOPICS.map((t) => `<a class="chip" href="#topic-${t.id}">${esc(t.label)}</a>`).join('');
   groups.innerHTML = HELP_TOPICS.map((t) => `
-    <section class="help-group" id="chu-de-${t.id}" aria-labelledby="h-${t.id}">
+    <section class="help-group" id="topic-${t.id}" aria-labelledby="h-${t.id}">
       <h2 class="help-group__title" id="h-${t.id}">${esc(t.label)}</h2>
       ${t.items.map((it) => `
       <details class="help-item" id="${it.id}" data-text="${esc(foldText(`${it.q} ${t.label}`))}">

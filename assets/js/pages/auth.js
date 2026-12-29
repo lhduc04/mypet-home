@@ -114,7 +114,7 @@ function googleDialog() {
         </label>
       </div>
       <p class="hint">MyPet chỉ nhận tên và email từ tài khoản Google. Tiếp tục nghĩa là bạn đồng ý với
-        <a href="policies.html#dieu-khoan">Điều khoản sử dụng</a> và <a href="policies.html#bao-mat">Chính sách bảo mật</a>.</p>
+        <a href="policies.html#terms">Điều khoản sử dụng</a> và <a href="policies.html#privacy">Chính sách bảo mật</a>.</p>
       <div class="ask-dlg__acts">
         <button type="button" class="btn btn--outline btn--sm" data-g-cancel>Hủy</button>
         <button type="submit" class="btn btn--primary btn--sm">Tiếp tục</button>

@@ -1,14 +1,14 @@
-/* Shop orders, stored in the browser for the demo. Written by checkout.html, read by account.html?muc=don-hang.
+/* Shop orders, stored in the browser for the demo. Written by checkout.html, read by account.html?section=orders.
    mypet_orders = [{ id, items: [{ id, name, price, qty, opts, freeship }], subtotal, ship, total, receiver, note, pay, payStatus, status, createdAt, cancelledAt? }]. Names and prices are copied at order time.
    BACKEND: POST /api/orders (ids + quantities; the server prices them) · GET /api/me/orders · POST /api/orders/{id}/cancel */
 // cls = .ord--<cls> in account.css
 const ORDER_STATUS = {
-  'cho-xac-nhan': { label: 'Chờ xác nhận', cls: 'pending' },
-  'dang-giao': { label: 'Đang giao', cls: 'shipping' },
-  'da-giao': { label: 'Đã giao', cls: 'done' },
-  'da-huy': { label: 'Đã hủy', cls: 'cancel' }
+  'pending': { label: 'Chờ xác nhận', cls: 'pending' },
+  'shipping': { label: 'Đang giao', cls: 'shipping' },
+  'delivered': { label: 'Đã giao', cls: 'done' },
+  'cancelled': { label: 'Đã hủy', cls: 'cancel' }
 };
-const ORDER_FLOW = ['cho-xac-nhan', 'dang-giao', 'da-giao'];   // order used by "Demo: sang bước tiếp"
+const ORDER_FLOW = ['pending', 'shipping', 'delivered'];   // order used by "Demo: sang bước tiếp"
 
 const PAY_METHODS = {
   cod: { label: 'Thanh toán khi nhận hàng (COD)', hint: 'Trả tiền mặt cho người giao hàng.' },
@@ -17,10 +17,10 @@ const PAY_METHODS = {
 };
 const PAY_STATUS = {
   cod: 'Trả khi nhận hàng',
-  'cho-thanh-toan': 'Chờ thanh toán',
-  'da-thanh-toan': 'Đã thanh toán',
-  'cho-hoan-tien': 'Chờ hoàn tiền',
-  'khong-thu': 'Không thu tiền'   // cancelled COD / unpaid
+  'awaiting-payment': 'Chờ thanh toán',
+  'paid': 'Đã thanh toán',
+  'refund-pending': 'Chờ hoàn tiền',
+  'not-charged': 'Không thu tiền'   // cancelled COD / unpaid
 };
 
 const Orders = {
@@ -49,7 +49,7 @@ const Orders = {
     const day = isoDay(d).slice(2).replace(/-/g, '');
     let id;
     do { id = `DH${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((o) => o.id === id));
-    const rec = { ...data, id, status: 'cho-xac-nhan', createdAt: d.toISOString() };
+    const rec = { ...data, id, status: 'pending', createdAt: d.toISOString() };
     if (!this.ok(rec)) return null;
     return this.save([rec, ...list]) ? rec : null;
   },
@@ -67,10 +67,10 @@ const Orders = {
 // BACKEND: POST /api/payments { orderId, method } → { status, redirectUrl | bankInfo }. The
 // gateway webhook updates payStatus on the server; the browser never marks an order paid.
 const PayMock = {
-  start: (method) => (method === 'cod' ? 'cod' : 'cho-thanh-toan'),
+  start: (method) => (method === 'cod' ? 'cod' : 'awaiting-payment'),
   // Bank details on the order confirmation. null until MyPet
   // has a real receiving account; cart.js hides the row.
   bankInfo: (order) => ({ bank: null, account: null, holder: null, memo: order.id }),
   // paid → waiting for refund, unpaid → nothing to collect
-  afterCancel: (payStatus) => (payStatus === 'da-thanh-toan' ? 'cho-hoan-tien' : 'khong-thu')
+  afterCancel: (payStatus) => (payStatus === 'paid' ? 'refund-pending' : 'not-charged')
 };

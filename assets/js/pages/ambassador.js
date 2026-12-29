@@ -46,7 +46,7 @@ function renderAmbassadors() {
   const list = ambRole === 'all' ? AMBASSADORS : AMBASSADORS.filter((a) => a.role === ambRole);
   ambList.innerHTML = list.length
     ? list.slice(0, ambShown).map(ambCard).join('')
-    : `<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="#dang-ky">Đăng ký làm đại sứ →</a></div>`;
+    : `<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="#signup">Đăng ký làm đại sứ →</a></div>`;
   ambMore.hidden = ambShown >= list.length;
 }
 
