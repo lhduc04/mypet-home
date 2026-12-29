@@ -16,7 +16,7 @@
 <body data-page="thuy">
 
 <!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn.
-     Ở trang này, ô tìm kiếm trên header lọc danh sách cơ sở; nút "Hà Nội" mở hộp chọn khu vực (vets.js). -->
+     Ở trang này, ô tìm kiếm trên header lọc danh sách cơ sở; tỉnh / thành đổi ở nhóm "Khu vực" của bộ lọc (vets.js). -->
 <div id="site-header"></div>
 
 <main id="main" class="container page-main" data-vets="list">
@@ -37,9 +37,11 @@
       </div>
       <!-- Các ô tích do vets.js tạo từ FILTER_OPTIONS (data.js) -->
       <form class="vfilter__body" id="vf-form">
-        <label class="field vf-group">Khu vực
-          <select name="district" id="vf-district"><option value="">Tất cả khu vực</option></select>
-        </label>
+        <!-- Khu vực: tỉnh / thành + quận / phường ở cùng một nhóm. Đổi tỉnh thì danh sách quận / phường đổi theo (vets.js) -->
+        <fieldset class="vf-group vf-area"><legend>Khu vực</legend>
+          <label class="field field--sm">Tỉnh / thành<select name="province" id="vf-province"></select></label>
+          <label class="field field--sm">Quận / phường<select name="district" id="vf-district"><option value="">Tất cả khu vực</option></select></label>
+        </fieldset>
         <fieldset class="vf-group">
           <legend>Khoảng cách</legend>
           <div class="pick-row" id="vf-km"></div>
@@ -74,8 +76,7 @@
            (Lưới / Hàng: web nhớ lựa chọn, layoutToggle() trong layout.js) -->
       <div class="vres-head">
         <p class="vres-count" id="vres-count" aria-live="polite"></p>
-        <!-- Đổi tỉnh / thành: mở hộp chọn khu vực (trước đây là nút "Hà Nội" trên ô tìm của header) -->
-        <button type="button" class="text-btn vres-area" id="vres-area" aria-haspopup="dialog">Đổi tỉnh / thành</button>
+
         <span id="vres-q"></span>
         <span class="grow"></span>
         <button type="button" class="btn btn--outline btn--sm vres-filter" id="vres-filter" aria-controls="vfilter" aria-expanded="false">
@@ -107,20 +108,6 @@
   </div>
 </main>
 
-<!-- Hộp chọn khu vực: mở khi bấm nút "Hà Nội" trên header -->
-<dialog class="area-dialog" id="area-dialog" aria-labelledby="area-title">
-  <form method="dialog" class="area-dialog__body" id="area-form">
-    <h2 id="area-title">Chọn khu vực</h2>
-    <div class="area-list" id="area-list" role="radiogroup" aria-labelledby="area-title"></div>
-    <button type="button" class="btn btn--outline full" id="area-locate">
-      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg> Dùng vị trí hiện tại
-    </button>
-    <div class="btn-row area-dialog__actions">
-      <button type="submit" value="cancel" class="btn btn--outline btn--sm">Hủy</button>
-      <button type="submit" value="ok" class="btn btn--primary btn--sm">Áp dụng</button>
-    </div>
-  </form>
-</dialog>
 
 <div id="site-footer"></div>
 
