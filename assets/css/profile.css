@@ -20,7 +20,6 @@
 .progress strong { color: var(--navy); }
 .progress__bar { display: block; height: 6px; border-radius: 999px; background: var(--tint); overflow: hidden; }
 .progress__bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
-.progress__miss { margin: 0; line-height: 1.45; }
 
 .todo { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
 .todo__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
@@ -581,8 +580,6 @@ html[data-theme="dark"] {
 }
 
 /* Add pet */
-.stepper--green li[aria-current] { border-color: var(--green-dark); }
-.stepper--green li[aria-current] span { background: var(--btn); }
 /* Owner line in the add-pet preview column, under the pet */
 .owner-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg); font-size: calc(13.5px * var(--fs)); color: var(--text-2); }
 .owner-line strong { color: var(--navy); }

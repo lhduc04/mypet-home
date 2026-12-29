@@ -53,6 +53,12 @@ function paintSteps(i, { steps, stepper, back, next, submit }) {
     li.classList.toggle('is-done', n < i);
     if (n === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
   });
+  // The stepper sits on the title row: "Bước 2/3 · <current step>", with a
+  // thin bar under the row (.report__head, lost.css) filled to the same share.
+  const ol = $(stepper);
+  ol.dataset.step = `Bước ${i + 1}/${steps.length}`;
+  const head = ol.closest('.report__head');
+  if (head) head.style.setProperty('--step-pct', `${((i + 1) / steps.length) * 100}%`);
   $(back).hidden = i === 0;
   $(next).hidden = last;
   $(submit).hidden = !last;

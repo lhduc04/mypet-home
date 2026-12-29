@@ -30,10 +30,12 @@
 
   <div class="report-layout" id="pet-layout">
     <form class="panel report" id="pet-form" novalidate>
-      <h1 class="report__title">Tạo hồ sơ thú cưng</h1>
-      <ol class="stepper stepper--green stepper--2" id="stepper">
-        <li><span>1</span>Thông tin</li><li><span>2</span>Sức khỏe &amp; PetID</li>
-      </ol>
+      <div class="report__head">
+        <h1 class="report__title">Tạo hồ sơ thú cưng</h1>
+        <ol class="stepper stepper--green" id="stepper">
+          <li><span>1</span>Thông tin</li><li><span>2</span>Sức khỏe &amp; PetID</li>
+        </ol>
+      </div>
 
       <!-- Step 1. Optional fields sit in "Thêm thông tin"; profile.js opens it when one of them is invalid. -->
       <fieldset class="rstep">
@@ -137,7 +139,6 @@
         <!-- Owner comes from the logged-in account (edited on account.html) -->
         <p class="owner-line" id="owner-line"></p>
         <div class="pv-id"><span class="pv-id__qr">QR</span><span><strong>MYPET ID</strong><span id="pv-id"></span></span></div>
-        <div class="progress"><div class="row-between"><span class="muted">Hồ sơ hoàn thiện</span><strong id="pv-progress">0%</strong></div><span class="progress__bar"><span id="pv-bar" style="width:0%"></span></span><p class="progress__miss muted" id="pv-miss"></p></div>
       </div>
       <p class="privacy-note"><strong>Thông tin của bạn được bảo vệ.</strong> Hồ sơ sức khỏe không công khai. Trang hiện khi quét QR chỉ có những mục bạn cho phép.</p>
     </aside>
