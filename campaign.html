@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chiến dịch chống buôn bán thịt chó mèo – MyPet</title>
+  <title>Chiến dịch cộng đồng – MyPet</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,79 +16,115 @@
 <!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
 <div id="site-header"></div>
 
-<!-- Chiến dịch cộng đồng. Nội dung [ … ] chờ MyPet cung cấp. Không ghi mức phạt / điều luật như sự thật khi chưa có nguồn.
-     Ký tên không cần đăng nhập (giống báo nhặt được); mỗi trình duyệt ký 1 lần. JS: assets/js/pages/campaign.js · CSS: assets/css/campaign.css -->
+<!-- Chiến dịch cộng đồng. Không ?id → danh sách; ?id=<id trong CAMPAIGNS> → chi tiết.
+     Dữ liệu: assets/js/data/campaigns.js (chép từ mypet.com.vn/chien-dich). JS: assets/js/pages/campaign.js · CSS: assets/css/campaign.css
+     Ký tên không cần đăng nhập, mỗi trình duyệt ký 1 lần. Biểu quyết cần đăng nhập, mỗi tài khoản 1 phiếu. -->
 <main id="main" class="container page-main cp">
-  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>Cộng đồng</span> › <span aria-current="page">Chiến dịch</span></nav>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>Cộng đồng</span> › <a href="campaign.html" id="cp-bc-list">Chiến dịch</a><span id="cp-bc-item" hidden> › <span aria-current="page" id="cp-bc-title"></span></span></nav>
 
-  <section class="cp-hero">
-    <img src="assets/images/banners/banner-chiendich.jpg" alt="Hai đại sứ MyPet cầm bảng Nói không với buôn bán, tiêu thụ thịt chó mèo">
-    <div class="cp-hero__text">
-      <span class="eyebrow eyebrow--light">CHIẾN DỊCH CỘNG ĐỒNG</span>
-      <h1>Chiến dịch chống lại nạn buôn bán thịt chó mèo ở Việt Nam</h1>
-      <p>Hãy cùng MyPet lên tiếng bằng cách ký tên ủng hộ và chia sẻ chiến dịch.</p>
-      <div class="btn-row">
-        <a class="btn btn--primary" href="#ky-ten">Ký tên ủng hộ</a>
-        <button type="button" class="btn btn--white" data-cp-share>Chia sẻ chiến dịch</button>
-      </div>
+  <!-- Danh sách -->
+  <section class="cp-listing" id="cp-list" aria-labelledby="h-list" hidden>
+    <div class="cp-listing__head">
+      <h1 id="h-list">Chiến dịch cộng đồng</h1>
+      <p class="muted" id="cp-list-note"></p>
     </div>
+    <div class="cp-cards" id="cp-cards"></div>
   </section>
 
-  <div class="cp-layout">
-    <div class="cp-main">
-      <section class="panel cp-sec" aria-labelledby="h-why">
-        <h2 id="h-why">Vì sao có chiến dịch này</h2>
-        <p>[Bối cảnh do MyPet cung cấp: tình trạng buôn bán, vận chuyển, giết mổ chó mèo; nguồn số liệu kèm theo.]</p>
-        <p>[Rủi ro với cộng đồng: dịch bệnh lây từ động vật (VD bệnh dại), chó mèo bị trộm từ các gia đình. Ghi rõ nguồn trước khi đăng.]</p>
-      </section>
-
-      <section class="panel cp-sec" aria-labelledby="h-ask">
-        <h2 id="h-ask">Chiến dịch kêu gọi</h2>
-        <ol class="cp-asks">
-          <li><strong>[Đề xuất 1]</strong><span>[Gửi tới cơ quan nào, nội dung gì.]</span></li>
-          <li><strong>[Đề xuất 2]</strong><span>[VD: kiểm soát vận chuyển chó mèo qua các tỉnh.]</span></li>
-          <li><strong>[Đề xuất 3]</strong><span>[VD: hỗ trợ người kinh doanh chuyển đổi nghề.]</span></li>
-        </ol>
-        <p class="muted">Chữ ký được MyPet tổng hợp và gửi kèm đề xuất. [Lịch gửi và đơn vị nhận do MyPet chốt.]</p>
-      </section>
-
-      <section class="panel cp-sec" aria-labelledby="h-do">
-        <h2 id="h-do">Bạn có thể làm gì</h2>
-        <ul class="cp-do">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span><strong>Ký tên ủng hộ</strong>Mất chưa tới 1 phút, không cần tài khoản.</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span><strong>Chia sẻ chiến dịch</strong>Gửi link cho bạn bè, người thân.</span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg><span><strong>Gắn PetID cho bé</strong>Bé đi lạc dễ được trả về nhà hơn. <a href="add-pet.html">Tạo hồ sơ PetID</a></span></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg><span><strong>Trở thành Đại sứ MyPet</strong>Đồng hành cùng chiến dịch ở khu vực của bạn. <a href="ambassadors.html">Tìm hiểu</a></span></li>
-        </ul>
-      </section>
-    </div>
-
-    <aside class="cp-side">
-      <!-- Form ký tên. Đã ký → ẩn form, hiện khối cảm ơn -->
-      <section class="panel cp-sign" id="ky-ten" aria-labelledby="h-sign" tabindex="-1">
-        <h2 id="h-sign">Ký tên ủng hộ</h2>
-        <p class="cp-count"><strong>[Số chữ ký]</strong> người đã ký · Mục tiêu <strong>[Mục tiêu]</strong></p>
-
-        <form id="cp-form" novalidate>
-          <label class="field">Họ và tên <input name="name" autocomplete="name" maxlength="60" aria-describedby="e-cp-name" required><p class="f-err" id="e-cp-name"></p></label>
-          <label class="field">Email hoặc số điện thoại <input name="contact" autocomplete="email" maxlength="80" placeholder="VD: ten@gmail.com" aria-describedby="e-cp-contact" required><p class="f-err" id="e-cp-contact"></p></label>
-          <label class="field">Tỉnh / Thành phố <input name="province" autocomplete="address-level1" maxlength="60" placeholder="VD: Hà Nội" aria-describedby="e-cp-province" required><p class="f-err" id="e-cp-province"></p></label>
-          <label class="check"><input type="checkbox" name="showName"> Hiện tên tôi trong danh sách người ủng hộ</label>
-          <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý để MyPet lưu thông tin này cho chiến dịch và gửi cập nhật cho tôi.</span></label>
-          <p class="f-err" id="e-cp-consent"></p>
-          <button type="submit" class="btn btn--primary full">Ký tên</button>
-          <p class="muted cp-note">Liên hệ của bạn không hiện công khai.<span class="demo-only"> Bản demo chỉ lưu trên trình duyệt này.</span></p>
-        </form>
-
-        <div class="cp-thanks" id="cp-thanks" hidden>
-          <span class="cp-thanks__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-          <h3 id="cp-thanks-title" tabindex="-1">Cảm ơn bạn đã ký tên</h3>
-          <p id="cp-thanks-text"></p>
-          <button type="button" class="btn btn--primary full" data-cp-share>Chia sẻ để thêm người ký</button>
-          <button type="button" class="text-btn" id="cp-withdraw">Rút chữ ký</button>
+  <!-- Chi tiết -->
+  <div class="cp" id="cp-detail" hidden>
+    <section class="cp-hero" id="cp-hero">
+      <img id="cp-banner" src="" alt="">
+      <div class="cp-hero__text">
+        <span class="eyebrow eyebrow--light" id="cp-eyebrow"></span>
+        <h1 id="cp-title"></h1>
+        <p id="cp-summary"></p>
+        <dl class="cp-meta" id="cp-meta"></dl>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#ky-ten" id="cp-cta"></a>
+          <button type="button" class="btn btn--white" data-cp-share>Chia sẻ</button>
         </div>
-      </section>
-    </aside>
+      </div>
+    </section>
+
+    <div class="cp-layout">
+      <div class="cp-main">
+        <section class="panel cp-sec" aria-labelledby="h-msg">
+          <h2 id="h-msg">Nội dung chiến dịch</h2>
+          <div class="cp-prose" id="cp-body"></div>
+        </section>
+
+        <section class="panel cp-sec" id="chinh-sach" aria-labelledby="h-policy" tabindex="-1">
+          <h2 id="h-policy">Chính sách ghi nhận chữ ký</h2>
+          <details class="cp-policy" id="cp-policy-box">
+            <summary>Xem chính sách đầy đủ</summary>
+            <div class="cp-prose" id="cp-policy"></div>
+            <p class="muted">Trang nguồn chỉ hiển thị tới đây (giữa Điều 8). <a class="cp-src" target="_blank" rel="noopener">Xem trên mypet.com.vn</a></p>
+          </details>
+        </section>
+
+        <section class="panel cp-sec" aria-labelledby="h-faq">
+          <h2 id="h-faq">Câu hỏi thường gặp</h2>
+          <div class="cp-faq" id="cp-faq"></div>
+        </section>
+
+        <p class="muted cp-source" id="cp-source"></p>
+      </div>
+
+      <aside class="cp-side">
+        <section class="panel cp-sign" id="ky-ten" aria-labelledby="h-act" tabindex="-1">
+          <div class="cp-progress">
+            <p class="cp-count"><strong id="cp-count"></strong> <span id="cp-unit"></span></p>
+            <div class="cp-bar" aria-hidden="true"><span id="cp-bar"></span></div>
+            <p class="muted" id="cp-goal"></p>
+          </div>
+
+          <h2 id="h-act"></h2>
+          <p class="muted" id="cp-ended" hidden>Chiến dịch đã kết thúc, không nhận thêm lượt tham gia.</p>
+
+          <!-- Ký tên (type 'sign'). Đã ký → ẩn form, hiện khối cảm ơn -->
+          <div id="cp-sign-box" hidden>
+            <form id="cp-form" novalidate>
+              <label class="field">Họ và tên * <input name="name" autocomplete="name" maxlength="60" aria-describedby="e-cp-name" required><p class="f-err" id="e-cp-name"></p></label>
+              <label class="field">Email * <input name="email" type="email" autocomplete="email" maxlength="80" placeholder="VD: ten@gmail.com" aria-describedby="e-cp-email" required><p class="f-err" id="e-cp-email"></p></label>
+              <label class="field">Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" aria-describedby="e-cp-phone"><p class="f-err" id="e-cp-phone"></p></label>
+              <label class="field">Tỉnh / Thành phố * <select name="province" aria-describedby="e-cp-province" required><option value="">Chọn tỉnh / thành phố</option></select><p class="f-err" id="e-cp-province"></p></label>
+              <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý <a href="#chinh-sach" data-open-policy>chính sách ghi nhận chữ ký</a>. *</span></label>
+              <p class="f-err" id="e-cp-consent"></p>
+              <button type="submit" class="btn btn--primary full">Gửi chữ ký ủng hộ</button>
+              <p class="muted cp-note">Chữ ký là ý kiến ủng hộ, không thay thế chữ ký số pháp lý. Liên hệ của bạn không hiện công khai.<span class="demo-only"> Bản demo không gửi email xác minh, chỉ lưu trên trình duyệt này.</span></p>
+            </form>
+
+            <div class="cp-thanks" id="cp-thanks" hidden>
+              <span class="cp-thanks__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+              <h3 id="cp-thanks-title" tabindex="-1">Cảm ơn bạn đã ký tên</h3>
+              <p id="cp-thanks-text"></p>
+              <button type="button" class="btn btn--primary full" data-cp-share>Chia sẻ để thêm người ký</button>
+              <button type="button" class="text-btn" id="cp-withdraw">Rút chữ ký</button>
+            </div>
+
+            <ol class="cp-steps">
+              <li><strong>Gửi lời ủng hộ</strong>Điền thông tin của bạn và đọc chính sách ghi nhận.</li>
+              <li><strong>Xác minh email</strong>Mở liên kết trong email để chữ ký được ghi nhận.</li>
+              <li><strong>Lan tỏa chiến dịch</strong>Chia sẻ để thêm nhiều người cùng đồng hành.</li>
+            </ol>
+          </div>
+
+          <!-- Biểu quyết (type 'vote'). Bấm 1 lựa chọn = gửi phiếu; chưa đăng nhập → nhớ lựa chọn, sang trang đăng nhập -->
+          <div id="cp-vote-box" hidden>
+            <p class="muted" id="cp-vote-help">Chọn ý kiến của bạn cho chiến dịch. Mỗi tài khoản tham gia một lần.</p>
+            <div class="cp-vote" id="cp-vote" role="group" aria-labelledby="h-act"></div>
+            <div class="cp-thanks" id="cp-voted" hidden>
+              <span class="cp-thanks__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+              <h3 id="cp-voted-title" tabindex="-1">Đã ghi nhận phiếu của bạn</h3>
+              <p id="cp-voted-text"></p>
+              <button type="button" class="btn btn--primary full" data-cp-share>Chia sẻ chiến dịch</button>
+              <button type="button" class="text-btn" id="cp-unvote">Rút phiếu</button>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </div>
   </div>
 </main>
 
@@ -97,6 +133,7 @@
 <script src="assets/js/core/util.js"></script>
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
+<script src="assets/js/data/campaigns.js"></script>
 <script src="assets/js/pages/campaign.js"></script>
 </body>
 </html>
