@@ -315,6 +315,7 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
   flex: 1 1 300px; min-width: 0; display: flex; align-items: center;
   height: 48px; border: 2px solid var(--green); border-radius: 999px; overflow: hidden; background: var(--surface);
 }
+.search:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }   /* the input has no outline of its own */
 .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; padding: 0 20px; font-size: calc(16px * var(--fs)); color: var(--text); background: transparent; }
 .search__submit { width: 56px; height: 100%; border: 0; background: var(--btn); color: var(--white); display: grid; place-items: center; }
 .search__submit:hover { background: var(--btn-hover); }
