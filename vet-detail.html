@@ -12,17 +12,17 @@
   <link rel="stylesheet" href="assets/css/lost.css">
   <link rel="stylesheet" href="assets/css/vets.css">
 </head>
-<body data-page="thuy">
+<body data-page="vets">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Chỉ hiện thông tin của DUY NHẤT cơ sở đang chọn (vet-detail.html?id=…). Nội dung do vets.js đổ vào. -->
+<!-- Shows ONLY the selected clinic (vet-detail.html?id=…). Filled by vets.js. -->
 <main id="main" class="container page-main" data-vets="detail">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span aria-current="page" id="vd-crumb">[Tên cơ sở]</span></nav>
 
   <div class="stack-16" id="vd-content">
-    <!-- ============ ĐẦU TRANG ============ -->
+    <!-- Header -->
     <section class="panel vhead" aria-labelledby="vd-name">
       <div class="vhead__cover ph clinic-cover" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-steth"/></svg></div>
       <div class="vhead__body">
@@ -30,7 +30,7 @@
         <h1 id="vd-name">[Tên cơ sở]</h1>
         <p class="vhead__line"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg><span id="vd-address"></span></p>
         <p class="vhead__line" id="vd-today"></p>
-        <!-- Thanh nút: 1 nút chính (Gửi yêu cầu đặt lịch) + các nút phụ -->
+        <!-- Action bar: one main button (booking request) and secondary buttons -->
         <div class="vactions" id="vd-actions"></div>
       </div>
     </section>
@@ -58,7 +58,7 @@
           <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span><strong>Cấp cứu ngoài giờ:</strong> <span id="vd-emergency"></span></span></p>
         </section>
 
-        <!-- Đánh giá: chỉ hiện khi có đánh giá thật đã kiểm duyệt -->
+        <!-- Reviews: only with real, moderated reviews -->
         <section class="panel detail-sec" id="vd-reviews" aria-labelledby="h-reviews" hidden>
           <h2 id="h-reviews">Đánh giá từ khách hàng</h2>
           <p id="vd-rating"></p>
@@ -78,7 +78,7 @@
     </div>
   </div>
 
-  <!-- Link sai mã cơ sở -->
+  <!-- Unknown clinic id -->
   <div class="empty-state" id="vd-missing" hidden>
     <strong>Không tìm thấy cơ sở thú y này</strong>
     <p class="muted">Link có thể đã cũ hoặc cơ sở đã ngừng hợp tác với MyPet.</p>

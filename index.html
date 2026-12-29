@@ -10,21 +10,21 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
-  <!-- Bản thử: banner phủ kín màn hình + chuyển cảnh bằng GSAP (assets/js/pages/home-fullscreen.js).
-       Bật trước khi vẽ trang để không bị nháy. Máy hoặc Tài khoản › Cài đặt chung bật "giảm chuyển động" thì giữ trang như cũ. -->
-  <script>if (document.documentElement.dataset.motion !== 'giam' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
+  <!-- Experiment: full-screen banner with a GSAP transition (pages/home-fullscreen.js). Turned on before
+       the page paints to avoid a flicker. Reduced motion (device or settings) keeps the normal page. -->
+  <script>if (document.documentElement.dataset.motion !== 'reduced' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
 </head>
 <body data-page="home">
 
-<!-- Header dùng chung: assets/js/core/layout.js tự chèn vào đây -->
+<!-- Header is injected by layout.js -->
 <div id="site-header"></div>
 
 <main id="main">
 
-  <!-- Màn hình đầu tiên: banner + lối tắt luôn vừa đúng 1 màn hình (máy tính) -->
+  <!-- First screen: banner and shortcuts fit exactly one desktop screen -->
   <div class="first-screen">
 
-  <!-- ============================ BANNER ============================ -->
+  <!-- Banner -->
   <section class="hero" aria-roledescription="carousel" aria-label="Nội dung nổi bật">
     <div class="container">
       <div class="hero__frame" id="hero">
@@ -59,12 +59,12 @@
             <h2 class="hero__title hero__title--long">Chiến dịch chống lại nạn buôn bán thịt chó mèo ở Việt Nam</h2>
             <p>Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch tại Việt Nam.</p>
             <div class="btn-row">
-              <a class="btn btn--primary" href="campaign.html?id=thit-cho-meo#ky-ten">Ký tên ủng hộ chiến dịch</a>
+              <a class="btn btn--primary" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ chiến dịch</a>
             </div>
           </div>
         </div>
 
-        <!-- 3 thanh tiến trình: JS cập nhật độ dài phần trắng -->
+        <!-- 3 progress bars; JS sets the white part's width -->
         <div class="hero__dots" role="group" aria-label="Chọn nội dung">
           <button type="button" class="hero__dot" data-go="0" aria-label="PetID (1/3)"><span class="hero__bar"><span class="hero__fill"></span></span></button>
           <button type="button" class="hero__dot" data-go="1" aria-label="Thú y (2/3)"><span class="hero__bar"><span class="hero__fill"></span></span></button>
@@ -72,12 +72,12 @@
         </div>
       </div>
     </div>
-    <div class="hero__shade" aria-hidden="true"></div><!-- lớp tối dần khi chuyển sang nội dung (GSAP) -->
+    <div class="hero__shade" aria-hidden="true"></div><!-- shade that darkens during the GSAP transition -->
   </section>
 
-  <!-- ============================ LỐI TẮT ============================ -->
-  <!-- Lối tắt: home.js vẽ lại theo Tài khoản › Cài đặt chung (3–5 mục chọn từ UIPrefs.SHORTCUTS trong prefs.js).
-       5 link dưới đây là bản mặc định, chỉ dùng khi trình duyệt tắt JavaScript. -->
+  <!-- Shortcuts -->
+  <!-- Shortcuts: home.js redraws them from settings (3–5 picks from UIPrefs.SHORTCUTS
+       in prefs.js). The 5 links below are the default, used only with JavaScript off. -->
   <section class="container quick-wrap" aria-label="Lối tắt">
     <div class="quick" id="home-quick">
       <a class="quick__item" href="vet-booking.html"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
@@ -89,13 +89,13 @@
   </section>
   </div><!-- /.first-screen -->
 
-  <!-- Phần nội dung còn lại. Bản thử GSAP: khối này cùng thanh lối tắt hiện lên phủ chỗ banner.
-       5 khối có data-home-block: người dùng ẩn / đổi thứ tự ở Tài khoản › Cài đặt chung › Trang chủ (home.js xếp lại).
-       Thêm khối mới cho phép tùy chỉnh: gắn data-home-block="…" + thêm 1 dòng vào HOME_BLOCKS trong prefs.js -->
+  <!-- Rest of the page. In the GSAP experiment this block and the shortcut bar slide over the banner.
+       The 5 data-home-block blocks can be hidden / reordered in Settings › Home (home.js). To make a
+       new block configurable, add data-home-block="…" and a row in HOME_BLOCKS in prefs.js. -->
   <div class="home-rest" id="home-rest">
 
-  <!-- ========================= CƠ SỞ THÚ Y ========================= -->
-  <section class="container section" id="vets" data-home-block="thu-y">
+  <!-- Vet clinics -->
+  <section class="container section" id="vets" data-home-block="vets">
     <div class="section-head">
       <div>
         <span class="eyebrow">THÚ Y</span>
@@ -119,7 +119,7 @@
       <div class="filter-panel__groups">
         <div class="filter-group">
           <label class="filter-group__title" for="f-area">Khu vực</label>
-          <!-- Các khu vực do home.js lấy từ dữ liệu cơ sở (data.js) -->
+          <!-- Areas filled by home.js from the clinic data -->
           <select id="f-area" name="area">
             <option value="">Tất cả khu vực</option>
           </select>
@@ -152,8 +152,8 @@
     <div class="card-grid card-grid--5" id="vet-list"></div>
   </section>
 
-  <!-- ========================== THẤT LẠC ========================== -->
-  <section class="container section" id="lost" data-home-block="that-lac">
+  <!-- Lost pets -->
+  <section class="container section" id="lost" data-home-block="lost">
     <div class="lost">
       <div class="lost__intro">
         <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
@@ -166,8 +166,8 @@
     </div>
   </section>
 
-  <!-- ======================= HỒ SƠ THÚ CƯNG ======================= -->
-  <section class="profile-cta" data-home-block="khai-bao">
+  <!-- Pet profile -->
+  <section class="profile-cta" data-home-block="registration">
     <div class="container profile-cta__inner">
       <div class="profile-cta__text">
         <span class="eyebrow">HỒ SƠ THÚ CƯNG</span>
@@ -185,14 +185,14 @@
         </div>
       </div>
 
-      <!-- Thẻ hồ sơ mẫu: bấm các tab để xem (JS) -->
+      <!-- Sample profile card; tabs work with JS -->
       <div class="pet-card">
         <div class="pet-card__top">
           <span class="pet-card__label">HỒ SƠ MẪU</span>
           <span class="badge badge--green">Đã định danh</span>
         </div>
         <div class="pet-card__id">
-          <div class="pet-card__photo"><img src="assets/images/pets/cho-golden.jpg" alt="" width="64" height="64" loading="lazy"></div>
+          <div class="pet-card__photo"><img src="assets/images/pets/dog-golden.jpg" alt="" width="64" height="64" loading="lazy"></div>
           <div>
             <div class="pet-card__name">Milo</div>
             <div class="muted">Golden Retriever · Đực · 2 tuổi 3 tháng</div>
@@ -230,8 +230,8 @@
     </div>
   </section>
 
-  <!-- ========================== CỘNG ĐỒNG ========================== -->
-  <section class="container section" data-home-block="cong-dong">
+  <!-- Community -->
+  <section class="container section" data-home-block="community">
     <span class="eyebrow">CỘNG ĐỒNG</span>
     <h2 class="section-title">Cùng nhau vì thú cưng</h2>
     <div class="card-grid card-grid--3">
@@ -244,7 +244,7 @@
         <span class="eyebrow eyebrow--light">CHIẾN DỊCH</span>
         <h3>Chống nạn buôn bán thịt chó mèo ở Việt Nam</h3>
         <p class="grow">Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch.</p>
-        <a class="btn btn--white btn--sm" href="campaign.html?id=thit-cho-meo#ky-ten">Ký tên ủng hộ</a>
+        <a class="btn btn--white btn--sm" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ</a>
       </article>
       <article class="card card--padded">
         <h3>Đại sứ MyPet</h3>
@@ -253,13 +253,13 @@
           <span class="avatar">TV</span><span class="avatar">AD</span><span class="avatar">PN</span><span class="avatar">HN</span>
           <span class="muted avatars__more">và các đại sứ khác</span>
         </div>
-        <div class="link-row link-row--split"><a class="link-strong" href="ambassadors.html">Gặp đại sứ →</a><a class="btn btn--outline btn--sm" href="ambassadors.html#dang-ky">Đăng ký làm đại sứ</a></div>
+        <div class="link-row link-row--split"><a class="link-strong" href="ambassadors.html">Gặp đại sứ →</a><a class="btn btn--outline btn--sm" href="ambassadors.html#signup">Đăng ký làm đại sứ</a></div>
       </article>
     </div>
   </section>
 
-  <!-- ========================== BÀI VIẾT ========================== -->
-  <section class="container section" id="blog" data-home-block="bai-viet">
+  <!-- Articles -->
+  <section class="container section" id="blog" data-home-block="articles">
     <div class="section-head">
       <div>
         <span class="eyebrow">KIẾN THỨC</span>
@@ -270,13 +270,13 @@
     <div class="card-grid" id="post-list"></div>
   </section>
 
-  <!-- Link vào Tài khoản › Cài đặt chung › Trang chủ. Chỉ hiện khi đã đăng nhập (home.js).
-       Các khối data-home-block luôn được xếp TRƯỚC link này. -->
+  <!-- Link to Settings › Home, shown only when logged in (home.js).
+       data-home-block blocks are always placed BEFORE this link. -->
   <div class="container home-tune" id="home-tune" hidden>
-    <a href="account.html?muc=cai-dat-chung#trang-chu"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Tùy chỉnh trang chủ</a>
+    <a href="account.html?section=settings#trang-chu"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Tùy chỉnh trang chủ</a>
   </div>
 
-  <!-- ========================== CTA ========================== -->
+  <!-- CTA -->
   <section class="container section section--tight">
     <div class="join">
       <div>
@@ -289,16 +289,16 @@
   </div><!-- /.home-rest -->
 </main>
 
-<!-- Footer dùng chung: assets/js/core/layout.js tự chèn vào đây -->
+<!-- Footer is injected by layout.js -->
 <div id="site-footer"></div>
 
 <script src="assets/js/core/util.js"></script>
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/core/clinic.js"></script>
-<script src="assets/js/data/lost-data.js"></script>   <!-- khối Thất lạc lấy tin từ LOST_POSTS -->
+<script src="assets/js/data/lost-data.js"></script>   <!-- the lost block reads LOST_POSTS -->
 <script src="assets/js/pages/home.js"></script>
-<!-- Bản thử GSAP: thư viện GSAP + plugin Observer (miễn phí, kể cả dùng thương mại) -->
+<!-- GSAP experiment: GSAP and the Observer plugin (free, commercial use included) -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
 <script src="assets/js/pages/home-fullscreen.js"></script>

@@ -13,11 +13,11 @@
 </head>
 <body data-page="petshop">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Thanh toán: cần đăng nhập. Đặt hàng → Orders.add (order-data.js) → xóa giỏ → màn hình "Đặt hàng thành công".
-     Cổng thanh toán là bản giả (PayMock trong order-data.js). JS: assets/js/pages/cart.js mục 3 -->
+<!-- Checkout: needs login. Order → Orders.add (order-data.js) → empty the cart → "Đặt hàng thành
+     công" screen. The payment gateway is fake (PayMock in order-data.js). JS: pages/cart.js section 3 -->
 <main id="main" class="container page-main shop">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <a href="cart.html">Giỏ hàng</a> › <span aria-current="page">Thanh toán</span></nav>
 
@@ -68,11 +68,11 @@
       <ul class="sum-items" id="co-items"></ul>
       <dl class="sum-rows" id="co-totals"></dl>
       <button type="submit" class="btn btn--primary btn--lg full" id="co-submit">Đặt hàng</button>
-      <p class="muted sum-note">Giá và phí giao hàng là <strong>giá mẫu</strong>. Bấm Đặt hàng là bạn đồng ý với <a href="policies.html#dieu-khoan" target="_blank" rel="noopener">Điều khoản sử dụng</a>.</p>
+      <p class="muted sum-note">Giá và phí giao hàng là <strong>giá mẫu</strong>. Bấm Đặt hàng là bạn đồng ý với <a href="policies.html#terms" target="_blank" rel="noopener">Điều khoản sử dụng</a>.</p>
     </aside>
   </form>
 
-  <!-- Đặt hàng xong -->
+  <!-- Done screen -->
   <section class="panel co-done" id="co-done" hidden>
     <span class="co-done__icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
     <h1 class="shop-title shop-title--lg" tabindex="-1">Đặt hàng thành công</h1>
@@ -80,7 +80,7 @@
     <p class="muted" id="done-pay"></p>
     <dl class="sum-rows co-bank" id="done-bank" hidden></dl>
     <div class="btn-row">
-      <a class="btn btn--primary btn--sm" href="account.html?muc=don-hang">Xem đơn hàng của tôi</a>
+      <a class="btn btn--primary btn--sm" href="account.html?section=orders">Xem đơn hàng của tôi</a>
       <a class="btn btn--outline btn--sm" href="petshop.html">Tiếp tục mua sắm</a>
     </div>
   </section>

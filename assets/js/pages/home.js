@@ -1,13 +1,10 @@
-/* =========================================================
-   MYPET – TƯƠNG TÁC RIÊNG CỦA TRANG CHỦ (index.html)
-   Header, footer, giỏ hàng, tìm kiếm… nằm ở assets/js/core/layout.js (dùng chung).
-   3. Bố cục theo Cài đặt chung   4. Banner tự chạy   5. Cơ sở thú y + bộ lọc   6. Thất lạc, bài viết, hồ sơ mẫu
-   ========================================================= */
+/* Home page (index.html). Header, footer, cart and search live in layout.js.
+   3 Layout from settings · 4 Auto banner · 5 Vet clinics and filters · 6 Lost pets, articles, sample profile */
 
-/* ---------- 3. BỐ CỤC THEO CÀI ĐẶT (Tài khoản › Cài đặt chung › Trang chủ) ----------
-   Danh sách khối + lối tắt nằm ở prefs.js (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); người dùng chọn ở account.html.
-   Banner luôn ở đầu; các khối data-home-block xếp theo thứ tự đã chọn, đứng trước link "Tùy chỉnh trang chủ"
-   và khối "Gia nhập cộng đồng" (luôn ở cuối). Chạy trước home-fullscreen.js nên không bị nháy. */
+/* 3. Layout from Settings › Home. The block and shortcut lists live in prefs.js
+   (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); users pick them on account.html. The banner stays first;
+   data-home-block blocks follow in the chosen order, before the "Tùy chỉnh trang chủ" link and the
+   "Gia nhập cộng đồng" block (always last). Runs before home-fullscreen.js, so nothing flickers. */
 (() => {
   const p = UIPrefs.get();
   const rest = $('#home-rest');
@@ -21,13 +18,13 @@
   $('.quick-wrap').hidden = p.quickOff;
   $('#home-quick').innerHTML = p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
     .map((s) => `<a class="quick__item" href="${s.href}"><span class="quick__icon">${icon(s.icon)}</span>${esc(s.label)}</a>`).join('');
-  tune.hidden = !Account.loggedIn();   // trang Cài đặt chung cần đăng nhập
+  tune.hidden = !Account.loggedIn();   // the settings page needs login
 })();
 
-/* ---------- 4. BANNER TỰ CHẠY ---------- */
-// Đo chiều cao header để màn hình đầu tiên vừa khít (CSS dùng biến --header-h)
+/* 4. Auto banner */
+// Measure the header so the first screen fits exactly (CSS reads --header-h)
 
-const SLIDE_MS = 5000;              // mỗi slide hiện 5 giây
+const SLIDE_MS = 5000;              // 5 seconds per slide
 const hero = $('#hero');
 const slides = $$('.hero__slide', hero);
 const dots = $$('.hero__dot', hero);
@@ -36,7 +33,8 @@ let elapsed = 0;
 let lastTime = null;
 let pausedByHover = false;
 let pausedByFocus = false;
-// Máy hoặc Tài khoản › Cài đặt chung bật "giảm chuyển động" → banner đứng yên (hỏi lại mỗi lần, đổi là có tác dụng ngay)
+// Device or settings ask for reduced motion: the banner stays
+// still (checked every time, so a change applies at once)
 const reduceMotion = () => UIPrefs.reduced();
 
 function goTo(index) {
@@ -45,7 +43,7 @@ function goTo(index) {
   slides.forEach((s, i) => {
     s.classList.toggle('is-active', i === current);
     s.setAttribute('aria-hidden', String(i !== current));
-    // Không cho nhấn Tab vào nút của slide đang ẩn
+    // Keep Tab out of hidden slides
     $$('a, button', s).forEach((el) => { el.tabIndex = i === current ? 0 : -1; });
   });
   dots.forEach((d, i) => d.setAttribute('aria-current', String(i === current)));
@@ -76,15 +74,15 @@ function tick(time) {
 dots.forEach((d) => d.addEventListener('click', () => goTo(Number(d.dataset.go))));
 hero.addEventListener('mouseenter', () => { pausedByHover = true; });
 hero.addEventListener('mouseleave', () => { pausedByHover = false; });
-hero.addEventListener('focusin', (e) => { pausedByFocus = e.target.matches(':focus-visible'); });   // chỉ dừng khi dùng bàn phím
+hero.addEventListener('focusin', (e) => { pausedByFocus = e.target.matches(':focus-visible'); });   // pause only for keyboard focus
 hero.addEventListener('focusout', () => { pausedByFocus = false; });
 
 goTo(0);
 requestAnimationFrame(tick);
 
-/* ---------- 5. CƠ SỞ THÚ Y + BỘ LỌC ---------- */
+/* 5. Vet clinics and filters */
 const filters = {
-  sort: 'near',             // 'near' | 'rating' | null
+  sort: 'near',
   area: '',
   distance: '',
   services: [],
@@ -94,7 +92,8 @@ const filters = {
   inpatient: false,
   rating4: false
 };
-// Chưa cơ sở nào có tọa độ → ẩn chip "Gần bạn" và lọc khoảng cách (chọn sẽ ra danh sách rỗng)
+// No clinic has coordinates yet: hide the "Gần bạn" chip
+// and the distance filter (they would show an empty list)
 if (!CLINICS.some((c) => c.distanceKm !== null)) {
   [$('.chip[data-chip="near"]'), $('#f-distance'), $('label[for="f-distance"]')].forEach((el) => { if (el) el.hidden = true; });
 }
@@ -102,7 +101,7 @@ if (!CLINICS.some((c) => c.distanceKm !== null)) {
 const panel = $('#filter-panel');
 const filterBtn = $('#btn-filter');
 
-// Tạo các ô tích + danh sách khu vực từ dữ liệu
+// Build checkboxes and the area list from the data
 $('#f-services').insertAdjacentHTML('beforeend', FILTER_OPTIONS.services
   .map((s) => `<label class="check"><input type="checkbox" name="services" value="${esc(s.label)}"> ${esc(s.label)}</label>`).join(''));
 $('#f-species').insertAdjacentHTML('beforeend', FILTER_OPTIONS.species
@@ -111,7 +110,7 @@ $('#f-area').insertAdjacentHTML('beforeend', [...new Set(CLINICS.map((c) => c.di
   .sort((a, b) => a.localeCompare(b, 'vi')).map((d) => `<option>${esc(d)}</option>`).join(''));
 
 function matches(clinic) {
-  // Trường có giá trị null = chưa có dữ liệu → không khẳng định là phù hợp
+  // A null field means no data, so it never counts as a match
   if (filters.area && clinic.district !== filters.area) return false;
   if (filters.distance && !(clinic.distanceKm !== null && clinic.distanceKm <= Number(filters.distance))) return false;
   if (filters.services.some((s) => !clinic.services.includes(s))) return false;
@@ -123,8 +122,8 @@ function matches(clinic) {
   return true;
 }
 
-// Thẻ cơ sở (clinicCard), sắp xếp (sortClinics), giờ mở cửa (isOpenNow): assets/js/core/clinic.js
-const HOME_LIMIT = 5;   // trang chủ chỉ hiện 5 cơ sở (1 hàng 5 cột); xem hết ở vets.html
+// Clinic card (clinicCard), sorting (sortClinics), opening hours (isOpenNow) live in clinic.js
+const HOME_LIMIT = 5;   // 5 clinics on the home page (one row); the full list is on vets.html
 
 function activeFilterCount() {
   return (filters.area ? 1 : 0) + (filters.distance ? 1 : 0) + filters.services.length + filters.species.length
@@ -151,7 +150,7 @@ function renderClinics() {
   badge.hidden = count === 0;
   badge.textContent = count;
 
-  // Đồng bộ trạng thái chip lọc nhanh
+  // Sync the quick filter chips
   $$('.chip[data-chip]').forEach((chip) => {
     const key = chip.dataset.chip;
     const on = key === 'near' || key === 'rating' ? filters.sort === key : filters[key];
@@ -159,7 +158,7 @@ function renderClinics() {
   });
 }
 
-// Chip lọc nhanh
+// Quick filter chips
 $$('.chip[data-chip]').forEach((chip) => {
   chip.addEventListener('click', () => {
     const key = chip.dataset.chip;
@@ -169,7 +168,7 @@ $$('.chip[data-chip]').forEach((chip) => {
   });
 });
 
-// Đưa trạng thái hiện tại vào bảng lọc khi mở
+// Copy the current state into the filter panel on open
 function fillPanel() {
   panel.area.value = filters.area;
   panel.distance.value = filters.distance;
@@ -187,7 +186,7 @@ function togglePanel(open) {
 filterBtn.addEventListener('click', () => togglePanel(panel.hidden));
 
 panel.addEventListener('submit', (e) => {
-  e.preventDefault();                     // không tải lại trang
+  e.preventDefault();
   filters.area = panel.area.value;
   filters.distance = panel.distance.value;
   filters.services = $$('input[name="services"]:checked', panel).map((i) => i.value);
@@ -210,8 +209,8 @@ document.addEventListener('click', (e) => {
 
 renderClinics();
 
-/* ---------- 6. THẤT LẠC, BÀI VIẾT, HỒ SƠ MẪU ---------- */
-// 3 tin "Bé bị mất" gần nhất, cùng nguồn với trang Thất lạc (allLostPosts() trong lost-data.js: tin của bạn + tin mẫu)
+/* 6. Lost pets, articles, sample profile */
+// The 3 latest "Bé bị mất" posts, from the same source as the lost page (allLostPosts(): own posts + samples)
 $('#lost-list').innerHTML = allLostPosts().filter((p) => p.status === 'lost')
   .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3).map((p) => `
   <article class="lost-card">
@@ -234,7 +233,7 @@ $('#post-list').innerHTML = POSTS.map((p) => `
     </div>
   </article>`).join('');
 
-// Tab trong thẻ hồ sơ mẫu (dùng được cả bằng phím mũi tên)
+// Tabs in the sample profile card (arrow keys work too)
 const tabs = $$('.tab');
 function selectTab(tab) {
   tabs.forEach((t) => {

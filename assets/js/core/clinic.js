@@ -1,32 +1,26 @@
-/* =========================================================
-   CƠ SỞ THÚ Y – PHẦN DÙNG CHUNG (clinic.js)
-   Dùng ở trang chủ (khối "Cơ sở thú y") và 3 trang Dịch vụ thú y
-   (vets.html, vet-detail.html, vet-booking.html).
-   Nạp sau data.js (CLINICS, FILTER_OPTIONS) và layout.js ($, esc, icon).
-   1. Tra cứu nhanh   2. Giờ mở cửa   3. Thẻ cơ sở   4. Sắp xếp, tìm kiếm
-   ========================================================= */
+/* Shared clinic helpers for the home page and the 3 vet pages. Loads after data.js and layout.js.
+   1 Lookup · 2 Opening hours · 3 Clinic card · 4 Sort and search */
 
-/* ---------- 1. TRA CỨU NHANH ---------- */
+/* 1. Lookup */
 const findClinic = (id) => CLINICS.find((c) => c.id === Number(id)) || null;
 const optionLabel = (list, id) => (list.find((o) => o.id === id) || {}).label;
-const typeLabel = (c) => optionLabel(FILTER_OPTIONS.types, c.type) || 'Cơ sở thú y';   // nguồn không ghi phòng khám hay bệnh viện
-const formatPhone = (p) => String(p).replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');   // 0975639882 → 0975 639 882
-// Chỉ đường: mở Google Maps tới địa chỉ cơ sở (bản thật dùng tọa độ chính xác)
+const typeLabel = (c) => optionLabel(FILTER_OPTIONS.types, c.type) || 'Cơ sở thú y';   // the source does not say clinic or hospital
+const formatPhone = (p) => String(p).replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3');
 const directionsUrl = (c) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.address)}`;
-// Ảnh cơ sở (danh bạ mypet.com.vn) phủ lên khung icon; ảnh lỗi thì gỡ đi, còn lại icon
+// Directory photo over the icon box; removed if it fails to load
 const clinicPhoto = (c) => (c.photo
   ? `<img class="ph-img" src="${esc(c.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
-// Giờ dạng chữ (hoursText) khi chưa có bảng 7 ngày: "Giờ mở cửa: 08:00–12:00 và 14:00–19:00"
+// Free-text hours when there is no 7-day table
 const hoursTextLine = (c) => (!c.hours && c.hoursText ? `Giờ mở cửa: ${esc(c.hoursText)}` : '');
 
-/* ---------- 2. GIỜ MỞ CỬA ---------- */
+/* 2. Opening hours */
 const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
-const weekdayIndex = (date = new Date()) => (date.getDay() + 6) % 7;   // 0 = Thứ Hai … 6 = Chủ Nhật
+const weekdayIndex = (date = new Date()) => (date.getDay() + 6) % 7;   // 0 = Monday … 6 = Sunday
 const hoursOn = (c, date = new Date()) => (c.hours ? c.hours[weekdayIndex(date)] : null);
 const toMinutes = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const formatHours = (h) => (h === 'Nghỉ' ? 'Nghỉ' : h.replace('-', ' – '));
 
-// Đang mở cửa? true / false, hoặc null khi chưa có giờ mở cửa (không khẳng định)
+// true / false, or null when hours are unknown
 function isOpenNow(c, now = new Date()) {
   const h = hoursOn(c, now);
   if (!h) return null;
@@ -36,14 +30,13 @@ function isOpenNow(c, now = new Date()) {
   return mins >= from && mins < to;
 }
 
-// Nhãn trạng thái: chấm màu + chữ (không chỉ dựa vào màu). Chưa có giờ mở cửa → '' (nơi gọi bỏ qua)
+// Dot + text so it does not rely on colour. '' when hours are unknown.
 function openStatus(c) {
   const open = isOpenNow(c);
   if (open === null) return '';
   return open ? '<span class="open-st open-st--on">Đang mở cửa</span>' : '<span class="open-st open-st--off">Đã đóng cửa</span>';
 }
 
-// Nhãn + giờ, dùng trên thẻ: "● Đang mở cửa · đến 20:00"
 function openBadge(c) {
   const open = isOpenNow(c);
   if (open === null) return openStatus(c);
@@ -52,10 +45,9 @@ function openBadge(c) {
   return `${openStatus(c)} · ${h === 'Nghỉ' ? 'hôm nay nghỉ' : `hôm nay ${formatHours(h)}`}`;
 }
 
-/* ---------- 3. THẺ CƠ SỞ ---------- */
+/* 3. Clinic card */
 function clinicCard(c) {
   const meta = [openBadge(c) || hoursTextLine(c), c.distanceKm === null ? '' : `${c.distanceKm} km`].filter(Boolean);
-  // Điểm đánh giá chỉ hiện khi có đánh giá thật
   if (c.rating !== null) meta.push(`★ ${c.rating.toFixed(1)}${c.reviewCount ? ` (${c.reviewCount})` : ''}`);
   const tags = c.services.slice(0, 3).map((s) => `<span class="tag">${esc(s)}</span>`);
   if (c.services.length > 3) tags.push(`<span class="tag">+${c.services.length - 3}</span>`);
@@ -80,9 +72,8 @@ function clinicCard(c) {
     </article>`;
 }
 
-/* ---------- 4. SẮP XẾP, TÌM KIẾM ---------- */
-// 'near': gần nhất trước · 'rating': điểm cao trước · khác: giữ nguyên thứ tự.
-// Cơ sở chưa có dữ liệu xếp cuối, giữ nguyên thứ tự gốc.
+/* 4. Sort and search */
+// 'near' = closest first, 'rating' = highest first, else source order. Clinics missing the value go last.
 function sortClinics(list, sort) {
   const key = sort === 'rating' ? 'rating' : sort === 'near' ? 'distanceKm' : null;
   if (!key) return list;

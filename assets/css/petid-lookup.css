@@ -1,7 +1,4 @@
-/* =========================================================
-   TRA CỨU PETID – petid-lookup.html (nạp sau style.css)
-   Màu dùng biến ở đầu style.css → tự đổi theo chế độ tối / màu chủ đạo. Cỡ chữ calc(… * var(--fs)) → theo Cài đặt chung › Cỡ chữ.
-   ========================================================= */
+/* PetID lookup (petid-lookup.html). Loads after style.css. */
 .petid-lookup { display: block; padding: 0 0 64px; }
 .petid-lookup__breadcrumb { padding-top: 16px; padding-bottom: 16px; text-align: center; }
 .petid-lookup__hero { background: linear-gradient(110deg, var(--mint-soft) 0%, var(--bg) 52%, var(--orange-tint) 100%); border-block: 1px solid var(--line); }
@@ -36,12 +33,11 @@
 .petid-lookup__result { display: flex; flex-direction: column; gap: 16px; padding: 28px 32px; overflow-wrap: anywhere; box-shadow: 0 10px 30px rgba(14, 46, 92, .04); }
 .petid-lookup__result-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .petid-lookup__result h2 { margin-top: 5px; font-size: calc(23px * var(--fs)); }
-.petid-lookup__result h2:focus { outline: none; }   /* JS đưa con trỏ tới tiêu đề kết quả để trình đọc màn hình đọc */
+.petid-lookup__result h2:focus { outline: none; }   /* focused by JS for screen readers */
 .petid-lookup__result-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: var(--mint); color: var(--green-dark); }
 .petid-lookup__status { color: var(--text-2); }
 .petid-lookup__result article { display: flex; flex-direction: column; gap: 14px; }
 
-/* Kết quả: ảnh tròn + tên, loài, giống · bảng nhận dạng · khối chủ nuôi */
 .petid-lookup__pet { display: flex; align-items: center; gap: 16px; }
 .petid-lookup__photo { flex: none; width: 72px; height: 72px; border-radius: 50%; background: var(--ph); color: var(--navy); font-size: calc(26px * var(--fs)); font-weight: 800; }
 .petid-lookup__pet h3 { font-size: calc(22px * var(--fs)); }
@@ -54,7 +50,7 @@
 .petid-lookup__owner-label { font-size: calc(12px * var(--fs)); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green-darker); }
 .petid-lookup__result article > .muted { font-size: calc(13.5px * var(--fs)); }
 
-/* Kết quả microchip ở nơi khác / chưa đăng ký: số chip · tiêu đề · danh sách nơi giữ hồ sơ hoặc các bước tra ngược · nút */
+/* Chip registered elsewhere / unregistered */
 .chip-res__num { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .chip-res__num code { font-size: calc(15px * var(--fs)); font-weight: 700; color: var(--navy); letter-spacing: .04em; }
 .chip-res__fmt { padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-2); font-weight: 600; }

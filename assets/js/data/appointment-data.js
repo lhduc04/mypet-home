@@ -1,21 +1,15 @@
-/* =========================================================
-   LỊCH HẸN THÚ Y – lưu trong trình duyệt (bản demo)
-   Ghi ở vet-booking.html (gửi yêu cầu đặt lịch) · đọc ở account.html?muc=lich-hen.
-   mypet_appointments = [{ id, clinicId, clinicName, clinicAddress, services: [..], estimate, pet (chữ hiện), petId ('' = bé chưa có hồ sơ), date: 'YYYY-MM-DD',
-                           slot: 'HH:MM', time: chữ hiện, fullName, phone, note, status, createdAt, cancelledAt? }]
-   clinicName / clinicAddress chép lúc đặt: cơ sở đổi tên sau này thì lịch cũ vẫn ghi đúng nơi đã hẹn.
-   BACKEND: POST /api/appointments → { id, status: 'cho-xac-nhan' } · GET /api/me/appointments
-            POST /api/appointments/{id}/cancel · cơ sở đổi trạng thái → thông báo cho chủ nuôi.
-   ========================================================= */
-// Cùng 5 trạng thái với chú thích ở màn hình "Đã gửi yêu cầu đặt lịch" (vet-booking.html). cls = .appt--<cls> trong style.css
+/* Vet appointments, stored in the browser for the demo. Written by vet-booking.html, read by account.html?section=appointments.
+   mypet_appointments = [{ id, clinicId, clinicName, clinicAddress, services, estimate, pet, petId ('' = no profile), date, slot, time, fullName, phone, note, status, createdAt, cancelledAt? }]. The clinic name and address are copied at booking time.
+   BACKEND: POST /api/appointments → { id, status: 'pending' } · GET /api/me/appointments · POST /api/appointments/{id}/cancel */
+// Same 5 states as the legend on the booking confirmation. cls = .appt--<cls> in style.css.
 const APPT_STATUS = {
-  'cho-xac-nhan': { label: 'Chờ xác nhận', cls: 'pending', icon: 'i-clock' },
-  'da-xac-nhan': { label: 'Đã xác nhận', cls: 'confirmed', icon: 'i-check' },
-  'da-hoan-thanh': { label: 'Đã hoàn thành', cls: 'done', icon: 'i-flag' },
-  'da-huy': { label: 'Đã hủy', cls: 'cancel', icon: 'i-x' },
-  'tu-choi': { label: 'Từ chối', cls: 'reject', icon: 'i-x' }
+  'pending': { label: 'Chờ xác nhận', cls: 'pending', icon: 'i-clock' },
+  'confirmed': { label: 'Đã xác nhận', cls: 'confirmed', icon: 'i-check' },
+  'completed': { label: 'Đã hoàn thành', cls: 'done', icon: 'i-flag' },
+  'cancelled': { label: 'Đã hủy', cls: 'cancel', icon: 'i-x' },
+  'rejected': { label: 'Từ chối', cls: 'reject', icon: 'i-x' }
 };
-const APPT_OPEN = ['cho-xac-nhan', 'da-xac-nhan'];   // còn hiệu lực: hủy được, nằm ở nhóm "Sắp tới" nếu chưa qua ngày
+const APPT_OPEN = ['pending', 'confirmed'];   // can still be cancelled
 const apptBadge = (status) => {
   const s = APPT_STATUS[status];
   return `<span class="appt appt--${s.cls}">${icon(s.icon)}${s.label}</span>`;
@@ -23,7 +17,7 @@ const apptBadge = (status) => {
 
 const Appointments = {
   KEY: 'mypet_appointments',
-  // id, clinicId, date, slot, status được chèn thẳng vào thuộc tính / link → kiểm tra dạng ngay khi đọc, bản ghi sai bị bỏ
+  // id, clinicId, date, slot and status go into attributes and links, so check their shape on read
   ok(a) {
     return !!a && /^LK\d{6}-\d{4}$/.test(a.id) && /^\d{1,6}$/.test(String(a.clinicId))
       && /^\d{4}-\d{2}-\d{2}$/.test(a.date) && /^\d{2}:\d{2}$/.test(a.slot) && !!APPT_STATUS[a.status]
@@ -35,14 +29,14 @@ const Appointments = {
   save(list) {
     return writeJSON(this.KEY, list);
   },
-  // Mã yêu cầu LKyyMMdd-xxxx, không trùng mã đã có. Trả về bản ghi đã lưu, hoặc null nếu trình duyệt không cho lưu
+  // LKyyMMdd-xxxx, unique. Returns the saved record, or null if storing failed.
   add(data) {
     const list = this.all();
     const d = new Date();
-    const day = isoDay(d).slice(2).replace(/-/g, '');   // yyMMdd
+    const day = isoDay(d).slice(2).replace(/-/g, '');
     let id;
     do { id = `LK${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((a) => a.id === id));
-    const rec = { ...data, id, clinicId: String(data.clinicId), status: 'cho-xac-nhan', createdAt: d.toISOString() };
+    const rec = { ...data, id, clinicId: String(data.clinicId), status: 'pending', createdAt: d.toISOString() };
     if (!this.ok(rec)) return null;
     return this.save([rec, ...list]) ? rec : null;
   },

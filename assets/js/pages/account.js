@@ -1,44 +1,31 @@
-/* =========================================================
-   TÀI KHOẢN – account.html: mục "Thông tin cá nhân" + "Thành viên & quyền" (?muc=thanh-vien)
-   + "Đơn nhận nuôi" (?muc=don-nhan-nuoi) + "Lịch hẹn thú y" (?muc=lich-hen) + "Đơn hàng Petshop" (?muc=don-hang)
-   + "Tin thất lạc của tôi" (?muc=tin-that-lac) + "Cài đặt chung" (?muc=cai-dat-chung)
-   Nạp sau: data.js (ACCOUNT_PETS cho mục Thành viên) → layout.js (Account, avatarHTML, paintAccountHeader, $, $$, esc, icon, showToast)
-   → adopt-data.js (AdoptApps, ADOPT_PETS… cho mục Đơn nhận nuôi) → lost-data.js (LostMine, myLostHTML, bindMyLost)
-   → appointment-data.js (Appointments, APPT_STATUS, apptBadge cho mục Lịch hẹn thú y)
-   → shop-data.js (shopProduct, shopOpts) + order-data.js (Orders, ORDER_STATUS, PAY_STATUS, PayMock) cho mục Đơn hàng.
-   Dữ liệu đọc / ghi bằng Account.get() / Account.save() trong layout.js: DÙNG CHUNG với
-   form tạo hồ sơ thú cưng (dòng "Chủ nuôi"), form Đại sứ, form Đặt lịch (sửa ở đây thì các form kia điền theo).
-   Bản demo lưu trong trình duyệt. Chỗ cần máy chủ có ghi chú "BACKEND".
-   1. Tiện ích          4. Các ô có nút Sửa             7. Chọn mục (?muc=…) + Đơn nhận nuôi + Tin thất lạc
-   2. Chưa đăng nhập    5. Đổi số điện thoại (mã OTP)   8. Cài đặt chung (giao diện)
-   3. Ảnh đại diện      6. Quét QR PetID                9. Thành viên & quyền
-   ========================================================= */
+/* Account page (account.html): profile, members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
+   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
+   1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections · 8 Settings · 9 Members */
 
-/* ---------- 1. TIỆN ÍCH ---------- */
+/* 1. Utilities */
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
-const GENDERS = { nam: 'Nam', nu: 'Nữ', khac: 'Khác', 'khong-noi': 'Không muốn nói' };
+const GENDERS = { male: 'Nam', female: 'Nữ', other: 'Khác', 'unspecified': 'Không muốn nói' };
 const EMPTY = '<span class="acc-empty">Chưa cập nhật</span>';
 const show = (v) => (v ? esc(v) : EMPTY);
 
-// Báo lỗi ngay dưới ô: viền đỏ + chữ đỏ (ô chữ lỗi được nối với ô nhập bằng aria-describedby → trình đọc màn hình đọc được)
+// Inline error linked with aria-describedby
 function setErr(input, msg) {
   const box = document.getElementById(input.getAttribute('aria-describedby'));
   if (box) box.textContent = msg || '';
   input.setAttribute('aria-invalid', msg ? 'true' : 'false');
 }
 
-/* ---------- 2. CHƯA ĐĂNG NHẬP → chỉ hiện khối "Bạn chưa đăng nhập" ---------- */
-// BACKEND: bản thật chuyển thẳng sang login.html rồi quay lại trang này sau khi đăng nhập.
+/* 2. Logged out */
+// BACKEND: redirect to login.html and back
 if (!Account.loggedIn()) {
   $('#acc-gate').hidden = false;
-  // Đăng nhập xong quay lại đúng mục đang mở (VD "Tra cứu lịch hẹn" ở menu Hỗ trợ → ?muc=lich-hen)
-  // Chỉ giữ ?muc=: mang theo ?dangnhap=0 thì đăng nhập xong lại bị đăng xuất
-  const back = new URLSearchParams(location.search).get('muc');
-  $('#acc-gate a').href = loginUrl(back && /^[a-z-]+$/.test(back) ? `account.html?muc=${back}` : 'account.html');
+  // Come back to the same section after login. Only ?section= is kept; carrying ?login=0 would log out again.
+  const back = new URLSearchParams(location.search).get('section');
+  $('#acc-gate a').href = loginUrl(back && /^[a-z-]+$/.test(back) ? `account.html?section=${back}` : 'account.html');
 } else {
   $('#acc').hidden = false;
 
-  /* ---------- 3. ẢNH ĐẠI DIỆN + TÊN (menu trái, ô Thông tin cơ bản, header) ---------- */
+  /* 3. Avatar and name (sidebar, basic card, header) */
   const paintMe = () => {
     const me = Account.get();
     $('#acc-me').innerHTML = `${avatarHTML(me, 'avatar-me avatar-me--xl')}
@@ -49,8 +36,8 @@ if (!Account.loggedIn()) {
     paintAccountHeader();
   };
 
-  // Cắt giữa cho vuông, thu về 192×192 rồi lưu dạng chữ (data URL, khoảng 15 KB) để tải lại trang vẫn còn ảnh.
-  // BACKEND: tải ảnh gốc lên máy chủ (POST /api/me/avatar), chỉ lưu link ảnh.
+  // Centre crop to 192×192, stored as a data URL (~15 KB).
+  // BACKEND: POST /api/me/avatar and store the URL only.
   function squareImage(file, size = 192) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file);
@@ -71,7 +58,7 @@ if (!Account.loggedIn()) {
   }
   $('#photo-input').addEventListener('change', (e) => {
     const file = e.target.files[0];
-    e.target.value = '';   // chọn lại đúng ảnh cũ vẫn chạy
+    e.target.value = '';   // lets the same file be picked again
     if (!file) return;
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) { showToast('Chỉ nhận ảnh PNG, JPG hoặc WebP.'); return; }
     squareImage(file)
@@ -81,13 +68,12 @@ if (!Account.loggedIn()) {
   $('#photo-remove').addEventListener('click', () => {
     Account.save({ ownerAvatar: '' });
     paintMe();
-    $('#photo-input').focus();   // nút Xóa vừa ẩn → đưa con trỏ về nút Đổi ảnh
+    $('#photo-input').focus();   // the remove button just hid
     showToast('Đã xóa ảnh đại diện.');
   });
 
-  /* ---------- 4. CÁC Ô CÓ NÚT SỬA ----------
-     Mỗi ô (data-card) có: fields = tên các ô nhập (cũng là tên trường dữ liệu),
-     view = các dòng hiện khi xem, check = báo lỗi từng ô ('' = hợp lệ), clean = chuẩn hóa trước khi lưu. */
+  /* 4. Editable cards. Each data-card has fields (input names = data keys), view
+     rows, check (error per field, '' = ok) and clean (normalise before save). */
   const CARDS = {
     basic: {
       fields: ['ownerName', 'ownerBirthday', 'ownerGender'],
@@ -108,7 +94,7 @@ if (!Account.loggedIn()) {
           ? `${esc(d.ownerPhone)} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh</span> <button type="button" class="acc-link" data-phone-open>Đổi số</button>`
           : `${EMPTY} <button type="button" class="acc-link" data-phone-open>Thêm số</button>
              <span class="acc-hint">Nên thêm để người nhặt được bé gọi được cho bạn.</span>`],
-        // Email trùng email Google đã đăng nhập (ownerGoogle, auth.js) = Google đã xác minh. Sửa sang email khác → lại "Chưa xác minh".
+        // Email equal to the Google login (ownerGoogle) counts as verified; any other email is unverified
         ['Email', !d.ownerEmail ? EMPTY
           : d.ownerGoogle && d.ownerEmail.trim().toLowerCase() === d.ownerGoogle
             ? `${esc(d.ownerEmail)} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh · Google</span>`
@@ -129,7 +115,7 @@ if (!Account.loggedIn()) {
       view: (d) => (d.emergencyName
         ? [['Họ và tên', esc(d.emergencyName)], ['Số điện thoại', esc(d.emergencyPhone)], ['Quan hệ', show(d.emergencyRelation)]]
         : [['Người liên hệ', '<span class="acc-empty">Chưa có. Nên thêm 1 người phòng khi bé thất lạc.</span>']]),
-      // Không bắt buộc; nhưng đã điền thì cần đủ họ tên + SĐT, và SĐT phải là của người khác
+      // Optional, but once filled it needs both name and phone, and not the user's own phone
       check: (v) => {
         const any = v.emergencyName || v.emergencyPhone || v.emergencyRelation;
         const mine = phoneDigits(Account.get().ownerPhone);
@@ -145,7 +131,7 @@ if (!Account.loggedIn()) {
     }
   };
 
-  const repaint = {};   // repaint.contact() … vẽ lại phần xem của từng ô
+  const repaint = {};
   $$('[data-card]').forEach((card) => {
     const name = card.dataset.card;
     const cfg = CARDS[name];
@@ -159,7 +145,6 @@ if (!Account.loggedIn()) {
     };
     repaint[name] = paint;
 
-    // Đổ dữ liệu đang lưu vào form, xóa báo lỗi cũ
     function fill() {
       const d = Account.get();
       cfg.fields.forEach((k) => {
@@ -201,8 +186,7 @@ if (!Account.loggedIn()) {
   });
   $('#f-birthday').max = isoDay();
 
-  /* ---------- 5. ĐỔI SỐ ĐIỆN THOẠI (mã OTP) ----------
-     SĐT là tài khoản đăng nhập nên phải xác minh số mới: nhập số → gửi mã 6 số → nhập mã → đổi. */
+  /* 5. Phone change. The phone is the login, so the new number is verified with a 6-digit code. */
   const contactCard = $('[data-card="contact"]');
   const flow = $('#phone-flow');
   const step1 = $('#phone-step1');
@@ -226,7 +210,7 @@ if (!Account.loggedIn()) {
       $('[data-phone-open]', contactCard).focus();
     }
   }
-  // Đếm ngược 60 giây rồi mới cho "Gửi lại mã"
+  // 60 s before "Gửi lại mã"
   function countdown() {
     let left = 60;
     resend.disabled = true;
@@ -240,7 +224,7 @@ if (!Account.loggedIn()) {
     timer = setInterval(tick, 1000);
   }
 
-  // Nút trong phần xem được vẽ lại mỗi lần lưu → bắt sự kiện ở cả ô Liên hệ
+  // the view is re-rendered on save, so listen on the card
   contactCard.addEventListener('click', (e) => {
     if (e.target.closest('[data-phone-open]')) setPhoneFlow(true);
     if (e.target.closest('[data-phone-cancel]')) setPhoneFlow(false);
@@ -272,7 +256,7 @@ if (!Account.loggedIn()) {
   step2.addEventListener('submit', (e) => {
     e.preventDefault();
     if (otpInput.value.length !== 6) { setErr(otpInput, 'Vui lòng nhập đủ 6 số.'); otpInput.focus(); return; }
-    // BACKEND: POST /api/me/phone { phone, code } → máy chủ kiểm tra mã đúng rồi mới đổi
+    // BACKEND: POST /api/me/phone { phone, code }, the server checks the code
     Account.save({ ownerPhone: pending });
     repaint.contact();
     paintMe();
@@ -281,8 +265,7 @@ if (!Account.loggedIn()) {
     showToast(`Đã đổi số điện thoại thành ${pending}.`);
   });
 
-  /* ---------- 6. QUÉT QR PETID: chọn thông tin được hiện, bật / tắt là lưu ngay ----------
-     Mặc định giống ghi chú ở trang tạo hồ sơ thú cưng: ẩn số điện thoại. */
+  /* 6. PetID QR: which details a scan shows. Saved on toggle; the phone is hidden by default. */
   const QR_DEFAULT = { qrShowPhone: false, qrShowArea: true, qrShowFullName: false };
   const qrSettings = () => {
     const d = Account.get();
@@ -314,36 +297,33 @@ if (!Account.loggedIn()) {
   paintMe();
   paintQr();
 
-  /* ---------- 7. CHỌN MỤC (?muc=…) + ĐƠN NHẬN NUÔI + TIN THẤT LẠC CỦA TÔI ----------
-     account.html → Thông tin cá nhân · account.html?muc=don-nhan-nuoi → Đơn nhận nuôi.
-     Mỗi mục là 1 khối <div class="acc-main" data-muc="…"> trong account.html; muốn thêm mục: thêm khối + 1 dòng vào MUC.
-     Đơn được nộp ở adopt-apply.html, lưu bằng AdoptApps (adopt-data.js). BACKEND: GET /api/me/adoption-applications */
-  const MUC = { 'thanh-vien': 'Thành viên & quyền', 'don-nhan-nuoi': 'Đơn nhận nuôi', 'lich-hen': 'Lịch hẹn thú y', 'don-hang': 'Đơn hàng Petshop', 'tin-that-lac': 'Tin thất lạc của tôi', 'cai-dat-chung': 'Cài đặt chung' };
-  const mucQS = new URLSearchParams(location.search).get('muc');
-  const muc = MUC[mucQS] ? mucQS : '';
-  $$('[data-muc]').forEach((box) => { box.hidden = box.dataset.muc !== muc; });
-  $$('[data-muc-link]').forEach((a) => {
-    if (a.dataset.mucLink !== muc) { a.removeAttribute('aria-current'); return; }
+  /* 7. Sections (?section=). Each is a <div class="acc-main" data-section="…">; to add one, add the block and a SECTIONS entry.
+     Applications come from adopt-apply.html (AdoptApps). BACKEND: GET /api/me/adoption-applications */
+  const SECTIONS = { 'members': 'Thành viên & quyền', 'adoptions': 'Đơn nhận nuôi', 'appointments': 'Lịch hẹn thú y', 'orders': 'Đơn hàng Petshop', 'lost-posts': 'Tin thất lạc của tôi', 'settings': 'Cài đặt chung' };
+  const sectionParam = new URLSearchParams(location.search).get('section');
+  const section = SECTIONS[sectionParam] ? sectionParam : '';
+  $$('[data-section]').forEach((box) => { box.hidden = box.dataset.section !== section; });
+  $$('[data-section-link]').forEach((a) => {
+    if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
     a.setAttribute('aria-current', 'page');
     const nav = a.parentElement;
-    nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // điện thoại: menu là hàng tab vuốt ngang → cuộn tới tab đang mở
+    nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // phones: scroll the open tab into view
   });
-  if (muc) {
-    document.title = `${MUC[muc]} – Tài khoản MyPet`;
-    $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${MUC[muc]}</span>`;
+  if (section) {
+    document.title = `${SECTIONS[section]} – Tài khoản MyPet`;
+    $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${SECTIONS[section]}</span>`;
   }
 
-  const STEP_IDS = ADOPT_APP_STEPS.map((s) => s.id);   // cho-xem-xet → dang-trao-doi → duoc-chap-nhan → da-hoan-tat
+  const STEP_IDS = ADOPT_APP_STEPS.map((s) => s.id);
   const appsBox = $('#adopt-apps');
 
-  // 1 thẻ đơn: bé + bên cho nuôi + trạng thái + thanh 4 bước + việc tiếp theo + nút
   function appCard(a) {
     const p = adoptPet(a.petId);
     const poster = ADOPT_POSTERS[p.poster];
     const closed = a.status === ADOPT_APP_CLOSED.id;
     const at = STEP_IDS.indexOf(a.status);
     const url = `adopt-detail.html?id=${p.id}`;
-    const canWithdraw = !closed && a.status !== 'da-hoan-tat';
+    const canWithdraw = !closed && a.status !== 'completed';
     return `
       <article class="panel app-card${closed ? ' is-closed' : ''}" aria-labelledby="app-${a.id}">
         <div class="app-card__top">
@@ -368,7 +348,7 @@ if (!Account.loggedIn()) {
       </article>`;
   }
   function paintApps() {
-    // Đơn đang chạy lên trước, đơn đã đóng xuống cuối (trong mỗi nhóm: mới nộp lên trước)
+    // open applications first, newest first within each group
     const list = AdoptApps.all().filter((a) => adoptPet(a.petId))
       .sort((x, y) => (x.status === ADOPT_APP_CLOSED.id) - (y.status === ADOPT_APP_CLOSED.id));
     appsBox.innerHTML = list.length ? list.map(appCard).join('') : `
@@ -388,11 +368,11 @@ if (!Account.loggedIn()) {
         // BACKEND: POST /api/adoption-applications/{id}/withdraw
         AdoptApps.update(withdraw.dataset.appWithdraw, { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() });
         paintApps();
-        $('#apps-title').focus();   // nút vừa bấm đã mất → đưa con trỏ về tiêu đề mục
+        $('#apps-title').focus();   // the clicked button is gone, focus the heading
         showToast('Đã rút đơn.');
       });
     }
-    if (next) {   // chỉ có ở bản demo: giả làm bên cho nuôi chuyển đơn sang bước sau
+    if (next) {   // demo only: plays the poster moving the application on
       const id = next.dataset.appNext;
       const i = STEP_IDS.indexOf(AdoptApps.all().find((a) => a.id === id).status);
       AdoptApps.update(id, { status: STEP_IDS[i + 1] });
@@ -401,22 +381,22 @@ if (!Account.loggedIn()) {
       showToast(`Demo: đơn chuyển sang "${ADOPT_APP_STEPS[i + 1].label}".`);
     }
   });
-  if (muc === 'don-nhan-nuoi') paintApps();
+  if (section === 'adoptions') paintApps();
 
-  // Tin thất lạc của tôi (?muc=tin-that-lac): cùng danh sách với tab "Tin của tôi" ở lost.html (lost-data.js mục 4)
+  // Same list as the "Tin của tôi" tab on lost.html (lost-data.js section 4)
   const myLostBox = $('#acc-my-lost');
   const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
   bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
-  if (muc === 'tin-that-lac') paintMyLost();
-  // Đơn hàng Petshop (?muc=don-hang): đơn đặt ở checkout.html (Orders trong order-data.js). BACKEND: GET /api/me/orders
+  if (section === 'lost-posts') paintMyLost();
+  // Orders from checkout.html. BACKEND: GET /api/me/orders
   const ordBox = $('#orders');
-  const ORD_OPEN = 'cho-xac-nhan';   // chỉ đơn chưa xác nhận mới hủy được
+  const ORD_OPEN = 'pending';   // only unconfirmed orders can be cancelled
   function orderCard(o) {
     const st = ORDER_STATUS[o.status];
-    const at = ORDER_FLOW.indexOf(o.status);   // chuyển khoản / ví chưa trả → cửa hàng chưa xác nhận, nút sang bước tiếp ẩn
+    const at = ORDER_FLOW.indexOf(o.status);   // unpaid transfer / wallet orders wait for payment, so the next-step button hides
     const count = o.items.reduce((s, it) => s + it.qty, 0);
     return `
-      <article class="panel app-card${o.status === 'da-huy' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
+      <article class="panel app-card${o.status === 'cancelled' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
         <div class="app-card__top">
           <div class="app-card__info">
             <h2 id="ord-${o.id}" tabindex="-1">Đơn ${esc(o.id)}</h2>
@@ -435,13 +415,13 @@ if (!Account.loggedIn()) {
         <div class="app-card__btns">
           <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
           ${o.status === ORD_OPEN ? `<button type="button" class="acc-link acc-link--muted" data-ord-cancel="${o.id}">Hủy đơn</button>` : ''}
-          ${o.payStatus === 'cho-thanh-toan' && o.status !== 'da-huy' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
-          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'cho-thanh-toan' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
+          ${o.payStatus === 'awaiting-payment' && o.status !== 'cancelled' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
+          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'awaiting-payment' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
         </div>
       </article>`;
   }
   function paintOrders() {
-    const list = Orders.all();   // mới đặt lên trước (Orders.add thêm vào đầu danh sách)
+    const list = Orders.all();   // newest first (Orders.add prepends)
     ordBox.innerHTML = list.length ? list.map(orderCard).join('') : `
       <div class="empty-state">
         <strong>Bạn chưa có đơn hàng nào</strong>
@@ -457,7 +437,7 @@ if (!Account.loggedIn()) {
     const paid = e.target.closest('[data-ord-paid]');
     const next = e.target.closest('[data-ord-next]');
     if (again) {
-      // Thêm lại các món còn bán (giá theo hiện tại, không theo đơn cũ) rồi sang giỏ hàng
+      // Re-adds items still on sale at today's price, then opens the cart
       const o = findOrder(again.dataset.ordAgain);
       if (!o) return;
       const ok = o.items.filter((it) => { const p = shopProduct(it.id); const opts = p && shopOpts(p, it.opts); return opts && Cart.add(it.id, it.qty, opts); });
@@ -469,42 +449,41 @@ if (!Account.loggedIn()) {
       askConfirm(`Hủy đơn ${id}? Cửa hàng sẽ không giao đơn này nữa.`, { ok: 'Hủy đơn', cancel: 'Giữ đơn', danger: true }).then((yes) => {
         const o = findOrder(id);
         if (!yes || !o || o.status !== ORD_OPEN) return;
-        // BACKEND: POST /api/orders/{id}/cancel (đã trả tiền → máy chủ tạo yêu cầu hoàn tiền)
-        if (!Orders.update(id, { status: 'da-huy', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
+        // BACKEND: POST /api/orders/{id}/cancel (paid orders get a refund request)
+        if (!Orders.update(id, { status: 'cancelled', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
         paintOrders();
         focusOrder(id);
-        showToast(o.payStatus === 'da-thanh-toan' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
+        showToast(o.payStatus === 'paid' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
       });
     }
-    if (paid) {   // chỉ có ở bản demo: giả làm cổng thanh toán báo đã nhận tiền (bản thật: webhook về máy chủ)
+    if (paid) {   // demo only: plays the gateway confirming payment (real: server webhook)
       const id = paid.dataset.ordPaid;
-      Orders.update(id, { payStatus: 'da-thanh-toan' });
+      Orders.update(id, { payStatus: 'paid' });
       paintOrders();
       focusOrder(id);
       showToast('Demo: đơn đã thanh toán.');
     }
-    if (next) {   // chỉ có ở bản demo: giả làm cửa hàng chuyển đơn sang bước sau
+    if (next) {   // demo only: plays the shop moving the order on
       const id = next.dataset.ordNext;
       const o = findOrder(id);
       const i = o ? ORDER_FLOW.indexOf(o.status) : -1;
       if (i < 0 || i >= ORDER_FLOW.length - 1) return;
       const to = ORDER_FLOW[i + 1];
-      // Giao xong đơn COD = đã thu tiền
-      Orders.update(id, to === 'da-giao' && o.payStatus === 'cod' ? { status: to, payStatus: 'da-thanh-toan' } : { status: to });
+      // a delivered COD order is paid
+      Orders.update(id, to === 'delivered' && o.payStatus === 'cod' ? { status: to, payStatus: 'paid' } : { status: to });
       paintOrders();
       focusOrder(id);
       showToast(`Demo: đơn chuyển sang "${ORDER_STATUS[to].label}".`);
     }
   });
-  if (muc === 'don-hang') paintOrders();
+  if (section === 'orders') paintOrders();
 
-  /* Lịch hẹn thú y (?muc=lich-hen): yêu cầu gửi ở vet-booking.html, lưu bằng Appointments (appointment-data.js).
-     "Sắp tới" = còn hiệu lực và chưa qua ngày, gần nhất lên trên. Còn lại (đã qua, đã hủy, từ chối) xuống nhóm dưới, mới nhất lên trên.
-     Hủy lịch ảnh hưởng tới cơ sở thú y → hỏi lại bằng askConfirm. BACKEND: GET /api/me/appointments */
+  /* Appointments from vet-booking.html. Upcoming (open, not past) first, nearest first; the rest below,
+     newest first. Cancelling affects the clinic, so it asks first. BACKEND: GET /api/me/appointments */
   const apptBox = $('#appts');
   const APPT_NEXT = {
-    'cho-xac-nhan': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
-    'da-xac-nhan': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
+    'pending': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
+    'confirmed': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
   };
   const apptWhen = (a) => `${a.slot}, ${vnDate(a.date)}`;
   function apptCard(a, upcoming) {
@@ -525,7 +504,7 @@ if (!Account.loggedIn()) {
         <div class="app-card__btns">
           <a class="btn btn--outline btn--sm" href="vet-booking.html?id=${a.clinicId}">${closed ? 'Đặt lịch lại' : 'Đặt thêm lịch'}</a>
           ${canCancel ? `<button type="button" class="acc-link acc-link--muted" data-ap-cancel="${a.id}">Hủy lịch</button>` : ''}
-          ${upcoming && a.status === 'cho-xac-nhan' ? `<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
+          ${upcoming && a.status === 'pending' ? `<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
         </div>
       </article>`;
   }
@@ -558,28 +537,24 @@ if (!Account.loggedIn()) {
       askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhen(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
         if (!ok) return;
         // BACKEND: POST /api/appointments/{id}/cancel
-        if (!Appointments.update(a.id, { status: 'da-huy', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
+        if (!Appointments.update(a.id, { status: 'cancelled', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
         paintAppts();
-        $('#ap-title').focus();   // nút vừa bấm đã mất → đưa con trỏ về tiêu đề mục
+        $('#ap-title').focus();   // the clicked button is gone, focus the heading
         showToast('Đã hủy lịch hẹn.');
       });
     }
-    if (demo) {   // chỉ có ở bản demo: giả làm cơ sở thú y xác nhận lịch
+    if (demo) {   // demo only: plays the clinic confirming
       const id = demo.dataset.apConfirm;
-      Appointments.update(id, { status: 'da-xac-nhan' });
+      Appointments.update(id, { status: 'confirmed' });
       paintAppts();
       $(`#ap-${id} a`).focus();
       showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
     }
   });
-  if (muc === 'lich-hen') paintAppts();
+  if (section === 'appointments') paintAppts();
 
-  /* ---------- 8. CÀI ĐẶT CHUNG (?muc=cai-dat-chung) ----------
-     8a. Giao diện: Chế độ màu, Màu chủ đạo, Cỡ chữ (chọn 1, nút đang chọn có aria-pressed="true"), Giảm chuyển động.
-     8b. Trang chủ: ẩn / hiện + kéo thả đổi thứ tự khối (bàn phím: phím ↑ ↓ ở tay nắm), chọn 3–5 lối tắt.
-     8c. Khôi phục mặc định.
-     Bấm là đổi ngay + lưu bằng UIPrefs (assets/js/core/prefs.js) → áp cho mọi trang, mọi tab đang mở.
-     BACKEND: lưu theo tài khoản (PATCH /api/me/preferences) để đổi máy vẫn giữ. */
+  /* 8. Settings: theme, accent, font size, reduced motion (8a); home blocks and shortcuts (8b); reset (8c). Saved with UIPrefs and applied to every page and open tab.
+     BACKEND: PATCH /api/me/preferences */
   const uiBox = $('#ui-prefs');
   const motionBox = $('input[name="uiMotion"]', uiBox);
   function paintUIPrefs() {
@@ -599,14 +574,14 @@ if (!Account.loggedIn()) {
   });
   paintUIPrefs();
 
-  /* 8b. Trang chủ. Danh sách khối + lối tắt: UIPrefs.HOME_BLOCKS / UIPrefs.SHORTCUTS (prefs.js); home.js xếp trang chủ theo đây */
+  /* 8b. Home page (UIPrefs.HOME_BLOCKS / SHORTCUTS; home.js follows them) */
   const homeList = $('#home-blocks');
   const scList = $('#sc-list');
   const scMsg = $('#sc-msg');
   const blockName = (id) => UIPrefs.HOME_BLOCKS.find((b) => b.id === id).label;
   const showSwitch = (attr, on, name) => `
     <label class="switch-row hblock__show"><input type="checkbox" ${attr} aria-label="Hiện khối ${esc(name)} trên trang chủ"${on ? ' checked' : ''}><span>${on ? 'Hiện' : 'Ẩn'}</span></label>`;
-  const SPACER = '<span class="hblock__grip hblock__grip--none" aria-hidden="true"></span>';   // dòng cố định: chừa chỗ cho thẳng hàng
+  const SPACER = '<span class="hblock__grip hblock__grip--none" aria-hidden="true"></span>';   // keeps fixed rows aligned
   function paintHome() {
     const p = UIPrefs.get();
     homeList.innerHTML = `
@@ -626,37 +601,33 @@ if (!Account.loggedIn()) {
     scList.innerHTML = UIPrefs.SHORTCUTS.map((s) => `
       <label class="hsc__chip"><input type="checkbox" value="${s.id}"${p.shortcuts.includes(s.id) ? ' checked' : ''}><span>${icon(s.icon, 'icon icon--sm')}${esc(s.label)}</span></label>`).join('');
   }
-  // Lưu thứ tự đang thấy trên màn hình + báo cho trình đọc màn hình
+  // Saves the order on screen and announces it
   function saveOrder(id) {
     const order = $$('li[data-id]', homeList).map((li) => li.dataset.id);
     UIPrefs.set({ homeOrder: order });
     $('#home-live').textContent = `Khối ${blockName(id)} đang ở vị trí ${order.indexOf(id) + 1} trên ${order.length}.`;
   }
-  /* KÉO THẢ đổi thứ tự (người dùng yêu cầu, thay cho nút ↑ ↓):
-     - Chuột: bấm giữ ở bất kỳ đâu trên dòng (trừ công tắc) rồi kéo lên / xuống.
-     - Màn hình cảm ứng: kéo ở tay nắm 6 chấm (vuốt chỗ khác trên dòng vẫn cuộn trang bình thường).
-     - Bàn phím: Tab tới tay nắm, bấm phím ↑ ↓.
-     Chỉ đổi chỗ giữa 5 khối, không vượt qua Banner / Lối tắt / Gia nhập cộng đồng.
-     Khi đổi chỗ thì DỜI DÒNG BÊN CẠNH chứ không dời dòng đang kéo → dòng đang kéo không bị gỡ khỏi trang, vẫn bám theo chuột. */
+  /* Drag to reorder (the user asked for this instead of arrow buttons). Mouse: drag anywhere on the row except the switch. Touch: drag the grip. Keyboard: arrow keys on the grip. Only the 5 middle blocks move.
+     The neighbour row moves, never the dragged one, so it stays attached and follows the pointer. */
   let drag = null;
   homeList.addEventListener('pointerdown', (e) => {
     const li = e.target.closest('li[data-id]');
-    if (!li || e.button !== 0 || e.target.closest('.hblock__show')) return;     // bấm công tắc Hiện / Ẩn: không kéo
+    if (!li || e.button !== 0 || e.target.closest('.hblock__show')) return;
     if (e.pointerType !== 'mouse' && !e.target.closest('.hblock__grip')) return;
-    e.preventDefault();                                   // không bôi đen chữ khi kéo
+    e.preventDefault();                                   // no text selection while dragging
     drag = { li, startY: e.clientY, moved: false };
-    try { homeList.setPointerCapture(e.pointerId); } catch (err) { /* con trỏ đã nhả: bỏ qua */ }   // chuột ra khỏi danh sách vẫn kéo tiếp được
+    try { homeList.setPointerCapture(e.pointerId); } catch (err) { /* pointer already released */ }   // keeps dragging outside the list
   });
   homeList.addEventListener('pointermove', (e) => {
     if (!drag) return;
     const { li } = drag;
     if (!drag.moved) {
-      if (Math.abs(e.clientY - drag.startY) < 4) return;   // rung tay nhẹ: chưa tính là kéo
+      if (Math.abs(e.clientY - drag.startY) < 4) return;   // ignore small jitter
       drag.moved = true;
       li.classList.add('is-dragging');
       homeList.classList.add('is-sorting');
     }
-    // Chuột đi quá nửa dòng bên dưới / bên trên → dòng đó nhảy sang phía bên kia dòng đang kéo
+    // Past half of a neighbour row, that row jumps to the other side
     let next = li.nextElementSibling;
     while (next && next.dataset.id && e.clientY > next.getBoundingClientRect().top + next.offsetHeight / 2) {
       li.before(next);
@@ -669,7 +640,7 @@ if (!Account.loggedIn()) {
       drag.startY -= prev.offsetHeight;
       prev = li.previousElementSibling;
     }
-    li.style.transform = `translateY(${e.clientY - drag.startY}px)`;   // dòng đang kéo bám theo chuột
+    li.style.transform = `translateY(${e.clientY - drag.startY}px)`;
   });
   function endDrag() {
     if (!drag) return;
@@ -682,18 +653,18 @@ if (!Account.loggedIn()) {
     saveOrder(li.dataset.id);
   }
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => homeList.addEventListener(t, endDrag));
-  // Bàn phím: tay nắm + phím ↑ ↓ (dời dòng bên cạnh → con trỏ vẫn ở tay nắm, bấm tiếp được)
+  // Keyboard: moves the neighbour, so focus stays on the grip
   homeList.addEventListener('keydown', (e) => {
     const grip = e.target.closest('.hblock__grip');
     if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
     const li = grip.closest('li');
     const other = e.key === 'ArrowUp' ? li.previousElementSibling : li.nextElementSibling;
-    if (!other || !other.dataset.id) return;   // đã ở đầu / cuối 5 khối
+    if (!other || !other.dataset.id) return;
     if (e.key === 'ArrowUp') li.after(other); else li.before(other);
     saveOrder(li.dataset.id);
   });
-  // Công tắc Hiện / Ẩn (khối giữa trang + thanh Lối tắt). Chỉ sửa đúng dòng đó, không vẽ lại cả danh sách
+  // Only updates that row
   homeList.addEventListener('change', (e) => {
     const box = e.target;
     const on = box.checked;
@@ -705,7 +676,7 @@ if (!Account.loggedIn()) {
     box.closest('.hblock').classList.toggle('is-off', !on);
     box.nextElementSibling.textContent = on ? 'Hiện' : 'Ẩn';
   });
-  // Lối tắt: giữ trong khoảng 3–5 mục; chọn quá / bỏ quá thì trả ô vừa bấm về như cũ và báo lý do
+  // Keeps 3–5 shortcuts; otherwise reverts the click and says why
   scList.addEventListener('change', (e) => {
     const picked = $$('input:checked', scList).map((i) => i.value);
     const { SHORTCUT_MIN: min, SHORTCUT_MAX: max } = UIPrefs;
@@ -719,10 +690,9 @@ if (!Account.loggedIn()) {
     $('#sc-count').textContent = `${picked.length}/${max}`;
   });
   paintHome();
-  // Link "Tùy chỉnh trang chủ" ở trang chủ → cuộn thẳng tới khung Trang chủ
-  if (muc === 'cai-dat-chung' && location.hash === '#trang-chu') $('#trang-chu').scrollIntoView();
+  if (section === 'settings' && location.hash === '#home-settings') $('#home-settings').scrollIntoView();
 
-  /* 8c. Khôi phục mặc định: xóa hết cài đặt giao diện + trang chủ + kiểu xem danh sách (hỏi lại trước) */
+  /* 8c. Reset display, home and list views (asks first) */
   $('#ui-reset').addEventListener('click', () => {
     askConfirm('Khôi phục cài đặt mặc định?\nChế độ màu, màu chủ đạo, cỡ chữ, chuyển động, bố cục trang chủ và kiểu xem danh sách sẽ về như ban đầu.', { ok: 'Khôi phục' }).then((ok) => {
       if (!ok) return;
@@ -733,38 +703,35 @@ if (!Account.loggedIn()) {
       showToast('Đã khôi phục cài đặt mặc định.');
     });
   });
-  window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // đổi ở tab khác
+  window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // changed in another tab
 
-  /* ---------- 9. THÀNH VIÊN & QUYỀN (?muc=thanh-vien) ----------
-     Mời người nhà / người trông hộ qua email, chọn quyền riêng cho từng bé (ACCOUNT_PETS trong data.js).
-     Quyền: view (Xem) · add (Thêm) · edit (Sửa) · del (Xóa). Thêm / Sửa / Xóa cần có Xem: tick Thêm thì Xem tự bật, bỏ Xem thì 3 quyền kia tự tắt.
-     Bản demo lưu trong trình duyệt: mypet_members = [{ id, name, email, status: 'cho' | 'da-nhan', sample, invitedAt,
-       perms: { milo: { view, add, edit, del }, … } }]. Lần đầu mở có sẵn 1 thành viên MẪU để xem thử.
+  /* 9. Members & permissions. Invite by email, with permissions per pet: view, add, edit, del. Add / edit / del need view: ticking one turns view on, unticking view clears the rest.
+     mypet_members = [{ id, name, email, status: 'pending' | 'accepted', sample, invitedAt, perms: { milo: { view, add, edit, del } } }]. A sample member is shown on first visit.
      BACKEND: GET / POST /api/me/members · PATCH /api/me/members/{id}/permissions · DELETE /api/me/members/{id} */
   const MB_KEY = 'mypet_members';
   const PERMS = [['view', 'Xem'], ['add', 'Thêm'], ['edit', 'Sửa'], ['del', 'Xóa']];
   const PRESETS = {
-    xem: { view: true, add: false, edit: false, del: false },
-    sua: { view: true, add: true, edit: true, del: false },
-    bo: { view: false, add: false, edit: false, del: false }
+    view: { view: true, add: false, edit: false, del: false },
+    edit: { view: true, add: true, edit: true, del: false },
+    none: { view: false, add: false, edit: false, del: false }
   };
   const permsFor = (fn) => Object.fromEntries(ACCOUNT_PETS.map((p) => [p.id, fn(p)]));
-  // Quyền của 1 bé (thiếu thì coi như không có) + quy tắc "không Xem thì không có quyền nào khác"
-  const fixPerm = (x) => { const v = { ...PRESETS.bo, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
+  // Missing pets mean no permissions; no view means nothing else
+  const fixPerm = (x) => { const v = { ...PRESETS.none, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
   const savedPerms = (m) => permsFor((p) => fixPerm(m.perms && m.perms[p.id]));
   const SEED = [{
-    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'da-nhan', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
+    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
     perms: { milo: { view: true, add: true }, mochi: { view: true } }
   }];
   function loadMembers() {
     const v = readJSON(MB_KEY);
-    if (v === null) return JSON.parse(JSON.stringify(SEED));   // chưa từng lưu (hoặc hỏng) → hiện thành viên mẫu
+    if (v === null) return JSON.parse(JSON.stringify(SEED));   // never saved or corrupt: show the sample member
     return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
   }
   const saveMembers = () => { writeJSON(MB_KEY, members); };
   let members = loadMembers();
-  let editing = null;   // id thành viên đang mở bảng quyền
-  let draft = null;     // quyền đang sửa, chưa lưu
+  let editing = null;
+  let draft = null;     // unsaved permissions
   const memberById = (id) => members.find((m) => m.id === id);
   const label = (m) => m.name || m.email;
   const isDirty = () => !!editing && JSON.stringify(draft) !== JSON.stringify(savedPerms(memberById(editing)));
@@ -778,7 +745,7 @@ if (!Account.loggedIn()) {
     return parts.length ? parts.join(' · ') : 'Chưa được chia sẻ bé nào';
   }
 
-  /* 9a. Danh sách: bạn (chủ nuôi) + các thành viên */
+  /* 9a. List */
   const mbList = $('#mb-list');
   function paintMembers() {
     const me = Account.get();
@@ -796,29 +763,29 @@ if (!Account.loggedIn()) {
           ${m.name ? `<span>${esc(m.email)}</span>` : ''}
           <span class="mb-row__perm">${esc(permSummary(m))}</span>
         </span>
-        <span class="mb-pill mb-pill--${m.status === 'da-nhan' ? 'ok' : 'wait'}">${m.status === 'da-nhan' ? 'Đã nhận lời' : 'Chờ nhận lời'}</span>
+        <span class="mb-pill mb-pill--${m.status === 'accepted' ? 'ok' : 'wait'}">${m.status === 'accepted' ? 'Đã nhận lời' : 'Chờ nhận lời'}</span>
         <span class="mb-row__btns">
-          ${m.status === 'da-nhan' ? '' : `<button type="button" class="acc-link app-demo" data-mb-accept="${esc(m.id)}">Demo: đã nhận lời</button>`}
+          ${m.status === 'accepted' ? '' : `<button type="button" class="acc-link app-demo" data-mb-accept="${esc(m.id)}">Demo: đã nhận lời</button>`}
           <button type="button" class="btn-edit" data-mb-edit="${esc(m.id)}" aria-expanded="${editing === m.id}" aria-controls="mb-perm" aria-describedby="mb-n-${esc(m.id)}">Sửa quyền</button>
         </span>
       </li>`).join('')}
       ${members.length ? '' : '<li class="mb-empty">Chưa mời ai. Bấm "+ Mời thành viên" để chia sẻ hồ sơ các bé với người nhà.</li>'}`;
   }
 
-  /* 9b. Bảng quyền của 1 thành viên (vẽ 1 lần khi mở; tick / bỏ tick chỉ cập nhật ô, không vẽ lại → con trỏ không nhảy) */
+  /* 9b. Permission table, built once on open; ticking only updates cells so focus does not jump */
   const permBox = $('#mb-perm');
   const permBody = $('#mb-perm-body');
   function syncPerm() {
     $$('input', permBody).forEach((i) => { i.checked = draft[i.dataset.pet][i.dataset.perm]; });
     $('#mb-dirty').textContent = isDirty() ? 'Có thay đổi chưa lưu.' : '';
   }
-  // Mở / đóng bảng quyền. Đang có thay đổi chưa lưu → hỏi trước khi bỏ.
+  // Asks before dropping unsaved changes
   function openPerm(id) {
     if (!isDirty()) { switchPerm(id); return; }
     askConfirm(`Quyền của ${label(memberById(editing))} chưa lưu. Bỏ thay đổi?`, { ok: 'Bỏ thay đổi', danger: true }).then((ok) => { if (ok) switchPerm(id); });
   }
   function switchPerm(id) {
-    editing = editing === id ? null : id;   // bấm lại "Sửa quyền" của người đang mở = đóng
+    editing = editing === id ? null : id;   // clicking the open member again closes it
     const m = editing && memberById(editing);
     permBox.hidden = !m;
     paintMembers();
@@ -868,7 +835,7 @@ if (!Account.loggedIn()) {
       editing = null;
       permBox.hidden = true;
       paintMembers();
-      $('#h-mb-list').focus();   // nút vừa bấm đã ẩn → đưa con trỏ về tiêu đề danh sách
+      $('#h-mb-list').focus();   // the clicked button hid, focus the list heading
       showToast(`Đã xóa ${label(m)}.`);
     });
   });
@@ -876,9 +843,9 @@ if (!Account.loggedIn()) {
     const edit = e.target.closest('[data-mb-edit]');
     const accept = e.target.closest('[data-mb-accept]');
     if (edit) openPerm(edit.dataset.mbEdit);
-    if (accept) {   // chỉ có ở bản demo: giả làm người được mời đã nhận lời
+    if (accept) {   // demo only: plays the invitee accepting
       const m = memberById(accept.dataset.mbAccept);
-      m.status = 'da-nhan';
+      m.status = 'accepted';
       saveMembers();
       paintMembers();
       $(`[data-mb-edit="${m.id}"]`).focus();
@@ -886,7 +853,7 @@ if (!Account.loggedIn()) {
     }
   });
 
-  /* 9c. Mời thành viên: email bắt buộc (đúng dạng, chưa có trong danh sách, không phải email của bạn), tên gọi không bắt buộc */
+  /* 9c. Invite: valid email, not already listed, not the user's own; name optional */
   const inviteBox = $('#mb-invite');
   const inviteBtn = $('#mb-invite-open');
   const inviteForm = $('#mb-invite-form');
@@ -917,8 +884,8 @@ if (!Account.loggedIn()) {
     setErr(emailIn, msg);
     setErr(nameIn, nameMsg);
     if (msg || nameMsg) { (msg ? emailIn : nameIn).focus(); return; }
-    // BACKEND: POST /api/me/members → gửi email mời. Quyền ban đầu: chỉ xem tất cả các bé.
-    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'cho', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.xem })) };
+    // BACKEND: POST /api/me/members sends the invite. Starts with view on every pet.
+    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'pending', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.view })) };
     members.push(m);
     saveMembers();
     showInvite(false);
@@ -927,7 +894,7 @@ if (!Account.loggedIn()) {
     showToast(`Đã gửi lời mời tới ${email} (demo).`);
   });
 
-  // Rời trang khi quyền chưa lưu → trình duyệt hỏi lại
+  // warn before leaving with unsaved permissions
   window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-  if (muc === 'thanh-vien') paintMembers();
+  if (section === 'members') paintMembers();
 }

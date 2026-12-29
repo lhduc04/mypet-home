@@ -1,72 +1,216 @@
-/* =========================================================
-   MYPET – CÀI ĐẶT GIAO DIỆN (prefs.js)
-   Nạp ĐẦU TIÊN trong <head> của mọi trang, TRƯỚC file CSS:
-     <script src="assets/js/core/prefs.js"></script>
-   → trang hiện đúng màu ngay từ đầu, không bị nháy trắng rồi mới tối.
+/* Display settings. Loads first in <head>, before the CSS, so the theme applies before paint.
+   localStorage 'mypet_ui' = { theme: 'light' | 'dark' | 'system' (follow OS), font: 'small' | 'medium' | 'large', motion: true = reduced, accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
+   Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?section=settings (account.js section 8).
+   BACKEND: save per account (PATCH /api/me/preferences) */
+/* Stored data from before the English codes (2026-12-29) used Vietnamese slugs ('cho', 'cho-xac-nhan', …).
+   This renames them once, before any script reads storage; mypet_codes_v = '1' marks it done.
+   Corrupt or unreadable entries are left alone: each store validates what it reads. */
+(function migrateCodes() {
+  const DONE = 'mypet_codes_v';
+  let ls;
+  try { ls = localStorage; if (ls.getItem(DONE) === '1') return; } catch (e) { return; }
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const to = (map) => (v) => (typeof v === 'string' && has(map, v) ? map[v] : v);
+  const list = (fn) => (v) => (Array.isArray(v) ? v.map(fn) : v);
+  const rows = (fn) => (v) => (Array.isArray(v) ? v.map((x) => (x && typeof x === 'object' ? fn(x) : x)) : v);
+  const keys = (map) => (o) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    const out = {};
+    Object.keys(o).forEach((k) => { out[has(map, k) ? map[k] : k] = o[k]; });
+    return out;
+  };
+  // field → converter, for one object
+  const fields = (spec) => (o) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    const out = { ...o };
+    Object.keys(spec).forEach((k) => { if (has(out, k)) out[k] = spec[k](out[k]); });
+    return out;
+  };
 
-   Lưu trong trình duyệt: localStorage 'mypet_ui' = {
-     theme:  'sang' | 'toi' | 'may'   ("Theo máy": theo chế độ sáng / tối của điện thoại, máy tính)
-     font:   'nho' | 'vua' | 'lon'
-     motion: true = giảm chuyển động (tắt hiệu ứng trượt, mờ dần, banner tự chạy)
-     accent: 'xanh' | 'bien' | 'tim' | 'hong'   (màu chủ đạo: nút, link, mục đang chọn)
-     homeOrder:  thứ tự các khối giữa trang chủ (id trong HOME_BLOCKS)
-     homeHidden: các khối trang chủ đang ẩn
-     quickOff:   true = ẩn thanh Lối tắt dưới banner
-     shortcuts:  3–5 lối tắt hiện trên trang chủ (id trong SHORTCUTS)
-     views:      kiểu xem từng trang danh sách, VD { petshop: 'hang', 'thu-y': 'luoi' } }
-   Gắn lên thẻ <html> để CSS đọc (xem đầu assets/css/style.css):
-     data-theme="light" | "dark"   data-font="nho" | "lon" (Vừa: không gắn)   data-motion="giam"
-     data-accent="bien" | "tim" | "hong" (Xanh MyPet: không gắn)
-   Nút chọn: trang Tài khoản › "Cài đặt chung" (account.html?muc=cai-dat-chung; xử lý bấm ở account.js mục 8).
-   Bố cục trang chủ: home.js đọc homeOrder / homeHidden / quickOff / shortcuts.
-   Lưới / Hàng dọc: nút trên từng trang danh sách, hàm layoutToggle() trong layout.js đọc / ghi views.
-   Bật "giảm chuyển động" thì banner trang chủ / Đại sứ không phủ kín màn hình (xem script nhỏ trong <head> index.html).
-   BACKEND: sau này lưu theo tài khoản (PATCH /api/me/preferences) để đổi máy vẫn giữ cài đặt.
-   ========================================================= */
+  const SPECIES = to({ cho: 'dog', meo: 'cat', khac: 'other', chim: 'bird', tho: 'rabbit', ca: 'fish', bou: 'guinea-pig', bosat: 'reptile' });
+  const STOCK = { 'cho-golden': 'dog-golden', 'cho-corgi': 'dog-corgi', 'cho-pug': 'dog-pug', 'cho-nho': 'dog-fluffy',
+    'meo-trang-nau': 'cat-white-brown', 'meo-cam': 'cat-orange', 'meo-den-trang': 'cat-black-white', 'meo-xam': 'cat-grey',
+    'tho-xam': 'rabbit-grey', 'tho-trang-nau': 'rabbit-lop', 'bo-u': 'guinea-pig', vet: 'parrot' };
+  const PHOTO = (v) => (typeof v === 'string'
+    ? v.replace(/^assets\/images\/pets\/([a-z-]+)\.jpg$/, (m, id) => `assets/images/pets/${has(STOCK, id) ? STOCK[id] : id}.jpg`) : v);
+  const MINE = (v) => (typeof v === 'string' && v.startsWith('toi-') ? `mine-${v.slice(4)}` : v);
+  const HOME = to({ 'thu-y': 'vets', 'that-lac': 'lost', 'khai-bao': 'registration', 'cong-dong': 'community', 'bai-viet': 'articles' });
+  const SHORTCUT = to({ 'dat-lich': 'booking', 'thu-y': 'vets', 'that-lac': 'lost', 'mua-sam': 'shop', 'kien-thuc': 'knowledge',
+    'nhan-nuoi': 'adopt', 'thu-cung': 'my-pets', 'nhat-duoc': 'found', 'dai-su': 'ambassadors' });
+  const CAMPAIGN = { 'thit-cho-meo': 'dog-cat-meat', 'lo-mo': 'slaughterhouse' };
+
+  const STORES = {
+    mypet_ui: fields({
+      theme: to({ sang: 'light', toi: 'dark', may: 'system' }),
+      font: to({ nho: 'small', vua: 'medium', lon: 'large' }),
+      accent: to({ xanh: 'green', bien: 'blue', tim: 'purple', hong: 'pink' }),
+      homeOrder: list(HOME), homeHidden: list(HOME), shortcuts: list(SHORTCUT),
+      views: (v) => {
+        const o = keys({ 'nhan-nuoi': 'adopt', 'kien-thuc': 'knowledge', 'that-lac': 'lost', 'thu-y': 'vets' })(v);
+        if (o && typeof o === 'object') Object.keys(o).forEach((k) => { o[k] = to({ luoi: 'grid', hang: 'list' })(o[k]); });
+        return o;
+      }
+    }),
+    mypet_owner: fields({ ownerGender: to({ nam: 'male', nu: 'female', khac: 'other', 'khong-noi': 'unspecified' }) }),
+    mypet_pets_created: rows(fields({ animal: SPECIES, species: SPECIES, photo: PHOTO })),
+    mypet_pet_edits: (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o)
+      .map(([id, ed]) => [id, ed && typeof ed === 'object' ? fields({ photo: PHOTO })(ed) : ed])) : o),
+    mypet_pet_care: (o) => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o)
+      .map(([id, c]) => [id, c && typeof c === 'object'
+        ? fields({ health: rows(fields({ type: to({ tiem: 'vaccination', kham: 'visit', thuoc: 'medicine', 'xet-nghiem': 'lab-test' }) })) })(c) : c])) : o),
+    mypet_expenses: fields({ items: rows(fields({ cat: to({ an: 'food', yte: 'vet-care', vesinh: 'grooming', phukien: 'accessories', dichvu: 'services', khac: 'other' }) })) }),
+    mypet_appointments: rows(fields({ status: to({ 'cho-xac-nhan': 'pending', 'da-xac-nhan': 'confirmed', 'da-hoan-thanh': 'completed', 'da-huy': 'cancelled', 'tu-choi': 'rejected' }) })),
+    mypet_orders: rows(fields({
+      status: to({ 'cho-xac-nhan': 'pending', 'dang-giao': 'shipping', 'da-giao': 'delivered', 'da-huy': 'cancelled' }),
+      payStatus: to({ 'cho-thanh-toan': 'awaiting-payment', 'da-thanh-toan': 'paid', 'cho-hoan-tien': 'refund-pending', 'khong-thu': 'not-charged' })
+    })),
+    mypet_adopt_apps: rows(fields({
+      petId: MINE,
+      status: to({ 'cho-xem-xet': 'in-review', 'dang-trao-doi': 'in-talks', 'duoc-chap-nhan': 'accepted', 'da-hoan-tat': 'completed', 'da-dong': 'closed' })
+    })),
+    mypet_adopt_my_posts: rows(fields({
+      id: MINE, species: SPECIES, poster: to({ toi: 'me' }),
+      status: to({ 'san-sang': 'ready', 'dieu-tri': 'in-treatment', 'da-co-chu': 'adopted' }),
+      reqs: list(to({ luoi: 'screens', rao: 'fence', dongY: 'consent', tiemNha: 'vaccinatedPets', oNha: 'someoneHome' })),
+      temper: (t) => (t && typeof t === 'object' ? fields(Object.fromEntries(['kids', 'cats', 'dogs']
+        .map((k) => [k, to({ co: 'yes', khong: 'no', 'chua-ro': 'unknown' })])))(t) : t)
+    })),
+    mypet_adopt_saved: list(MINE),
+    mypet_lost_mine: fields({
+      posts: rows(fields({ species: SPECIES })),
+      claims: rows(fields({ status: to({ 'cho-duyet': 'under-review', 'hen-nhan': 'pickup-set', 'da-nhan': 'collected', 'da-dong': 'closed' }) }))
+    }),
+    mypet_members: rows(fields({ status: to({ cho: 'pending', 'da-nhan': 'accepted' }) })),
+    mypet_campaign_signs: keys(CAMPAIGN),
+    mypet_campaign_votes: keys(CAMPAIGN),
+    mypet_declare_checklist: list(to({ anh: 'photo', chu: 'owner', diachi: 'address', loai: 'species', ma: 'code', nguon: 'source', tiem: 'vaccination' })),
+    mypet_notif_read: list(to({ 'c-milo-dai': 'c-milo-rabies', 'c-mochi-giun': 'c-mochi-deworm', 'c-bong-kham': 'c-bong-checkup' }))
+  };
+  const run = (store, key, fn) => {
+    try {
+      const raw = store.getItem(key);
+      if (raw !== null) store.setItem(key, JSON.stringify(fn(JSON.parse(raw))));
+    } catch (e) { /* corrupt JSON or storage full: leave this key as it is */ }
+  };
+  Object.keys(STORES).forEach((k) => run(ls, k, STORES[k]));
+  try { run(sessionStorage, 'mypet_vote_pending', fields({ id: to(CAMPAIGN) })); } catch (e) { }
+  try { ls.setItem(DONE, '1'); } catch (e) { }
+})();
+
+/* Old links (bookmarks, shared posts, QR prints) use the Vietnamese params and anchors,
+   e.g. account.html?muc=lich-hen or policies.html#bao-mat. Rewritten in place before any
+   script reads location. Values of pet, code, q and role are user data and never touched. */
+(function redirectOldLinks() {
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const PARAM = { muc: 'section', loai: 'species', nhom: 'group', 'chu-de': 'topic', 'danh-muc': 'category', 'khu-vuc': 'area',
+    tuoi: 'age', gioi: 'sex', 'suc-khoe': 'health', hop: 'fit', phi: 'fee', 'tat-ca': 'all', 'go-tin': 'removed', dangnhap: 'login',
+    xem: 'view', ngay: 'day', nhac: 'remind', thang: 'month', them: 'add' };
+  const VALUE = {
+    // account sections, lost tabs, views
+    'thanh-vien': 'members', 'don-nhan-nuoi': 'adoptions', 'lich-hen': 'appointments', 'don-hang': 'orders', 'tin-that-lac': 'lost-posts',
+    'cai-dat-chung': 'settings', 'that-lac': 'lost', 'tha-rong': 'stray', 'cua-toi': 'mine', 'ban-do': 'map', tuan: 'week', thang: 'month',
+    // vets
+    'phong-kham': 'clinic', 'benh-vien': 'hospital', 'tiem-phong': 'vaccination', 'xet-nghiem': 'lab-test', loi: 'error',
+    // species, knowledge groups and topics
+    cho: 'dog', meo: 'cat', khac: 'other', chim: 'bird', tho: 'rabbit', ca: 'fish', bou: 'guinea-pig', bosat: 'reptile', 'bo-sat': 'reptile',
+    'thu-nho': 'small-pet', 'moi-nuoi': 'new-pet', 'dinh-duong': 'nutrition', 'hanh-vi': 'behavior', 'suc-khoe': 'health', 'so-cuu': 'first-aid',
+    giong: 'breeds', 'nghia-vu': 'owner-duties', 'du-lich': 'travel', 'con-non': 'young', 'truong-thanh': 'adult', 'lon-tuoi': 'senior',
+    // shop categories
+    hat: 'dry-food', pate: 'wet-food', 'banh-thuong': 'treats', 'bat-an': 'bowls', 'cat-ve-sinh': 'litter', 'vong-co': 'collars',
+    'chuong-nem': 'beds', 'do-choi': 'toys', 'sua-tam': 'grooming-care', balo: 'carriers',
+    // campaigns
+    'thit-cho-meo': 'dog-cat-meat', 'lo-mo': 'slaughterhouse'
+  };
+  const AGE = { non: 'young', lon: 'adult', gia: 'senior' };   // adopt.html ?tuoi=
+  const HASH = { 'trang-chu': 'home-settings', 'dang-ky': 'signup', 'dai-su': 'ambassadors', 'chung-nhan': 'certificate', 'bao-mat': 'privacy',
+    'dieu-khoan': 'terms', 'du-lieu': 'data-protection', 'ky-ten': 'sign', 'chinh-sach': 'policy', 'cho-be': 'for-your-pet',
+    // help.html topics and questions
+    'petid-la-gi': 'what-is-petid', 'the-qr-deo-o-dau': 'where-qr-tag', 'mat-the': 'lost-tag', 'phi-petid': 'petid-fee',
+    'quet-qr-thay-gi': 'what-scan-shows', 'tra-cuu-petid': 'petid-lookup', 'that-lac': 'lost', 'be-di-lac': 'pet-missing', 'nhat-duoc': 'found',
+    'tha-rong': 'stray', 'nhan-nuoi': 'adopt', 'nop-don': 'apply', 'phi-nhan-nuoi': 'adoption-fee', 'tim-chu-moi': 'rehome', 'thu-y': 'vets',
+    'dat-lich': 'booking', 'doi-lich': 'reschedule', 'gia-kham': 'prices', 'ho-so': 'profile', 'chuyen-chu': 'transfer', 'cung-cham': 'co-carers',
+    'khai-bao': 'registration', 'giao-hang': 'delivery', 'thanh-toan': 'payment', 'doi-tra': 'returns', 'tai-khoan': 'account',
+    'quen-mat-khau': 'forgot-password', 'doi-sdt': 'change-phone', 'xoa-tai-khoan': 'delete-account' };
+  const KEEP = ['pet', 'code', 'q', 'role'];
+
+  function hash(h) {
+    const id = h.slice(1);
+    if (has(HASH, id)) return `#${HASH[id]}`;
+    let m = /^chu-de-(.+)$/.exec(id);
+    if (m) return `#topic-${has(HASH, m[1]) ? HASH[m[1]] : m[1]}`;
+    m = /^muc-(\d+)$/.exec(id);
+    return m ? `#section-${m[1]}` : h;
+  }
+  // Returns the rewritten URL string, or null when nothing changed. Also used on ?next=.
+  function rewrite(href) {
+    let url;
+    try { url = new URL(href, location.href); } catch (e) { return null; }
+    const out = new URLSearchParams();
+    let changed = false;
+    url.searchParams.forEach((v, k) => {
+      const name = has(PARAM, k) ? PARAM[k] : k;
+      let val = v;
+      if (name === 'next') val = rewrite(v) || v;
+      else if (name === 'age') val = v.split(',').map((x) => (has(AGE, x) ? AGE[x] : x)).join(',');
+      else if (!KEEP.includes(name)) val = v.split(',').map((x) => (has(VALUE, x) ? VALUE[x] : x)).join(',');
+      if (name !== k || val !== v) changed = true;
+      out.append(name, val);
+    });
+    const h = url.hash ? hash(url.hash) : '';
+    if (!changed && h === url.hash) return null;
+    // Untouched queries keep their own encoding
+    const search = !changed ? url.search : out.toString() ? `?${out}` : '';
+    const rel = /^https?:/.test(href) ? url.origin + url.pathname : url.pathname.split('/').pop();
+    return rel + search + h;
+  }
+  const now = rewrite(location.href);
+  if (now) try { history.replaceState(history.state, '', now); } catch (e) { /* file:// in some browsers: keep the old URL */ }
+})();
+
 const UIPrefs = (() => {
   const KEY = 'mypet_ui';
-  const ACCENTS = ['xanh', 'bien', 'tim', 'hong'];
-  // Các khối giữa trang chủ: ẩn / đổi thứ tự được. Banner luôn ở đầu; "Gia nhập cộng đồng" + chân trang luôn ở cuối.
-  // id = thuộc tính data-home-block của khối trong index.html
+  const ACCENTS = ['green', 'blue', 'purple', 'pink'];
+  // Home blocks that can be hidden or reordered. The banner stays first,
+  // "join" and the footer stay last. id = data-home-block in index.html.
   const HOME_BLOCKS = [
-    { id: 'thu-y', label: 'Cơ sở thú y' },
-    { id: 'that-lac', label: 'Thú cưng thất lạc gần bạn' },
-    { id: 'khai-bao', label: 'Khai báo thông tin (PetID)' },
-    { id: 'cong-dong', label: 'Cùng nhau vì thú cưng' },
-    { id: 'bai-viet', label: 'Bài viết cho người nuôi' }
+    { id: 'vets', label: 'Cơ sở thú y' },
+    { id: 'lost', label: 'Thú cưng thất lạc gần bạn' },
+    { id: 'registration', label: 'Khai báo thông tin (PetID)' },
+    { id: 'community', label: 'Cùng nhau vì thú cưng' },
+    { id: 'articles', label: 'Bài viết cho người nuôi' }
   ];
-  // Lối tắt dưới banner trang chủ (người dùng chọn 3–5 mục). icon = id trong bộ icon của layout.js
+  // Shortcuts under the home banner (user picks 3–5). icon = id in the layout.js sprite.
   const SHORTCUTS = [
-    { id: 'dat-lich', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
-    { id: 'thu-y', label: 'Cơ sở thú y', href: 'vets.html', icon: 'i-pin' },
-    { id: 'that-lac', label: 'Tìm thú cưng thất lạc', href: 'lost.html', icon: 'i-search' },
-    { id: 'mua-sam', label: 'Mua sắm phụ kiện', href: 'petshop.html', icon: 'i-bag' },
-    { id: 'kien-thuc', label: 'Kiến thức nuôi thú cưng', href: 'knowledge.html', icon: 'i-book' },
-    { id: 'nhan-nuoi', label: 'Nhận nuôi thú cưng', href: 'adopt.html', icon: 'i-heart' },
-    { id: 'thu-cung', label: 'Thú cưng của tôi', href: 'pet-profile.html', icon: 'i-paw' },
-    { id: 'nhat-duoc', label: 'Tôi nhặt được thú cưng', href: 'found-report.html', icon: 'i-flag' },
-    { id: 'dai-su', label: 'Đại sứ MyPet', href: 'ambassadors.html', icon: 'i-user' }
+    { id: 'booking', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
+    { id: 'vets', label: 'Cơ sở thú y', href: 'vets.html', icon: 'i-pin' },
+    { id: 'lost', label: 'Tìm thú cưng thất lạc', href: 'lost.html', icon: 'i-search' },
+    { id: 'shop', label: 'Mua sắm phụ kiện', href: 'petshop.html', icon: 'i-bag' },
+    { id: 'knowledge', label: 'Kiến thức nuôi thú cưng', href: 'knowledge.html', icon: 'i-book' },
+    { id: 'adopt', label: 'Nhận nuôi thú cưng', href: 'adopt.html', icon: 'i-heart' },
+    { id: 'my-pets', label: 'Thú cưng của tôi', href: 'pet-profile.html', icon: 'i-paw' },
+    { id: 'found', label: 'Tôi nhặt được thú cưng', href: 'found-report.html', icon: 'i-flag' },
+    { id: 'ambassadors', label: 'Đại sứ MyPet', href: 'ambassadors.html', icon: 'i-user' }
   ];
   const SHORTCUT_MIN = 3;
   const SHORTCUT_MAX = 5;
   const DEFAULTS = {
-    theme: 'sang', font: 'vua', motion: false, accent: 'xanh',
+    theme: 'light', font: 'medium', motion: false, accent: 'green',
     homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: [], quickOff: false,
-    shortcuts: SHORTCUTS.slice(0, 5).map((s) => s.id),   // 5 lối tắt có sẵn từ đầu
+    shortcuts: SHORTCUTS.slice(0, 5).map((s) => s.id),
     views: {}
   };
   const root = document.documentElement;
-  const darkOS = matchMedia('(prefers-color-scheme: dark)');      // máy đang để chế độ tối?
-  const reduceOS = matchMedia('(prefers-reduced-motion: reduce)'); // máy đang bật "giảm chuyển động"?
+  const darkOS = matchMedia('(prefers-color-scheme: dark)');
+  const reduceOS = matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Đọc cài đặt; dữ liệu lạ / hỏng thì dùng mặc định cho mục đó
+  // Unknown or corrupt values fall back to the default for that field
   function get() {
     let saved = {};
-    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* hỏng: dùng mặc định */ }
+    try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
     const p = { ...DEFAULTS, ...saved };
     const list = (v) => (Array.isArray(v) ? v : []);
     const blockIds = HOME_BLOCKS.map((b) => b.id);
-    // Thứ tự khối: bỏ id lạ, khối nào chưa có (VD sau này thêm khối mới) thì xếp cuối
+    // Drops unknown ids; blocks added later go last
     p.homeOrder = [...new Set([...list(p.homeOrder).filter((id) => blockIds.includes(id)), ...blockIds])];
     p.homeHidden = list(p.homeHidden).filter((id) => blockIds.includes(id));
     const sc = [...new Set(list(p.shortcuts).filter((id) => SHORTCUTS.some((s) => s.id === id)))];
@@ -76,59 +220,58 @@ const UIPrefs = (() => {
     return p;
   }
   function apply(p = get()) {
-    const dark = p.theme === 'toi' || (p.theme === 'may' && darkOS.matches);
+    const dark = p.theme === 'dark' || (p.theme === 'system' && darkOS.matches);
     root.dataset.theme = dark ? 'dark' : 'light';
-    if (p.font === 'nho' || p.font === 'lon') root.dataset.font = p.font; else delete root.dataset.font;
-    if (p.motion) root.dataset.motion = 'giam'; else delete root.dataset.motion;
-    if (p.accent !== 'xanh') root.dataset.accent = p.accent; else delete root.dataset.accent;
+    if (p.font === 'small' || p.font === 'large') root.dataset.font = p.font; else delete root.dataset.font;
+    if (p.motion) root.dataset.motion = 'reduced'; else delete root.dataset.motion;
+    if (p.accent !== 'green') root.dataset.accent = p.accent; else delete root.dataset.accent;
   }
-  // Chỉ ghi đè mục được truyền vào, VD UIPrefs.set({ theme: 'toi' })
+  // Overwrites only the given fields
   function set(patch) {
     const p = { ...get(), ...patch };
-    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* trình duyệt chặn lưu: vẫn đổi cho trang này */ }
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) { /* storage blocked: still apply on this page */ }
     apply(p);
     return p;
   }
-  // "Khôi phục mặc định": xóa hết cài đặt đã lưu (màu, cỡ chữ, chuyển động, trang chủ, kiểu xem danh sách)
+  // "Khôi phục mặc định": forget every saved setting
   function reset() {
-    try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ }
+    try { localStorage.removeItem(KEY); } catch (e) { }
     apply();
     return get();
   }
-  const onChange = (mq, fn) => (mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn));   // Safari cũ chỉ có addListener
+  const onChange = (mq, fn) => (mq.addEventListener ? mq.addEventListener('change', fn) : mq.addListener(fn));   // old Safari only has addListener
 
   apply();
-  onChange(darkOS, () => apply());                                              // đang "Theo máy" mà máy đổi sáng / tối → đổi theo
-  window.addEventListener('storage', (e) => { if (e.key === KEY) apply(); });   // đổi ở tab khác → tab này đổi theo
+  onChange(darkOS, () => apply());                                              // "follow OS" changes with the OS
+  window.addEventListener('storage', (e) => { if (e.key === KEY) apply(); });   // another tab changed it
 
   const reduced = () => get().motion || reduceOS.matches;
   return {
     get, set, apply, reset,
-    reduced,                                       // true → không chạy hiệu ứng (banner tự chạy, trượt…)
-    scroll: () => (reduced() ? 'auto' : 'smooth'), // dùng cho window.scrollTo({ behavior: UIPrefs.scroll() })
-    // Kiểu xem trang danh sách: 'luoi' (mặc định) | 'hang'. key = tên trang, VD 'petshop'
-    view: (key) => (get().views[key] === 'hang' ? 'hang' : 'luoi'),
+    reduced,
+    scroll: () => (reduced() ? 'auto' : 'smooth'),
+    // 'grid' (default) | 'list'. key = page name.
+    view: (key) => (get().views[key] === 'list' ? 'list' : 'grid'),
     setView: (key, v) => set({ views: { ...get().views, [key]: v } }),
     HOME_BLOCKS, SHORTCUTS, SHORTCUT_MIN, SHORTCUT_MAX
   };
 })();
 
-/* ---------- CHẾ ĐỘ TRÌNH DIỄN ----------
-   Nút "Demo: …" (đóng vai bên kia: cơ sở xác nhận lịch, cửa hàng giao đơn…) và ghi chú hướng dẫn cho người trình bày
-   mang class .demo-only: mặc định ẩn. Mở link có ?demo=1 → hiện (nhớ trong trình duyệt), ?demo=0 → tắt.
-   Bật thì gắn data-demo="1" lên <html>; CSS ở style.css, nhãn "Chế độ trình diễn" do layout.js vẽ. */
+/* Presenter mode. .demo-only elements ("Demo: …" buttons that play the other
+   party, presenter notes) are hidden by default. ?demo=1 turns them on and
+   is remembered, ?demo=0 turns them off. Sets data-demo="1" on <html>. */
 const DemoMode = (() => {
   const KEY = 'mypet_demo';
   const qs = new URLSearchParams(location.search).get('demo');
   try {
     if (qs === '1') localStorage.setItem(KEY, '1');
     if (qs === '0') localStorage.removeItem(KEY);
-  } catch (e) { /* trình duyệt chặn lưu trữ: chỉ áp dụng cho trang này */ }
+  } catch (e) { /* storage blocked: this page only */ }
   let on = qs === '1';
-  try { on = localStorage.getItem(KEY) === '1'; } catch (e) { /* như trên */ }
+  try { on = localStorage.getItem(KEY) === '1'; } catch (e) { }
   if (on) document.documentElement.dataset.demo = '1';
   return {
     on: () => on,
-    off() { try { localStorage.removeItem(KEY); } catch (e) { /* bỏ qua */ } on = false; delete document.documentElement.dataset.demo; }
+    off() { try { localStorage.removeItem(KEY); } catch (e) { } on = false; delete document.documentElement.dataset.demo; }
   };
 })();

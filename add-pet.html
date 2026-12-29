@@ -14,14 +14,13 @@
 </head>
 <body data-page="profile">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="container page-main" data-profile="add">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Thêm thú cưng</span></nav>
 
-  <!-- Chưa đăng nhập: hồ sơ (và mã PetID) phải gắn với tài khoản chủ nuôi → mời đăng nhập rồi quay lại đây.
-       JS: profile.js mục 5 -->
+  <!-- The profile and its PetID belong to an account, so logged-out users are sent to log in first -->
   <section class="panel pet-gate" id="pet-gate" hidden>
     <h1>Đăng nhập để tạo hồ sơ thú cưng</h1>
     <p class="muted">Hồ sơ và mã PetID được gắn với tài khoản của bạn, để người nhặt được bé liên hệ đúng chủ nuôi.</p>
@@ -35,25 +34,24 @@
       <ol class="stepper stepper--green stepper--2" id="stepper">
         <li><span>1</span>Thông tin</li><li><span>2</span>Sức khỏe &amp; PetID</li>
       </ol>
-      <!-- Chủ nuôi lấy từ tài khoản đang đăng nhập (sửa ở account.html), không phải điền lại -->
+      <!-- Owner comes from the logged-in account (edited on account.html) -->
       <p class="owner-line" id="owner-line"></p>
       <p class="req-note muted">Mục có dấu <span class="req" aria-hidden="true">*</span> là bắt buộc.</p>
 
-      <!-- Bước 1: loài + tên, giống, giới tính, ngày sinh. Ô phụ gập trong "Thêm thông tin" (profile.js mở ra nếu có ô sai) -->
+      <!-- Step 1. Optional fields sit in "Thêm thông tin"; profile.js opens it when one of them is invalid. -->
       <fieldset class="rstep">
         <legend>Thông tin bé</legend>
         <div class="field"><span id="sp-label">Loài <span class="req" aria-hidden="true">*</span></span></div>
-        <!-- 9 thẻ loài: profile.js vẽ từ PET_SPECIES (data.js) --><div class="sp-grid" id="sp-grid" role="radiogroup" aria-labelledby="sp-label" aria-required="true"></div>
+<div class="sp-grid" id="sp-grid" role="radiogroup" aria-labelledby="sp-label" aria-required="true"></div>
         <div class="stack" id="wild-box" hidden>
           <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>
           <div class="legal-box" role="note"><strong>Lưu ý pháp lý:</strong> một số loài động vật hoang dã thuộc danh mục nguy cấp, quý, hiếm được pháp luật bảo vệ; nuôi các loài này cần giấy tờ nguồn gốc hoặc giấy phép. MyPet sẽ đối chiếu tên loài bạn nhập và nhắc nếu loài cần giấy phép.</div>
         </div>
-        <!-- Ảnh bên trái + lưới 2 × 2 (Tên, Giống / Giới tính, Ngày sinh) để các cột thẳng mép; màn hẹp: 1 cột -->
         <div class="pet-head">
           <label class="avatar-up avatar-up--sm" id="avatar-up"><input type="file" accept="image/*" id="avatar-input"><span>+ Ảnh</span></label>
           <div class="pet-head__fields">
             <label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="petName" required autocomplete="off" placeholder="VD: Bông"></label>
-            <!-- Ô Giống: gõ để lọc danh sách giống của loài đã chọn (BREEDS ở breed-data.js), hoặc gõ tên giống khác -->
+            <!-- Filters BREEDS (breed-data.js) for the chosen species; free text is allowed -->
             <div class="field" id="breed-field">
               <label for="breed-input">Giống</label>
               <div class="bp">
@@ -77,8 +75,8 @@
           </div>
           <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="2" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
         </details>
-        <!-- Nơi đang nuôi: 4 ô không bắt buộc, điền 1 phần cũng được (PetRules.PLACE ở data.js). Tỉnh + hình thức nuôi: profile.js đổ lựa chọn.
-             Chỉ chủ nuôi xem (tab Hồ sơ & giấy tờ), không hiện khi tra cứu PetID -->
+        <!-- Optional, partial input is fine (PetRules.PLACE in
+             data.js). Owner-only: never shown in PetID lookup. -->
         <details class="more-fields" id="place-fields">
           <summary><strong>Nơi đang nuôi</strong> <span class="muted">(không bắt buộc) · địa điểm thực tế đang chăm sóc bé</span></summary>
           <p class="place-copy" id="place-copy-row" hidden><button type="button" class="btn-link" id="place-copy">Dùng địa chỉ chủ nuôi</button></p>
@@ -92,7 +90,7 @@
         </details>
       </fieldset>
 
-      <!-- Bước 2 (cuối): sức khỏe không bắt buộc + PetID (luôn cấp khi tạo hồ sơ) + xác nhận -->
+      <!-- Step 2: optional health info, PetID (always issued) and confirmation -->
       <fieldset class="rstep" hidden>
         <legend>Sức khỏe <span class="muted">(không bắt buộc)</span></legend>
         <div class="field"><span>Nhật ký tiêm &amp; phòng bệnh của bé <span class="muted">(chọn mục để ghi ngày)</span></span>
@@ -106,7 +104,7 @@
           <p class="muted">Bé được cấp mã PetID và mã QR ngay khi tạo hồ sơ. Người quét QR thấy tên, ảnh và ghi chú; số điện thoại của bạn được ẩn (đổi trong hồ sơ).</p>
           <label class="check check--box"><input type="checkbox" name="tag"><span><strong>Đặt kèm thẻ đeo QR PetID</strong><span id="tag-price"></span><br><span class="muted">Giao cùng đơn Petshop.</span></span></label>
         </div>
-        <!-- Tài khoản chưa có SĐT (VD đăng ký bằng email): chỉ nhắc, không chặn. Thêm số ở tab khác xong quay lại thì khung tự ẩn (profile.js mục 5) -->
+        <!-- Accounts without a phone (e.g. email signups) get a reminder only, never a block -->
         <p class="phone-warn" id="phone-warn" role="note" hidden><strong>Tài khoản chưa có số điện thoại.</strong> Người nhặt được bé sẽ khó liên hệ với bạn. <a href="account.html" target="_blank" rel="noopener">Thêm số trong Tài khoản</a> (mở tab mới, form này vẫn giữ nguyên). Bạn vẫn tạo được hồ sơ ngay.</p>
         <label class="check"><input type="checkbox" name="agree" required><span>Tôi xác nhận là chủ nuôi hoặc người được chủ nuôi đồng ý, và thông tin trên là đúng. <span class="req" aria-hidden="true">*</span></span></label>
       </fieldset>
@@ -124,7 +122,7 @@
       <h1 tabindex="-1">Đã tạo hồ sơ cho <span id="done-name"></span></h1>
       <p class="done-id">Mã PetID <code class="pp-code" id="done-id"></code></p>
       <p id="done-text"></p>
-      <!-- Tạo tiếp: form trống lại, giữ loài vừa chọn (profile.js mục 5). Các bé đã tạo trong lần mở trang này liệt kê bên dưới -->
+      <!-- "Create another" clears the form but keeps the species. Pets made in this visit are listed below. -->
       <div class="btn-row">
         <a class="btn btn--primary" id="done-view" href="pet-profile.html">Xem hồ sơ</a>
         <button type="button" class="btn btn--outline" id="btn-again">+ Tạo hồ sơ bé khác</button>

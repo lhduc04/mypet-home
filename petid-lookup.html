@@ -59,7 +59,8 @@
         <div class="petid-lookup__result-icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg></div>
       </div>
       <div id="lookup-status" class="petid-lookup__status" role="status" aria-live="polite">Nhập mã PetID để bắt đầu.</div>
-      <!-- Kết quả: thông tin công khai của bé + chủ nuôi (đã lọc theo cài đặt quét QR của chủ). JS: pages/petid-lookup.js showPet() -->
+      <!-- Result: the pet's public info and owner (filtered by the
+           owner's QR settings). JS: pages/petid-lookup.js showPet() -->
       <article id="lookup-result" hidden>
         <div class="petid-lookup__pet">
           <span class="petid-lookup__photo ph pet-pic" id="result-photo" aria-hidden="true">Ảnh</span>
@@ -76,8 +77,8 @@
         </div>
         <p class="muted">Chỉ thông tin chủ nuôi cho phép công khai mới hiện tại đây. Số microchip, số nhà và email không bao giờ hiện. <a href="found-report.html">Khai báo tìm thấy thú cưng</a></p>
       </article>
-      <!-- Kết quả microchip không thuộc MyPet: chip ở nơi đăng ký khác (1 hoặc nhiều nơi) · chip chưa đăng ký (chỉ biết hãng).
-           Không có thông tin chủ nuôi. JS: pages/petid-lookup.js showChip() -->
+      <!-- Microchip result outside MyPet: chip registered elsewhere (one or more registries)
+           or unregistered (maker only). No owner info. JS: pages/petid-lookup.js showChip() -->
       <article id="chip-result" class="chip-res" hidden>
         <p class="chip-res__num"><span>Số microchip</span><code id="chip-num"></code><span class="chip-res__fmt" id="chip-format"></span></p>
         <h3 id="chip-head"></h3>

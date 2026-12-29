@@ -12,12 +12,12 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/knowledge.css">
 </head>
-<body data-page="kienthuc">
+<body data-page="knowledge">
 
 <div id="site-header"></div>
 
-<!-- Danh sách bài viết. Bộ lọc đọc từ link (VD ?loai=cho&chu-de=dinh-duong) và ghi lại lên link khi bấm ô chủ đề,
-     nên tải lại trang hoặc gửi link cho người khác vẫn giữ đúng bộ lọc. Xử lý trong knowledge.js -->
+<!-- Article list. Filters come from the URL (for example ?species=dog&topic=nutrition) and are written
+     back when a topic is clicked, so reload and shared links keep them. Handled in knowledge.js. -->
 <main id="main" class="container page-main" data-kt="list">
   <nav class="breadcrumb" aria-label="Đường dẫn">
     <a href="index.html">Trang chủ</a> › <a href="knowledge.html">Kiến thức</a> › <span aria-current="page" id="kt-crumb">Tất cả bài viết</span>
@@ -30,18 +30,18 @@
     </div>
     <div class="kt-list-tools">
       <p class="muted" id="kt-count" aria-live="polite"></p>
-      <!-- Kiểu xem Lưới / Hàng dọc: web nhớ lựa chọn (layoutToggle() trong layout.js) -->
+      <!-- Grid / list view, remembered (layoutToggle() in layout.js) -->
       <div class="seg seg--view" id="kt-view" role="group" aria-label="Kiểu xem">
-        <button type="button" class="seg__btn" data-layout="luoi" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
-        <button type="button" class="seg__btn" data-layout="hang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
+        <button type="button" class="seg__btn" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
+        <button type="button" class="seg__btn" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
       </div>
     </div>
   </div>
 
-  <!-- Chủ đề: kiểu thanh lối tắt ở trang chủ (JS tạo từ KT_TOPICS), không có tiêu đề hiện ra (aria-label "Chủ đề").
-       Hiện 5 chủ đề đầu; mũi tên nhỏ ở giữa mép dưới → kéo ra 3 chủ đề còn lại. Bấm 1 chủ đề để lọc, bấm lại để bỏ lọc.
-       Số bài trong mỗi ô tính theo loài đang xem.
-       Không có chip chọn loài / độ tuổi: loài lấy từ ô tròn đã bấm ở trang chính (?loai=…) -->
+  <!-- Topics: a shortcut bar like the home page (built by JS from KT_TOPICS), with no visible
+       heading (aria-label "Chủ đề"). 5 topics show; the small arrow at the bottom edge reveals the
+       other 3. Click a topic to filter, click again to clear. Counts follow the current species.
+       No species / age chips: the species comes from the circle clicked on the hub (?species=…). -->
   <div class="quick quick--expand" id="kt-topics" role="group" aria-label="Chủ đề"></div>
 
   <div class="card-grid" id="kt-grid"></div>

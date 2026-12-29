@@ -25,7 +25,6 @@
         <li>1. Số điện thoại</li><li>2. Xác nhận mã</li><li>3. Thông tin</li>
       </ol>
 
-      <!-- Bước 1 -->
       <div class="auth-form step" data-step="0">
         <label class="f" for="reg-phone">Số điện thoại
           <input id="reg-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" aria-describedby="reg-phone-error">
@@ -40,7 +39,6 @@
       </div>
       </div>
 
-      <!-- Bước 2 -->
       <div class="auth-form step" data-step="1" hidden>
         <p class="auth-sub">Nhập mã 6 số đã gửi tới <strong id="phone-shown"></strong> · <button type="button" class="link-btn" data-go="0">Đổi số</button></p>
         <div class="otp" role="group" aria-label="Mã xác nhận 6 số"></div>
@@ -49,7 +47,6 @@
         <button type="button" class="btn btn--primary btn-block" id="verify-otp">Xác nhận</button>
       </div>
 
-      <!-- Bước 3 -->
       <div class="auth-form step" data-step="2" hidden>
         <label class="f" for="reg-name">Họ và tên<input id="reg-name" autocomplete="name" placeholder="VD: Nguyễn Văn An"></label>
         <label class="f" for="reg-email">Email <span class="opt">(không bắt buộc, dùng để nhận nhắc lịch)</span><input id="reg-email" type="email" autocomplete="email" placeholder="VD: ten@email.com"></label>
@@ -62,7 +59,7 @@
         <label class="f" for="reg-city">Tỉnh / thành phố
           <select id="reg-city"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option><option>[Tỉnh / thành khác]</option></select>
         </label>
-        <label class="check"><input type="checkbox" id="reg-agree"><span>Tôi đồng ý với <a href="policies.html#dieu-khoan" target="_blank" rel="noopener">Điều khoản sử dụng</a> và <a href="policies.html#du-lieu" target="_blank" rel="noopener">Chính sách bảo vệ dữ liệu cá nhân</a> của MyPet.</span></label>
+        <label class="check"><input type="checkbox" id="reg-agree"><span>Tôi đồng ý với <a href="policies.html#terms" target="_blank" rel="noopener">Điều khoản sử dụng</a> và <a href="policies.html#data-protection" target="_blank" rel="noopener">Chính sách bảo vệ dữ liệu cá nhân</a> của MyPet.</span></label>
         <label class="check" style="color:var(--text-2)"><input type="checkbox">Nhận tin ưu đãi và kiến thức chăm sóc thú cưng (không bắt buộc).</label>
         <button type="button" class="btn btn--primary btn-block" id="create-account" disabled>Tạo tài khoản</button>
       </div>

@@ -24,7 +24,8 @@ if (!cameraSupported) {
 
 function normalizeCode(value) {
   let code = String(value).trim();
-  // QR trên thẻ PetID chứa link petid-lookup.html?code=MP-…: tách link TRƯỚC khi viết hoa (tên tham số "code" phân biệt hoa thường)
+  // The PetID card QR holds petid-lookup.html?code=MP-…: parse the
+  // URL BEFORE upper-casing (the "code" param is case-sensitive)
   if (/^https?:\/\//i.test(code)) {
     const url = new URL(code);
     const parts = url.pathname.split('/').filter(Boolean);
@@ -32,9 +33,10 @@ function normalizeCode(value) {
   }
   code = code.toUpperCase().replace(/\s+/g, '');
   if (/^MP-[0-9A-F]{32}$/.test(code)) return code;
-  // Số microchip hay được in / gõ kèm dấu phân cách (985-141-004…, 985.141…, AVID*012*345*678) → bỏ hết
+  // Chip numbers are often printed or typed with separators
+  // (985-141-004…, 985.141…, AVID*012*345*678): strip them
   code = code.replace(/[.\-:/*_]/g, '');
-  // 15 số (ISO, phổ biến nhất) · 9 số hoặc 10 ký tự chữ + số (chip đời cũ)
+  // 15 digits (ISO, most common) · 9 digits or 10 letters and digits (older chips)
   if (/^\d{15}$/.test(code) || /^\d{9}$/.test(code) || /^(?=.*\d)[0-9A-Z]{10}$/.test(code)) return code;
   throw new Error('Mã không hợp lệ');
 }
@@ -144,8 +146,8 @@ window.addEventListener('pagehide', () => {
   closeCamera();
 });
 
-// html5-qrcode đôi khi không đọc được ảnh QR dù mã hợp lệ (đo trên ảnh mẫu: khoảng 4% lần đầu).
-// Đọc hỏng thì thử lại với bản thu / phóng về vài cỡ khác; vẫn hỏng thì ném lỗi để báo người dùng nhập tay.
+// html5-qrcode sometimes misses a valid QR image (about 4% on the first try in our sample). On
+// failure retry at a few other sizes; if all fail, throw so the user is asked to type the code.
 async function decodeImage(file) {
   const scanner = new Html5Qrcode('image-reader', scannerOptions());
   try { return await scanner.scanFile(file, false); } catch (first) {
@@ -158,7 +160,7 @@ async function decodeImage(file) {
       c.getContext('2d').drawImage(bitmap, 0, 0, c.width, c.height);
       const blob = await new Promise((ok) => c.toBlob(ok, 'image/png'));
       if (!blob) continue;
-      try { return await scanner.scanFile(new File([blob], 'qr.png', { type: 'image/png' }), false); } catch (e) { /* thử cỡ tiếp */ }
+      try { return await scanner.scanFile(new File([blob], 'qr.png', { type: 'image/png' }), false); } catch (e) { /* try the next size */ }
     }
     throw first;
   }
@@ -227,12 +229,13 @@ function resetLookup() {
   chipResult.hidden = true;
 }
 
-// Vẽ kết quả. Chỉ đọc các ô dạng chữ (ô thiếu / sai kiểu thì bỏ qua), ghi bằng textContent nên không chèn được mã HTML.
-// pet.owner đã được lọc theo cài đặt quét QR của chủ nuôi (data/petid-lookup.js): ô rỗng = chủ chọn không hiện.
+// Render the result. Only string fields are read (missing or wrong types are skipped)
+// and written with textContent, so no HTML gets in. pet.owner is already filtered by the
+// owner's QR settings (data/petid-lookup.js): an empty field means the owner hid it.
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 function showPet(pet) {
   if (!pet || !txt(pet.name)) throw new Error('Dữ liệu PetID không hợp lệ');
-  // Ảnh: chỉ nhận ảnh có sẵn hoặc JPEG data URL (petPhotoOk ở data.js), không thì chữ cái đầu
+  // Photo: only built-in images or JPEG data URLs (petPhotoOk in data.js), otherwise the initial
   const photo = document.querySelector('#result-photo');
   const pic = typeof petPhotoOk === 'function' && petPhotoOk(pet.photo) ? pet.photo : '';
   photo.replaceChildren();
@@ -269,7 +272,8 @@ function showPet(pet) {
   lookupResult.hidden = false;
 }
 
-// Kết quả microchip không thuộc MyPet. Dữ liệu nơi đăng ký đến từ máy chủ → chỉ ghi bằng textContent; link chỉ nhận https:// hoặc trang nội bộ.
+// Chip registered outside MyPet. Registry data comes from the server, so
+// it goes through textContent; links must be https:// or a local page.
 const safeUrl = (v) => (typeof v === 'string' && (/^https:\/\/[^\s"'<>]+$/.test(v) || /^[a-z0-9-]+\.html$/.test(v)) ? v : '');
 const vnDay = (iso) => (/^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.split('-').reverse().join('/') : '');
 function el(tag, text, cls) {
@@ -333,7 +337,8 @@ function showChip(status, chip) {
   chipResult.hidden = false;
 }
 
-// Bản demo: chưa có máy chủ nên chỉ báo lại. BACKEND: POST /api/petid/{code}/notify → SMS + thông báo cho chủ nuôi.
+// Demo: no server, so it only confirms. BACKEND: POST
+// /api/petid/{code}/notify → SMS and notification to the owner.
 document.querySelector('#notify-owner').addEventListener('click', () => {
   showToast('Đã gửi. MyPet sẽ nhắn cho chủ nuôi kèm số điện thoại / vị trí bạn chọn chia sẻ.');
 });
@@ -397,8 +402,9 @@ lookupForm.addEventListener('submit', async (event) => {
   }
 });
 
-// "Thử mã mẫu của Milo": điền mã PetID của bé đầu tiên (ACCOUNT_PETS trong data.js) rồi tra cứu như thật, xong đưa con trỏ tới kết quả.
-// Nhãn nút ghi tên bé đó (Milo đã xóa hồ sơ thì là bé khác); không còn bé nào có mã thì ẩn nút.
+// "Thử mã mẫu của Milo": fill the first account pet's PetID (ACCOUNT_PETS)
+// and look it up, then focus the result. The label uses that pet's name
+// (another pet if Milo was deleted); with no pet left, the button hides.
 const exampleBtn = document.querySelector('#show-example');
 const examplePet = () => typeof ACCOUNT_PETS !== 'undefined' && ACCOUNT_PETS.find((p) => p.petId);
 if (examplePet()) document.querySelector('#example-name').textContent = examplePet().name;
@@ -411,13 +417,13 @@ exampleBtn.addEventListener('click', () => {
   lookupForm.requestSubmit();
 });
 
-// Nút thử số microchip mẫu (DEMO_CHIP_TRIES ở data/petid-lookup.js): mỗi nút ra 1 trường hợp kết quả
+// Sample chip buttons (DEMO_CHIP_TRIES in data/petid-lookup.js): one button per result case
 const tries = document.querySelector('#chip-tries');
 if (typeof DEMO_CHIP_TRIES !== 'undefined') {
   tries.append(el('span', 'Thử số chip:'));
   DEMO_CHIP_TRIES.forEach(([num, label]) => {
     const own = DEMO_CHIPS[num] && DEMO_CHIPS[num].pet;
-    if (own && !(typeof accountPet === 'function' && accountPet(own))) return;   // chip của bé đã xóa hồ sơ: bỏ nút
+    if (own && !(typeof accountPet === 'function' && accountPet(own))) return;   // chip of a deleted pet: drop the button
     const b = el('button', label, 'petid-lookup__example');
     b.type = 'button';
     b.dataset.chip = num;

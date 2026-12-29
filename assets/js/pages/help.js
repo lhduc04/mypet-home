@@ -1,18 +1,14 @@
-/* =========================================================
-   TRUNG TÂM TRỢ GIÚP – help.html
-   1. Vẽ chủ đề + câu hỏi (HELP_TOPICS trong help-data.js)
-   2. Ô tìm: lọc theo chữ, không phân biệt dấu (?q=… ghi lên link)
-   3. Link #<id câu hỏi>: mở sẵn câu đó và cuộn tới
-   ========================================================= */
+/* Help centre (help.html).
+   1 Topics and questions (HELP_TOPICS) · 2 Search box: text filter ignoring diacritics (?q= in the URL) · 3 #<question id> opens that question and scrolls to it */
 if ($('#help-groups')) {
   const groups = $('#help-groups');
   const input = $('#help-q');
-  // "Đổi lịch" và "doi lich" tìm ra cùng câu: so bằng foldText (util.js)
+  // "Đổi lịch" and "doi lich" find the same question (foldText in util.js)
 
-  /* 1. Vẽ */
-  $('#help-topics').innerHTML = HELP_TOPICS.map((t) => `<a class="chip" href="#chu-de-${t.id}">${esc(t.label)}</a>`).join('');
+  /* 1. Render */
+  $('#help-topics').innerHTML = HELP_TOPICS.map((t) => `<a class="chip" href="#topic-${t.id}">${esc(t.label)}</a>`).join('');
   groups.innerHTML = HELP_TOPICS.map((t) => `
-    <section class="help-group" id="chu-de-${t.id}" aria-labelledby="h-${t.id}">
+    <section class="help-group" id="topic-${t.id}" aria-labelledby="h-${t.id}">
       <h2 class="help-group__title" id="h-${t.id}">${esc(t.label)}</h2>
       ${t.items.map((it) => `
       <details class="help-item" id="${it.id}" data-text="${esc(foldText(`${it.q} ${t.label}`))}">
@@ -30,8 +26,8 @@ if ($('#help-groups')) {
     </div>`;
   const items = $$('.help-item', groups);
 
-  /* 2. Lọc */
-  // Khớp khi câu hỏi chứa MỌI từ đã gõ, không cần liền nhau: "doi lich" ra "Đổi hoặc hủy lịch hẹn"
+  /* 2. Filter */
+  // Matches when the question has EVERY typed word, in any order: "doi lich" finds "Đổi hoặc hủy lịch hẹn"
   function filter() {
     const q = foldText(input.value);
     const words = q.split(/\s+/).filter(Boolean);
@@ -47,34 +43,34 @@ if ($('#help-groups')) {
       shown += n;
     });
     $('#help-empty').hidden = !!shown;
-    $('#help-topics').hidden = !!q;   // đang tìm: chủ đề bị ẩn bớt, thanh chủ đề không còn đúng nên ẩn luôn
+    $('#help-topics').hidden = !!q;   // while searching some topics are hidden, so the topic bar hides too
     $('#help-count').textContent = q ? `${shown} câu hỏi khớp "${input.value.trim()}"` : '';
-    // Ghi ?q= lên link: tải lại hoặc gửi link vẫn giữ kết quả. Giữ nguyên #… nếu có
+    // Write ?q= to the URL so reload and shared links keep the result. Keeps any #…
     const url = new URL(location.href);
     if (q) url.searchParams.set('q', input.value.trim()); else url.searchParams.delete('q');
-    try { history.replaceState(null, '', url); } catch (e) { /* file:// có trình duyệt chặn: bỏ qua */ }
+    try { history.replaceState(null, '', url); } catch (e) { /* some browsers block it on file:// */ }
   }
   input.addEventListener('input', filter);
   $('#help-search').addEventListener('submit', (e) => e.preventDefault());
   $('#help-clear').addEventListener('click', () => { input.value = ''; filter(); input.focus(); });
 
-  /* 3. Mở câu theo #id. Mở 1 câu bằng tay cũng ghi #id lên link để copy gửi người khác */
+  /* 3. Open a question by #id. Opening one by hand also writes its #id, for sharing */
   function openFromHash() {
     const d = items.find((x) => `#${x.id}` === location.hash);
     if (!d) return;
-    if (d.hidden) { input.value = ''; filter(); }   // câu bị ẩn vì đang tìm chữ khác → bỏ tìm để hiện lại
+    if (d.hidden) { input.value = ''; filter(); }   // hidden by the current search: clear it
     d.open = true;
     d.scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
     $('summary', d).focus({ preventScroll: true });
   }
   items.forEach((d) => d.addEventListener('toggle', () => {
     if (!d.open || location.hash === `#${d.id}`) return;
-    try { history.replaceState(null, '', `${location.pathname}${location.search}#${d.id}`); } catch (e) { /* bỏ qua */ }
+    try { history.replaceState(null, '', `${location.pathname}${location.search}#${d.id}`); } catch (e) { }
   }));
   window.addEventListener('hashchange', openFromHash);
 
   input.value = new URLSearchParams(location.search).get('q') || '';
   filter();
-  // Chờ trình duyệt tự cuộn tới #… xong (lúc tải trang) rồi mới mở câu và đặt con trỏ, không thì bị cuộn đè
+  // Wait for the browser's own scroll to #… on load, then open and focus, otherwise it scrolls over us
   window.addEventListener('load', () => setTimeout(openFromHash, 0), { once: true });
 }

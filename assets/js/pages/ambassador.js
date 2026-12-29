@@ -1,15 +1,10 @@
-/* =========================================================
-   TRANG ĐẠI SỨ MYPET (ambassadors.html)
-   Cần chạy sau: data.js → layout.js → ambassador-data.js
-   1. Gặp các đại sứ: chip lọc theo nhóm đại sứ + Xem thêm
-   2. Giấy chứng nhận: mỗi nhóm một mẫu (chip chọn nhóm), bấm vào giấy mẫu → mở hộp nổi xem cỡ lớn
-   3. Form đăng ký: điền sẵn, kiểm tra, gửi
-   ========================================================= */
+/* Ambassadors page (ambassadors.html). Loads after data.js, layout.js, ambassador-data.js.
+   1 Ambassador list: group filter chips and "Xem thêm" · 2 Certificate: one style per group, click to open it large · 3 Sign-up form */
 
-/* ---------- 1. GẶP CÁC ĐẠI SỨ ---------- */
-const PAGE_SIZE = 5;            // mỗi lần hiện thêm 5 thẻ (1 hàng trên máy tính)
-let ambRole = 'all';            // nhóm đại sứ đang lọc
-let ambShown = PAGE_SIZE;       // số thẻ đang hiện
+/* 1. Ambassador list */
+const PAGE_SIZE = 5;            // 5 more cards per click (one desktop row)
+let ambRole = 'all';
+let ambShown = PAGE_SIZE;
 
 const ambChips = $('#amb-chips');
 const ambList = $('#amb-list');
@@ -20,12 +15,12 @@ ambChips.innerHTML = [{ id: 'all', label: 'Tất cả' }, ...AMB_ROLES]
   .map((r) => `<button type="button" class="chip" data-role="${r.id}" aria-pressed="${r.id === ambRole}">${esc(r.label)}</button>`)
   .join('');
 
-// Số liệu đầu trang: đếm từ AMBASSADORS (tỉnh gộp "Thành phố Hà Nội" với "Hà Nội", "TP. Hồ Chí Minh"…)
+// Header stats counted from AMBASSADORS ("Thành phố Hà Nội" and "Hà Nội" count as one province)
 const provinceKey = (s) => String(s || '').replace(/^(Thành phố|Tỉnh|TP\.)\s*/i, '').trim();
 $('#amb-n').textContent = AMBASSADORS.length;
 $('#amb-prov').textContent = new Set(AMBASSADORS.map((a) => provinceKey(a.area)).filter(Boolean)).size;
 
-// Facebook từ dữ liệu nguồn: chỉ nhận link https://www.facebook.com/… (giá trị vào thuộc tính href)
+// Only https://www.facebook.com/… links pass, since the value goes into href
 const fbUrl = (u) => (/^https:\/\/(www\.)?facebook\.com\//.test(u || '') ? u : '');
 
 function ambCard(a) {
@@ -51,8 +46,8 @@ function renderAmbassadors() {
   const list = ambRole === 'all' ? AMBASSADORS : AMBASSADORS.filter((a) => a.role === ambRole);
   ambList.innerHTML = list.length
     ? list.slice(0, ambShown).map(ambCard).join('')
-    : `<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="#dang-ky">Đăng ký làm đại sứ →</a></div>`;
-  ambMore.hidden = ambShown >= list.length;   // hết thẻ thì ẩn nút
+    : `<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="#signup">Đăng ký làm đại sứ →</a></div>`;
+  ambMore.hidden = ambShown >= list.length;
 }
 
 ambChips.addEventListener('click', (e) => {
@@ -64,7 +59,7 @@ ambChips.addEventListener('click', (e) => {
   renderAmbassadors();
 });
 ambMore.addEventListener('click', () => { ambShown += PAGE_SIZE; renderAmbassadors(); });
-// Đọc thêm / Thu gọn tiểu sử (mặc định cắt 3 dòng)
+// Expand / collapse the bio (3 lines by default)
 ambList.addEventListener('click', (e) => {
   const btn = e.target.closest('.amb-card__more');
   if (!btn) return;
@@ -75,18 +70,19 @@ ambList.addEventListener('click', (e) => {
 });
 renderAmbassadors();
 
-/* ---------- 2. GIẤY CHỨNG NHẬN: MẪU THEO NHÓM + XEM CỠ LỚN ---------- */
+/* 2. Certificate: one style per group, large view */
 const certDialog = $('#cert-dialog');
 const certSample = $('#cert-sample');
 const certTabs = $('#cert-tabs');
 const CERT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-let certRole = AMB_ROLES[0].id;   // nhóm đang xem trên tờ giấy mẫu
+let certRole = AMB_ROLES[0].id;   // group shown on the sample certificate
 
 certTabs.innerHTML = AMB_ROLES
   .map((r) => `<button type="button" class="chip" data-cert-role="${r.id}" aria-pressed="${r.id === certRole}">${esc(r.cert.short)}</button>`)
   .join('');
 
-// Điền nội dung của nhóm vào 1 tờ giấy (.cert). Chữ đi qua textContent; emblem là hằng trong ambassador-data.js.
+// Fills one .cert with a group's content. Text goes through
+// textContent; the emblem is a constant in ambassador-data.js.
 function fillCert(el, r) {
   const c = r.cert;
   el.dataset.cert = r.id;
@@ -106,13 +102,13 @@ function setCert(id) {
   if (!r) return;
   certRole = id;
   $$('[data-cert-role]', certTabs).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.certRole === id)));
-  $$('.cert').forEach((el) => fillCert(el, r));   // tờ mẫu + bản trong hộp nổi (nếu đang có)
+  $$('.cert').forEach((el) => fillCert(el, r));   // the sample and the dialog copy, if open
 }
 certTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cert-role]');
   if (btn) setCert(btn.dataset.certRole);
 });
-// Lọc đại sứ theo 1 nhóm thì tờ giấy mẫu cũng đổi sang nhóm đó
+// Filtering by a group switches the sample certificate too
 ambChips.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-role]');
   if (btn && btn.dataset.role !== 'all') setCert(btn.dataset.role);
@@ -121,30 +117,30 @@ setCert(certRole);
 
 function openCert() {
   if (!certDialog.showModal) { showToast('Trình duyệt chưa hỗ trợ xem cỡ lớn.'); return; }
-  // Mỗi lần mở: chép lại tờ giấy mẫu (đang ở nhóm nào thì hộp hiện đúng nhóm đó)
+  // Re-clone the sample on each open so the dialog shows the current group
   const copy = certSample.cloneNode(true);
-  // Bản trong hộp chỉ để xem: bỏ id (không được trùng), bỏ vai trò "nút bấm", bỏ con trỏ kính lúp và bóng đổ
+  // The copy is view-only: drop the id (must stay unique), the button role, the zoom cursor and the shadow
   ['id', 'role', 'tabindex', 'aria-label'].forEach((attr) => copy.removeAttribute(attr));
   copy.classList.remove('amb-cert__sample');
   $('#cert-dialog-body').replaceChildren(copy);
-  certDialog.showModal();                        // mở dạng modal: nền tối, phím Esc tự đóng
+  certDialog.showModal();
 }certSample.addEventListener('click', openCert);
-// Giấy mẫu là thẻ div đóng vai nút (role="button") → tự xử lý phím Enter / Space cho người dùng bàn phím
+// The sample is a div with role="button", so it handles Enter / Space itself
 certSample.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCert(); }
 });
-// Bấm ra nền tối bên ngoài thì đóng (bấm vào nền thì e.target chính là thẻ <dialog>)
+// Click on the backdrop closes it (e.target is the <dialog> itself)
 certDialog.addEventListener('click', (e) => { if (e.target === certDialog) certDialog.close(); });
 
-/* ---------- 3. FORM ĐĂNG KÝ ---------- */
+/* 3. Sign-up form */
 const ambForm = $('#amb-form');
 const fields = ambForm.elements;
 
-// "Nhóm đại sứ": thẻ chọn tạo từ AMB_ROLES (sửa nhóm 1 chỗ, chip lọc, nhãn thẻ đại sứ và form cùng đổi)
+// Group cards built from AMB_ROLES, so the chips, card labels and form share one list
 $('#f-role').innerHTML = AMB_ROLES
   .map((r) => `<label class="amb-group"><input type="radio" name="role" value="${r.id}" required><span><strong>${esc(r.label)}</strong><em>${esc(r.desc)}</em></span></label>`)
   .join('');
-// Nhóm có askJob (Đại sứ chuyên môn) → hiện + bắt buộc ô "Nghề nghiệp / chuyên môn"
+// Groups with askJob show the required job field
 function syncJob() {
   const role = AMB_ROLES.find((r) => r.id === ($('input[name="role"]:checked', ambForm) || {}).value);
   const ask = !!(role && role.askJob);
@@ -153,32 +149,32 @@ function syncJob() {
 }
 $('#f-role').addEventListener('change', syncJob);
 
-// Điền sẵn từ thông tin người nuôi (Account trong layout.js, sửa ở Tài khoản › Thông tin cá nhân)
+// Prefill from the owner info (Account in layout.js)
 const PREFILL = { fullName: 'ownerName', phone: 'ownerPhone', email: 'ownerEmail', province: 'ownerProvince' };
 const owner = Account.get();
 Object.entries(PREFILL).forEach(([field, key]) => { if (owner[key]) fields[field].value = owner[key]; });
 
-// Ảnh chân dung: chọn xong thì hiện ảnh xem trước trong ô tròn (cách làm giống ô ảnh ở add-pet.html)
+// Portrait: preview in the round box after picking (same as add-pet.html)
 const photoUp = $('#amb-photo-up');
 let photoUrl = '';
 fields.photo.addEventListener('change', () => {
   const file = fields.photo.files[0];
   const isImage = !!file && file.type.startsWith('image/');
-  // accept="image/*" chỉ lọc trong hộp chọn file, người dùng vẫn chọn được file khác → kiểm tra lại
+  // accept="image/*" only filters the picker, so check the file type again
   fields.photo.setCustomValidity(file && !isImage ? 'Vui lòng chọn file ảnh (JPG, PNG…).' : '');
-  if (photoUrl) URL.revokeObjectURL(photoUrl);          // bỏ ảnh xem trước cũ khỏi bộ nhớ
-  photoUrl = isImage ? URL.createObjectURL(file) : '';  // tạo đường dẫn tạm tới ảnh trên máy
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = isImage ? URL.createObjectURL(file) : '';
   photoUp.style.backgroundImage = photoUrl ? `url("${photoUrl}")` : '';
   photoUp.classList.toggle('has-img', !!photoUrl);
 });
 
 ambForm.addEventListener('submit', (e) => {
   e.preventDefault();
-  // Tìm ô sai đầu tiên (theo thứ tự trên form) rồi hiện thông báo của trình duyệt ngay tại ô đó
+  // Show the browser message on the first invalid field, in form order
   const bad = $$('input, textarea', ambForm).find((f) => !f.checkValidity());
   if (bad) { bad.reportValidity(); return; }
 
-  // Bản thật: gửi dữ liệu lên API backend tại đây
+  // BACKEND: send the form to the API here
   $('#amb-done-phone').textContent = fields.phone.value.trim();
   ambForm.hidden = true;
   const done = $('#amb-done');

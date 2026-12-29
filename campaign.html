@@ -11,18 +11,17 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/campaign.css">
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Chiến dịch cộng đồng. Không ?id → danh sách; ?id=<id trong CAMPAIGNS> → chi tiết.
-     Dữ liệu: assets/js/data/campaigns.js (chép từ mypet.com.vn/chien-dich). JS: assets/js/pages/campaign.js · CSS: assets/css/campaign.css
-     Ký tên không cần đăng nhập, mỗi trình duyệt ký 1 lần. Biểu quyết cần đăng nhập, mỗi tài khoản 1 phiếu. -->
+<!-- Community campaigns. No ?id shows the list; ?id=<CAMPAIGNS id> shows the detail. Data:
+     data/campaigns.js (copied from mypet.com.vn/chien-dich). JS: pages/campaign.js · CSS:
+     campaign.css. Signing needs no login (one per browser); voting needs login (one per account). -->
 <main id="main" class="container page-main cp">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>Cộng đồng</span> › <a href="campaign.html" id="cp-bc-list">Chiến dịch</a><span id="cp-bc-item" hidden> › <span aria-current="page" id="cp-bc-title"></span></span></nav>
 
-  <!-- Danh sách -->
   <section class="cp-listing" id="cp-list" aria-labelledby="h-list" hidden>
     <div class="cp-listing__head">
       <h1 id="h-list">Chiến dịch cộng đồng</h1>
@@ -31,7 +30,6 @@
     <div class="cp-cards" id="cp-cards"></div>
   </section>
 
-  <!-- Chi tiết -->
   <div class="cp" id="cp-detail" hidden>
     <section class="cp-hero" id="cp-hero">
       <img id="cp-banner" src="" alt="">
@@ -41,7 +39,7 @@
         <p id="cp-summary"></p>
         <dl class="cp-meta" id="cp-meta"></dl>
         <div class="btn-row">
-          <a class="btn btn--primary" href="#ky-ten" id="cp-cta"></a>
+          <a class="btn btn--primary" href="#sign" id="cp-cta"></a>
           <button type="button" class="btn btn--white" data-cp-share>Chia sẻ</button>
         </div>
       </div>
@@ -54,7 +52,7 @@
           <div class="cp-prose" id="cp-body"></div>
         </section>
 
-        <section class="panel cp-sec" id="chinh-sach" aria-labelledby="h-policy" tabindex="-1">
+        <section class="panel cp-sec" id="policy" aria-labelledby="h-policy" tabindex="-1">
           <h2 id="h-policy">Chính sách ghi nhận chữ ký</h2>
           <details class="cp-policy" id="cp-policy-box">
             <summary>Xem chính sách đầy đủ</summary>
@@ -72,7 +70,7 @@
       </div>
 
       <aside class="cp-side">
-        <section class="panel cp-sign" id="ky-ten" aria-labelledby="h-act" tabindex="-1">
+        <section class="panel cp-sign" id="sign" aria-labelledby="h-act" tabindex="-1">
           <div class="cp-progress">
             <p class="cp-count"><strong id="cp-count"></strong> <span id="cp-unit"></span></p>
             <div class="cp-bar" aria-hidden="true"><span id="cp-bar"></span></div>
@@ -82,14 +80,14 @@
           <h2 id="h-act"></h2>
           <p class="muted" id="cp-ended" hidden>Chiến dịch đã kết thúc, không nhận thêm lượt tham gia.</p>
 
-          <!-- Ký tên (type 'sign'). Đã ký → ẩn form, hiện khối cảm ơn -->
+          <!-- Sign (type 'sign'). After signing the form hides and a thank-you block shows -->
           <div id="cp-sign-box" hidden>
             <form id="cp-form" novalidate>
               <label class="field">Họ và tên * <input name="name" autocomplete="name" maxlength="60" aria-describedby="e-cp-name" required><p class="f-err" id="e-cp-name"></p></label>
               <label class="field">Email * <input name="email" type="email" autocomplete="email" maxlength="80" placeholder="VD: ten@gmail.com" aria-describedby="e-cp-email" required><p class="f-err" id="e-cp-email"></p></label>
               <label class="field">Số điện thoại <input name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="15" aria-describedby="e-cp-phone"><p class="f-err" id="e-cp-phone"></p></label>
               <label class="field">Tỉnh / Thành phố * <select name="province" aria-describedby="e-cp-province" required><option value="">Chọn tỉnh / thành phố</option></select><p class="f-err" id="e-cp-province"></p></label>
-              <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý <a href="#chinh-sach" data-open-policy>chính sách ghi nhận chữ ký</a>. *</span></label>
+              <label class="check"><input type="checkbox" name="consent" aria-describedby="e-cp-consent"> <span>Tôi đồng ý <a href="#policy" data-open-policy>chính sách ghi nhận chữ ký</a>. *</span></label>
               <p class="f-err" id="e-cp-consent"></p>
               <button type="submit" class="btn btn--primary full">Gửi chữ ký ủng hộ</button>
               <p class="muted cp-note">Chữ ký là ý kiến ủng hộ, không thay thế chữ ký số pháp lý. Liên hệ của bạn không hiện công khai.<span class="demo-only"> Bản demo không gửi email xác minh, chỉ lưu trên trình duyệt này.</span></p>
@@ -110,7 +108,8 @@
             </ol>
           </div>
 
-          <!-- Biểu quyết (type 'vote'). Bấm 1 lựa chọn = gửi phiếu; chưa đăng nhập → nhớ lựa chọn, sang trang đăng nhập -->
+          <!-- Vote (type 'vote'). Clicking a choice sends the vote; logged
+               out, the choice is remembered and the login page opens -->
           <div id="cp-vote-box" hidden>
             <p class="muted" id="cp-vote-help">Chọn ý kiến của bạn cho chiến dịch. Mỗi tài khoản tham gia một lần.</p>
             <div class="cp-vote" id="cp-vote" role="group" aria-labelledby="h-act"></div>

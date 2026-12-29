@@ -10,25 +10,23 @@
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/ambassador.css">
-  <!-- Banner phủ kín màn hình + chuyển cảnh bằng GSAP, giống trang chủ (assets/js/pages/home-fullscreen.js).
-       Bật trước khi vẽ trang để không bị nháy. Máy hoặc Tài khoản › Cài đặt chung bật "giảm chuyển động" thì giữ trang như cũ. -->
-  <script>if (document.documentElement.dataset.motion !== 'giam' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
+  <!-- Full-screen GSAP banner like the home page (home-fullscreen.js).
+       Set before paint to avoid a flash; skipped with reduced motion. -->
+  <script>if (document.documentElement.dataset.motion !== 'reduced' && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('home-fs');</script>
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="amb-page">
 
-  <!-- Màn hình đầu tiên, giống trang chủ:
-       - Có GSAP: banner phủ kín màn hình; cuộn xuống thì thanh số liệu + nội dung hiện lên phủ chỗ banner.
-       - Không có GSAP / máy giảm chuyển động: header + banner + thanh số liệu vừa đúng 1 màn hình.
-       CSS ở style.css, mục .first-screen và html.home-fs -->
+  <!-- First screen, as on the home page: with GSAP the banner fills the
+       screen and the content slides over it; without GSAP header + banner +
+       stats fit one screen. CSS: .first-screen and html.home-fs in style.css. -->
   <div class="first-screen">
 
-  <!-- ============================ 1. BANNER ============================
-       Dùng lại banner trang chủ (.hero trong style.css). Chỉ 1 ảnh nên không cần JS chạy slide. -->
+  <!-- 1. Banner (reuses .hero from style.css; one image, so no slider) -->
   <section class="hero" aria-labelledby="amb-title">
     <div class="container">
       <div class="hero__frame">
@@ -39,17 +37,17 @@
             <h1 id="amb-title">Lan tỏa yêu thương cùng Đại sứ MyPet</h1>
             <p>Những người bạn lan tỏa việc nuôi thú cưng có trách nhiệm và đồng hành cùng cộng đồng MyPet.</p>
             <div class="btn-row">
-              <a class="btn btn--primary" href="#dang-ky">Đăng ký làm đại sứ</a>
-              <a class="btn btn--ghost-light" href="#dai-su">Gặp các đại sứ</a>
+              <a class="btn btn--primary" href="#signup">Đăng ký làm đại sứ</a>
+              <a class="btn btn--ghost-light" href="#ambassadors">Gặp các đại sứ</a>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="hero__shade" aria-hidden="true"></div><!-- lớp tối dần khi chuyển sang nội dung (GSAP) -->
+    <div class="hero__shade" aria-hidden="true"></div>
   </section>
 
-  <!-- Thanh số liệu: dùng lại khung .quick (thanh lối tắt dưới banner trang chủ) -->
+  <!-- Stats bar reuses the .quick strip from the home page -->
   <section class="container quick-wrap" aria-label="Đại sứ MyPet qua các con số">
     <ul class="quick amb-stats">
       <li class="quick__item"><span class="quick__icon"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg></span><span><strong id="amb-n">[N]</strong>đại sứ</span></li>
@@ -58,13 +56,12 @@
     </ul>
   </section>
 
-  </div><!-- /.first-screen -->
+  </div>
 
-  <!-- Phần nội dung còn lại. Khối này cùng thanh số liệu hiện lên phủ chỗ banner (GSAP), giống trang chủ.
-       Tên class/id home-rest giữ giống trang chủ để dùng chung CSS + home-fullscreen.js -->
+  <!-- Keeps the home page class/id (home-rest) so CSS and home-fullscreen.js are shared -->
   <div class="home-rest" id="home-rest">
 
-  <!-- ============================ 2. ĐẠI SỨ LÀM GÌ ============================ -->
+  <!-- 2. What ambassadors do -->
   <section class="container section" aria-labelledby="h-role">
     <div class="section-head">
       <div>
@@ -96,22 +93,21 @@
     </div>
   </section>
 
-  <!-- ============================ 3. GẶP CÁC ĐẠI SỨ ============================
-       Chip lọc và thẻ đại sứ do assets/js/pages/ambassador.js tạo từ ambassador-data.js -->
-  <section class="container section" id="dai-su" aria-labelledby="h-amb">
+  <!-- 3. Meet the ambassadors (built by ambassador.js from ambassador-data.js) -->
+  <section class="container section" id="ambassadors" aria-labelledby="h-amb">
     <div class="section-head">
       <div>
         <span class="eyebrow">GẶP GỠ</span>
         <h2 class="section-title" id="h-amb">Các Đại sứ MyPet</h2>
       </div>
-      <a class="link-strong" href="#dang-ky">Bạn cũng muốn làm đại sứ? →</a>
+      <a class="link-strong" href="#signup">Bạn cũng muốn làm đại sứ? →</a>
     </div>
     <div class="chips" id="amb-chips" role="group" aria-label="Lọc theo nhóm đại sứ"></div>
     <div class="card-grid amb-grid" id="amb-list"></div>
     <div class="amb-more"><button type="button" class="btn btn--outline" id="amb-more">Xem thêm đại sứ</button></div>
   </section>
 
-  <!-- ============================ 4. QUYỀN LỢI ============================ -->
+  <!-- 4. Perks -->
   <section class="container section" aria-labelledby="h-perks">
     <div class="amb-perks">
       <div>
@@ -127,11 +123,9 @@
     </div>
   </section>
 
-  <!-- ============================ 5. GIẤY CHỨNG NHẬN ============================
-       Tờ giấy làm bằng HTML/CSS (không phải ảnh) để sau này điền tên, ngày thật rồi in / xuất PDF.
-       Chữ trong giấy tính theo em, cỡ chữ gốc theo bề ngang khung (.cert-frame) → thu phóng mà giữ tỷ lệ A4.
-       Bấm vào tờ giấy: ambassador.js chép tờ giấy này vào hộp nổi #cert-dialog (xem cỡ lớn) -->
-  <section class="container section" id="chung-nhan" aria-labelledby="h-cert">
+  <!-- 5. Certificate. Built in HTML/CSS so real names and dates can be filled in and
+       printed later. Sizes are in em off the frame width, so it scales at A4 ratio. -->
+  <section class="container section" id="certificate" aria-labelledby="h-cert">
     <div class="amb-cert">
       <div class="amb-cert__info">
         <div>
@@ -148,12 +142,11 @@
       </div>
 
       <figure class="amb-cert__figure">
-        <!-- Mỗi nhóm đại sứ một mẫu: cùng bố cục, khác màu viền / ruy băng, biểu tượng dấu niêm, danh hiệu, tiền tố số hiệu.
-             Nội dung theo nhóm lấy từ AMB_ROLES[].cert (ambassador-data.js); ambassador.js điền vào các class cert__*. -->
+        <!-- One style per group; content comes from AMB_ROLES[].cert
+             and ambassador.js fills the cert__* slots -->
         <div class="chips cert-tabs" id="cert-tabs" role="group" aria-label="Xem mẫu giấy chứng nhận theo nhóm đại sứ"></div>
-        <!-- Bấm (hoặc Tab tới rồi nhấn Enter) vào tờ giấy để mở cỡ lớn -->
         <div class="cert-frame amb-cert__sample" id="cert-sample" role="button" tabindex="0" aria-label="Xem cỡ lớn mẫu giấy chứng nhận Đại sứ MyPet">
-          <div class="cert" data-cert="cong-dong" role="img" aria-label="">
+          <div class="cert" data-cert="community" role="img" aria-label="">
             <div class="cert__gold">
               <div class="cert__paper">
                 <div class="cert__inner">
@@ -207,8 +200,8 @@
     </div>
   </section>
 
-  <!-- ============================ 6. ĐĂNG KÝ ============================ -->
-  <section class="container section" id="dang-ky" aria-labelledby="h-signup">
+  <!-- 6. Sign-up -->
+  <section class="container section" id="signup" aria-labelledby="h-signup">
     <div class="section-head">
       <div>
         <span class="eyebrow">THAM GIA</span>
@@ -218,7 +211,6 @@
 
     <div class="layout-2col">
       <form class="panel amb-form layout-2col__main" id="amb-form" novalidate>
-        <!-- Ảnh chân dung (bắt buộc): ô tròn .avatar-up trong style.css, JS hiện ảnh xem trước -->
         <div class="amb-photo">
           <label class="avatar-up" id="amb-photo-up"><input type="file" name="photo" accept="image/*" required aria-label="Ảnh chân dung" aria-describedby="amb-photo-hint"><span>+ Ảnh chân dung</span></label>
           <span class="muted" id="amb-photo-hint">Ảnh rõ mặt, dùng cho thẻ đại sứ nếu bạn được chọn.</span>
@@ -233,9 +225,9 @@
 
         <fieldset class="amb-form__group">
           <legend>Nhóm đại sứ</legend>
-          <div class="amb-groups" id="f-role"></div>  <!-- JS tạo từ AMB_ROLES (ambassador-data.js) -->
+          <div class="amb-groups" id="f-role"></div>
         </fieldset>
-        <!-- Chỉ hiện (và bắt buộc) khi nhóm có askJob, VD Đại sứ chuyên môn -->
+        <!-- Shown and required only for groups with askJob -->
         <label class="field" id="f-job" hidden>Nghề nghiệp / chuyên môn<input name="job" placeholder="VD: Bác sĩ thú y, Phòng khám An Bình · 6 năm kinh nghiệm"></label>
 
         <label class="field">Link mạng xã hội (không bắt buộc)<input name="social" inputmode="url" placeholder="VD: facebook.com/ten-cua-ban"></label>
@@ -245,11 +237,10 @@
         <button class="btn btn--primary" type="submit">Gửi đăng ký</button>
       </form>
 
-      <!-- Hiện thay cho form sau khi gửi -->
       <div class="panel amb-done layout-2col__main" id="amb-done" hidden>
         <span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
         <h3 tabindex="-1">Đã gửi đăng ký</h3>
-        <p>Cảm ơn bạn! MyPet sẽ liên hệ qua số <strong id="amb-done-phone"></strong> để trao đổi các bước tiếp theo. Khi hoàn thành tập huấn, bạn sẽ nhận giấy chứng nhận như <a href="#chung-nhan">mẫu</a>.</p>
+        <p>Cảm ơn bạn! MyPet sẽ liên hệ qua số <strong id="amb-done-phone"></strong> để trao đổi các bước tiếp theo. Khi hoàn thành tập huấn, bạn sẽ nhận giấy chứng nhận như <a href="#certificate">mẫu</a>.</p>
         <p class="muted demo-only">Bản demo chưa lưu đăng ký.</p>
       </div>
 
@@ -259,17 +250,16 @@
           <li><span class="amb-steps__num">1</span><span><strong>Gửi đăng ký</strong><span class="muted">Điền và gửi form đăng ký.</span></span></li>
           <li><span class="amb-steps__num">2</span><span><strong>MyPet liên hệ</strong><span class="muted">Đội ngũ MyPet gọi điện trao đổi trong [số ngày] ngày làm việc.</span></span></li>
           <li><span class="amb-steps__num">3</span><span><strong>Tập huấn</strong><span class="muted">Tham gia buổi tập huấn kiến thức cơ bản.</span></span></li>
-          <li><span class="amb-steps__num">4</span><span><strong>Nhận huy hiệu &amp; giấy chứng nhận</strong><span class="muted">Huy hiệu hiện trên hồ sơ MyPet của bạn, kèm giấy chứng nhận (<a href="#chung-nhan">xem mẫu</a>).</span></span></li>
+          <li><span class="amb-steps__num">4</span><span><strong>Nhận huy hiệu &amp; giấy chứng nhận</strong><span class="muted">Huy hiệu hiện trên hồ sơ MyPet của bạn, kèm giấy chứng nhận (<a href="#certificate">xem mẫu</a>).</span></span></li>
         </ol>
       </aside>
     </div>
   </section>
 
-  </div><!-- /.home-rest -->
+  </div>
 </main>
 
-<!-- Hộp nổi "Xem cỡ lớn" giấy chứng nhận. Khung trống, ambassador.js chép tờ giấy mẫu (đúng nhóm đang xem) vào mỗi lần mở.
-     Đóng: nút X, phím Esc, hoặc bấm ra nền tối bên ngoài -->
+<!-- Large view. ambassador.js copies the sample (current group) in on every open. -->
 <dialog class="cert-dialog" id="cert-dialog" aria-labelledby="cert-dialog-title">
   <div class="cert-dialog__head">
     <h2 id="cert-dialog-title">Mẫu giấy chứng nhận Đại sứ MyPet</h2>
@@ -288,7 +278,6 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/ambassador-data.js"></script>
 <script src="assets/js/pages/ambassador.js"></script>
-<!-- Banner phủ kín màn hình, giống trang chủ: thư viện GSAP + plugin Observer + file dùng chung với trang chủ -->
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
 <script src="assets/js/pages/home-fullscreen.js"></script>

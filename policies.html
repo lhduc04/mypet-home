@@ -13,15 +13,14 @@
 </head>
 <body data-page="policies">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Chính sách & điều khoản: 1 trang, 3 mục. Link thẳng tới từng mục:
-       policies.html#bao-mat     Chính sách bảo mật (footer, ô đồng ý nhận tin)
-       policies.html#dieu-khoan  Điều khoản sử dụng (footer, form đăng ký, đăng ký đối tác)
-       policies.html#du-lieu     Chính sách bảo vệ dữ liệu cá nhân (form đăng ký)
-     BẢN KHUNG: chỉ có đề mục. Nội dung pháp lý trong [ … ] do MyPet và bộ phận pháp chế viết, đối chiếu luật hiện hành.
-     JS: assets/js/pages/policies.js (tô mục đang đọc ở mục lục) · CSS: assets/css/policies.css -->
+<!-- Policies: one page, 3 sections, each linkable:
+     policies.html#privacy: privacy policy (footer, newsletter consent)
+     policies.html#terms: terms of use (footer, sign-up, partner sign-up)
+     policies.html#data-protection: personal data protection (sign-up)
+     OUTLINE ONLY: the legal text in [ … ] is for MyPet and its legal team to write against current law. JS: pages/policies.js (marks the section being read) · CSS: policies.css -->
 <main id="main" class="container page-main">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span aria-current="page">Chính sách &amp; điều khoản</span></nav>
 
@@ -33,14 +32,14 @@
   <div class="pol">
     <nav class="panel pol-toc" aria-label="Mục lục">
       <p class="pol-toc__title">Trên trang này</p>
-      <a href="#bao-mat">Chính sách bảo mật</a>
-      <a href="#dieu-khoan">Điều khoản sử dụng</a>
-      <a href="#du-lieu">Bảo vệ dữ liệu cá nhân</a>
+      <a href="#privacy">Chính sách bảo mật</a>
+      <a href="#terms">Điều khoản sử dụng</a>
+      <a href="#data-protection">Bảo vệ dữ liệu cá nhân</a>
     </nav>
 
     <div class="pol-body">
-      <section class="panel pol-doc" id="bao-mat" aria-labelledby="h-bao-mat">
-        <h2 id="h-bao-mat">Chính sách bảo mật</h2>
+      <section class="panel pol-doc" id="privacy" aria-labelledby="h-privacy">
+        <h2 id="h-privacy">Chính sách bảo mật</h2>
         <p class="muted">Hiệu lực từ [Ngày] · Cập nhật lần cuối [Ngày]</p>
         <h3>1. Thông tin MyPet thu thập</h3>
         <p>[Liệt kê theo từng nhóm. Các ô web đang hỏi: họ tên, số điện thoại, email, ngày sinh, giới tính, địa chỉ, người liên hệ khẩn cấp; hồ sơ thú cưng (ảnh, sổ tiêm, cân nặng, số microchip); tin báo mất / nhặt được; đơn nhận nuôi; lịch hẹn thú y; đơn hàng Petshop.]</p>
@@ -56,8 +55,8 @@
         <p>[Tên pháp nhân, địa chỉ, email và số điện thoại nhận yêu cầu.]</p>
       </section>
 
-      <section class="panel pol-doc" id="dieu-khoan" aria-labelledby="h-dieu-khoan">
-        <h2 id="h-dieu-khoan">Điều khoản sử dụng</h2>
+      <section class="panel pol-doc" id="terms" aria-labelledby="h-terms">
+        <h2 id="h-terms">Điều khoản sử dụng</h2>
         <p class="muted">Hiệu lực từ [Ngày] · Cập nhật lần cuối [Ngày]</p>
         <h3>1. Phạm vi dịch vụ</h3>
         <p>[ … ]</p>
@@ -79,8 +78,8 @@
         <p>[ … ]</p>
       </section>
 
-      <section class="panel pol-doc" id="du-lieu" aria-labelledby="h-du-lieu">
-        <h2 id="h-du-lieu">Chính sách bảo vệ dữ liệu cá nhân</h2>
+      <section class="panel pol-doc" id="data-protection" aria-labelledby="h-data-protection">
+        <h2 id="h-data-protection">Chính sách bảo vệ dữ liệu cá nhân</h2>
         <p class="muted">Hiệu lực từ [Ngày] · Cập nhật lần cuối [Ngày]</p>
         <h3>1. Bên kiểm soát và xử lý dữ liệu</h3>
         <p>[ … ]</p>

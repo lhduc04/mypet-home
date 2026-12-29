@@ -1,13 +1,8 @@
-/* =========================================================
-   GIỎ HÀNG + THANH TOÁN – cart.html (mục 2) · checkout.html (mục 3)
-   Nạp sau: layout.js (Cart, Account, showToast, askConfirm, loginUrl) → shop-data.js (shopProduct, shopOpts, shopTotals)
-   → order-data.js (Orders, PAY_METHODS, PAY_STATUS, PayMock).
-   Giỏ chỉ lưu id + số lượng + phân loại; giá, tên, Freeship luôn lấy lại từ shop-data.js. BACKEND: giỏ + giá từ API.
-   1. Đọc giỏ     2. Trang giỏ hàng     3. Trang thanh toán
-   ========================================================= */
+/* Cart and checkout: cart.html (section 2), checkout.html (section 3). Loads after layout.js, shop-data.js, order-data.js. The cart stores id, quantity and options only; price, name and Freeship always come from shop-data.js. BACKEND: cart and prices from the API.
+   1 Read cart · 2 Cart page · 3 Checkout page */
 
-/* ---------- 1. ĐỌC GIỎ ---------- */
-// Món trong giỏ kèm sản phẩm. Món không còn bán / phân loại không còn đúng → bỏ khỏi giỏ và báo 1 lần
+/* 1. Read cart */
+// Cart lines with their products. Items no longer sold or with stale options are removed, with one notice.
 function cartLines() {
   const items = Cart.items();
   const lines = [];
@@ -22,13 +17,13 @@ function cartLines() {
   }
   return lines;
 }
-// Các dòng Tạm tính · Phí giao · Tổng (giá mẫu)
+// Subtotal · shipping · total rows (sample prices)
 const totalsHTML = (t) => `
   <dt>Tạm tính (${t.count} sản phẩm)</dt><dd>${money(t.subtotal)}</dd>
   <dt>Phí giao hàng <span class="tag tag--sample">Giá mẫu</span></dt><dd>${t.ship ? money(t.ship) : 'Miễn phí'}</dd>
   <dt class="sum-total">Tổng cộng</dt><dd class="sum-total">${money(t.total)}</dd>`;
 
-/* ---------- 2. TRANG GIỎ HÀNG ---------- */
+/* 2. Cart page */
 if ($('#cart-page')) {
   const box = $('#cart-lines');
 
@@ -62,7 +57,7 @@ if ($('#cart-page')) {
     $('#cart-totals').innerHTML = totalsHTML(t);
     const gap = SHOP_SHIPPING.freeFrom - t.subtotal;
     $('#cart-free').textContent = t.ship && gap > 0 ? `Mua thêm ${money(gap)} để được miễn phí giao hàng.` : '';
-    // Chưa đăng nhập → nút dẫn tới Đăng nhập, xong quay lại thẳng trang thanh toán
+    // Logged out: the button goes to login, then straight to checkout
     const go = $('#cart-go');
     go.href = Account.loggedIn() ? 'checkout.html' : loginUrl('checkout.html');
     go.textContent = Account.loggedIn() ? `Thanh toán · ${money(t.total)}` : 'Đăng nhập để thanh toán';
@@ -79,14 +74,15 @@ if ($('#cart-page')) {
       const step = Number(btn.dataset.qty);
       if (!Cart.setQty(key, it.qty + step)) { showToast('Không lưu được giỏ hàng.'); return; }
       paint();
-      // Vẽ lại → nút cũ mất; đặt con trỏ lại đúng nút đó (nút đã tắt ở 1 / 99 → nút còn lại)
+      // Redraw replaces the buttons, so put focus back on the
+      // same one (or the other one if it got disabled at 1 / 99)
       const again = $$('[data-line]', box).find((r) => r.dataset.line === key);
       const same = again && $(`[data-qty="${step}"]`, again);
       if (same) (same.disabled ? $(`[data-qty="${-step}"]`, again) : same).focus();
       return;
     }
     if (e.target.closest('[data-rm]')) {
-      // Đồ của chính mình → bỏ ngay, có Hoàn tác (quy ước chung)
+      // Own items are removed at once, with Undo (site convention)
       const rows = $$('[data-line]', box);
       const at = rows.indexOf(row);
       const name = $('.cart-line__name', row).textContent;
@@ -106,12 +102,12 @@ if ($('#cart-page')) {
       });
     }
   });
-  // Tab khác đổi giỏ → vẽ lại
+  // Another tab changed the cart
   window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) paint(); });
   paint();
 }
 
-/* ---------- 3. TRANG THANH TOÁN ---------- */
+/* 3. Checkout page */
 if ($('#co-form')) {
   const form = $('#co-form');
   let lines = [];
@@ -135,21 +131,21 @@ if ($('#co-form')) {
     form.hidden = false;
     paintSummary();
 
-    // Phương thức thanh toán (PAY_METHODS trong order-data.js), mặc định COD
+    // Payment methods (PAY_METHODS), COD by default
     $('#co-pay').innerHTML = Object.entries(PAY_METHODS).map(([id, m], i) => `
       <label class="pay-opt"><input type="radio" name="pay" value="${id}"${i === 0 ? ' checked' : ''}>
         <span><strong>${esc(m.label)}</strong><em>${esc(m.hint)}</em></span></label>`).join('');
 
-    // Điền sẵn từ thông tin tài khoản (dùng chung với form Đặt lịch, Thêm thú cưng…)
+    // Prefill from the account (shared with booking, add-pet…)
     const me = Account.get();
     form.name.value = me.ownerName || '';
     form.phone.value = me.ownerPhone || '';
     form.province.value = me.ownerProvince || '';
     form.ward.value = me.ownerWard || '';
     form.street.value = me.ownerStreet || '';
-    form.saveAddr.checked = !me.ownerProvince;   // tài khoản chưa có địa chỉ → mặc định lưu lại
+    form.saveAddr.checked = !me.ownerProvince;   // no saved address yet: save it by default
 
-    // Tab khác đổi giỏ trong lúc đang điền → cập nhật phần tóm tắt
+    // Another tab changed the cart while filling in: update the summary
     window.addEventListener('storage', (e) => {
       if (e.key !== Cart.KEY || form.hidden) return;
       if (!cartLines().length) { form.hidden = true; $('#co-empty').hidden = false; return; }
@@ -172,7 +168,7 @@ if ($('#co-form')) {
     input.setAttribute('aria-invalid', String(!!msg));
     return !msg;
   }
-  // Sửa ô đang báo lỗi → kiểm tra lại ngay để chữ đỏ mất khi đã đúng
+  // Re-check a field with an error as the user types, so the message clears once it is right
   form.addEventListener('input', (e) => {
     const n = e.target.name;
     if (RULES[n] && e.target.getAttribute('aria-invalid') === 'true') check(n);
@@ -181,11 +177,11 @@ if ($('#co-form')) {
   let sending = false;
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (sending) return;   // bấm 2 lần liền → chỉ tạo 1 đơn
+    if (sending) return;   // double click creates one order
     const bad = Object.keys(RULES).filter((n) => !check(n));
     if (bad.length) { form[bad[0]].focus(); return; }
 
-    // Tính lại từ giỏ ngay lúc bấm (giá lấy từ shop-data.js, không lấy số đang hiện trên trang)
+    // Recompute from the cart at click time (prices from shop-data.js, never from the page text)
     const shown = $('#co-totals').textContent;
     const t = paintSummary();
     if (!lines.length) { form.hidden = true; $('#co-empty').hidden = false; return; }
@@ -195,8 +191,8 @@ if ($('#co-form')) {
     $('#co-submit').disabled = true;
     const v = (n) => form[n].value.trim();
     const pay = form.pay.value in PAY_METHODS ? form.pay.value : 'cod';
-    // BACKEND: POST /api/orders { items: [{ id, qty, opts }], receiver, note, pay } → máy chủ tính giá, phí giao, tạo đơn
-    //          rồi POST /api/payments (PayMock.start thay cho bước này)
+    // BACKEND: POST /api/orders { items: [{ id, qty, opts }], receiver, note, pay } (server
+    // computes price and shipping), then POST /api/payments (PayMock.start stands in)
     const order = Orders.add({
       items: lines.map((l) => ({ id: l.p.id, name: l.p.name, price: l.price, qty: l.qty, opts: l.opts, freeship: l.freeship })),
       subtotal: t.subtotal, ship: t.ship, total: t.total,
@@ -214,7 +210,7 @@ if ($('#co-form')) {
     if (form.saveAddr.checked) Account.save({ ownerProvince: v('province'), ownerWard: v('ward'), ownerStreet: v('street') });
     Cart.clear();
 
-    // Màn hình đặt xong
+    // Done screen
     form.hidden = true;
     $('#done-id').textContent = order.id;
     $('#done-total').textContent = money(order.total);
@@ -224,7 +220,7 @@ if ($('#co-form')) {
       wallet: 'Thanh toán qua ví điện tử. Đơn được xác nhận sau khi ví báo đã nhận tiền.'
     }[pay];
     if (pay === 'bank') {
-      // Chưa có tài khoản nhận tiền thật (null) → không hiện dòng đó; KHÔNG điền số tài khoản mẫu (site công khai)
+      // No real receiving account yet (null): hide the row. NEVER fill a sample account number (public site).
       const b = PayMock.bankInfo(order);
       $('#done-bank').innerHTML = [['Ngân hàng', b.bank], ['Số tài khoản', b.account], ['Chủ tài khoản', b.holder], ['Số tiền', money(order.total)], ['Nội dung', b.memo]]
         .filter(([, val]) => val).map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');

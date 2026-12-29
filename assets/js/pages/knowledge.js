@@ -1,25 +1,19 @@
-/* =========================================================
-   KIẾN THỨC – TƯƠNG TÁC (dùng cho 3 trang)
-   knowledge.html (trang chính) · knowledge-list.html (danh sách + bộ lọc) · article.html (chi tiết 1 bài)
-   Nạp sau: data.js (POSTS) → layout.js ($, $$, esc, icon, orTodo) → knowledge-data.js
-            (article.html nạp thêm shop-data.js để lấy sản phẩm liên quan).
-   Mỗi phần chỉ chạy khi trang có <main data-kt="...">.
-   1. Dùng chung   2. Trang chính   3. Trang danh sách   4. Trang chi tiết
-   ========================================================= */
+/* Knowledge pages: knowledge.html (hub), knowledge-list.html (list and filters), article.html (one article). Loads after data.js, layout.js, knowledge-data.js (article.html also loads shop-data.js for related products). Each part runs only for its <main data-kt="...">.
+   1 Shared · 2 Hub · 3 List · 4 Article */
 
-/* ---------- 1. DÙNG CHUNG ---------- */
+/* 1. Shared */
 const KT_QS = new URLSearchParams(location.search);
 const ktFind = (list, id) => list.find((x) => x.id === id);
 const ktTopicLabel = (a) => (ktFind(KT_TOPICS, a.topic) || {}).label || '';
 const ktUrl = (a) => `article.html?id=${a.id}`;
 
-// Nhãn loài trên thẻ: "Chó", "Mèo", "Chó & mèo"; Vật nuôi khác thì hiện nhóm ("Chim", "Cá cảnh"…)
+// Species label on cards: "Chó", "Mèo", "Chó & mèo"; other animals show their group ("Chim", "Cá cảnh"…)
 function ktSpeciesLabel(a) {
-  if (a.species.includes('khac')) return (ktFind(KT_GROUPS, a.group) || ktFind(KT_SPECIES, 'khac')).label;
+  if (a.species.includes('other')) return (ktFind(KT_GROUPS, a.group) || ktFind(KT_SPECIES, 'other')).label;
   return a.species.map((id, i) => (i ? ktFind(KT_SPECIES, id).label.toLowerCase() : ktFind(KT_SPECIES, id).label)).join(' & ');
 }
 
-// Thẻ bài viết (trang chính, danh sách, bài liên quan).
+// Article card (hub, list, related)
 function ktCard(a, extraClass = '') {
   return `
     <article class="card kt-card ${extraClass}">
@@ -35,38 +29,37 @@ function ktCard(a, extraClass = '') {
     </article>`;
 }
 
-/* ---------- 2. TRANG CHÍNH (knowledge.html) ---------- */
+/* 2. Hub (knowledge.html) */
 if ($('[data-kt="hub"]')) {
-  /* 2a. Khám phá theo loài: 1 hàng ô tròn to có ảnh, dưới chỉ ghi tên, trượt ngang (kiểu carousel).
-     Chó, Mèo + 4 nhóm của Vật nuôi khác (Chim, Bò sát, Thú nhỏ, Cá cảnh). */
+  /* 2a. Browse by species: one scrolling row of large photo circles with names.
+     Dogs, cats and the 4 other-animal groups (birds, reptiles, small mammals, fish). */
   const circles = [
-    ...KT_SPECIES.filter((s) => s.id !== 'khac').map((s) => ({ ...s, href: `knowledge-list.html?loai=${s.id}` })),
-    ...KT_GROUPS.map((g) => ({ ...g, href: `knowledge-list.html?loai=khac&nhom=${g.id}` }))
+    ...KT_SPECIES.filter((s) => s.id !== 'other').map((s) => ({ ...s, href: `knowledge-list.html?species=${s.id}` })),
+    ...KT_GROUPS.map((g) => ({ ...g, href: `knowledge-list.html?species=other&group=${g.id}` }))
   ];
-  circleRail($('#kt-species'), circles, { labelledby: 'h-pets' });   // vẽ ô + nút ‹ › (layout.js, dùng chung với Petshop)
+  circleRail($('#kt-species'), circles, { labelledby: 'h-pets' });   // circles and ‹ › buttons (layout.js, shared with the shop)
 
-  /* 2b. Dành cho bé nhà bạn: CHỈ HIỆN KHI ĐÃ ĐĂNG NHẬP.
-     Chưa đăng nhập thì cả mục giữ nguyên hidden (ẩn hẳn, không hiện gì).
-     Bản demo: đăng nhập ở login.html (hoặc thêm ?dangnhap=1 vào link) để xem. Bé lấy từ ACCOUNT_PETS (data.js):
-     gồm bé tự tạo, bỏ bé đã xóa. BACKEND: Account.loggedIn() kiểm tra phiên thật; ACCOUNT_PETS ← GET /api/me/pets. */
-  const loggedIn = Account.loggedIn();   // trạng thái đăng nhập dùng chung (layout.js)
+  /* 2b. "Dành cho bé nhà bạn": ONLY when logged in; otherwise the whole section stays hidden. Demo: log in on login.html (or add ?login=1). Pets come from ACCOUNT_PETS (created pets included, deleted ones gone).
+     BACKEND: Account.loggedIn() checks the real session; ACCOUNT_PETS ← GET /api/me/pets. */
+  const loggedIn = Account.loggedIn();
   const forPet = $('#kt-forpet');
   const KT_MY_PETS = ACCOUNT_PETS.map((p) => ({
     id: p.id, name: p.name, bg: p.bg, species: p.species,
     info: [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · '),
-    ...(p.species === 'khac' && KT_ANIMAL_GROUP[p.animal] ? { group: KT_ANIMAL_GROUP[p.animal] } : {}),
+    ...(p.species === 'other' && KT_ANIMAL_GROUP[p.animal] ? { group: KT_ANIMAL_GROUP[p.animal] } : {}),
     age: ktAgeOf(p.ageMonths)
   }));
   let petId = KT_MY_PETS[0].id;
-  // Bài hợp với bé: đúng loài (Vật nuôi khác thì đúng nhóm) và đúng độ tuổi (bài không ghi tuổi = hợp mọi tuổi)
+  // An article fits a pet when the species matches (group for
+  // other animals) and the age matches (no age = every age)
   const fitsPet = (a, p) => a.species.includes(p.species)
-    && (p.species !== 'khac' || a.group === p.group)
+    && (p.species !== 'other' || a.group === p.group)
     && (!a.ages.length || a.ages.includes(p.age));
 
   function renderForPet() {
     const pet = ktFind(KT_MY_PETS, petId);
     const list = ARTICLES.filter((a) => fitsPet(a, pet)).slice(0, 4);
-    const moreHref = `knowledge-list.html?loai=${pet.species}${pet.group ? `&nhom=${pet.group}` : ''}`;
+    const moreHref = `knowledge-list.html?species=${pet.species}${pet.group ? `&group=${pet.group}` : ''}`;
     forPet.innerHTML = `
       <div class="chips" role="group" aria-label="Chọn bé">
         ${KT_MY_PETS.map((p) => `<button type="button" class="chip" data-pet="${p.id}" aria-pressed="${p.id === petId}"><span class="kt-pet-dot" style="background:${p.bg}"></span>${esc(p.name)}<span class="kt-forpet__info">· ${esc(p.info)}</span></button>`).join('')}
@@ -78,22 +71,22 @@ if ($('[data-kt="hub"]')) {
       <a class="link-strong" href="${moreHref}">Xem thêm bài cho ${esc(pet.name)} →</a>`;
   }
   if (loggedIn) {
-    $('#cho-be').hidden = false;
+    $('#for-your-pet').hidden = false;
     forPet.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pet]');
       if (!btn) return;
       petId = btn.dataset.pet;
       renderForPet();
-      $(`[data-pet="${petId}"]`, forPet).focus();   // vẽ lại xong thì đặt lại con trỏ bàn phím vào nút vừa bấm
+      $(`[data-pet="${petId}"]`, forPet).focus();   // after redraw, focus the clicked button again
     });
     renderForPet();
   }
 
-  /* 2c. Bài viết mới: bài đầu tiên to, 4 bài sau nhỏ */
+  /* 2c. Latest: the first article large, the next 4 small */
   $('#kt-latest').innerHTML = ARTICLES.slice(0, 5)
     .map((a, i) => ktCard(a, i === 0 ? 'kt-card--big' : 'kt-card--small')).join('');
 
-  /* 2d. Câu hỏi thường gặp */
+  /* 2d. FAQ */
   $('#kt-faq').innerHTML = KT_FAQ.map((f) => `
     <details class="kt-faq__item">
       <summary>${esc(f.q)}${icon('i-chev', 'icon icon--sm')}</summary>
@@ -101,48 +94,48 @@ if ($('[data-kt="hub"]')) {
     </details>`).join('');
 }
 
-/* ---------- 3. TRANG DANH SÁCH (knowledge-list.html) ---------- */
+/* 3. List (knowledge-list.html) */
 if ($('[data-kt="list"]')) {
-  const PAGE_SIZE = 8;                                   // 2 hàng × 4 thẻ
-  // Bộ lọc đọc từ link, VD ?loai=cho&chu-de=dinh-duong (giá trị lạ thì bỏ qua):
-  //   loài + nhóm: từ ô tròn đã bấm ở trang chính (trang này không có chip chọn loài)
-  //   chủ đề: từ 8 ô chủ đề trên trang
-  const FILTERS = { loai: KT_SPECIES, nhom: KT_GROUPS, chuDe: KT_TOPICS };
-  const PARAMS = { loai: 'loai', nhom: 'nhom', chuDe: 'chu-de' };   // tên trên link
+  const PAGE_SIZE = 8;                                   // 2 rows × 4 cards
+  // Filters come from the URL, for example ?species=dog&topic=nutrition (unknown
+  // values are ignored). Species and group come from the circle clicked on the
+  // hub (this page has no species chips); topic from the 8 topic tiles.
+  const FILTERS = { species: KT_SPECIES, group: KT_GROUPS, topic: KT_TOPICS };
+  const PARAMS = { species: 'species', group: 'group', topic: 'topic' };   // URL names
   const state = {};
   Object.entries(PARAMS).forEach(([k, param]) => { state[k] = ktFind(FILTERS[k], KT_QS.get(param)) ? KT_QS.get(param) : ''; });
-  if (state.nhom) state.loai = 'khac';                   // nhóm (Chim, Cá cảnh…) luôn thuộc Vật nuôi khác
+  if (state.group) state.species = 'other';                   // groups always belong to "other animals"
   let shown = PAGE_SIZE;
 
-  // Lọc theo loài, nhóm (chưa tính chủ đề: dùng để đếm số bài trong từng ô chủ đề)
-  const matchesBase = (a) => (!state.loai || a.species.includes(state.loai))
-    && (!state.nhom || a.group === state.nhom);
-  const matches = (a) => matchesBase(a) && (!state.chuDe || a.topic === state.chuDe);
+  // Species / group filter without the topic, used to count articles per topic tile
+  const matchesBase = (a) => (!state.species || a.species.includes(state.species))
+    && (!state.group || a.group === state.group);
+  const matches = (a) => matchesBase(a) && (!state.topic || a.topic === state.topic);
 
-  // Tiêu đề theo bộ lọc: "Dinh dưỡng · Chó", "Kiến thức nuôi mèo", "Sơ cứu tại nhà"…
+  // Title from the filters: "Dinh dưỡng · Chó", "Kiến thức nuôi mèo", "Sơ cứu tại nhà"…
   function pageTitle() {
-    const s = ktFind(KT_SPECIES, state.loai);
-    const g = ktFind(KT_GROUPS, state.nhom);
-    const t = ktFind(KT_TOPICS, state.chuDe);
+    const s = ktFind(KT_SPECIES, state.species);
+    const g = ktFind(KT_GROUPS, state.group);
+    const t = ktFind(KT_TOPICS, state.topic);
     const who = g ? g.label : (s ? s.label : '');
     if (t && who) return `${t.label} · ${who}`;
     if (t) return t.label;
-    if (s && s.id === 'khac' && !g) return 'Vật nuôi khác';
+    if (s && s.id === 'other' && !g) return 'Vật nuôi khác';
     if (who) return `Kiến thức nuôi ${who.toLowerCase()}`;
     return 'Tất cả bài viết';
   }
 
-  // Ghi bộ lọc lên link: tải lại trang hoặc gửi link cho người khác vẫn giữ đúng bộ lọc
+  // Write the filters to the URL so reload and shared links keep them
   function saveToUrl() {
     const p = new URLSearchParams();
     Object.entries(PARAMS).forEach(([k, param]) => { if (state[k]) p.set(param, state[k]); });
     const qs = p.toString();
-    try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* mở bằng file:// có trình duyệt chặn: bỏ qua */ }
+    try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
   }
 
-  // Chủ đề: thanh lối tắt có mũi tên mở rộng (quickExpand() trong layout.js) – 5 chủ đề, mũi tên kéo ra phần còn lại.
-  // Tạo 1 lần; mỗi lần lọc chỉ đổi aria-pressed + số bài (không vẽ lại → không mất vị trí con trỏ bàn phím)
-  const TOPICS_SHOWN = 5;                                // số chủ đề hiện sẵn ở hàng đầu
+  // Topics: shortcut bar with an expand arrow (quickExpand() in layout.js), 5 topics shown, the arrow
+  // reveals the rest. Built once; filtering only changes aria-pressed and counts, so keyboard focus is kept.
+  const TOPICS_SHOWN = 5;                                // topics shown in the first row
   const topicBox = $('#kt-topics');
   const topicBtn = (t) => `
     <button type="button" class="quick__item kt-topic" data-topic="${t.id}">
@@ -150,12 +143,13 @@ if ($('[data-kt="list"]')) {
       <span class="kt-topic__text"><span>${esc(t.label)}</span><span class="muted" data-count></span></span>
     </button>`;
   const openExtraTopics = quickExpand(topicBox, KT_TOPICS.map((t) => topicBtn(t)), { shown: TOPICS_SHOWN, label: 'chủ đề' });
-  // Link có sẵn chủ đề nằm ở hàng ẩn (VD ?chu-de=du-lich) thì mở sẵn để thấy ô đang chọn
-  openExtraTopics(KT_TOPICS.slice(TOPICS_SHOWN).some((t) => t.id === state.chuDe));
+  // A link whose topic sits in the hidden row (for example
+  // ?topic=travel) opens that row so the selection shows
+  openExtraTopics(KT_TOPICS.slice(TOPICS_SHOWN).some((t) => t.id === state.topic));
 
   const grid = $('#kt-grid');
   const more = $('#kt-more');
-  layoutToggle($('#kt-view'), grid, 'kien-thuc');   // nút Lưới / Hàng dọc cạnh số bài viết (layout.js)
+  layoutToggle($('#kt-view'), grid, 'knowledge');   // grid / list buttons next to the count (layout.js)
   function render() {
     const list = ARTICLES.filter(matches);
     const title = pageTitle();
@@ -165,28 +159,29 @@ if ($('[data-kt="list"]')) {
     $('#kt-count').textContent = `${list.length} bài viết`;
     grid.innerHTML = list.length
       ? list.slice(0, shown).map((a) => ktCard(a)).join('')
-      : `<div class="empty-state"><strong>Chưa có bài viết phù hợp</strong>${state.chuDe ? '<span class="muted">Chủ đề này chưa có bài cho loài đang xem.</span><button type="button" class="btn btn--outline btn--sm" id="kt-clear">Bỏ chọn chủ đề</button>' : ''}</div>`;
-    more.hidden = shown >= list.length;                  // hết bài thì ẩn nút "Xem thêm"
+      : `<div class="empty-state"><strong>Chưa có bài viết phù hợp</strong>${state.topic ? '<span class="muted">Chủ đề này chưa có bài cho loài đang xem.</span><button type="button" class="btn btn--outline btn--sm" id="kt-clear">Bỏ chọn chủ đề</button>' : ''}</div>`;
+    more.hidden = shown >= list.length;
     $$('[data-topic]', topicBox).forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.topic === state.chuDe));
+      b.setAttribute('aria-pressed', String(b.dataset.topic === state.topic));
       $('[data-count]', b).textContent = `${ARTICLES.filter((a) => matchesBase(a) && a.topic === b.dataset.topic).length} bài viết`;
     });
     saveToUrl();
   }
 
-  // Ô chủ đề: bấm để chọn, bấm lại ô đang chọn để bỏ lọc (mũi tên mở / thu gọn do quickExpand() lo)
+  // Topic tile: click to pick, click the picked one again to clear (quickExpand() handles the arrow)
   topicBox.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-topic]');
     if (!btn) return;
-    state.chuDe = state.chuDe === btn.dataset.topic ? '' : btn.dataset.topic;
+    state.topic = state.topic === btn.dataset.topic ? '' : btn.dataset.topic;
     shown = PAGE_SIZE;
     render();
   });
-  // Nút "Bỏ chọn chủ đề" (khi chủ đề đang chọn không có bài): giữ loài, bỏ chủ đề, đưa con trỏ về ô vừa bỏ
+  // "Bỏ chọn chủ đề" (when the picked topic has no articles):
+  // keep the species, clear the topic, focus the cleared tile
   grid.addEventListener('click', (e) => {
     if (!e.target.closest('#kt-clear')) return;
-    const prev = state.chuDe;
-    state.chuDe = '';
+    const prev = state.topic;
+    state.topic = '';
     shown = PAGE_SIZE;
     render();
     $(`[data-topic="${prev}"]`, topicBox).focus();
@@ -195,7 +190,7 @@ if ($('[data-kt="list"]')) {
   render();
 }
 
-/* ---------- 4. TRANG CHI TIẾT (article.html?id=…) ---------- */
+/* 4. Article (article.html?id=…) */
 if ($('[data-kt="article"]')) {
   const box = $('#kt-article');
   const a = ktFind(ARTICLES, Number(KT_QS.get('id')));
@@ -212,22 +207,23 @@ if ($('[data-kt="article"]')) {
     const oneSpecies = a.species.length === 1 ? a.species[0] : '';
     document.title = `${a.title} – Kiến thức – MyPet`;
 
-    // Đường dẫn: Trang chủ › Kiến thức › Chó › Mới nuôi › Tên bài
-    const speciesCrumb = oneSpecies ? ` › <a href="knowledge-list.html?loai=${oneSpecies}">${esc(ktSpeciesLabel(a))}</a>` : '';
-    const topicHref = `knowledge-list.html?${oneSpecies ? `loai=${oneSpecies}&` : ''}chu-de=${a.topic}`;
+    // Breadcrumb: Trang chủ › Kiến thức › Chó › Mới nuôi › title
+    const speciesCrumb = oneSpecies ? ` › <a href="knowledge-list.html?species=${oneSpecies}">${esc(ktSpeciesLabel(a))}</a>` : '';
+    const topicHref = `knowledge-list.html?${oneSpecies ? `species=${oneSpecies}&` : ''}topic=${a.topic}`;
     $('#kt-crumb').insertAdjacentHTML('beforeend', `${speciesCrumb} › <a href="${topicHref}">${esc(topic.label)}</a> › <span aria-current="page">${esc(a.title)}</span>`);
 
-    // Các mục trong bài: bài thật lấy từ sections, bài mẫu chưa có thì hiện tiêu đề chờ
+    // Sections: real articles use sections; samples without them show placeholder headings
     const sections = a.sections || ['[Tiêu đề mục 1]', '[Tiêu đề mục 2]', '[Tiêu đề mục 3]'];
-    const tocList = `<ol>${sections.map((s, i) => `<li><a href="#muc-${i + 1}">${esc(s)}</a></li>`).join('')}</ol>`;
-    // Mục lục có 2 bản: cột phải (máy tính, mở sẵn) và đầu bài (màn hình hẹp, bấm để mở). CSS ẩn bản không dùng.
+    const tocList = `<ol>${sections.map((s, i) => `<li><a href="#section-${i + 1}">${esc(s)}</a></li>`).join('')}</ol>`;
+    // Two tables of contents: right column (desktop, open) and top of
+    // the article (narrow screens, collapsed). CSS hides the unused one.
     const toc = (cls, open) => `<details class="panel kt-toc ${cls}"${open ? ' open' : ''}><summary>Mục lục${icon('i-chev', 'icon icon--sm')}</summary>${tocList}</details>`;
 
-    // Sản phẩm liên quan: bài có chọn sẵn thì lấy theo id, không thì lấy sản phẩm cùng loài
+    // Related products: the article's own ids, otherwise products of the same species
     let products = (a.products || []).map((id) => PRODUCTS.find((p) => p.id === id)).filter(Boolean);
     if (!products.length) products = PRODUCTS.filter((p) => p.kind === 'all' || a.species.includes(p.kind)).slice(0, 2);
 
-    // Bài liên quan: cùng chủ đề được ưu tiên (2 điểm), cùng loài (1 điểm)
+    // Related articles: same topic scores 2, same species 1
     const score = (b) => (b.topic === a.topic ? 2 : 0) + (b.species.some((s) => a.species.includes(s)) ? 1 : 0);
     const related = ARTICLES.filter((b) => b.id !== a.id && score(b) > 0).sort((x, y) => score(y) - score(x)).slice(0, 4);
 
@@ -250,7 +246,7 @@ if ($('[data-kt="article"]')) {
           <div class="kt-art__cover ph">Ảnh bìa</div>
           ${toc('kt-toc--inline', false)}
           <div class="kt-art__body">
-            ${sections.map((s, i) => `<h2 id="muc-${i + 1}">${esc(s)}</h2><p class="kt-todo">[Nội dung đoạn này: MyPet cung cấp]</p>`).join('')}
+            ${sections.map((s, i) => `<h2 id="section-${i + 1}">${esc(s)}</h2><p class="kt-todo">[Nội dung đoạn này: MyPet cung cấp]</p>`).join('')}
           </div>
           <div class="kt-note" role="note">
             ${icon('i-steth')}
@@ -288,7 +284,7 @@ if ($('[data-kt="article"]')) {
         <div class="card-grid">${related.map((b) => ktCard(b)).join('')}</div>
       </section>` : ''}`;
 
-    // "Bài này có hữu ích?": bản demo chỉ cảm ơn, chưa lưu (bản thật gửi lên backend)
+    // "Bài này có hữu ích?": the demo only says thanks (the real one posts to the backend)
     box.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-vote]');
       if (!btn) return;

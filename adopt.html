@@ -13,9 +13,9 @@
   <link rel="stylesheet" href="assets/css/lost.css">
   <link rel="stylesheet" href="assets/css/adopt.css">
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="page-main adopt-page" data-adopt="list">
@@ -30,7 +30,6 @@
         </div>
         <a class="btn btn--outline" href="adopt-post.html">Đăng tin cho nuôi</a>
       </div>
-      <!-- 5 giai đoạn của quy trình (chi tiết ở trang từng bé) -->
       <ol class="aflow" aria-label="Quy trình nhận nuôi">
         <li><span>1</span>Xem tin</li><li><span>2</span>Nộp đơn</li><li><span>3</span>Trao đổi</li><li><span>4</span>Bàn giao + PetID</li><li><span>5</span>Cập nhật 3 tháng</li>
       </ol>
@@ -38,14 +37,14 @@
   </section>
 
   <div class="container adopt-list">
-    <!-- Bộ lọc: loài + khu vực luôn hiện; "Bộ lọc" mở thêm độ tuổi, giới tính, sức khỏe, tính cách, phí -->
+    <!-- Species and area always visible; "Bộ lọc" opens age, sex, health, personality and fee -->
     <div class="panel lfilter">
       <div class="lfilter__row">
         <div class="seg" id="f-species" role="group" aria-label="Loài">
           <button type="button" class="seg__btn" data-species="all" aria-pressed="true">Tất cả</button>
-          <button type="button" class="seg__btn" data-species="cho" aria-pressed="false">Chó</button>
-          <button type="button" class="seg__btn" data-species="meo" aria-pressed="false">Mèo</button>
-          <button type="button" class="seg__btn" data-species="khac" aria-pressed="false">Khác</button>
+          <button type="button" class="seg__btn" data-species="dog" aria-pressed="false">Chó</button>
+          <button type="button" class="seg__btn" data-species="cat" aria-pressed="false">Mèo</button>
+          <button type="button" class="seg__btn" data-species="other" aria-pressed="false">Khác</button>
         </div>
         <label class="field field--inline">Khu vực<select id="f-area"><option value="">Tất cả</option><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
         <button type="button" class="chip chip--outline" id="f-more" aria-expanded="false" aria-controls="f-panel"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>Bộ lọc<span class="chip__count" id="f-count" hidden></span></button>
@@ -54,9 +53,9 @@
       </div>
       <div class="afilter-panel" id="f-panel" hidden>
         <fieldset class="filter-group"><legend class="filter-group__title">Độ tuổi</legend>
-          <label class="check"><input type="checkbox" name="age" value="non">Dưới 1 tuổi</label>
-          <label class="check"><input type="checkbox" name="age" value="lon">1–7 tuổi</label>
-          <label class="check"><input type="checkbox" name="age" value="gia">Trên 7 tuổi</label>
+          <label class="check"><input type="checkbox" name="age" value="young">Dưới 1 tuổi</label>
+          <label class="check"><input type="checkbox" name="age" value="adult">1–7 tuổi</label>
+          <label class="check"><input type="checkbox" name="age" value="senior">Trên 7 tuổi</label>
         </fieldset>
         <fieldset class="filter-group"><legend class="filter-group__title">Giới tính</legend>
           <label class="check"><input type="checkbox" name="sex" value="Đực">Đực</label>
@@ -82,10 +81,10 @@
       <p class="muted" id="a-count" aria-live="polite"></p>
       <button type="button" class="a-link" id="f-clear" hidden>Xóa bộ lọc</button>
       <span class="grow"></span>
-      <!-- Kiểu xem Lưới / Hàng dọc: web nhớ lựa chọn (layoutToggle() trong layout.js) -->
+      <!-- Grid / list view, remembered by layoutToggle() in layout.js -->
       <div class="seg seg--view" id="a-view" role="group" aria-label="Kiểu xem">
-        <button type="button" class="seg__btn" data-layout="luoi" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
-        <button type="button" class="seg__btn" data-layout="hang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
+        <button type="button" class="seg__btn" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
+        <button type="button" class="seg__btn" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
       </div>
     </div>
     <div class="agrid" id="a-grid"></div>

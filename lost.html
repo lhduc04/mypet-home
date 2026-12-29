@@ -14,7 +14,7 @@
 </head>
 <body data-page="lost">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
 <main id="main" class="page-main lost-page">
@@ -30,7 +30,7 @@
         </div>
       </div>
       <form class="panel petid-card" action="petid-lookup.html" method="get" aria-labelledby="h-petid">
-        <span id="tra-cuu-petid"></span>
+        <span id="petid-lookup"></span>
         <h2 id="h-petid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Nhặt được bé có thẻ PetID?</h2>
         <p class="muted">Nhập mã trên thẻ để tra cứu thông tin công khai.</p>
         <label class="field">Mã PetID<input name="code" placeholder="Nhập mã trên thẻ" autocomplete="off" required></label>
@@ -42,13 +42,13 @@
   <div class="container lost-layout" id="lost-page">
     <section class="lost-main" aria-labelledby="h-posts">
       <h2 class="visually-hidden" id="h-posts">Danh sách tin</h2>
-      <!-- 3 tab, mở thẳng bằng ?tab=tha-rong | cua-toi (mặc định: Thất lạc). JS: lost.js mục 2 -->
+      <!-- 3 tabs; ?tab=stray | mine opens one directly (default: lost). JS: lost.js section 2 -->
       <div class="ltabs" role="tablist" aria-label="Loại tin" id="lost-tabs">
-        <button type="button" role="tab" class="ltab" id="tab-that-lac" data-tab="that-lac" aria-controls="lost-panel" aria-selected="true">Thất lạc <span class="ltab__n" id="n-that-lac"></span></button>
-        <button type="button" role="tab" class="ltab" id="tab-tha-rong" data-tab="tha-rong" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Thả rông <span class="ltab__n" id="n-tha-rong"></span></button>
-        <button type="button" role="tab" class="ltab" id="tab-cua-toi" data-tab="cua-toi" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Tin của tôi <span class="ltab__n" id="n-cua-toi"></span></button>
+        <button type="button" role="tab" class="ltab" id="tab-lost" data-tab="lost" aria-controls="lost-panel" aria-selected="true">Thất lạc <span class="ltab__n" id="n-lost"></span></button>
+        <button type="button" role="tab" class="ltab" id="tab-stray" data-tab="stray" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Thả rông <span class="ltab__n" id="n-stray"></span></button>
+        <button type="button" role="tab" class="ltab" id="tab-mine" data-tab="mine" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Tin của tôi <span class="ltab__n" id="n-mine"></span></button>
       </div>
-      <div class="lost-panel" id="lost-panel" role="tabpanel" aria-labelledby="tab-that-lac">
+      <div class="lost-panel" id="lost-panel" role="tabpanel" aria-labelledby="tab-lost">
       <div class="stray-intro" id="stray-intro" hidden>
         <span class="gov-tag"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-shield"/></svg> Thông báo chính quyền</span>
         <p>Thú nuôi bị thả rông nơi công cộng được đơn vị tiếp nhận (UBND phường, xã) bắt giữ và lưu giữ có thời hạn. Nếu thấy bé của bạn, hãy <strong>gửi đơn nhận lại trước hạn</strong> và mang giấy tờ chứng minh khi đến nhận.</p>
@@ -56,15 +56,15 @@
       </div>
       <div class="panel lfilter" id="lost-filter">
         <div class="lfilter__row">
-          <label class="field field--inline">Loài<select id="f-species"><option value="all">Tất cả</option><option value="cho">Chó</option><option value="meo">Mèo</option><option value="khac">Khác</option></select></label>
+          <label class="field field--inline">Loài<select id="f-species"><option value="all">Tất cả</option><option value="dog">Chó</option><option value="cat">Mèo</option><option value="other">Khác</option></select></label>
           <label class="field field--inline">Khu vực<select id="f-area"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
           <label class="field field--inline">Bán kính<select id="f-radius"><option>2 km</option><option selected>5 km</option><option>10 km</option></select></label>
           <label class="field field--inline">Thời gian<select id="f-time"><option>7 ngày qua</option><option>30 ngày qua</option><option>Tất cả</option></select></label>
           <span class="grow"></span>
-          <!-- Kiểu xem: Lưới / Hàng dọc (web nhớ lựa chọn, layoutToggle() trong layout.js) hoặc Bản đồ -->
+          <!-- View: grid / list (remembered, layoutToggle() in layout.js) or map -->
           <div class="seg seg--view" id="view-toggle" role="group" aria-label="Kiểu xem">
-            <button type="button" class="seg__btn" data-view="list" data-layout="luoi" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
-            <button type="button" class="seg__btn" data-view="list" data-layout="hang" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
+            <button type="button" class="seg__btn" data-view="list" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
+            <button type="button" class="seg__btn" data-view="list" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
             <button type="button" class="seg__btn" data-view="map" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Bản đồ</button>
           </div>
         </div>

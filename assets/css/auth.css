@@ -1,7 +1,4 @@
-/* =========================================================
-   TÀI KHOẢN – đăng nhập, đăng ký, quên mật khẩu (dùng cùng assets/css/style.css)
-   Nền xanh lá nhạt, logo + khung form nằm giữa trang.
-   ========================================================= */
+/* Login, register, forgot password. Used with style.css. */
 .auth-body { background: var(--mint); min-height: 100vh; }
 .auth {
   min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -23,7 +20,6 @@
 .link-btn { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-weight: 700; }
 .link-btn:disabled { color: var(--disabled); cursor: default; }
 
-/* Tab Người nuôi | Đối tác (gạch chân) */
 .role-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
 .role-tabs > * {
   height: 46px; display: grid; place-items: center; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent;
@@ -31,19 +27,17 @@
 }
 .role-tabs [aria-selected="true"], .role-tabs [aria-current="page"] { color: var(--green-darker); border-bottom-color: var(--green-dark); font-weight: 800; }
 
-/* Tab Số điện thoại | Email (dạng viên) */
 .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--tint); }
 .seg-tabs button { height: 42px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; }
 .seg-tabs [aria-selected="true"] { background: var(--surface); color: var(--navy); box-shadow: 0 1px 3px rgba(14, 46, 92, .15); }
 
-/* Ô nhập */
 .auth-form { display: flex; flex-direction: column; gap: 16px; }
 .f { display: flex; flex-direction: column; gap: 6px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .f .req { color: var(--danger); }
 .f .opt { font-weight: 400; color: var(--muted); }
 .f input, .f select {
   width: 100%; height: 50px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px;
-  font: inherit; font-size: calc(16px * var(--fs)); font-weight: 400; color: var(--text); background: var(--surface);   /* ≥16px: iPhone không tự phóng to */
+  font: inherit; font-size: calc(16px * var(--fs)); font-weight: 400; color: var(--text); background: var(--surface);   /* 16px or more stops iOS from zooming in */
 }
 .f select { padding: 0 10px; }
 .f select:disabled { opacity: .55; }
@@ -65,14 +59,13 @@
 .btn-block:disabled { background: var(--disabled); cursor: not-allowed; transform: none; }
 .btn-line { width: 100%; height: 44px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface); color: var(--navy); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; }
 
-/* Đăng nhập bằng mạng xã hội */
 .divider { display: flex; align-items: center; gap: 12px; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 .socials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .socials button { height: 48px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); background: var(--surface); color: var(--navy); display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-size: calc(14px * var(--fs)); font-weight: 700; cursor: pointer; }
 .socials i { width: 22px; height: 22px; border-radius: 6px; color: var(--white); display: grid; place-items: center; font-size: calc(12px * var(--fs)); font-weight: 800; font-style: normal; }
 
-/* Hộp chọn tài khoản Google (giả lập, auth.js). Khung hộp dùng .ask-dlg ở style.css */
+/* Mock Google account picker (auth.js), uses .ask-dlg from style.css */
 .g-dlg { width: min(440px, calc(100% - 32px)); }
 .g-dlg__title { font-size: calc(20px * var(--fs)); }
 .g-accs { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -87,7 +80,6 @@
 .g-acc__text span { font-size: calc(13px * var(--fs)); color: var(--muted); overflow-wrap: anywhere; }
 .g-dlg .hint a { font-weight: 700; }
 
-/* Thanh bước */
 .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .steps li { display: flex; flex-direction: column; gap: 8px; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--muted); }
 .steps li::before { content: ""; height: 4px; border-radius: 999px; background: var(--line); }
@@ -95,24 +87,20 @@
 .steps li.is-done::before, .steps li[aria-current]::before { background: var(--btn); }
 .steps li[aria-current] { font-weight: 800; }
 
-/* Ô mã OTP */
 .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .otp input { height: 58px; text-align: center; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); font: inherit; font-size: calc(22px * var(--fs)); font-weight: 800; color: var(--navy); }
 
-/* Điều kiện mật khẩu */
 .rules { list-style: none; margin: -4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .rules li { display: flex; gap: 6px; align-items: center; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .rules li::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--line-2); flex: none; }
 .rules li.ok { color: var(--green-darker); }
 .rules li.ok::before { content: "✓"; background: var(--btn); color: var(--white); font-size: calc(10px * var(--fs)); font-weight: 800; display: grid; place-items: center; }
 
-/* Màn hình hoàn tất */
 .done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
 .done__icon { width: 76px; height: 76px; border-radius: 50%; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; font-size: calc(38px * var(--fs)); font-weight: 800; }
 .done h1 { font-size: calc(28px * var(--fs)); color: var(--navy); }
 .done p { max-width: 480px; font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-2); }
 
-/* Đăng ký đối tác */
 .block { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .block legend { font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--navy); padding: 0; margin-bottom: 10px; }
 .type-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }

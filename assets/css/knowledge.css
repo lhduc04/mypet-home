@@ -1,16 +1,13 @@
-/* =========================================================
-   KIẾN THỨC (knowledge.html, knowledge-list.html, article.html)
-   Thẻ, chip, nút, breadcrumb, khung .panel dùng lại style.css. File này chỉ chứa phần riêng.
-   1. Dùng chung   2. Trang chính   3. Trang danh sách   4. Trang chi tiết   5. Responsive
-   ========================================================= */
+/* Knowledge pages (knowledge, knowledge-list, article). Shared parts come from style.css.
+   1 Shared · 2 Hub · 3 List · 4 Article · 5 Responsive */
 
-/* ---------- 1. DÙNG CHUNG ---------- */
+/* 1. Shared */
 .kt-page { padding-bottom: 56px; }
-/* Nhảy tới #cho-be, #muc-2… thì chừa chỗ cho header dính, không bị che mất tiêu đề */
+/* keeps jump targets clear of the sticky header */
 .kt-page section[id], .kt-art__body h2 { scroll-margin-top: calc(var(--header-h, 130px) + 16px); }
 .page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); margin-top: 4px; }
 
-/* Thẻ bài viết: cả thẻ bấm được (link ở tiêu đề có lớp ::after phủ lên toàn thẻ) */
+/* Whole card is clickable via the title link's ::after */
 .kt-card { position: relative; transition: border-color .15s, box-shadow .15s; }
 .kt-card:hover { border-color: var(--green); box-shadow: var(--shadow); }
 .kt-card__link::after { content: ''; position: absolute; inset: 0; }
@@ -18,74 +15,71 @@
 .kt-card__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .kt-card .card__meta { color: var(--muted); }
 
-/* ---------- 2. TRANG CHÍNH (knowledge.html) ---------- */
-/* 2a. Khoảng cách giữa các khối: sát hơn mặc định (.section trong style.css cách nhau 56px → ở đây 24px) */
+/* 2. Hub (knowledge.html) */
+/* 2a. Tighter section spacing than the default 56px */
 .kt-page[data-kt="hub"] .section { padding-top: 24px; }
 
-/* 2b. Khối đầu (không khung viền): Loài ở trên, Bài viết mới ở dưới, ngăn bằng 1 đường kẻ */
+/* 2b. Top block: species above, latest posts below */
 .kt-box__latest { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .kt-box__latest .section-head { align-items: center; margin-bottom: 14px; }
-.kt-box .section-title { margin-top: 0; font-size: calc(22px * var(--fs)); }   /* 2 tiêu đề "Khám phá theo loài", "Bài viết mới" cùng cỡ */
-/* Máy tính (rộng hơn 1100px): khối giãn đầy màn hình = cao màn hình − header − 48px (24px trống trên + 24px dưới).
-   Dùng grid: hàng "1fr" ăn hết chỗ còn lại → 2 hàng thẻ bài viết tự cao lên cho kín.
-   min-height (không phải height): màn hình thấp quá thì khối cao theo nội dung, không bị cắt */
+.kt-box .section-title { margin-top: 0; font-size: calc(22px * var(--fs)); }
+/* Desktop: the top block fills the screen under the header (minus 48px). The 1fr
+   row stretches the post cards. min-height lets short screens grow instead of clip. */
 @media (min-width: 1101px) {
   .kt-box {
     display: grid; grid-template-rows: auto 1fr;
     min-height: calc(100vh - var(--header-h, 126px) - 48px);
-    min-height: calc(100svh - var(--header-h, 126px) - 48px);   /* svh: trừ thanh địa chỉ trên trình duyệt mới */
+    min-height: calc(100svh - var(--header-h, 126px) - 48px);
   }
   .kt-box__latest { display: grid; grid-template-rows: auto 1fr; }
   .kt-latest { grid-template-rows: repeat(2, 1fr); }
 }
 
-/* Khám phá theo loài: hàng ô tròn trượt ngang dùng chung (.circles trong style.css, circleRail() trong layout.js).
-   Ở trang này ô tròn 135px (mặc định 160px, Petshop vẫn 160px); điện thoại giữ 96px như mặc định */
+/* Species rail reuses .circles (style.css) and circleRail() (layout.js); circles are 135px here */
 .kt-pets .section-title { margin-bottom: 12px; }
 @media (min-width: 761px) { .kt-pets .circles { --circle: 135px; } }
 
-/* 2c. Dành cho bé nhà bạn (chỉ hiện khi đã đăng nhập) */
+/* 2c. For your pet (logged in only) */
 .kt-forpet { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
 .kt-forpet__content { display: flex; flex-direction: column; gap: 18px; }
 .kt-forpet__content .chips { margin-bottom: 0; }
 .kt-forpet__content > .link-strong { align-self: flex-start; }
-.kt-pet-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(14, 46, 92, .15); }   /* chấm màu của bé (giống màu ảnh ở Hồ sơ) */
+.kt-pet-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(14, 46, 92, .15); }
 .kt-forpet__info { font-weight: 400; }
 
-/* 2d. Bài viết mới: 1 bài lớn bên trái (cao 2 hàng) + 4 bài nhỏ xếp 2 × 2.
-   Thẻ nằm ngang (ảnh trái, chữ phải). Thẻ nhỏ cao tối thiểu 150px; màn hình cao hơn thì thẻ tự cao thêm cho kín */
+/* 2d. Latest posts: one big card spanning 2 rows + 4 small cards in 2 × 2 */
 .kt-latest { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: 14px; }
 .kt-card--big, .kt-card--small { flex-direction: row; }
-.kt-card--big .card__img, .kt-card--small .card__img { height: auto; }   /* ảnh cao bằng thẻ */
+.kt-card--big .card__img, .kt-card--small .card__img { height: auto; }
 .kt-card--big { grid-row: span 2; }
 .kt-card--big .card__img { flex: 0 0 45%; min-height: 200px; }
 .kt-card--big .card__body { padding: 20px 22px; }
 .kt-card--big .card__title { font-size: calc(24px * var(--fs)); }
 .kt-card--small { min-height: 150px; }
-.kt-card--small .card__img { flex: 0 0 38%; }        /* ảnh rộng theo thẻ: thẻ cao lên (màn hình lớn) thì ảnh không bị thành dải hẹp */
+.kt-card--small .card__img { flex: 0 0 38%; }        /* keeps the photo from becoming a thin strip on tall cards */
 .kt-card--small .card__body { min-width: 0; padding: 14px 16px; gap: 8px; }
-.kt-card--small .post-desc { display: none; }        /* thẻ nhỏ: chỉ tiêu đề, bỏ mô tả cho gọn */
+.kt-card--small .post-desc { display: none; }
 .kt-card--small .card__title {
   flex: 1; font-size: calc(16px * var(--fs));
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;   /* tên dài: tối đa 2 dòng, thừa thì "…" */
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
 }
 
-/* 2e. Câu hỏi thường gặp (thẻ <details>) */
+/* 2e. FAQ */
 .kt-faq { max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
 .kt-faq__item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .kt-faq__item summary, .kt-toc summary {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   min-height: 52px; padding: 12px 18px; cursor: pointer; list-style: none; font-weight: 700; color: var(--navy);
 }
-.kt-faq__item summary::-webkit-details-marker, .kt-toc summary::-webkit-details-marker { display: none; }   /* bỏ tam giác mặc định của Safari */
+.kt-faq__item summary::-webkit-details-marker, .kt-toc summary::-webkit-details-marker { display: none; }   /* hides Safari's default marker */
 .kt-faq__item summary .icon, .kt-toc summary .icon { color: var(--muted); transition: transform .2s; }
 .kt-faq__item[open] summary .icon, .kt-toc[open] summary .icon { transform: rotate(180deg); }
 .kt-faq__item p { padding: 0 18px 16px; color: var(--text-2); }
 
-/* ---------- 3. TRANG DANH SÁCH (knowledge-list.html) ---------- */
+/* 3. List (knowledge-list.html) */
 .kt-list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .kt-list-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
-/* Kiểu xem HÀNG DỌC (nút Lưới / Hàng cạnh số bài viết, layoutToggle() trong layout.js): ảnh trái, chữ phải */
+/* List view (layoutToggle() in layout.js) */
 .card-grid.is-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .is-rows .kt-card { flex-direction: row; }
 .is-rows .kt-card .card__img { flex: 0 0 240px; height: auto; min-height: 140px; }
@@ -93,20 +87,18 @@
 @media (max-width: 600px) {
   .is-rows .kt-card .card__img { flex-basis: 104px; min-height: 0; }
   .is-rows .kt-card .card__body { padding: 12px; }
-  .is-rows .kt-card .post-desc { display: none; }   /* điện thoại: chỉ tiêu đề + chủ đề cho gọn (giống thẻ nhỏ ở trang chính) */
+  .is-rows .kt-card .post-desc { display: none; }
 }
 .kt-more { display: flex; justify-content: center; }
 
-/* Chủ đề: thanh lối tắt có mũi tên mở rộng (.quick--expand trong style.css, JS quickExpand() trong layout.js):
-   5 chủ đề + mũi tên nhỏ ở mép dưới kéo ra 3 chủ đề còn lại. Mỗi chủ đề = icon + tên + số bài, không có tiêu đề.
-   Chủ đề là <button> bấm để lọc; kiểu nút + trạng thái đang chọn dùng chung trong style.css (button.quick__item).
-   Ở đây chỉ có dòng tên + số bài. Trang không có chip chọn loài / độ tuổi (loài lấy từ ô tròn ở trang chính) */
+/* Topics use .quick--expand (style.css) and quickExpand() (layout.js):
+   5 topics plus an arrow for the rest. Topics are buttons that filter. */
 .kt-topic__text { display: flex; flex-direction: column; min-width: 0; }
 .kt-topic .muted { font-size: calc(12px * var(--fs)); font-weight: 500; }
 
-/* ---------- 4. TRANG CHI TIẾT (article.html) ---------- */
+/* 4. Article (article.html) */
 .kt-art { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
-.kt-art__main { max-width: 760px; display: flex; flex-direction: column; gap: 24px; }   /* cột chữ không quá rộng: dễ đọc */
+.kt-art__main { max-width: 760px; display: flex; flex-direction: column; gap: 24px; }
 .kt-art__head { display: flex; flex-direction: column; gap: 12px; }
 .kt-art__title { font-size: calc(38px * var(--fs)); line-height: 1.15; letter-spacing: -.02em; }
 .kt-art__lead { font-size: calc(18px * var(--fs)); color: var(--text-2); }
@@ -117,7 +109,7 @@
 .kt-art__cover { aspect-ratio: 16 / 9; border-radius: var(--radius); background: var(--ph-warm); color: var(--ph-warm-text); }
 .kt-art__body { display: flex; flex-direction: column; gap: 12px; font-size: calc(17px * var(--fs)); line-height: 1.7; }
 .kt-art__body h2 { margin-top: 16px; font-size: calc(24px * var(--fs)); }
-.kt-todo { padding: 14px 16px; border: 1px dashed var(--disabled); border-radius: var(--radius-sm); font-size: calc(15px * var(--fs)); color: var(--text-2); }   /* chỗ chờ nội dung thật */
+.kt-todo { padding: 14px 16px; border: 1px dashed var(--disabled); border-radius: var(--radius-sm); font-size: calc(15px * var(--fs)); color: var(--text-2); }
 .kt-note { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border-radius: var(--radius-sm); background: var(--warn-bg); font-size: calc(15px * var(--fs)); }
 .kt-note .icon { flex: none; margin-top: 2px; color: var(--warn-text); }
 .kt-note a { color: var(--warn-text); font-weight: 700; text-decoration: underline; }
@@ -127,7 +119,6 @@
 .kt-helpful .muted { flex-basis: 100%; }
 .kt-helpful .muted:empty { display: none; }
 
-/* Cột phải: mục lục + sản phẩm liên quan, dính khi cuộn */
 .kt-art__side {
   position: sticky; top: calc(var(--header-h, 130px) + 16px);
   max-height: calc(100vh - var(--header-h, 130px) - 32px); overflow-y: auto;
@@ -136,7 +127,7 @@
 .kt-toc ol { margin: 0; padding: 0 18px 16px 38px; display: flex; flex-direction: column; gap: 8px; font-size: calc(14px * var(--fs)); }
 .kt-toc a { color: var(--text-2); }
 .kt-toc a:hover { color: var(--green-dark); }
-.kt-toc--inline { display: none; }                    /* mục lục đầu bài: chỉ hiện trên màn hình hẹp */
+.kt-toc--inline { display: none; }
 .kt-products { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .kt-products h2 { font-size: calc(16px * var(--fs)); }
 .kt-prod { display: flex; align-items: center; gap: 12px; color: var(--text); }
@@ -146,14 +137,14 @@
 .kt-prod__text { display: flex; flex-direction: column; gap: 2px; font-size: calc(14px * var(--fs)); }
 .kt-prod strong { font-weight: 600; line-height: 1.35; }
 
-/* ---------- 5. RESPONSIVE ---------- */
+/* 5. Responsive */
 @media (max-width: 1100px) {
   .kt-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kt-card--big { grid-column: 1 / -1; grid-row: auto; }                 /* bài lớn chiếm cả hàng trên */
+  .kt-card--big { grid-column: 1 / -1; grid-row: auto; }
   .kt-art { grid-template-columns: 1fr; }
   .kt-art__main { max-width: none; }
   .kt-art__side { position: static; max-height: none; overflow: visible; }
-  .kt-toc--side { display: none; }                      /* mục lục chuyển lên đầu bài, bấm để mở */
+  .kt-toc--side { display: none; }
   .kt-toc--inline { display: block; }
 }
 @media (max-width: 760px) {
@@ -164,7 +155,7 @@
 }
 @media (max-width: 560px) {
   .kt-latest { grid-template-columns: 1fr; }
-  .kt-card--big { flex-direction: column; }                                /* điện thoại: bài lớn ảnh trên, chữ dưới */
+  .kt-card--big { flex-direction: column; }
   .kt-card--big .card__img { flex: none; height: 180px; min-height: 0; }
-  .kt-forpet__info { display: none; }                   /* chip chọn bé: chỉ hiện tên cho gọn */
+  .kt-forpet__info { display: none; }
 }

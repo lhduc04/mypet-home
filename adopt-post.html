@@ -12,18 +12,16 @@
   <link rel="stylesheet" href="assets/css/lost.css">
   <link rel="stylesheet" href="assets/css/adopt.css">
 </head>
-<body data-page="congdong">
+<body data-page="community">
 
-<!-- Header + footer dùng chung: assets/js/core/layout.js tự chèn -->
+<!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
 
-<!-- Đăng tin cho nuôi (phía bên cho nuôi): 3 bước, cùng kiểu form Nộp đơn nhận nuôi.
-     Các ô trùng với thông tin trên trang chi tiết 1 bé (Chi phí / Y tế / Vệ sinh / Tính cách / Câu chuyện).
-     JS: adopt.js mục 5 · CSS: adopt.css mục 4b · Tin lưu tạm trong trình duyệt: AdoptPosts trong adopt-data.js -->
+<!-- Rehoming post, 3 steps, same form style as the adoption application. Fields
+     match the pet detail tabs. Saved in the browser (AdoptPosts in adopt-data.js). -->
 <main id="main" class="container page-main adopt-page" data-adopt="post">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="adopt.html">Nhận nuôi</a> › <span aria-current="page">Đăng tin cho nuôi</span></nav>
 
-  <!-- Chưa đăng nhập: JS điền nội dung -->
   <section class="panel a-gate" id="po-gate" hidden></section>
 
   <div class="report-layout" id="po-page" hidden>
@@ -34,10 +32,10 @@
       </ol>
       <p class="muted">Ô có dấu <b class="req">*</b> là bắt buộc. Tin ghi càng rõ chi phí, tính cách và điều kiện thì người xin càng tự đánh giá được mình có hợp với bé không.</p>
 
-      <!-- ========== BƯỚC 1: Bé & khu vực ========== -->
+      <!-- Step 1: pet and area -->
       <fieldset class="rstep">
         <legend>Bé &amp; khu vực</legend>
-        <!-- Thẻ chọn bé: JS vẽ từ ACCOUNT_PETS (data.js). Bé đang có tin thì không chọn được. -->
+        <!-- Cards come from ACCOUNT_PETS. A pet that already has a post cannot be picked. -->
         <fieldset class="q" data-msg="Chọn bé cần tìm chủ mới.">
           <legend class="lbl">Bé cần tìm chủ mới <b class="req">*</b></legend>
           <div class="choice-grid" id="po-pets"></div>
@@ -61,16 +59,16 @@
         <fieldset class="q" data-msg="Chọn tình trạng tiêm phòng.">
           <legend class="lbl">Tiêm phòng <b class="req">*</b></legend>
           <div class="opts">
-            <label class="opt"><input type="radio" name="vaccinated" value="co"><span>Đã tiêm đủ theo tuổi</span></label>
-            <label class="opt"><input type="radio" name="vaccinated" value="chua"><span>Chưa tiêm đủ</span></label>
+            <label class="opt"><input type="radio" name="vaccinated" value="yes"><span>Đã tiêm đủ theo tuổi</span></label>
+            <label class="opt"><input type="radio" name="vaccinated" value="not-yet"><span>Chưa tiêm đủ</span></label>
           </div>
           <p class="f-err"></p>
         </fieldset>
         <fieldset class="q" data-msg="Chọn tình trạng triệt sản.">
           <legend class="lbl">Triệt sản <b class="req">*</b></legend>
           <div class="opts">
-            <label class="opt"><input type="radio" name="neutered" value="co"><span>Đã triệt sản</span></label>
-            <label class="opt"><input type="radio" name="neutered" value="chua"><span>Chưa triệt sản</span></label>
+            <label class="opt"><input type="radio" name="neutered" value="yes"><span>Đã triệt sản</span></label>
+            <label class="opt"><input type="radio" name="neutered" value="not-yet"><span>Chưa triệt sản</span></label>
           </div>
           <p class="f-err"></p>
         </fieldset>
@@ -78,7 +76,7 @@
           <textarea name="medical" rows="3" placeholder="VD: Đã tẩy giun tháng 11/2026&#10;Test FIV/FeLV âm tính"></textarea></label>
       </fieldset>
 
-      <!-- ========== BƯỚC 2: Chăm sóc & tính cách ========== -->
+      <!-- Step 2: care and personality -->
       <fieldset class="rstep" hidden>
         <legend>Chăm sóc &amp; tính cách</legend>
         <fieldset class="q" data-msg="Chọn mức rụng lông.">
@@ -113,32 +111,32 @@
           <fieldset class="q">
             <legend class="lbl">Hợp trẻ nhỏ</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="kids" value="co"><span>Có</span></label>
-              <label class="opt"><input type="radio" name="kids" value="khong"><span>Không</span></label>
-              <label class="opt"><input type="radio" name="kids" value="chua-ro" checked><span>Chưa rõ</span></label>
+              <label class="opt"><input type="radio" name="kids" value="yes"><span>Có</span></label>
+              <label class="opt"><input type="radio" name="kids" value="no"><span>Không</span></label>
+              <label class="opt"><input type="radio" name="kids" value="unknown" checked><span>Chưa rõ</span></label>
             </div>
           </fieldset>
           <fieldset class="q">
             <legend class="lbl">Hợp mèo khác</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="cats" value="co"><span>Có</span></label>
-              <label class="opt"><input type="radio" name="cats" value="khong"><span>Không</span></label>
-              <label class="opt"><input type="radio" name="cats" value="chua-ro" checked><span>Chưa rõ</span></label>
+              <label class="opt"><input type="radio" name="cats" value="yes"><span>Có</span></label>
+              <label class="opt"><input type="radio" name="cats" value="no"><span>Không</span></label>
+              <label class="opt"><input type="radio" name="cats" value="unknown" checked><span>Chưa rõ</span></label>
             </div>
           </fieldset>
           <fieldset class="q">
             <legend class="lbl">Hợp chó khác</legend>
             <div class="opts">
-              <label class="opt"><input type="radio" name="dogs" value="co"><span>Có</span></label>
-              <label class="opt"><input type="radio" name="dogs" value="khong"><span>Không</span></label>
-              <label class="opt"><input type="radio" name="dogs" value="chua-ro" checked><span>Chưa rõ</span></label>
+              <label class="opt"><input type="radio" name="dogs" value="yes"><span>Có</span></label>
+              <label class="opt"><input type="radio" name="dogs" value="no"><span>Không</span></label>
+              <label class="opt"><input type="radio" name="dogs" value="unknown" checked><span>Chưa rõ</span></label>
             </div>
           </fieldset>
         </div>
         <label class="field"><span class="lbl">Ăn uống / thuốc riêng</span><input name="diet" placeholder="VD: Không / Hạt cho mèo nhạy cảm tiêu hóa"></label>
       </fieldset>
 
-      <!-- ========== BƯỚC 3: Điều kiện & phí ========== -->
+      <!-- Step 3: conditions and fee -->
       <fieldset class="rstep" hidden>
         <legend>Điều kiện &amp; phí</legend>
         <div class="po-reqs">
@@ -153,7 +151,7 @@
             <label class="field"><span class="lbl">Phí hỗ trợ đề xuất (đồng) <span class="muted">(để trống = không có)</span></span><input name="fee" inputmode="numeric" placeholder="VD: 300000"></label>
             <p class="f-err"></p>
           </div>
-          <!-- Chỉ hiện khi có phí: phải ghi rõ phí gồm những gì -->
+          <!-- Only when there is a fee: the poster must say what it covers -->
           <div class="q" id="po-fee-note" data-msg="Ghi phí hỗ trợ gồm những khoản nào." hidden>
             <label class="field"><span class="lbl">Phí gồm <b class="req">*</b></span><input name="feeNote" placeholder="VD: 1 mũi tiêm nhắc + một phần phí triệt sản"></label>
             <p class="f-err"></p>
@@ -186,10 +184,9 @@
       </div>
     </form>
 
-    <!-- Màn hình sau khi đăng -->
     <section class="panel report-done" id="po-done" hidden tabindex="-1" aria-labelledby="po-done-title"></section>
 
-    <!-- Xem trước thẻ tin (giống thẻ trong danh sách Nhận nuôi) -->
+    <!-- Preview, same as a card in the adoption list -->
     <aside class="report-aside" id="po-aside" aria-label="Xem trước tin đăng">
       <div class="panel preview">
         <span class="muted"><strong>XEM TRƯỚC TIN</strong></span>

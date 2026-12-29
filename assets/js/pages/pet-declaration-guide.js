@@ -1,9 +1,6 @@
-/* =========================================================
-   HƯỚNG DẪN KHAI BÁO VỚI PHƯỜNG / XÃ – pet-declaration-guide.html
-   Danh sách giấy tờ: tick → cập nhật thanh tiến độ + nhớ trong trình duyệt (mypet_declare_checklist = ['chu', 'anh', …]).
-   Nút "In danh sách": in riêng khung danh sách (CSS @media print trong profile.css).
-   Nạp sau: data.js → layout.js ($, $$, showToast).
-   ========================================================= */
+/* Ward registration guide (pet-declaration-guide.html). Ticking a document updates the progress
+   bar and is kept in the browser (mypet_declare_checklist = ['owner', 'photo', …]). "In danh sách"
+   prints only the checklist (@media print in profile.css). Loads after data.js, layout.js. */
 (function () {
   const KEY = 'mypet_declare_checklist';
   const boxes = $$('#gd-list input[type="checkbox"]');
