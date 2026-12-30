@@ -38,7 +38,7 @@
         <!-- 2 buttons + "⋯" always visible (desktop: top right; phones: a row under the name).
              Rarely used actions sit in the "⋯" menu. "Báo mất" is also in every page header. -->
         <div class="pp-actions">
-          <button type="button" class="btn btn--navy btn--sm" id="pp-edit-open">Sửa hồ sơ</button>
+          <button type="button" class="btn btn--primary btn--sm" id="pp-edit-open">Sửa hồ sơ</button>
           <button type="button" class="btn btn--outline btn--sm pp-btn-icon" id="pp-card-open" title="Thẻ PetID &amp; mã QR"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Thẻ PetID</button>
           <div class="pp-more">
             <button type="button" class="btn btn--outline btn--sm pp-more__btn" id="pp-more-btn" aria-expanded="false" aria-controls="pp-more-menu" aria-label="Thêm thao tác" title="Thêm thao tác"><span aria-hidden="true">⋯</span></button>
@@ -62,22 +62,22 @@
 
       <!-- Tab 1: overview -->
       <div class="tab-panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
+        <!-- Tasks first (left on desktop, top on phones): what to do next matters more than the facts -->
         <div class="pp-grid">
-          <!-- Species, breed and age are in the header; the rest sits in a 2-column grid -->
+          <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
+            <div class="todo__head">
+              <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+              <button type="button" class="btn btn--outline btn--sm" data-remind-new>+ Tạo nhắc nhở</button>
+            </div>
+            <ul class="todo__list" id="todo-list"></ul>
+            <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
+          </section>
+          <!-- Species, breed and age are in the header; the rest sits in a 2-column grid.
+               An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (profile.js paintOverview). -->
           <section class="pp-card" aria-labelledby="h-pp-info">
             <h2 id="h-pp-info">Thông tin của bé</h2>
             <dl class="pp-facts" id="pp-info"></dl>
           </section>
-          <div class="pp-stack">
-            <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
-              <div class="todo__head">
-                <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
-                <button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Tạo nhắc nhở</button>
-              </div>
-              <ul class="todo__list" id="todo-list"></ul>
-              <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
-            </section>
-          </div>
         </div>
       </div>
 
@@ -85,12 +85,12 @@
            (latest value, chart of the last 6, dated log with edit / delete). Upcoming care lives only on the overview. -->
       <div class="tab-panel" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
         <section class="pp-card" aria-labelledby="h-hb">
-          <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="hb-add">+ Thêm bản ghi</button></div>
+          <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm" id="hb-add">+ Thêm bản ghi</button></div>
           <div class="hb-filter" role="group" aria-label="Lọc theo loại" id="hb-filter"></div>
           <ol class="hb-list" id="hb-list"></ol>
         </section>
         <section class="pp-card wt" aria-labelledby="h-pp-weight">
-          <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" id="wt-add">+ Ghi cân</button></div>
+          <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm" id="wt-add">+ Ghi cân</button></div>
           <p class="wt-now" id="wt-now"></p>
           <figure class="weight__chart">
             <figcaption class="visually-hidden">6 lần cân gần nhất (kg)</figcaption>
@@ -113,7 +113,7 @@
       <!-- Tab 3: diary (owner posts: date and time, title, photo, text) -->
       <div class="tab-panel" role="tabpanel" id="p-diary" aria-labelledby="t-diary" hidden>
         <section class="pp-card" aria-labelledby="h-diary">
-          <div class="pp-card__head"><h2 id="h-diary">Nhật ký</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="diary-add">+ Viết nhật ký</button></div>
+          <div class="pp-card__head"><h2 id="h-diary">Nhật ký</h2><button type="button" class="btn btn--primary btn--sm" id="diary-add">+ Viết nhật ký</button></div>
           <ol class="diary" id="diary-list"></ol>
         </section>
       </div>
@@ -121,7 +121,7 @@
       <!-- Tab 4: this month's spending for the pet (profile.js paintCost); the full log is pet-expenses.html -->
       <div class="tab-panel" role="tabpanel" id="p-cost" aria-labelledby="t-cost" hidden>
         <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
-          <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="btn btn--primary btn--sm pp-btn-tight" href="pet-expenses.html?add=1" id="pp-cost-add">+ Thêm khoản chi</a></div>
+          <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="btn btn--primary btn--sm" href="pet-expenses.html?add=1" id="pp-cost-add">+ Thêm khoản chi</a></div>
           <div id="pp-cost"></div>
           <a class="pp-small pp-cost__all" href="pet-expenses.html" id="pp-cost-link">Xem tất cả khoản chi →</a>
         </section>
@@ -133,7 +133,7 @@
         <section class="pp-card" aria-labelledby="h-pp-ident">
           <h2 id="h-pp-ident">Định danh</h2>
           <dl class="info-dl" id="pp-ident"></dl>
-          <button type="button" class="btn btn--outline btn--sm pp-btn-icon pp-btn-tight" data-card-open><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Xem thẻ PetID &amp; mã QR</button>
+          <button type="button" class="btn btn--outline btn--sm pp-btn-icon" data-card-open><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Xem thẻ PetID &amp; mã QR</button>
           <p class="muted pp-small">Người quét QR PetID chỉ thấy tên, loài, giống, màu lông, đặc điểm nhận dạng và phần thông tin chủ nuôi bạn cho phép (<a href="account.html">cài đặt trong Tài khoản</a>). Số microchip và sức khỏe không công khai.</p>
         </section>
         <section class="pp-card" aria-labelledby="h-pp-docs">

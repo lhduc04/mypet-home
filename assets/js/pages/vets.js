@@ -335,7 +335,6 @@ if ($('[data-vets="detail"]')) {
 
     if (c.emergency247 === true) badges.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
     if (c.partner) badges.push('<span class="tag tag--ok">Đối tác MyPet</span>');
-    if (c.sample) badges.push('<span class="tag tag--sample">Dữ liệu mẫu</span>');
     $('#vd-badges').innerHTML = badges.join('');
 
     const today = hoursOn(c);
@@ -369,11 +368,7 @@ if ($('[data-vets="detail"]')) {
     $('#vd-doctors').parentElement.hidden = !has(c.doctors);
     $('#vd-equipment').parentElement.hidden = !has(c.equipment);
     $('#vd-team').hidden = !has(c.doctors) && !has(c.equipment);
-    // Where the record comes from (https only)
-    let src = null;
-    try { src = c.sourceUrl ? new URL(c.sourceUrl) : null; } catch (e) { src = null; }
-    $('#vd-source').hidden = !(src && src.protocol === 'https:');
-    if (!$('#vd-source').hidden) $('#vd-source').innerHTML = `Thông tin lấy từ <a href="${esc(src.href)}" target="_blank" rel="noopener">${esc(src.hostname.replace(/^www\./, ''))}</a>${c.sample ? ', chưa được cơ sở xác nhận' : ''}.`;
+    // c.sourceUrl stays in the data (data.js) but is not shown (user, 2026-12-30: no source notes)
 
     // Services by group (without groups, the known services as one list)
     const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);
@@ -443,13 +438,15 @@ if ($('[data-vets="booking"]')) {
     const dayOf = (iso) => new Date(`${iso}T00:00`);
     const TODAY = isoDay();
 
-    /* 4b. Step 1: clinic, pet, profile sharing, reason */
+    /* 4b. Step 1: clinic, pet, profile sharing, reason.
+       "Xem chi tiết" opens vet-detail in a new tab: the form is not saved, leaving the page would lose it. */
+    const detailLink = (c, text) => `<a class="link-strong" href="vet-detail.html?id=${c.id}" target="_blank" rel="noopener">${text}<span class="visually-hidden"> (mở tab mới)</span></a>`;
     if (fixed) {
       $('#vb-clinic').innerHTML = `
         <div class="vb-clinic">
           <span class="vb-clinic__img ph clinic-cover" aria-hidden="true">${icon('i-steth')}${clinicPhoto(fixed)}</span>
           <span class="vb-clinic__text"><strong>${esc(fixed.name)}</strong><span class="muted">${esc(fixed.address)}</span></span>
-          <a class="link-strong" href="vet-booking.html">Đổi cơ sở</a>
+          <span class="vb-clinic__acts">${detailLink(fixed, 'Xem chi tiết')}<a class="link-strong" href="vet-booking.html">Đổi cơ sở</a></span>
         </div>`;
     } else {
       $('#vb-clinic').innerHTML = `
@@ -460,8 +457,10 @@ if ($('[data-vets="booking"]')) {
           </select>
           <span class="f-err" id="err-clinic" aria-live="polite"></span>
         </label>
-        <a class="link-strong" href="vets.html?online=1">Cơ sở khác đặt lịch online →</a>`;
+        <span class="vb-clinic__acts"><span id="vb-clinic-detail"></span><a class="link-strong" href="vets.html?online=1">Cơ sở khác đặt lịch online →</a></span>`;
     }
+    // Picked from the list: the link follows the choice (empty while none is picked)
+    const paintClinicDetail = () => { const d = $('#vb-clinic-detail'); if (d) d.innerHTML = clinic ? detailLink(clinic, 'Xem chi tiết cơ sở đã chọn') : ''; };
 
     $('#vb-pets').innerHTML = ACCOUNT_PETS.map((p) => `
       <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph', 'Ảnh')}
@@ -616,7 +615,7 @@ if ($('[data-vets="booking"]')) {
     form.addEventListener('change', (e) => {
       const name = e.target.name;
       if (ERR[name]) setError(name, '');
-      if (name === 'clinic') { clinic = findClinic(e.target.value); paintParts(); }
+      if (name === 'clinic') { clinic = findClinic(e.target.value); paintParts(); paintClinicDetail(); }
       if (name === 'pet') setError('petName', '');
       if (name === 'pet' || name === 'share') paintPet();
       if (name === 'date') { setError('part', ''); paintParts(); }

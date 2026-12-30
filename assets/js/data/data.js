@@ -51,7 +51,7 @@ const MEGA_MENUS = {
 
 /* Clinics (home page + vet pages).
    Ids 1–4 and 35–131 come from the official directory mypet.com.vn/co-so-thu-y (sourceUrl; "compiled from public sources, 2026-10-21"); 130–131 are MyPet partner clinics. Only what the page states is copied; photos are in assets/images/vets/ at 640px. hours becomes a 7-day table only when the page names the days, else hoursText. district = last part of the address. No x, y. Five duplicates of 1–5 were skipped.
-   Ids 5–34 (sample: true) come from petnhaminh.vn (2026-11-15..18) and show a "Dữ liệu mẫu" label; check them with the clinic before real use. Species, emergency and inpatient are true only when the page says so. rating / reviewCount are Google Maps figures quoted by the source.
+   Ids 5–34 (sample: true) come from petnhaminh.vn (2026-11-15..18); check them with the clinic before real use (no label on screen since 2026-12-30). Species, emergency and inpatient are true only when the page says so. rating / reviewCount are Google Maps figures quoted by the source.
    null = unknown, needs MyPet to verify; the UI shows a [placeholder] and filters treat it as "no".
    type: 'hospital' | 'clinic' (labels in FILTER_OPTIONS.types) · services / species: labels from FILTER_OPTIONS · hours: 7 entries Mon–Sun, '08:00-20:00' or 'Nghỉ' · photo: repo path or null · partner: MyPet partner, takes booking requests through MyPet · bookingUrl: the clinic's own online booking page (https, checked by hand 2026-12-29; bookingMode() in clinic.js) · emergency247 · inpatient · serviceGroups: detail page table · prices: { serviceId: [min, max] } in VND, null = no price list · x, y: % position on the illustrative map */
 const CLINIC_EMPTY = {

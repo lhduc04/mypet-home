@@ -18,12 +18,15 @@
 <div id="site-header"></div>
 
 <main id="main" class="page-main lost-page">
-  <!-- No banner: title and the two report buttons on one row; the PetID lookup sits in the side column -->
+  <!-- No banner: breadcrumb, then .page-head (title and the two report buttons on one row); the PetID lookup sits in the side column -->
   <div class="container lost-head">
-    <h1>Thất lạc &amp; tìm thấy</h1>
-    <div class="btn-row">
-      <a class="btn btn--danger" href="lost-report.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg> Báo mất thú cưng</a>
-      <a class="btn btn--outline" href="found-report.html">Tôi nhặt được thú cưng</a>
+    <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>Cộng đồng</span> › <span aria-current="page">Thất lạc &amp; tìm thấy</span></nav>
+    <div class="page-head">
+      <h1 class="page-title">Thất lạc &amp; tìm thấy</h1>
+      <div class="btn-row">
+        <a class="btn btn--danger btn--sm" href="lost-report.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg> Báo mất thú cưng</a>
+        <a class="btn btn--outline btn--sm" href="found-report.html">Tôi nhặt được thú cưng</a>
+      </div>
     </div>
   </div>
 

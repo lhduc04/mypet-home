@@ -69,7 +69,6 @@ function clinicCard(c) {
   if (c.services.length > 3) tags.push(`<span class="tag">+${c.services.length - 3}</span>`);
   if (c.emergency247 === true) tags.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
   if (c.partner) tags.push('<span class="tag tag--ok">Đối tác MyPet</span>');
-  if (c.sample) tags.push('<span class="tag tag--sample">Dữ liệu mẫu</span>');
   const detail = `vet-detail.html?id=${c.id}`;
   return `
     <article class="card">

@@ -110,7 +110,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   const parseKg = PetRules.kg;   // data.js: '28,2' → 28.2, bad input → 0
   const firstChar = (s) => Array.from(s)[0] || '?';
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
-  const NONE = '<span class="muted">Chưa ghi</span>';
+  // An empty fact (overview, identity) shows "+ Thêm": it opens Sửa hồ sơ with that field focused (data-edit-field = form field name)
+  const addFact = (field, what) => `<button type="button" class="btn-link pp-fact__add" data-edit-field="${field}" aria-label="Thêm ${what}">+ Thêm</button>`;
   const PIC_CAM = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   const copyText = (text, okMsg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
     .then(() => showToast(okMsg)).catch(() => showToast(text));
@@ -404,17 +405,17 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $('#todo-list [data-todo-more]').focus();
   });
 
-  // Facts grid: species, breed and age are already in the header. wide = full row (long text).
+  // Facts grid: species, breed and age are already in the header. wide = full row (long text). Empty → addFact.
   const fact = (k, v, wide = false) => `<div class="pp-fact${wide ? ' pp-fact--wide' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`;
   function paintOverview() {
     $('#pp-info').innerHTML =
       fact('Giới tính', esc(pet.sex)) +
-      fact('Ngày sinh', pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? NONE : `Chưa ghi · khoảng ${esc(pet.age)}`) +   // ageMonths null: created pet without a birth date
-      fact('Cân nặng', esc(pet.weight)) +
-      fact('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : NONE) +
-      fact('Màu lông', pet.color ? esc(pet.color) : NONE, true) +
-      fact('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE, true) +
-      fact('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : NONE, true);
+      fact('Ngày sinh', pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? addFact('birth', 'ngày sinh') : `Chưa ghi · khoảng ${esc(pet.age)}`) +   // ageMonths null: created pet without a birth date
+      fact('Cân nặng', pet.weightKg ? esc(pet.weight) : addFact('weightKg', 'cân nặng')) +   // created pets may have no weight
+      fact('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : addFact('neutered', 'tình trạng triệt sản')) +
+      fact('Màu lông', pet.color ? esc(pet.color) : addFact('color', 'màu lông'), true) +
+      fact('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : addFact('marks', 'đặc điểm nhận dạng'), true) +
+      fact('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : addFact('health', 'dị ứng, bệnh nền, thuốc'), true);
     paintTodos();
     $('#todo-left').textContent = leftCount();
     paintCost();
@@ -624,8 +625,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   function paintDocs() {
     $('#pp-ident').innerHTML =
       row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
-      row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
-      row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : NONE);
+      row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : addFact('microchip', 'số microchip')) +
+      row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : addFact('placeProvince', 'nơi đang nuôi'));
     $$('#doc-grid .doc').forEach((d) => d.remove());
     $('#doc-grid').insertAdjacentHTML('afterbegin', sample().docs.map((d) => `
       <a class="doc" href="#" data-demo="Chưa mở được giấy tờ trên web."><span class="doc__thumb" style="background:${d.bg}">${d.type}</span>
@@ -705,7 +706,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc', neutered: 'triệt sản' };
   PetRules.PLACE.forEach((k) => { FIELD_LABEL[k] = 'nơi đang nuôi'; });   // the 4 place fields share one label and one history entry
-  $('#pp-edit-open').addEventListener('click', () => {
+  // focus = a form field name ("+ Thêm" on an empty fact); default the name field
+  function openEdit(focus = 'name') {
     if (!editDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp sửa nhanh.'); return; }
     $('#pp-edit-title').textContent = `Sửa hồ sơ ${pet.name}`;
     EF.name.value = pet.name;
@@ -724,8 +726,13 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
     EDIT.clear();
     editDlg.showModal();
-    EF.name.focus();
-  });
+    (EF[focus] || EF.name).focus();
+  }
+  $('#pp-edit-open').addEventListener('click', () => openEdit());
+  ['#pp-info', '#pp-ident'].forEach((s) => $(s).addEventListener('click', (e) => {
+    const b = e.target.closest('[data-edit-field]');
+    if (b) openEdit(b.dataset.editField);
+  }));
   $('#pp-edit-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!EDIT.ok()) return;

@@ -83,7 +83,7 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   else $('#dash-side').append(tasks);
   $('#home-dash').hidden = false;
 })();
-/* 5. Vet clinics: 4 cards (one row); filters and the full list are on vets.html.
+/* 5. Vet clinics: 4 cards (one row; CSS shows 3 or 2 on narrower screens); filters and the full list are on vets.html.
    Card, sorting and opening hours live in clinic.js. */
 const HOME_LIMIT = 4;
 $('#vet-list').innerHTML = sortClinics(CLINICS, 'near').slice(0, HOME_LIMIT).map(clinicCard).join('');

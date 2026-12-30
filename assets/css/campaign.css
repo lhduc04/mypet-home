@@ -15,7 +15,7 @@
 .cp-meta dd { margin: 0; color: var(--white); font-weight: 700; }
 
 .cp-listing { display: flex; flex-direction: column; gap: 16px; }
-.cp-listing__head h1 { font-size: calc(28px * var(--fs)); color: var(--navy); }
+.cp-listing__head h1 { font-size: calc(var(--fs-h1) * var(--fs)); color: var(--navy); }
 .cp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .cp-card { display: flex; flex-direction: column; overflow: hidden; color: inherit; text-decoration: none; transition: box-shadow .15s; }
 .cp-card:hover { box-shadow: 0 6px 20px rgba(8, 24, 48, .12); }

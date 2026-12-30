@@ -2,7 +2,6 @@
    1 Shared · 2 List · 3 Map · 4 Loading / error · 5 Clinic detail · 6 Booking · 7 Area · 8 Responsive */
 
 /* 1. Shared */
-.page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); margin-top: 4px; }
 .text-btn { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; }
 .field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
 .btn:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--white); cursor: not-allowed; }
@@ -106,7 +105,7 @@ body.no-scroll { overflow: hidden; }
 .vhead { overflow: hidden; display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); }
 .vhead__cover { min-height: 260px; background: var(--ph); }
 .vhead__body { padding: 24px 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; min-width: 0; }
-.vhead h1 { font-size: calc(30px * var(--fs)); line-height: 1.2; }
+.vhead h1 { font-size: calc(var(--fs-h1) * var(--fs)); line-height: 1.2; }
 .vhead__line { display: flex; gap: 8px; align-items: flex-start; font-size: calc(15px * var(--fs)); color: var(--text-2); }
 .vhead__line .icon { color: var(--green-dark); margin-top: 1px; }
 .vactions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
@@ -131,7 +130,6 @@ body.no-scroll { overflow: hidden; }
 .vfacts-dl { display: grid; margin: 12px 0 0; }
 .vfacts-dl dt, .vcontact dt { color: var(--muted); }
 .vfacts-dl dd, .vcontact dd { margin: 0; color: var(--text); }
-.vsource { margin-top: 12px; font-size: calc(13px * var(--fs)); }
 .vtable--hours th, .vtable--hours td { padding: 7px 8px; }
 
 /* 6. Booking */
@@ -140,6 +138,8 @@ body.no-scroll { overflow: hidden; }
 .vb-clinic__img { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--ph); }
 .vb-clinic__text { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vb-clinic__text strong { color: var(--navy); }
+.vb-clinic__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }   /* Xem chi tiết · Đổi cơ sở / Cơ sở khác */
+.vb-clinic__acts > span:empty { display: none; }
 .f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
 .f-err:empty { display: none; }
 .field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
@@ -201,12 +201,10 @@ body.no-scroll { overflow: hidden; }
   .vhead__cover { min-height: 180px; }
 }
 @media (max-width: 767px) {
-  .page-title { font-size: calc(26px * var(--fs)); }
   .vgrid { grid-template-columns: 1fr; }
   .vb-elsewhere { padding: 18px; }
   .vfacts { grid-template-columns: 1fr; }
   .vhead__body { padding: 18px; }
-  .vhead h1 { font-size: calc(24px * var(--fs)); }
   /* Primary button takes a full row, secondary ones share the next */
   .vhead__cover { min-height: 150px; }
   .vactions { gap: 8px; }

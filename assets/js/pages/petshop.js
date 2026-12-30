@@ -461,8 +461,8 @@ if (pdProduct) {
   const shipText = p.freeship ? 'Freeship' : `Phí giao ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
   const specs = (rows) => `<dl class="pd-specs">${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
   if (p.real) {
-    // Real products: description and specs copied from the source page (shop-data.js)
-    $('#p-desc').innerHTML = `<p>${esc(p.desc)}</p><p class="muted">Nguồn: <a href="${esc(p.src)}" target="_blank" rel="noopener">trang sản phẩm trên mypet.com.vn</a></p>`;
+    // Real products: description and specs copied from the source page (shop-data.js; p.src kept, not shown)
+    $('#p-desc').innerHTML = `<p>${esc(p.desc)}</p>`;
     $('#p-ing').innerHTML = specs([['Mã sản phẩm', p.sku], ...p.specs]);
   } else {
     // Sample products: a table of what the data holds. They have no specs, so the "Thông số" tab is dropped

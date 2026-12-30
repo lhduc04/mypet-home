@@ -23,10 +23,8 @@
 /* 2. List (adopt.html) */
 .adopt-page[data-adopt="list"] { padding-top: 0; }
 .adopt-head, .adopt-list { width: 100%; }
-/* Page head (no banner): breadcrumb, then title left and "Đăng tin cho nuôi" right */
+/* Page head (no banner): breadcrumb, then .page-head (style.css): title left, "Đăng tin cho nuôi" right */
 .adopt-head { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; }
-.adopt-head__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
-.adopt-head h1 { font-size: calc(30px * var(--fs)); line-height: 1.2; color: var(--navy); }
 
 .adopt-list { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
 .afilter-panel { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
@@ -83,7 +81,7 @@
 .atab-panel:focus-visible { outline-offset: -3px; }
 .atab-panel p { font-size: calc(15px * var(--fs)); color: var(--text-2); line-height: 1.6; }
 .astory { max-width: 680px; font-size: calc(15.5px * var(--fs)) !important; line-height: 1.7 !important; }
-.ainfo__name { font-size: calc(32px * var(--fs)); letter-spacing: -0.01em; }
+.ainfo__name { font-size: calc(var(--fs-h1) * var(--fs)); letter-spacing: -0.01em; }   /* the pet name is the page title */
 .ainfo .ainfo__kind { font-size: calc(16px * var(--fs)); color: var(--text-2); }
 .ainfo__area { display: flex; gap: 6px; align-items: center; font-size: calc(14.5px * var(--fs)); color: var(--text-2); }
 .ainfo__ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: calc(14.5px * var(--fs)); color: var(--muted); }
@@ -149,7 +147,6 @@
   .ainfo { gap: 10px; }
   .atabs [role="tab"] { height: 40px; }
   .atab-panel { gap: 8px; }
-  .ainfo__name { font-size: calc(26px * var(--fs)); }
   .ainfo .ainfo__kind, .ainfo__area, .ainfo__ticks { font-size: calc(14px * var(--fs)); }
   .ainfo__ticks { flex-direction: row; flex-wrap: wrap; gap: 2px 16px; }
   .poster { padding: 8px 12px; }
@@ -228,8 +225,6 @@
 }
 @media (max-width: 760px) {
   .adopt-head { padding-top: 14px; }
-  .adopt-head h1 { font-size: calc(24px * var(--fs)); }
-  .ainfo__name { font-size: calc(26px * var(--fs)); }
   .flow { grid-template-columns: 1fr; }
   .flow li { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
   .flow em { flex-basis: 100%; padding-left: 38px; }
