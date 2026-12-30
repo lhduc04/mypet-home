@@ -270,7 +270,7 @@ Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`,
 | GET | /me/lost-posts | |
 | PATCH | /me/lost-posts/{id} | `{ status: 'home' }` when the pet is back, or an edit ("Sửa tin") of an open post: `{ desc, area, at, marks, wear }`, plus `breed, color` when there is no `fromPet`, plus `name` for a lost post without `fromPet`. Reunited posts are not edited |
 | GET | /lost-posts?status= | list filter: `open` (lost + found, default), `lost`, `found`, `home`, `all` |
-| GET | /lost-posts?status=open&near=me&limit=3 | the logged-in home's lost band. `limit` 1–50. `near=me` (needs login) keeps posts in the owner's province, the owner's ward first, newest first; when the owner has no province, `near` is ignored and the newest posts come back. Response `{ posts, near }`: `near` false when it was ignored |
+| GET | /lost-posts?status=open&near=me&limit=3 | the logged-in home's lost band. `limit` 1–50. `near=me` (needs login) keeps posts in the owner's province, the owner's ward first, newest first; when the owner has no province, `near` is ignored and the newest posts come back. Returns LostPost[] like the other lists; the page knows about a missing address from the owner record |
 | DELETE | /me/lost-posts/{id} | |
 | GET | /stray-notices | |
 | POST | /stray-notices/{id}/claims | `{ petName, proofs, files, phone, pickupDate, pickupTime, note }` with photos. The shelter checks them and sets the pickup time |

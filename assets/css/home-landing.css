@@ -173,6 +173,7 @@
 .owner-lost__rows { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: 16px; overflow: hidden; }
 .owner-lost__rows li + li { border-top: 1px solid var(--orange-line); }
 .owner-lost__row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; color: var(--text); text-decoration: none; min-height: 44px; }
+.owner-lost__row:focus-visible { outline-offset: -3px; }   /* the list clips anything outside */
 .owner-lost__row:hover { background: var(--surface-2); }
 .owner-lost__badge { flex: none; min-width: 7em; text-align: center; font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--white); padding: 3px 8px; border-radius: 999px; background: var(--orange-solid); }
 .owner-lost__badge.is-found { background: var(--navy-bg); }

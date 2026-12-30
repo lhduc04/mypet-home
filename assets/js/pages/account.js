@@ -686,6 +686,7 @@ if (!Account.loggedIn()) {
   });
   paintHome();
   if (section === 'settings' && location.hash === '#home-settings') $('#home-settings').scrollIntoView();
+  if (section === '' && location.hash === '#acc-address') $('#acc-address').scrollIntoView();   // home page, "Bạn chưa có địa chỉ"
 
   /* 8c. Reset display, home and list views (asks first) */
   $('#ui-reset').addEventListener('click', () => {

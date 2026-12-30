@@ -268,33 +268,29 @@ test.describe('home', () => {
     expect(all.mochi.kind).toBe('deworm');
   });
 
-  test('LostNear: the owner\'s ward first, at most 3, open posts only', async ({ page }) => {
+  // Su (Kim Mã, 30 hours old) is older than Bơ and the found cat, so it only comes first through the ward sort
+  test('LostNear: the owner\'s ward first, then newest, open posts only', async ({ page }) => {
     await fresh(page, { login: true });
-    await store(page, { mypet_owner: { ownerName: 'Nguyễn Văn An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Cầu Giấy' } });
+    await store(page, { mypet_owner: { ownerName: 'Nguyễn Văn An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Kim Mã' } });
     errors = watchErrors(page);
     await page.goto('index.html');
-    const r = await page.evaluate(() => LostNear.list({ limit: 3 }));
-    expect(r.near).toBe(true);
-    expect(r.posts).toHaveLength(3);
-    expect(r.posts[0].area).toContain('Cầu Giấy');
-    expect(r.posts.every((p) => p.status === 'lost' || p.status === 'found')).toBe(true);
+    const posts = await page.evaluate(() => LostNear.list({ limit: 3 }));
+    expect(posts.map((p) => p.id)).toEqual([3, 1, 2]);
+    const all = await page.evaluate(() => LostNear.list({ limit: 50 }));
+    expect(all.every((p) => p.status === 'lost' || p.status === 'found')).toBe(true);
   });
 
-  test('LostNear: no address = newest open posts, near false', async ({ page }) => {
+  test('LostNear: no province = near is ignored, newest open posts', async ({ page }) => {
     await fresh(page, { login: true });
-    await store(page, { mypet_owner: { ownerName: 'An' } });
+    await store(page, { mypet_owner: { ownerName: 'An', ownerWard: 'Phường Kim Mã' } });
     errors = watchErrors(page);
     await page.goto('index.html');
-    const r = await page.evaluate(() => LostNear.list({ limit: 3 }));
-    expect(r.near).toBe(false);
-    expect(r.posts).toHaveLength(3);
-    const at = r.posts.map((p) => new Date(p.at).getTime());
-    expect(at).toEqual([...at].sort((a, b) => b - a));
+    const posts = await page.evaluate(() => LostNear.list({ limit: 3 }));
+    expect(posts.map((p) => p.id)).toEqual([1, 2, 3]);
   });
-
   test('lost band: 3 rows near the owner, loads when scrolled to', async ({ page }) => {
     await fresh(page, { login: true });
-    await store(page, { mypet_owner: { ownerName: 'An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Cầu Giấy' } });
+    await store(page, { mypet_owner: { ownerName: 'An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Kim Mã' } });
     errors = watchErrors(page);
     await page.goto('index.html');
     const band = page.locator('#home-lost');
@@ -304,7 +300,7 @@ test.describe('home', () => {
     await band.scrollIntoViewIfNeeded();
     const rows = page.locator('#lost-near li');
     await expect(rows).toHaveCount(3);
-    await expect(rows.first()).toContainText('Cầu Giấy');
+    await expect(rows.first()).toContainText('Kim Mã');
     await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^lost-detail\.html\?id=/);
     await expect(band).not.toContainText('Bạn chưa có địa chỉ');
     await expect(page.locator('#lost-near')).toHaveAttribute('aria-busy', 'false');
@@ -317,7 +313,7 @@ test.describe('home', () => {
     await page.goto('index.html');
     await page.locator('#home-lost').scrollIntoViewIfNeeded();
     await expect(page.locator('#home-lost')).toContainText('Bạn chưa có địa chỉ');
-    await expect(page.locator('#home-lost').getByRole('link', { name: 'Tài khoản' })).toHaveAttribute('href', 'account.html?section=settings');
+    await expect(page.locator('#home-lost').getByRole('link', { name: 'Tài khoản' })).toHaveAttribute('href', 'account.html#acc-address');
     await page.evaluate(() => { window.__lost = LostNear.list; LostNear.list = () => Promise.reject(new Error('x')); return loadLost(); });
     await expect(page.locator('#home-lost')).toContainText('Chưa tải được tin.');
     await page.evaluate(() => { LostNear.list = window.__lost; });
@@ -329,7 +325,7 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => { LostNear.list = () => Promise.resolve({ posts: [], near: true }); return loadLost(); });
+    await page.evaluate(() => { LostNear.list = () => Promise.resolve([]); return loadLost(); });
     await expect(page.locator('#home-lost')).toContainText('Chưa có tin nào quanh bạn.');
     await expect(page.locator('#lost-near li')).toHaveCount(0);
   });
@@ -403,4 +399,43 @@ test.describe('home', () => {
       expect(cut).toBe(0);
     });
   }
+
+  test('the no-address link opens the account page at the address card', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.locator('#home-lost').scrollIntoViewIfNeeded();
+    await page.locator('#home-lost').getByRole('link', { name: 'Tài khoản' }).click();
+    await expect(page.getByRole('heading', { name: 'Địa chỉ', exact: true })).toBeInViewport();
+  });
+
+  test('a card that cannot be drawn shows the error, never endless placeholders; the lost band still works', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.evaluate(() => { PetData.nextTasks = () => Promise.resolve(null); return loadPets().catch(() => {}); });
+    await expect(page.locator('#mine')).toContainText('Chưa tải được thú cưng.');
+    await expect(page.locator('#mine .owner-skel')).toHaveCount(0);
+    await page.evaluate(() => loadLost());
+    await expect(page.locator('#lost-near li a')).toHaveCount(3);
+  });
+
+  test('keyboard: Thử lại keeps focus in its block, lost rows show their whole focus ring', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.evaluate(() => { window.__next = PetData.nextTasks; PetData.nextTasks = () => Promise.reject(new Error('x')); return loadPets(); });
+    const retry = page.locator('#mine').getByRole('button', { name: 'Thử lại' });
+    await retry.press('Enter');
+    await expect(retry).toBeFocused();   // failed again: ready for another try
+    await page.evaluate(() => { PetData.nextTasks = window.__next; });
+    await retry.press('Enter');
+    await expect(page.locator('#h-mine')).toBeFocused();
+    await page.evaluate(() => loadLost());
+    await page.locator('#home-lost').getByRole('link', { name: 'Tôi nhặt được thú cưng' }).focus();
+    await page.keyboard.press('Tab');
+    const row = page.locator('#lost-near a').first();
+    await expect(row).toBeFocused();
+    expect(await row.evaluate((el) => getComputedStyle(el).outlineOffset)).toBe('-3px');   // the list clips anything outside
+  });
 });
