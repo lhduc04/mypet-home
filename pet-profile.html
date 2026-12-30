@@ -331,9 +331,9 @@
 
 <div id="site-footer"></div>
 
-<!-- QR generator for the PetID card (runs in the browser).
+<!-- QR generator for the PetID card (runs in the browser). async: a slow CDN must not hold up the page script.
      If it fails to load, the card shows only the code text. -->
-<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script async id="qr-lib" src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">

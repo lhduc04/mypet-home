@@ -1124,6 +1124,12 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
         </div>
       </div>
       <div class="petcard__foot"><span><span class="petcard__label">Mã PetID</span><code>${pet.petId}</code></span><span class="petcard__status">✓ Đã kích hoạt</span></div>`;
+    paintCardBack();
+    setFlip(false);
+    cardDlg.showModal();
+    $('#petcard-flip').focus();
+  }
+  function paintCardBack() {
     const q = makeQr(lookupUrl());
     $('#petcard-back').innerHTML = html`
       <div class="petcard__qr">${q ? qrSvg(q, `Mã QR tra cứu PetID của ${pet.name}`) : html`<span class="petcard__noqr">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi mở lại.</span>`}</div>
@@ -1133,10 +1139,9 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
         <span class="petcard__label">Mã PetID</span><code>${pet.petId}</code>
       </div>`;
     $('#petcard-png').disabled = !q;
-    setFlip(false);
-    cardDlg.showModal();
-    $('#petcard-flip').focus();
   }
+  // The library loads async (#qr-lib): a card opened before it arrives gets its QR then
+  $('#qr-lib').addEventListener('load', () => { if (cardDlg.open) paintCardBack(); });
   $('#pp-card-open').addEventListener('click', openCard);
   $('[data-card-open]').addEventListener('click', openCard);
   // pet-profile.html?pet=…&card=1 ("Thẻ PetID" on the home pet cards) opens the card, then drops ?card from the URL
