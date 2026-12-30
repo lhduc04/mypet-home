@@ -12,7 +12,7 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
 /* 3. Layout from Settings › Home. The block and task lists live in prefs.js
    (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); users pick them on account.html. The banner / dashboard
    stays first; data-home-block blocks follow in the chosen order, before the "Tùy chỉnh trang chủ"
-   link and the "Gia nhập cộng đồng" block (logged out only, always last). */
+   link (logged in only, always last). */
 (() => {
   const p = UIPrefs.get();
   const rest = $('#home-rest');
@@ -30,11 +30,10 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   $('#home-hero').hidden = homeDash();   // the dashboard takes the banner's place
   $('#home-how').hidden = homeDash();
   tune.hidden = !owner;   // the settings page needs login
-  $('#home-join').hidden = owner;   // sign-up pitch
   // Guests get the landing (home-landing.js) instead of everything above; owners never see the landing
   ['#home-landing', '#home-lost-strip', '#home-more'].forEach((s) => { $(s).hidden = owner; });
   if (!owner) {
-    ['#home-hero', '#home-tasks', '#home-how', '#home-join'].forEach((s) => { $(s).hidden = true; });
+    ['#home-hero', '#home-tasks', '#home-how'].forEach((s) => { $(s).hidden = true; });
     $$('[data-home-block]', rest).forEach((block) => { block.hidden = true; });
   }
 })();

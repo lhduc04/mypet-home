@@ -85,7 +85,7 @@
     </div>
   </section>
 
-  <!-- Banner: one message (PetID), no slider. Logged out only (home.js): owners see the dashboard below -->
+  <!-- Banner: one message (PetID), no slider. Logged in only (home.js; guests get #home-landing). With HOME_DASH on, the dashboard replaces it -->
   <section class="hero hero--compact" id="home-hero" aria-labelledby="hero-title">
     <div class="container">
       <div class="hero__frame">
@@ -143,7 +143,7 @@
        To make a new block configurable, add data-home-block="…" and a row in HOME_BLOCKS in prefs.js. -->
   <div class="home-rest" id="home-rest">
 
-  <!-- Sample PetID card: logged out only (home.js), fixed place (not in Settings › Home, whose page needs login).
+  <!-- Sample PetID card: logged in only (home.js; guests see the one in #home-landing), fixed place (not in Settings › Home, whose page needs login).
        A simple front-only copy for the home page (the real card with its QR is drawn in pet-profile.js); home.js fills it
        with the first sample pet that has a PetID and links to that pet's lookup result, the page a finder sees.
        Same fields as the real card front. The "sẽ thấy" list follows publicPet() in data/petid-lookup.js. No sign-up button: the hero has it. -->
@@ -240,16 +240,6 @@
     <a href="account.html?section=settings#home-settings"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Tùy chỉnh trang chủ</a>
   </div>
 
-  <!-- Join: logged out only (home.js) -->
-  <section class="container section section--tight" id="home-join">
-    <div class="join">
-      <div>
-        <h2>Gia nhập cộng đồng yêu thú cưng ngay hôm nay</h2>
-        <p>Tạo tài khoản miễn phí để quản lý PetID, đặt lịch khám và lưu hồ sơ sức khỏe.</p>
-      </div>
-      <a class="btn btn--primary btn--lg" href="register.html">Đăng ký miễn phí</a>
-    </div>
-  </section>
   </div><!-- /.home-rest -->
 </main>
 
@@ -264,6 +254,8 @@
 <script src="assets/js/data/pet-care-data.js"></script>   <!-- pet cards: next care task -->
 <script src="assets/js/data/pet-tasks-data.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>   <!-- sample card QR (makeQr in util.js) -->
+<script src="assets/js/pages/home-landing.js"></script>
 <script src="assets/js/pages/home.js"></script>
 </body>
 </html>
