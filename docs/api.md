@@ -242,7 +242,7 @@ The payment gateway's webhook sets `payStatus`. The browser never marks an order
 ## Adoption
 
 Adapters: `ADOPT_PETS`, `AdoptApps`, `AdoptPosts` in `data/adopt-data.js`
-Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`, `account.html?section=adoptions`
+Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`, `account.html?section=adoptions`; `pet-profile.html` reads the user's posts to block deleting a pet that has one
 
 | Method | Path | Body |
 |---|---|---|

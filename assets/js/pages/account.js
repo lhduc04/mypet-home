@@ -381,9 +381,22 @@ if (!Account.loggedIn()) {
         </div>
       </article>`;
   }
+  let apps = [];   // loaded by reloadApps()
+  let appSeq = 0;
+  function reloadApps() {
+    const seq = ++appSeq;
+    appsBox.setAttribute('aria-busy', 'true');
+    return AdoptApps.list().then((all) => {
+      if (seq !== appSeq) return false;
+      apps = all;
+      paintApps();
+      return true;
+    }, () => { if (seq === appSeq) showToast('Chưa tải được đơn nhận nuôi. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === appSeq) appsBox.removeAttribute('aria-busy'); });
+  }
   function paintApps() {
     // open applications first, newest first within each group
-    const list = AdoptApps.all().filter((a) => adoptPet(a.petId))
+    const list = apps.filter((a) => adoptPet(a.petId) && STEP_IDS.concat(ADOPT_APP_CLOSED.id).includes(a.status))
       .sort((x, y) => (x.status === ADOPT_APP_CLOSED.id) - (y.status === ADOPT_APP_CLOSED.id));
     appsBox.innerHTML = list.length ? list.map(appCard).join('') : `
       <div class="empty-state">
@@ -399,23 +412,24 @@ if (!Account.loggedIn()) {
     if (withdraw) {
       askConfirm('Rút đơn nhận nuôi này? Bên cho nuôi sẽ được báo là bạn đã rút đơn. Sau này bạn vẫn nộp lại được.', { ok: 'Rút đơn', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: docs/api.md#adoption
-        AdoptApps.update(withdraw.dataset.appWithdraw, { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() });
-        paintApps();
-        $('#apps-title').focus();   // the clicked button is gone, focus the heading
-        showToast('Đã rút đơn.');
+        if (!AdoptApps.withdraw(withdraw.dataset.appWithdraw)) { showToast('Không rút được đơn này.'); return reloadApps(); }
+        return reloadApps().then(() => {
+          $('#apps-title').focus();   // the clicked button is gone, focus the heading
+          showToast('Đã rút đơn.');
+        });
       });
     }
     if (next) {   // demo only: plays the poster moving the application on
       const id = next.dataset.appNext;
-      const i = STEP_IDS.indexOf(AdoptApps.all().find((a) => a.id === id).status);
-      AdoptApps.update(id, { status: STEP_IDS[i + 1] });
-      paintApps();
-      $(`#app-${id} a`).focus();
-      showToast(`Demo: đơn chuyển sang "${ADOPT_APP_STEPS[i + 1].label}".`);
+      const a = AdoptApps.advanceDemo(id);
+      if (!a) { showToast('Không lưu được.'); return; }
+      reloadApps().then(() => {
+        $(`#app-${id} a`).focus();
+        showToast(`Demo: đơn chuyển sang "${ADOPT_APP_STEPS[STEP_IDS.indexOf(a.status)].label}".`);
+      });
     }
   });
-  if (section === 'adoptions') paintApps();
+  if (section === 'adoptions') reloadApps();
 
   // Same list as the "Tin của tôi" tab on lost.html (lost-data.js section 4)
   const myLostBox = $('#acc-my-lost');

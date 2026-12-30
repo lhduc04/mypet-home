@@ -1,7 +1,7 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { fresh, watchErrors, isoIn } from './helpers.mjs';
-/* global PetData, Expenses, costMonth, PRODUCTS, Cart -- page globals, read inside page.evaluate */
+/* global PetData, Expenses, costMonth, PRODUCTS, Cart, ADOPT_PETS, AdoptPosts, AdoptApps -- page globals, read inside page.evaluate */
 
 test.describe('flows', () => {
   let errors;
@@ -199,6 +199,58 @@ test.describe('flows', () => {
     await expect(page.locator(`#ord-${cod}`)).toBeFocused();
     expect(await byId(cod)).toMatchObject({ status: 'cancelled', payStatus: 'not-charged' });
     await expect(page.locator(`[data-ord-cancel="${bank}"]`)).toHaveCount(0);   // shipping: no longer cancellable
+  });
+
+  test('adoption: own post locks the pet and blocks delete until removed', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('adopt.html');
+    // Seed a post through the store, shaped like a sample ready pet (the 3-step post form has its own checks)
+    expect(await page.evaluate(() => {
+      const s = ADOPT_PETS.find((p) => !p.mine && p.status === 'ready');
+      return AdoptPosts.add({ ...s, id: 'mine-milo', name: 'Milo', fromPet: 'milo', createdAt: new Date().toISOString() });
+    })).toBe(true);
+
+    await page.goto('adopt-post.html');
+    await expect(page.locator('#po-pets input[value="milo"]')).toBeDisabled();
+
+    await page.goto('pet-profile.html?pet=milo');
+    await page.locator('#pp-more-btn').click();
+    await page.locator('#pp-delete').click();
+    await expect(page.locator('#ask-msg')).toContainText('Tin cho nuôi đang đăng');
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+
+    await page.goto('adopt-detail.html?id=mine-milo');
+    await page.locator('[data-unpost]:visible').first().click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.getByText('Đã gỡ tin của bạn.')).toBeVisible();   // the list page shows it, then drops ?removed
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mypet_adopt_my_posts') || '[]'))).toEqual([]);
+  });
+
+  test('adoption: an open application shows on detail and apply, then moves on and is withdrawn', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('adopt.html');
+    const petId = await page.evaluate(() => {
+      const s = ADOPT_PETS.find((p) => !p.mine && p.status === 'ready');
+      AdoptApps.add({ id: 'NN-TEST01', petId: s.id, status: 'in-review', createdAt: new Date().toISOString(), answers: {} });
+      return s.id;
+    });
+    const status = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_adopt_apps')).find((a) => a.id === 'NN-TEST01').status);
+
+    await page.goto(`adopt-detail.html?id=${petId}`);
+    await expect(page.getByRole('link', { name: 'Xem đơn của bạn' }).first()).toBeVisible();
+    await page.goto(`adopt-apply.html?id=${petId}`);
+    await expect(page.locator('#ap-gate')).toContainText('Bạn đã nộp đơn');
+
+    await page.goto('account.html?section=adoptions&demo=1');
+    await page.locator('[data-app-next="NN-TEST01"]').click();
+    await expect(page.locator('#app-NN-TEST01 a')).toBeFocused();
+    expect(await status()).toBe('in-talks');
+    await page.locator('[data-app-withdraw="NN-TEST01"]').click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('#apps-title')).toBeFocused();
+    expect(await status()).toBe('closed');
   });
 
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {

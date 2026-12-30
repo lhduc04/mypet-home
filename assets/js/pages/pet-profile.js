@@ -1222,9 +1222,9 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // message says what to finish first), or when it is the only pet (calendar, expenses,
   // booking… need at least one). Sample pets are only hidden (PetsDeleted in data.js).
   // Resolves to the list of messages ([] = nothing blocks).
-  const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list()]).then(([transfers, appts]) => {
+  const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list(), AdoptPosts.list()]).then(([transfers, appts, posts]) => {
     const out = [];
-    if (readList('mypet_adopt_my_posts').some((x) => x && x.fromPet === p.id)) {
+    if (posts.some((x) => x.fromPet === p.id)) {
       out.push('Tin cho nuôi đang đăng: bấm "Gỡ tin" ở trang tin (mục Nhận nuôi).');
     }
     // Old lost posts without a pet id (fromPet): match by name
