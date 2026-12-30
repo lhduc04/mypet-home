@@ -12,15 +12,14 @@ const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 
 // Prices are samples, so a "Giá mẫu" tag sits on the image corner to keep the tag row short. Real products
 // (p.real, CAT_SHOP) have no tag and no reviews yet, so the last row shows the supplier instead of ★ / sold.
-// The old price always takes a line (empty without a discount) so prices line up across
-// a row. sold: false drops "Đã bán" from the last row (Flash sale has its own sold bar).
+// Price, discount and old price share one line; the old price drops out when the card is too narrow (petshop.css).
+// sold: false drops "Đã bán" from the last row (Flash sale has its own sold bar).
 function productCard(p, { sold = true } = {}) {
   const pct = salePct(p);
   return `
     <a class="product-card" href="product.html?id=${p.id}">
       <span class="product-card__img ph" style="background:${p.bg}">
         ${shopImg(p) || 'Ảnh sản phẩm'}
-        ${pct ? `<span class="product-card__sale">-${pct}%</span>` : ''}
         ${p.real ? '' : '<span class="ptag ptag--sample product-card__sample">Giá mẫu</span>'}
       </span>
       <span class="product-card__body">
@@ -29,7 +28,7 @@ function productCard(p, { sold = true } = {}) {
           ${p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : ''}
           ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
         </span>
-        <span class="product-card__price">${money(p.price)}${pct ? `<s>${money(p.was)}</s>` : '<s class="product-card__nowas" aria-hidden="true">&nbsp;</s>'}</span>
+        <span class="product-card__price"><strong>${money(p.price)}</strong>${pct ? `<span class="product-card__off">-${pct}%</span><s>${money(p.was)}</s>` : ''}</span>
         <span class="product-card__meta">${p.rate ? `★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}` : esc(p.brand || '')}</span>
       </span>
     </a>`;
@@ -50,110 +49,87 @@ const listSearchUrl = (q, species) => `petshop-list.html?${new URLSearchParams(s
 
 /* 2. Shop home */
 if ($('#shop-home')) {
-  // Flash sale: 6 discounted products. FLASH_TOP is sorted
-  // by discount, used by the banner's Flash sale slide.
+  // Banner: one static message (SHOP_BANNER in shop-data.js)
+  const B = SHOP_BANNER;
+  $('#shop-banner').style.background = B.bg;
+  $('#shop-banner-eyebrow').textContent = B.eyebrow;
+  $('#shop-banner-title').textContent = B.title;
+  $('#shop-banner-desc').textContent = B.desc;
+  $('#shop-banner-cta').textContent = B.cta;
+  $('#shop-banner-cta').setAttribute('href', B.href);
+  $('#shop-banner-img').innerHTML = B.img ? shopImg(B) : 'Ảnh sản phẩm';
+
+  // Shop by pet: a scrolling row of large circles (circleRail() in layout.js,
+  // shared with Knowledge). A species opens its list page with the category bar.
+  circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?species=${p.id}` })), { labelledby: 'h-pets' });
+  // Popular categories: every species list (LIST_SOURCE) × category that has products, so no chip
+  // opens an empty page. Label like the list page title: "Thức ăn hạt cho chó".
+  $('#shop-cats').innerHTML = SHOP_PETS.flatMap((s) => SHOP_CATEGORIES
+    .filter((c) => (LIST_SOURCE[s.id] || []).some((p) => p.cat === c.id))
+    .map((c) => `<a class="cat-chip" href="petshop-list.html?species=${s.id}&amp;category=${c.id}">${esc(c.label)} cho ${esc(s.label.toLowerCase())}</a>`)).join('');
+  $('#shop-cats').hidden = !$('#shop-cats').children.length;
+
+  // Flash sale: 6 discounted products, clock and sold bar
   const FLASH = PRODUCTS.filter((p) => p.sale).slice(0, 6);
-  const FLASH_TOP = [...FLASH].sort((a, b) => salePct(b) - salePct(a));
-  // Countdown: every <b data-fs="h|m|s"> (Flash sale section and banner slide)
   let left = 2 * 3600 + 14 * 60 + 9;   // seconds left; the real value comes from the backend
   const pad = (n) => String(n).padStart(2, '0');
   function paintClock() {
     const t = { h: Math.floor(left / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 };
     $$('[data-fs]').forEach((b) => { b.textContent = pad(t[b.dataset.fs]); });
   }
-  const clockHtml = '<b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b>';
-
-  // The first banner slide is the Flash sale: top discount, clock, the
-  // 3 biggest discounts; the button goes to the Flash sale section
-  const FLASH_SLIDE = { flash: true, bg: '#B42318', eyebrow: 'FLASH SALE', title: `Giảm đến ${salePct(FLASH_TOP[0])}% hôm nay`, cta: 'Săn deal ngay' };
-  $('#shop-banner-deals').innerHTML = FLASH_TOP.slice(0, 3).map((p) => `
-    <a class="banner-deal" href="product.html?id=${p.id}" aria-label="${esc(p.name)}, ${money(p.price)}, giảm ${salePct(p)}%">
-      <span class="banner-deal__img ph" style="background:${p.bg}">${shopImg(p)}<span class="product-card__sale">-${salePct(p)}%</span></span>
-      <span class="banner-deal__price">${money(p.price)}</span>
-    </a>`).join('');
-
-  // Banner: click a dash to switch
-  let banner = 0;
-  const bannerEl = $('#shop-banner');
-  const slides = [FLASH_SLIDE, ...SHOP_BANNERS];
-  function paintBanner() {
-    const b = slides[banner];
-    bannerEl.style.background = b.bg;
-    bannerEl.classList.toggle('is-flash', !!b.flash);
-    $('#shop-banner-deals').hidden = !b.flash;
-    $('#shop-banner-eyebrow').textContent = b.eyebrow;
-    $('#shop-banner-title').textContent = b.title;
-    if (b.flash) $('#shop-banner-desc').innerHTML = `Kết thúc sau <span class="clock clock--light">${clockHtml}</span>`;
-    else $('#shop-banner-desc').textContent = b.desc;
-    $('#shop-banner-cta').textContent = b.cta;
-    $('#shop-banner-img').innerHTML = b.img ? shopImg(b) : 'Ảnh sản phẩm';
-    $('#shop-banner-cta').setAttribute('href', b.flash ? '#h-flash' : 'petshop-list.html');
-    $$('.shop-banner__dot').forEach((d, i) => d.setAttribute('aria-current', String(i === banner)));
-    paintClock();
-  }
-  $('#shop-banner-dots').innerHTML = slides.map((b, i) =>
-    `<button type="button" class="shop-banner__dot" data-i="${i}" aria-label="Banner ${i + 1}/${slides.length}"><span></span></button>`).join('');
-  $('#shop-banner-dots').addEventListener('click', (e) => {
-    const d = e.target.closest('.shop-banner__dot');
-    if (d) { banner = Number(d.dataset.i); paintBanner(); }
-  });
-  // At ≤1024px the banner height follows its content and the Flash sale slide (3 extra
-  // products) is taller, so switching slides made the page jump. Measure every slide and use
-  // the tallest as min-height. Desktop banners already have a fixed height (first screen).
-  // Re-measure on resize or font size change (ResizeObserver;
-  // setting the same value again does not retrigger it).
-  const narrow = matchMedia('(max-width: 1024px)');
-  function fitBannerHeight() {
-    bannerEl.style.minHeight = '';
-    if (!narrow.matches) return;
-    const cur = banner;
-    let max = 0;
-    slides.forEach((s, i) => { banner = i; paintBanner(); max = Math.max(max, bannerEl.offsetHeight); });
-    banner = cur;
-    paintBanner();
-    bannerEl.style.minHeight = `${max}px`;
-  }
-  let fitWidth = 0;
-  new ResizeObserver(() => {
-    const w = bannerEl.clientWidth;
-    if (w !== fitWidth) { fitWidth = w; fitBannerHeight(); }
-  }).observe(bannerEl);
-  document.fonts?.ready.then(fitBannerHeight);
-
-  // Shop by pet: a scrolling row of large circles (circleRail() in layout.js,
-  // shared with Knowledge). A species opens its list page with the category bar.
-  circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?species=${p.id}` })), { labelledby: 'h-pets' });
-
-  // Full Flash sale section: clock, 6 cards, sold bar
   $('#flash-list').innerHTML = FLASH.map((p) => `
     <div class="flash-item">
       ${productCard(p, { sold: false })}
       <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán ${soldText(p.soldN)}</em></div>
     </div>`).join('');
-  paintBanner();
+  paintClock();
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
-  // Freeship banner: threshold from SHOP_SHIPPING (same number as the cart and product page)
-  $('#freeship-from').textContent = money(SHOP_SHIPPING.freeFrom);
+  // Best sellers: one row by sold count from the sample lists (same-name duplicates once), skipping
+  // products Flash sale already shows. Real products have no sold count yet. BACKEND: best sellers.
+  const flashNames = new Set(FLASH.map((p) => p.name));
+  const bestSeen = new Set();
+  const BEST = PRODUCTS.concat(DOG_FOOD).filter((p) => p.soldN && !flashNames.has(p.name))
+    .sort((x, y) => y.soldN - x.soldN).filter((p) => !bestSeen.has(p.name) && bestSeen.add(p.name)).slice(0, 6);
+  renderGrid($('#best-list'), BEST);
 
-  // Picks for Milo (the whole section hides when logged out or Milo is deleted) and brands. 6 products;
-  // .product-grid--row shows only one full row for the column count (petshop.css). Products already in Flash
-  // sale are not excluded since the sample has only 12. BACKEND: suggestions that skip the sections above.
-  if (FIT_PET) {
-    $('#h-milo').textContent = `Gợi ý cho ${FIT_PET.name}`;
-    $('#milo-basis').textContent = `Dựa trên hồ sơ: ${[FIT_PET.speciesLabel && FIT_PET.speciesLabel.toLowerCase(), FIT_PET.breed, FIT_PET.age].filter(Boolean).join(' · ')}`;
-    renderGrid($('#milo-list'), PRODUCTS.filter(fitsPet).slice(0, 6));
-  } else $('#milo-list').closest('section').hidden = true;
-  $('#brand-list').innerHTML = SHOP_BRANDS.map((b) =>
-    `<a class="brand-tile" href="petshop-list.html"><strong>${esc(b.name)}</strong><span>${esc(b.note || '')}</span></a>`).join('');
-  $('#brand-list').closest('section').hidden = !SHOP_BRANDS.length;
+  // "Sản phẩm cho bé": logged in, one button per pet first (starts on Milo when he exists, else the first
+  // pet), then Tất cả / Chó / Mèo. Milo uses the sample fit flags; other pets get their species group
+  // ('other' has no products yet). Each product once; "Xem thêm" adds 6 until the list ends.
+  // BACKEND: products per pet (docs/api.md#shop-orders-and-payments).
+  const forPets = Account.loggedIn() ? ACCOUNT_PETS : [];
+  const groupOf = (pet) => (pet.species === 'dog' || pet.species === 'cat' ? pet.species : '');
+  const FOR_TABS = [
+    ...forPets.map((pet) => ({ key: `pet:${pet.id}`, label: pet.name, pet })),
+    { key: 'all', label: 'Tất cả' }, { key: 'dog', label: 'Chó', group: 'dog' }, { key: 'cat', label: 'Mèo', group: 'cat' }
+  ].map((x) => (x.pet ? { ...x, group: groupOf(x.pet) } : x));
+  const FOR_PAGE = 12;
+  let forKey = FIT_PET ? `pet:${FIT_PET.id}` : FOR_TABS[0].key;
+  let forShown = FOR_PAGE;
+  function forList(t) {
+    const pool = PRODUCTS.concat(CAT_SHOP);
+    if (t.pet && FIT_PET && t.pet.id === FIT_PET.id) return pool.filter(fitsPet);
+    if (t.key === 'all') return pool;
+    return t.group ? pool.filter((p) => p.kind === t.group || p.kind === 'all') : [];
+  }
+  function paintFor() {
+    const t = FOR_TABS.find((x) => x.key === forKey);
+    const list = forList(t);
+    if (list.length) renderGrid($('#for-list'), list.slice(0, forShown));
+    else $('#for-list').innerHTML = `<div class="empty-state"><strong>Chưa có sản phẩm cho ${esc((t.pet.speciesLabel || 'loài này').toLowerCase())}</strong><p class="muted">MyPet Petshop đang có đồ cho chó và mèo.</p></div>`;
+    $('#for-more').hidden = forShown >= list.length;
+    $('#for-all').hidden = !t.group;
+    if (t.group) $('#for-all').setAttribute('href', `petshop-list.html?species=${t.group}`);
+    $$('#for-tabs .seg__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === forKey)));
+  }
+  $('#for-tabs').innerHTML = FOR_TABS.map((x, i) => `${i && x.key === 'all' ? '<span class="for-tabs__sep" aria-hidden="true"></span>' : ''}<button type="button" class="seg__btn" data-key="${esc(x.key)}">${esc(x.label)}</button>`).join('');
+  $('#for-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('.seg__btn');
+    if (b) { forKey = b.dataset.key; forShown = FOR_PAGE; paintFor(); }
+  });
+  $('#for-more').addEventListener('click', () => { forShown += 6; paintFor(); });
+  paintFor();
 
-  // Today's picks: tabs and "Xem thêm"
-  const TABS = [['Tất cả', null], ['Cho chó', 'dog'], ['Cho mèo', 'cat'], ...(FIT_PET ? [[fitLabel, 'fit']] : [])];
-  let tab = 0;
-  let shown = 12;
-  $('#feed-tabs').innerHTML = TABS.map(([label], i) =>
-    `<button type="button" role="tab" class="seg__btn" data-i="${i}" aria-selected="${i === 0}">${esc(label)}</button>`).join('');
   // "Tìm sản phẩm" box (Shop by pet block) and Enter in the header search go to the list with ?q=
   const goSearch = (q) => { q = q.trim().slice(0, SHOP_Q_MAX); if (q) location.href = listSearchUrl(q); };
   $('#shop-search').addEventListener('submit', (e) => {
@@ -161,21 +137,6 @@ if ($('#shop-home')) {
     if ($('#shop-q').value.trim()) goSearch($('#shop-q').value); else $('#shop-q').focus();
   });
   SiteSearch.onSearch = goSearch;
-
-  function paintFeed() {
-    const key = TABS[tab][1];
-    const pool = PRODUCTS.concat(CAT_SHOP).filter((p) => !key || (key === 'fit' ? fitsPet(p) : p.kind === key || p.kind === 'all'));
-    let list = [];
-    while (list.length < shown && pool.length) list = list.concat(pool);   // the sample is small, so repeat it
-    renderGrid($('#feed-list'), list.slice(0, shown));
-    $$('#feed-tabs .seg__btn').forEach((b, i) => b.setAttribute('aria-selected', String(i === tab)));
-  }
-  $('#feed-tabs').addEventListener('click', (e) => {
-    const b = e.target.closest('.seg__btn');
-    if (b) { tab = Number(b.dataset.i); shown = 12; paintFeed(); }
-  });
-  $('#feed-more').addEventListener('click', () => { shown += 6; paintFeed(); });
-  paintFeed();
 }
 
 /* 3. List */

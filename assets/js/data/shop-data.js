@@ -96,11 +96,8 @@ const CAT_SHOP = [
     src: 'https://mypet.com.vn/petshop/san-pham/combo-an-ngon-song-khoe-danh-cho-boss' }
 ];
 
-const SHOP_BANNERS = [
-  { bg: '#0E2E5C', eyebrow: 'MÙA LẠNH', title: 'Ấm áp cho bé suốt mùa đông', desc: 'Nệm, chăn và áo giữ ấm cho chó mèo.', cta: 'Mua ngay', img: 'assets/images/shop/sp-7.jpg' },
-  { bg: '#05603C', eyebrow: 'PETID', title: 'Thẻ đeo QR PetID – đeo là yên tâm', desc: 'Người nhặt được quét mã là liên hệ được với bạn.', cta: 'Xem thẻ PetID', img: 'assets/images/shop/sp-5.jpg' },
-  { bg: '#9A3412', eyebrow: 'NHẮC MUA LẠI', title: 'Không bao giờ hết thức ăn giữa chừng', desc: 'MyPet nhắc bạn đặt lại trước khi bao hạt sắp hết.', cta: 'Bật nhắc mua lại', img: 'assets/images/shop/sp-1.jpg' }
-];
+// The one static banner on the shop home (no carousel; Flash sale has its own section)
+const SHOP_BANNER = { bg: '#05603C', eyebrow: 'PETID', title: 'Thẻ đeo QR PetID – đeo là yên tâm', desc: 'Người nhặt được quét mã là liên hệ được với bạn.', cta: 'Xem thẻ PetID', href: 'product.html?id=5', img: 'assets/images/shop/sp-5.jpg' };
 
 // Categories on each species page (petshop-list.html?species=…), filtering by ?category=.
 // pets: species that have it, missing = all. SAMPLE: MyPet decides the real list.
@@ -127,9 +124,6 @@ const SHOP_PETS = [
   { id: 'small-pet', label: 'Thú nhỏ', bg: '#FBE7E1', img: 'assets/images/pets/hamster.jpg' },
   { id: 'fish', label: 'Cá cảnh', bg: '#E3F0F1', img: 'assets/images/shop/fish.jpg' }
 ];
-
-// { name, note }. Empty = no real brands yet, so the section is hidden.
-const SHOP_BRANDS = [];
 
 const LIST_FILTERS = [
   // pets: only on these species pages (no age / size / need data for cats yet). Missing = all.

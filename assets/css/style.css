@@ -480,7 +480,7 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 /* Real photo inside a placeholder (shopImg() in shop-data.js).
    Badges come after the image so they sit on top. */
 .ph-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
-.product-card__img, .banner-deal__img, .cart-line__img, .pd__main, .kt-prod__img { position: relative; overflow: hidden; }
+.product-card__img, .cart-line__img, .pd__main, .kt-prod__img { position: relative; overflow: hidden; }
 .shop-banner__img { overflow: hidden; }   /* already absolute in petshop.css */
 /* Round photo upload (add-pet, ambassadors). JS sets the image as background and adds has-img. */
 .avatar-up { position: relative; align-self: center; width: 110px; height: 110px; border-radius: 50%; border: 2px dashed var(--disabled); background: var(--bg) center / cover no-repeat; display: grid; place-items: center; cursor: pointer; color: var(--text-2); font-size: calc(13px * var(--fs)); font-weight: 700; text-align: center; }
