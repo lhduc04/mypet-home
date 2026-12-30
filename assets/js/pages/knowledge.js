@@ -137,10 +137,10 @@ if ($('[data-kt="list"]')) {
   // reveals the rest. Built once; filtering only changes aria-pressed and counts, so keyboard focus is kept.
   const TOPICS_SHOWN = 5;                                // topics shown in the first row
   const topicBox = $('#kt-topics');
-  const topicBtn = (t) => `
+  const topicBtn = (t) => html`
     <button type="button" class="quick__item kt-topic" data-topic="${t.id}">
       <span class="quick__icon">${icon(t.icon)}</span>
-      <span class="kt-topic__text"><span>${esc(t.label)}</span><span class="muted" data-count></span></span>
+      <span class="kt-topic__text"><span>${t.label}</span><span class="muted" data-count></span></span>
     </button>`;
   const openExtraTopics = quickExpand(topicBox, KT_TOPICS.map((t) => topicBtn(t)), { shown: TOPICS_SHOWN, label: 'chủ đề' });
   // A link whose topic sits in the hidden row (for example

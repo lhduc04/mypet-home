@@ -5,14 +5,14 @@
 /* 1. Utilities */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+const icon = (id, cls = 'icon') => html`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 // Pet photo for any page: the chosen photo (or the one of the same id in ACCOUNT_PETS),
 // else a coloured circle with the first letter. cls sizes the frame per page.
 function petPic(p, cls, fallback) {
   const own = typeof accountPet === 'function' ? accountPet(p.id) : null;
   const photo = [p.photo, own && own.photo].find((v) => typeof petPhotoOk === 'function' && petPhotoOk(v));
   const text = fallback !== undefined ? fallback : Array.from(String(p.name || '?'))[0];
-  return `<span class="${cls} pet-pic${photo ? ' has-photo' : ''}" style="background:${p.bg || p.backgroundColor || ''}" aria-hidden="true">${photo ? `<img src="${photo}" alt="" decoding="async">` : esc(text)}</span>`;
+  return html`<span class="${cls} pet-pic${photo ? ' has-photo' : ''}" style="background:${p.bg || p.backgroundColor || ''}" aria-hidden="true">${photo ? html`<img src="${photo}" alt="" decoding="async">` : text}</span>`;
 }
 const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
 // auth.js only accepts next values like "page.html?…"
@@ -149,12 +149,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Expandable shortcut strip (.quick--expand in style.css). box needs an id; items
-// are HTML strings; label names the items in the arrow hint. Returns setOpen(bool).
+// are html`` markup; label names the items in the arrow hint. Returns setOpen(bool).
 function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
   const extra = items.slice(shown);
-  box.innerHTML = `<div class="quick__row">${items.slice(0, shown).join('')}</div>${extra.length ? `
-    <div class="quick__more" id="${box.id}-more"><div class="quick__clip"><div class="quick__row">${extra.join('')}</div></div></div>
-    <button type="button" class="quick__toggle" aria-controls="${box.id}-more">${icon('i-chev')}</button>` : ''}`;
+  box.innerHTML = html`<div class="quick__row">${items.slice(0, shown)}</div>${extra.length > 0 && html`
+    <div class="quick__more" id="${box.id}-more"><div class="quick__clip"><div class="quick__row">${extra}</div></div></div>
+    <button type="button" class="quick__toggle" aria-controls="${box.id}-more">${icon('i-chev')}</button>`}`;
   const toggle = $('.quick__toggle', box);
   function setOpen(open) {
     if (!toggle) return;
@@ -172,15 +172,15 @@ function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
 // Horizontal rail of round images (.circles in style.css). items: [{ href, label, bg, img
 // }]; img null shows the bg colour. Arrows appear only when items are hidden on that side.
 function circleRail(box, items, { labelledby = '' } = {}) {
-  box.innerHTML = `
+  box.innerHTML = html`
     <button type="button" class="circles__nav circles__nav--prev" aria-label="Xem phía trước" hidden>${icon('i-chev')}</button>
-    <ul class="circles__track" role="list"${labelledby ? ` aria-labelledby="${labelledby}"` : ''}>${items.map((c) => `
+    <ul class="circles__track" role="list"${labelledby ? html` aria-labelledby="${labelledby}"` : ''}>${items.map((c) => html`
       <li class="circles__item">
         <a class="circle-card" href="${c.href}">
-          <span class="circle-card__img ph" style="background:${c.bg}">${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy">` : `Ảnh ${esc(c.label.toLowerCase())}`}</span>
-          <span class="circle-card__name">${esc(c.label)}</span>
+          <span class="circle-card__img ph" style="background:${c.bg}">${c.img ? html`<img src="${c.img}" alt="" loading="lazy">` : `Ảnh ${c.label.toLowerCase()}`}</span>
+          <span class="circle-card__name">${c.label}</span>
         </a>
-      </li>`).join('')}
+      </li>`)}
     </ul>
     <button type="button" class="circles__nav circles__nav--next" aria-label="Xem thêm" hidden>${icon('i-chev')}</button>`;
   const track = $('.circles__track', box);
@@ -260,13 +260,13 @@ if (LOGIN_QS === '1') Account.login();
 if (LOGIN_QS === '0') Account.logout();
 
 function avatarHTML(owner, cls = 'avatar-me') {
-  if (owner.ownerAvatar) return `<span class="${cls}"><img src="${esc(owner.ownerAvatar)}" alt=""></span>`;
+  if (owner.ownerAvatar) return html`<span class="${cls}"><img src="${owner.ownerAvatar}" alt=""></span>`;
   const letter = Account.initial(owner.ownerName);
-  return `<span class="${cls}" aria-hidden="true">${letter ? esc(letter) : icon('i-user', 'icon icon--sm')}</span>`;
+  return html`<span class="${cls}" aria-hidden="true">${letter || icon('i-user', 'icon icon--sm')}</span>`;
 }
 
-const accountWhoHTML = (me) => `${avatarHTML(me, 'avatar-me avatar-me--lg')}
-  <span><strong>${esc(me.ownerName || 'Chưa có tên')}</strong><span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
+const accountWhoHTML = (me) => html`${avatarHTML(me, 'avatar-me avatar-me--lg')}
+  <span><strong>${me.ownerName || 'Chưa có tên'}</strong><span>${me.ownerPhone || 'Chưa có số điện thoại'}</span></span>`;
 
 // Called by the account page after saving
 function paintAccountHeader() {
@@ -281,7 +281,7 @@ function paintAccountHeader() {
 }
 
 function accountHeaderHTML() {
-  if (!Account.loggedIn()) return `
+  if (!Account.loggedIn()) return html`
       <a class="header-link header-link--account" href="login.html" aria-label="Xin chào, đăng nhập">
         <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
         <span class="account-text">
@@ -291,13 +291,13 @@ function accountHeaderHTML() {
       </a>`;
   const me = Account.get();
   const shortName = Account.firstName(me.ownerName);
-  return `
+  return html`
       <div class="dropdown">
-        <button type="button" class="header-link header-link--account" id="btn-account" aria-expanded="false" aria-controls="account-menu" aria-label="Xin chào ${esc(shortName || 'Tài khoản')} – menu tài khoản">
+        <button type="button" class="header-link header-link--account" id="btn-account" aria-expanded="false" aria-controls="account-menu" aria-label="Xin chào ${shortName || 'Tài khoản'} – menu tài khoản">
           ${avatarHTML(me)}
           <span class="account-text">
             <span class="account-text__hello">Xin chào</span>
-            <span class="account-text__action">${esc(shortName || 'Tài khoản')}</span>
+            <span class="account-text__action">${shortName || 'Tài khoản'}</span>
           </span>
           <svg class="icon icon--xs" aria-hidden="true"><use href="#i-chev"/></svg>
         </button>
@@ -343,7 +343,7 @@ const notifWhen = (n) => (n.ago === 0 ? `Hôm nay ${n.at}` : n.ago === 1 ? `Hôm
 
 function notifHeaderHTML() {
   if (!Account.loggedIn()) return '';
-  return `
+  return html`
       <div class="dropdown dropdown--notif">
         <button type="button" class="header-link header-link--icon" id="btn-notif" aria-expanded="false" aria-controls="notif-menu" aria-label="Thông báo">
           <svg class="icon icon--lg" aria-hidden="true"><use href="#i-bell"/></svg>
@@ -362,14 +362,14 @@ function paintNotifs() {
   const read = notifRead();
   const all = notifList();
   const unread = all.filter((n) => !read.has(n.id)).length;
-  const item = (n) => `
+  const item = (n) => html`
     <a class="notif-item${read.has(n.id) ? '' : ' is-unread'}" href="${n.href}" data-notif="${n.id}">
       <span class="notif-item__icon">${icon(n.icon)}</span>
-      <span class="notif-item__text"><strong>${esc(n.title)}</strong><span>${esc(n.sub)}</span><time>${notifWhen(n)}</time></span>
-      ${read.has(n.id) ? '' : '<span class="notif-item__dot"><span class="visually-hidden">Chưa đọc</span></span>'}
+      <span class="notif-item__text"><strong>${n.title}</strong><span>${n.sub}</span><time>${notifWhen(n)}</time></span>
+      ${!read.has(n.id) && html`<span class="notif-item__dot"><span class="visually-hidden">Chưa đọc</span></span>`}
     </a>`;
-  list.innerHTML = [['care', 'Lịch chăm sóc sắp tới'], ['update', 'Cập nhật MyPet']].map(([g, label]) => `
-    <section class="notif-group" aria-label="${label}"><h3>${label}</h3>${all.filter((n) => n.group === g).map(item).join('')}</section>`).join('');
+  list.innerHTML = html`${[['care', 'Lịch chăm sóc sắp tới'], ['update', 'Cập nhật MyPet']].map(([g, label]) => html`
+    <section class="notif-group" aria-label="${label}"><h3>${label}</h3>${all.filter((n) => n.group === g).map(item)}</section>`)}`;
   const badge = $('#notif-count');
   badge.hidden = !unread;
   badge.textContent = unread > 9 ? '9+' : unread;
@@ -378,7 +378,7 @@ function paintNotifs() {
 }
 
 /* 2. Header and footer */
-const SPRITE_HTML = `
+const SPRITE_HTML = html`
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="6" cy="9" r="2.1"/><circle cx="10" cy="5.5" r="2.1"/><circle cx="14" cy="5.5" r="2.1"/><circle cx="18" cy="9" r="2.1"/><path d="M12 10.5c-3 0-6 3.6-6 6.3 0 1.9 1.5 2.7 3 2.7 1.3 0 2-.7 3-.7s1.7.7 3 .7c1.5 0 3-.8 3-2.7 0-2.7-3-6.3-6-6.3z"/></g></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></g></symbol>
@@ -426,7 +426,7 @@ const SPRITE_HTML = `
 </svg>
 `;
 
-const HEADER_HTML = `
+const HEADER_HTML = html`
 <a class="skip-link" href="#main">Bỏ qua menu, đến nội dung chính</a>
 <header class="site-header" id="site-header">
   <!-- Row 1: logo, search, account -->
@@ -460,12 +460,12 @@ const HEADER_HTML = `
         </button>
         <div class="dropdown__menu" id="help-menu" hidden>
           <p class="dropdown__note">Đội ngũ MyPet hỗ trợ mọi lúc</p>
-          ${SITE_CONTACT.zalo ? `<a href="${esc(SITE_CONTACT.zalo)}" target="_blank" rel="noopener">Chat qua Zalo</a>` : ''}
-          ${SITE_CONTACT.hotline ? `<a href="tel:${esc(phoneDigits(SITE_CONTACT.hotline))}">Hotline: ${esc(SITE_CONTACT.hotline)}</a>` : ''}
-          ${SITE_CONTACT.zalo || SITE_CONTACT.hotline ? '<hr>' : ''}
+          ${SITE_CONTACT.zalo && html`<a href="${SITE_CONTACT.zalo}" target="_blank" rel="noopener">Chat qua Zalo</a>`}
+          ${SITE_CONTACT.hotline && html`<a href="tel:${phoneDigits(SITE_CONTACT.hotline)}">Hotline: ${SITE_CONTACT.hotline}</a>`}
+          ${(SITE_CONTACT.zalo || SITE_CONTACT.hotline) && html`<hr>`}
           <a href="help.html">Trung tâm trợ giúp</a>
           <a href="account.html?section=appointments">Tra cứu lịch hẹn</a>
-          ${SITE_CONTACT.app ? `<a href="${esc(SITE_CONTACT.app)}" target="_blank" rel="noopener">Tải app MyPet</a>` : '' }
+          ${SITE_CONTACT.app && html`<a href="${SITE_CONTACT.app}" target="_blank" rel="noopener">Tải app MyPet</a>`}
         </div>
       </div>
       <a class="btn btn--primary btn--sm header-cta" href="add-pet.html">
@@ -506,12 +506,12 @@ const HEADER_HTML = `
 // Only contact rows that have a value in SITE_CONTACT
 function footerContactHTML() {
   const c = SITE_CONTACT;
-  const lines = [c.company, c.address, c.hotline && `Hotline: ${c.hotline}`, c.email && `Email: ${c.email}`].filter(Boolean).map(esc);
+  const lines = [c.company, c.address, c.hotline && `Hotline: ${c.hotline}`, c.email && `Email: ${c.email}`].filter(Boolean);
   const socials = Object.entries(c.socials).filter(([, url]) => url)
-    .map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)}</a>`).join('');
-  return (lines.length ? `<address>${lines.join('<br>')}</address>` : '') + (socials ? `<div class="socials">${socials}</div>` : '');
+    .map(([name, url]) => html`<a href="${url}" target="_blank" rel="noopener">${name}</a>`);
+  return html`${lines.length > 0 && html`<address>${lines.map((l, i) => html`${i > 0 && html`<br>`}${l}`)}</address>`}${socials.length > 0 && html`<div class="socials">${socials}</div>`}`;
 }
-const FOOTER_HTML = `
+const FOOTER_HTML = html`
 <footer class="site-footer">
   <div class="container footer-grid">
     <div class="footer-brand">
@@ -595,13 +595,13 @@ const backdrop = $('#backdrop');
 let openMenuId = null;
 
 // Items with href are links; the rest open a mega menu
-navList.innerHTML = NAV_ITEMS.map((item) => `
-  ${item.sepBefore ? '<span class="nav-sep" aria-hidden="true"></span>' : ''}
+navList.innerHTML = html`${NAV_ITEMS.map((item) => html`
+  ${item.sepBefore && html`<span class="nav-sep" aria-hidden="true"></span>`}
   ${item.href
-    ? `<a class="nav-btn nav-link ${item.main ? 'nav-btn--main' : ''}" href="${esc(item.href)}" data-nav="${item.id}">${item.icon ? icon(item.icon, 'icon icon--sm') : ''}${esc(item.label)}</a>`
-    : `<button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" data-nav="${item.id}" aria-expanded="false" aria-controls="mega">
-    ${item.icon ? icon(item.icon, 'icon icon--sm') : ''}${esc(item.label)}${icon('i-chev', 'icon icon--xs')}
-  </button>`}`).join('') + `
+    ? html`<a class="nav-btn nav-link ${item.main ? 'nav-btn--main' : ''}" href="${item.href}" data-nav="${item.id}">${item.icon && icon(item.icon, 'icon icon--sm')}${item.label}</a>`
+    : html`<button type="button" class="nav-btn ${item.main ? 'nav-btn--main' : ''}" data-menu="${item.id}" data-nav="${item.id}" aria-expanded="false" aria-controls="mega">
+    ${item.icon && icon(item.icon, 'icon icon--sm')}${item.label}${icon('i-chev', 'icon icon--xs')}
+  </button>`}`)}
   <a class="nav-btn nav-link" href="petshop.html" data-nav="petshop">${icon('i-bag', 'icon icon--sm')}Petshop</a>`;
 
 // Marks the current section from the page's data-page. Links get aria-current="page", menu buttons "true".
@@ -622,36 +622,36 @@ navFade();
 
 // { label, href }, or { label, soon: true } for pages that do not exist yet
 const megaLink = (l) => (l.soon
-  ? `<a href="#" class="is-soon" data-demo="${esc(l.label)} sắp ra mắt.">${esc(l.label)} <span class="soon">Sắp có</span></a>`
-  : `<a href="${esc(l.href)}">${esc(l.label)}</a>`);
+  ? html`<a href="#" class="is-soon" data-demo="${l.label} sắp ra mắt.">${l.label} <span class="soon">Sắp có</span></a>`
+  : html`<a href="${l.href}">${l.label}</a>`);
 
 function renderMega(menu) {
   if (menu.type === 'cols') {
-    const cols = menu.cols.map((col) => `
+    const cols = menu.cols.map((col) => html`
       <div class="mega__col">
-        <a class="mega__col-title" href="${esc(col.href || '#')}">${esc(col.title)} ›</a>
-        ${col.links.map(megaLink).join('')}
-      </div>`).join('');
-    return `
+        <a class="mega__col-title" href="${col.href || '#'}">${col.title} ›</a>
+        ${col.links.map(megaLink)}
+      </div>`);
+    return html`
       <div class="container mega__cols">
         ${cols}
         <div class="mega__promo">
-          <h3>${esc(menu.promo.title)}</h3>
-          <p>${esc(menu.promo.desc)}</p>
-          <a class="btn btn--primary btn--sm" href="${menu.promo.href || '#'}">${esc(menu.promo.cta)}</a>
+          <h3>${menu.promo.title}</h3>
+          <p>${menu.promo.desc}</p>
+          <a class="btn btn--primary btn--sm" href="${menu.promo.href || '#'}">${menu.promo.cta}</a>
         </div>
       </div>`;
   }
-  const cards = menu.cards.map((c) => `
+  const cards = menu.cards.map((c) => html`
     <a class="mega-card" href="${c.href || '#'}">
       <span class="mega-card__icon">${icon('i-paw')}</span>
       <span class="mega-card__body">
-        <span class="mega-card__title">${esc(c.title)}</span>
-        <span class="mega-card__desc">${esc(c.desc)}</span>
-        <span class="mega-card__cta">${esc(c.cta)} →</span>
+        <span class="mega-card__title">${c.title}</span>
+        <span class="mega-card__desc">${c.desc}</span>
+        <span class="mega-card__cta">${c.cta} →</span>
       </span>
-    </a>`).join('');
-  return `
+    </a>`);
+  return html`
     <div class="container mega__cards-wrap">
       <div class="mega__cards">${cards}</div>
     </div>`;
@@ -748,9 +748,9 @@ function paintAccountMe() {
   const box = $('#acc-me');
   if (!box) return;
   const me = Account.get();
-  box.innerHTML = `${avatarHTML(me, 'avatar-me avatar-me--xl')}
-    <span class="acc-me__text"><strong>${esc(me.ownerName || 'Chưa có tên')}</strong>
-    <span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
+  box.innerHTML = html`${avatarHTML(me, 'avatar-me avatar-me--xl')}
+    <span class="acc-me__text"><strong>${me.ownerName || 'Chưa có tên'}</strong>
+    <span>${me.ownerPhone || 'Chưa có số điện thoại'}</span></span>`;
 }
 function markAccountNav(section) {
   $$('[data-section-link]').forEach((a) => {
@@ -762,11 +762,11 @@ function markAccountNav(section) {
 }
 const accountNavBox = $('[data-account-nav]');
 if (accountNavBox && Account.loggedIn()) {
-  accountNavBox.innerHTML = `<div class="acc-me" id="acc-me"></div>
+  accountNavBox.innerHTML = html`<div class="acc-me" id="acc-me"></div>
     <nav class="acc-nav" aria-label="Mục trong tài khoản">${ACCOUNT_NAV.map((l) => (l.soon
-      ? `<a href="#" data-demo="${esc(l.soon)}">${esc(l.label)} <span class="soon">Sắp có</span></a>`
-      : l.href ? `<a href="${l.href}">${esc(l.label)}</a>`
-        : `<a href="account.html${l.section ? `?section=${l.section}` : ''}" data-section-link="${l.section}">${esc(l.label)}</a>`)).join('')}
+      ? html`<a href="#" data-demo="${l.soon}">${l.label} <span class="soon">Sắp có</span></a>`
+      : l.href ? html`<a href="${l.href}">${l.label}</a>`
+        : html`<a href="account.html${l.section ? `?section=${l.section}` : ''}" data-section-link="${l.section}">${l.label}</a>`))}
       <hr><button type="button" data-logout>Đăng xuất</button></nav>`;
   paintAccountMe();
   markAccountNav(accountNavBox.dataset.accountNav || '');
@@ -891,14 +891,14 @@ const sPanel = $('#search-panel');
 let sActive = -1;   // -1 = nothing selected
 const sItems = () => $$('[data-sr]', sPanel);
 const sGroup = (title, body, extra = '') =>
-  `<div class="ssearch__group" role="group" aria-label="${esc(title)}"><div class="ssearch__head"><span>${esc(title)}</span>${extra}</div>${body}</div>`;
-const sRow = (href, iconHtml, title, sub = '') => `
+  html`<div class="ssearch__group" role="group" aria-label="${title}"><div class="ssearch__head"><span>${title}</span>${extra}</div>${body}</div>`;
+const sRow = (href, iconHtml, title, sub = '') => html`
   <a class="ssearch__row" role="option" data-sr href="${href}">${iconHtml}
-    <span class="ssearch__text"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${icon('i-chev', 'icon icon--xs ssearch__go')}</a>`;
-const sBadge = (id) => `<span class="ssearch__ico">${icon(id)}</span>`;
+    <span class="ssearch__text"><b>${title}</b>${sub && html`<small>${sub}</small>`}</span>${icon('i-chev', 'icon icon--xs ssearch__go')}</a>`;
+const sBadge = (id) => html`<span class="ssearch__ico">${icon(id)}</span>`;
 const sTile = (t) => t.soon
-  ? `<button type="button" class="ssearch__tile" role="option" data-sr data-soon="${esc(t.label)}">${icon(t.icon)}<span>${esc(t.label)}</span><em>Sắp có</em></button>`
-  : `<a class="ssearch__tile" role="option" data-sr href="${t.href}">${icon(t.icon)}<span>${esc(t.label)}</span></a>`;
+  ? html`<button type="button" class="ssearch__tile" role="option" data-sr data-soon="${t.label}">${icon(t.icon)}<span>${t.label}</span><em>Sắp có</em></button>`
+  : html`<a class="ssearch__tile" role="option" data-sr href="${t.href}">${icon(t.icon)}<span>${t.label}</span></a>`;
 const sWords = (q) => foldText(q).split(/\s+/).filter(Boolean);
 const sHit = (words, ...fields) => { const hay = foldText(fields.join(' ')); return words.every((w) => hay.includes(w)); };
 // each typed word must start a keyword ("mi" does not match "grooming")
@@ -909,26 +909,26 @@ function renderSearch() {
   const words = sWords(q);
   const pets = Account.loggedIn() ? ACCOUNT_PETS : [];
   const petRow = (p) => sRow(`pet-profile.html?pet=${encodeURIComponent(p.id)}`, petPic(p, 'ssearch__pet'), p.name, shortPetId(p.petId));
-  let html = '';
+  const out = [];   // groups in order
   if (!words.length) {
     if (pets.length) {
-      const more = pets.length > 4 ? `<a class="ssearch__link" href="account.html?section=pets">Xem tất cả ${pets.length} bé</a>` : '';
-      html += sGroup('Bé của tôi', pets.slice(0, 4).map(petRow).join(''), more);
+      const more = pets.length > 4 && html`<a class="ssearch__link" href="account.html?section=pets">Xem tất cả ${pets.length} bé</a>`;
+      out.push(sGroup('Bé của tôi', pets.slice(0, 4).map(petRow), more));
     } else if (!Account.loggedIn()) {
-      html += sGroup('Bé của tôi', sRow(loginUrl(location.pathname.split('/').pop() + location.search), sBadge('i-paw'), 'Đăng nhập để xem nhanh hồ sơ các bé'));
+      out.push(sGroup('Bé của tôi', sRow(loginUrl(location.pathname.split('/').pop() + location.search), sBadge('i-paw'), 'Đăng nhập để xem nhanh hồ sơ các bé')));
     }
     const recent = searchRecent();
     if (recent.length) {
-      html += sGroup('Tìm gần đây', `<div class="ssearch__chips">${recent.map((s) =>
-        `<button type="button" class="ssearch__chip" role="option" data-sr data-recent="${esc(s)}">${icon('i-clock', 'icon icon--xs')}${esc(s)}</button>`).join('')}</div>`,
-      '<button type="button" class="ssearch__link" data-recent-clear>Xóa</button>');
+      out.push(sGroup('Tìm gần đây', html`<div class="ssearch__chips">${recent.map((s) =>
+        html`<button type="button" class="ssearch__chip" role="option" data-sr data-recent="${s}">${icon('i-clock', 'icon icon--xs')}${s}</button>`)}</div>`,
+      html`<button type="button" class="ssearch__link" data-recent-clear>Xóa</button>`));
     }
-    html += sGroup('Dịch vụ', `<div class="ssearch__tiles">${SEARCH_TILES.map(sTile).join('')}</div>`);
+    out.push(sGroup('Dịch vụ', html`<div class="ssearch__tiles">${SEARCH_TILES.map(sTile)}</div>`));
   } else {
     const code = searchCode(q);
-    if (code) html += sGroup('Tra cứu', sRow(`petid-lookup.html?code=${encodeURIComponent(code.code)}`, sBadge('i-qr'), code.label, code.code));
+    if (code) out.push(sGroup('Tra cứu', sRow(`petid-lookup.html?code=${encodeURIComponent(code.code)}`, sBadge('i-qr'), code.label, code.code)));
     const myPets = pets.filter((p) => sHit(words, p.name, p.petId, p.breed || '', p.speciesLabel || ''));
-    if (myPets.length) html += sGroup('Bé của tôi', myPets.slice(0, 5).map(petRow).join(''));
+    if (myPets.length) out.push(sGroup('Bé của tôi', myPets.slice(0, 5).map(petRow)));
     // Name / district always count; address / province only from
     // 3 characters, so "mi" does not list every "Hồ Chí Minh"
     const byName = (c) => sHit(words, c.name, c.district || '');
@@ -940,14 +940,14 @@ function renderSearch() {
       const count = {};
       clinics.forEach((c) => { count[c.province] = (count[c.province] || 0) + 1; });
       const [prov, n] = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-      const all = `<a class="ssearch__link" href="vets.html?q=${encodeURIComponent(q)}&province=${encodeURIComponent(prov)}">Xem ${n} cơ sở${Object.keys(count).length > 1 ? ` ở ${esc(prov)}` : ''}</a>`;
-      html += sGroup('Cơ sở thú y', clinics.slice(0, 4).map((c) => sRow(`vet-detail.html?id=${encodeURIComponent(c.id)}`, sBadge('i-steth'), c.name, c.address || c.province)).join(''), all);
+      const all = html`<a class="ssearch__link" href="vets.html?q=${encodeURIComponent(q)}&province=${encodeURIComponent(prov)}">Xem ${n} cơ sở${Object.keys(count).length > 1 ? ` ở ${prov}` : ''}</a>`;
+      out.push(sGroup('Cơ sở thú y', clinics.slice(0, 4).map((c) => sRow(`vet-detail.html?id=${encodeURIComponent(c.id)}`, sBadge('i-steth'), c.name, c.address || c.province)), all));
     }
     const tiles = SEARCH_TILES.filter((t) => sHitStart(words, t.label, t.keys));
-    if (tiles.length) html += sGroup('Dịch vụ', `<div class="ssearch__tiles">${tiles.map(sTile).join('')}</div>`);
-    if (!html) html = `<p class="ssearch__empty">Chưa thấy kết quả cho “${esc(q)}”. Thử tên bé, mã PetID, tên hoặc quận của cơ sở thú y.</p>`;
+    if (tiles.length) out.push(sGroup('Dịch vụ', html`<div class="ssearch__tiles">${tiles.map(sTile)}</div>`));
+    if (!out.length) out.push(html`<p class="ssearch__empty">Chưa thấy kết quả cho “${q}”. Thử tên bé, mã PetID, tên hoặc quận của cơ sở thú y.</p>`);
   }
-  sPanel.innerHTML = html;
+  sPanel.innerHTML = html`${out}`;
   sItems().forEach((el, i) => { el.id = `ss-${i}`; });
   sActive = -1;
   sInput.removeAttribute('aria-activedescendant');
