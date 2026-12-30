@@ -17,25 +17,11 @@
 <!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Pet profile: pet list on the left, the selected pet on the right (?pet=milo | mochi |
-     bong). Pets come from ACCOUNT_PETS; each pet's content is drawn by pages/profile.js section
-     4. CSS: profile.css "Hồ sơ thú cưng". At ≤ 900px the pet list becomes a swipe row on top. -->
+<!-- Pet profile: one pet at a time (?pet=milo | mochi | bong). The name in the header opens
+     the pet switcher (#pp-pets-dlg) to pick another pet. Pets come from ACCOUNT_PETS; each
+     pet's content is drawn by pages/profile.js section 4. CSS: profile.css "Hồ sơ thú cưng". -->
 <main id="main" class="container page-main" data-profile="detail">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
-
-  <div class="pp">
-    <aside class="panel pp-list" aria-labelledby="h-pp-list">
-      <div class="pp-list__head"><h2 id="h-pp-list">Thú cưng</h2><span class="muted" id="pp-count"></span><button type="button" class="btn-link pp-sort-btn" id="pp-sort" data-sort-open hidden>Sắp xếp</button></div>
-      <!-- Pet search: profile.js shows it from 6 pets (PP_FIND_MIN) -->
-      <div class="pp-find" id="pp-find-wrap" hidden>
-        <input type="search" id="pp-find" data-shortcut="search" aria-keyshortcuts="/" placeholder="Tìm bé theo tên, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
-        <p class="muted" id="pp-find-none" hidden>Không có bé nào khớp.</p>
-      </div>
-      <ul class="pp-pets" id="pp-pets"></ul>
-      <a class="pp-add" href="add-pet.html"><span aria-hidden="true">+</span> <span class="pp-add__text">Thêm thú cưng</span></a>
-      <a class="pp-list__link" href="pet-calendar.html" id="pp-calendar-link"><span class="pp-list__link-tag" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span class="pp-list__link-text"><strong>Lịch chăm sóc</strong><em>Tất cả các bé, theo tuần / tháng</em></span></a>
-      <a class="pp-list__link" href="pet-expenses.html" id="pp-expenses-link"><span class="pp-list__link-tag" aria-hidden="true">₫</span><span class="pp-list__link-text"><strong>Chi phí nuôi</strong><em>Tất cả các bé, theo tháng</em></span></a>
-    </aside>
 
     <section class="panel pp-main" aria-labelledby="pp-name">
       <div class="pp-head">
@@ -43,7 +29,8 @@
              pick a built-in image). Drawn by profile.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
-          <h1 id="pp-name" tabindex="-1">Milo</h1>
+          <!-- The name is the switcher button: "Milo ▾" opens #pp-pets-dlg (also with 1 pet, for "Thêm thú cưng") -->
+          <h1><button type="button" class="pp-switch" id="pp-switch" aria-haspopup="dialog" aria-expanded="false" aria-controls="pp-pets-dlg"><span id="pp-name">Milo</span><span class="visually-hidden">, chọn bé khác</span><svg class="pp-switch__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1>
           <p class="pp-head__kind" id="pp-kind"></p>
           <p class="pp-head__id" id="pp-id"></p>
           <p class="pp-transfer" id="pp-transfer-bar" hidden></p>
@@ -160,7 +147,6 @@
         <p class="privacy-note"><strong>Quyền riêng tư:</strong> hồ sơ sức khỏe chỉ bạn, người cùng chăm và bác sĩ bạn chia sẻ mới xem được. Trang công khai khi quét QR PetID không hiện số điện thoại của bạn nếu bạn không cho phép.</p>
       </div>
     </section>
-  </div>
 </main>
 
 <!-- "Sửa hồ sơ" dialog (quick edit without leaving the page) -->
@@ -295,6 +281,27 @@
       <button type="submit" class="btn btn--primary btn--sm">Lưu ảnh</button>
     </div>
   </form>
+</dialog>
+
+<!-- Pet switcher, opened by the name button (#pp-switch). Every ACCOUNT_PETS entry, the open pet
+     marked aria-current; search from 6 pets (PP_FIND_MIN in profile.js section 4a). -->
+<dialog class="pp-dialog pp-dialog--sm pp-pick" id="pp-pets-dlg" aria-labelledby="pp-pets-title">
+  <div class="pp-dialog__head">
+    <h2 id="pp-pets-title">Chọn thú cưng <span class="muted pp-pick__count" id="pp-count"></span></h2>
+    <span class="pp-pick__tools"><button type="button" class="btn-link pp-sort-btn" id="pp-sort" data-sort-open hidden>Sắp xếp</button><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></span>
+  </div>
+  <div class="pp-pick__body">
+    <div class="pp-find" id="pp-find-wrap" hidden>
+      <input type="search" id="pp-find" placeholder="Tìm theo tên, loài, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
+      <p class="muted" id="pp-find-none" hidden>Không có bé nào khớp.</p>
+    </div>
+    <ul class="pp-pets" id="pp-pets"></ul>
+    <a class="pp-add" href="add-pet.html"><span aria-hidden="true">+</span> Thêm thú cưng</a>
+  </div>
+  <div class="pp-pick__foot">
+    <a href="pet-calendar.html" id="pp-calendar-link"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-calendar"/></svg>Lịch chăm sóc</a>
+    <a href="pet-expenses.html" id="pp-expenses-link"><span aria-hidden="true">₫</span>Chi phí nuôi</a>
+  </div>
 </dialog>
 
 <!-- "Sắp xếp thú cưng" dialog: drag ⠿ (mouse / touch) or press ↑ ↓;
