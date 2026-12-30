@@ -5,8 +5,8 @@
 /* 1. Utilities */
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
 const GENDERS = { male: 'Nam', female: 'Nữ', other: 'Khác', 'unspecified': 'Không muốn nói' };
-const EMPTY = '<span class="acc-empty">Chưa cập nhật</span>';
-const show = (v) => (v ? esc(v) : EMPTY);
+const EMPTY = html`<span class="acc-empty">Chưa cập nhật</span>`;
+const show = (v) => v || EMPTY;
 
 // Inline error linked with aria-describedby
 function setErr(input, msg) {
@@ -89,14 +89,14 @@ if (!Account.loggedIn()) {
       fields: ['ownerEmail'],
       view: (d) => [
         ['Số điện thoại', d.ownerPhone
-          ? `${esc(d.ownerPhone)} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh</span> <button type="button" class="acc-link" data-phone-open>Đổi số</button>`
-          : `${EMPTY} <button type="button" class="acc-link" data-phone-open>Thêm số</button>
+          ? html`${d.ownerPhone} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh</span> <button type="button" class="acc-link" data-phone-open>Đổi số</button>`
+          : html`${EMPTY} <button type="button" class="acc-link" data-phone-open>Thêm số</button>
              <span class="acc-hint">Nên thêm để người nhặt được bé gọi được cho bạn.</span>`],
         // Email equal to the Google login (ownerGoogle) counts as verified; any other email is unverified
         ['Email', !d.ownerEmail ? EMPTY
           : d.ownerGoogle && d.ownerEmail.trim().toLowerCase() === d.ownerGoogle
-            ? `${esc(d.ownerEmail)} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh · Google</span>`
-            : `${esc(d.ownerEmail)} <span class="acc-tag">Chưa xác minh</span> <button type="button" class="acc-link" data-verify-email>Gửi link xác minh</button>`]
+            ? html`${d.ownerEmail} <span class="acc-ok">${icon('i-check', 'icon icon--xs')}Đã xác minh · Google</span>`
+            : html`${d.ownerEmail} <span class="acc-tag">Chưa xác minh</span> <button type="button" class="acc-link" data-verify-email>Gửi link xác minh</button>`]
       ],
       check: (v) => ({ ownerEmail: v.ownerEmail && !isEmail(v.ownerEmail) ? 'Email chưa đúng định dạng, VD: ten@gmail.com' : '' })
     },
@@ -111,8 +111,8 @@ if (!Account.loggedIn()) {
     emergency: {
       fields: ['emergencyName', 'emergencyPhone', 'emergencyRelation'],
       view: (d) => (d.emergencyName
-        ? [['Họ và tên', esc(d.emergencyName)], ['Số điện thoại', esc(d.emergencyPhone)], ['Quan hệ', show(d.emergencyRelation)]]
-        : [['Người liên hệ', '<span class="acc-empty">Chưa có. Nên thêm 1 người phòng khi bé thất lạc.</span>']]),
+        ? [['Họ và tên', d.emergencyName], ['Số điện thoại', d.emergencyPhone], ['Quan hệ', show(d.emergencyRelation)]]
+        : [['Người liên hệ', html`<span class="acc-empty">Chưa có. Nên thêm 1 người phòng khi bé thất lạc.</span>`]]),
       // Optional, but once filled it needs both name and phone, and not the user's own phone
       check: (v) => {
         const any = v.emergencyName || v.emergencyPhone || v.emergencyRelation;
@@ -139,7 +139,7 @@ if (!Account.loggedIn()) {
     const title = $('h2', card).textContent.toLowerCase();
 
     const paint = () => {
-      view.innerHTML = cfg.view(Account.get()).map(([dt, dd]) => `<dt>${dt}</dt><dd>${dd}</dd>`).join('');
+      view.innerHTML = html`${cfg.view(Account.get()).map(([dt, dd]) => html`<dt>${dt}</dt><dd>${dd}</dd>`)}`;
     };
     repaint[name] = paint;
 
@@ -274,14 +274,14 @@ if (!Account.loggedIn()) {
     const s = qrSettings();
     const name = s.qrShowFullName ? d.ownerName : Account.firstName(d.ownerName);
     const area = [d.ownerWard, d.ownerProvince].filter(Boolean).join(', ');
-    $('#qr-preview').innerHTML = [
+    $('#qr-preview').innerHTML = html.join([
       'Tên, ảnh và ghi chú của bé',
-      `Chủ nuôi: <strong>${name ? esc(name) : 'chưa nhập tên'}</strong>`,
-      s.qrShowArea ? `Khu vực: <strong>${area ? esc(area) : 'chưa có địa chỉ'}</strong>` : '',
+      html`Chủ nuôi: <strong>${name || 'chưa nhập tên'}</strong>`,
+      s.qrShowArea ? html`Khu vực: <strong>${area || 'chưa có địa chỉ'}</strong>` : '',
       s.qrShowPhone
-        ? `Điện thoại: <strong>${d.ownerPhone ? esc(d.ownerPhone) : '[chưa có số]'}</strong>`
-        : 'Nút <strong>Báo cho chủ nuôi</strong> (số điện thoại của bạn được ẩn)'
-    ].filter(Boolean).join('<br>');
+        ? html`Điện thoại: <strong>${d.ownerPhone || '[chưa có số]'}</strong>`
+        : html`Nút <strong>Báo cho chủ nuôi</strong> (số điện thoại của bạn được ẩn)`
+    ].filter(Boolean), html`<br>`);
   }
   $$('#qr-opts input').forEach((box) => {
     box.checked = qrSettings()[box.name];
@@ -312,7 +312,7 @@ if (!Account.loggedIn()) {
   markAccountNav(section);   // layout.js; runs again here because #acc was hidden when layout.js drew the sidebar
   if (section) {
     document.title = `${SECTIONS[section]} – Tài khoản MyPet`;
-    $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${SECTIONS[section]}</span>`;
+    $('#acc-crumbs').innerHTML = html`<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${SECTIONS[section]}</span>`;
   }
 
   /* 7a. My pets (?section=pets): every ACCOUNT_PETS entry in the saved order, with its next care task
@@ -320,16 +320,16 @@ if (!Account.loggedIn()) {
      A row opens that pet's profile. Search from PETS_FIND_MIN pets, accent-insensitive (foldText) on
      name / species / breed. The pet profile's breadcrumb and its "Tất cả (N)" chip link here. */
   const PETS_FIND_MIN = 6;
-  const nextHTML = (t) => (t ? `<span class="pet-row__task">${esc(t.title)}</span><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b>` : 'Chưa có việc nào');
-  const petRow = (p) => `
-      <li data-find="${esc(foldText(`${p.name} ${p.speciesLabel} ${p.breed}`))}"><a class="pet-row" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
+  const nextHTML = (t) => (t ? html`<span class="pet-row__task">${t.title}</span><b class="pet-tile__due is-${t.level}">${t.due}</b>` : 'Chưa có việc nào');
+  const petRow = (p) => html`
+      <li data-find="${foldText(`${p.name} ${p.speciesLabel} ${p.breed}`)}"><a class="pet-row" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
         ${petPic(p, 'pet-row__img')}
-        <span class="pet-row__who"><strong>${esc(p.name)}</strong><span>${[p.speciesLabel, p.breed, p.age].filter(Boolean).map(esc).join(' · ')}</span></span>
-        <span class="pet-row__next is-empty" data-next="${esc(p.id)}">Đang tải…</span>
+        <span class="pet-row__who"><strong>${p.name}</strong><span>${[p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ')}</span></span>
+        <span class="pet-row__next is-empty" data-next="${p.id}">Đang tải…</span>
       </a></li>`;
   function paintPets() {
     $('#pets-count').textContent = `(${ACCOUNT_PETS.length})`;
-    $('#acc-pets').innerHTML = ACCOUNT_PETS.map(petRow).join('');
+    $('#acc-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => petRow(p))}`;
     $('#acc-pets').hidden = !ACCOUNT_PETS.length;
     $('#pets-find-wrap').hidden = ACCOUNT_PETS.length < PETS_FIND_MIN;
     PetData.nextTasks().then((all) => {
@@ -358,26 +358,26 @@ if (!Account.loggedIn()) {
     const at = STEP_IDS.indexOf(a.status);
     const url = `adopt-detail.html?id=${p.id}`;
     const canWithdraw = !closed && a.status !== 'completed';
-    return `
+    return html`
       <article class="panel app-card${closed ? ' is-closed' : ''}" aria-labelledby="app-${a.id}">
         <div class="app-card__top">
           <span class="app-card__img ph" style="background:${p.bg}" aria-hidden="true">Ảnh</span>
           <div class="app-card__info">
-            <h2 id="app-${a.id}"><a href="${url}">${esc(p.name)}</a> <span class="muted">· ${esc(p.kind)} · ${p.age}</span></h2>
-            <p class="muted">Gửi tới ${esc(poster.name)} · Nộp ngày ${new Date(a.createdAt).toLocaleDateString('vi-VN')} · Mã đơn ${esc(a.id)}</p>
+            <h2 id="app-${a.id}"><a href="${url}">${p.name}</a> <span class="muted">· ${p.kind} · ${p.age}</span></h2>
+            <p class="muted">Gửi tới ${poster.name} · Nộp ngày ${new Date(a.createdAt).toLocaleDateString('vi-VN')} · Mã đơn ${a.id}</p>
           </div>
           <span class="app-badge app-badge--${closed ? 'closed' : a.status}">${closed ? ADOPT_APP_CLOSED.label : ADOPT_APP_STEPS[at].label}</span>
         </div>
-        ${closed ? `<p class="app-next">${esc(a.closedReason || 'Đơn đã đóng.')}</p>` : `
+        ${closed ? html`<p class="app-next">${a.closedReason || 'Đơn đã đóng.'}</p>` : html`
         <ol class="app-track" aria-label="Tiến trình đơn">
-          ${ADOPT_APP_STEPS.map((s, i) => `<li class="${i < at ? 'is-done' : ''}"${i === at ? ' aria-current="step"' : ''}><span>${i + 1}</span>${s.label}</li>`).join('')}
+          ${ADOPT_APP_STEPS.map((s, i) => html`<li class="${i < at ? 'is-done' : ''}"${i === at ? html` aria-current="step"` : ''}><span>${i + 1}</span>${s.label}</li>`)}
         </ol>
         <p class="app-next"><strong>Tiếp theo:</strong> ${ADOPT_APP_STEPS[at].next}</p>`}
         <div class="app-card__btns">
           <a class="btn btn--outline btn--sm" href="${url}">Xem tin</a>
-          ${closed ? '' : '<button type="button" class="btn btn--outline btn--sm" data-app-chat>Nhắn tin</button>'}
-          ${canWithdraw ? `<button type="button" class="acc-link acc-link--muted" data-app-withdraw="${a.id}">Rút đơn</button>` : ''}
-          ${canWithdraw ? `<button type="button" class="acc-link app-demo" data-app-next="${a.id}">Demo: sang bước tiếp</button>` : ''}
+          ${closed ? '' : html`<button type="button" class="btn btn--outline btn--sm" data-app-chat>Nhắn tin</button>`}
+          ${canWithdraw ? html`<button type="button" class="acc-link acc-link--muted" data-app-withdraw="${a.id}">Rút đơn</button>` : ''}
+          ${canWithdraw ? html`<button type="button" class="acc-link app-demo" data-app-next="${a.id}">Demo: sang bước tiếp</button>` : ''}
         </div>
       </article>`;
   }
@@ -398,7 +398,7 @@ if (!Account.loggedIn()) {
     // open applications first, newest first within each group
     const list = apps.filter((a) => adoptPet(a.petId) && STEP_IDS.concat(ADOPT_APP_CLOSED.id).includes(a.status))
       .sort((x, y) => (x.status === ADOPT_APP_CLOSED.id) - (y.status === ADOPT_APP_CLOSED.id));
-    appsBox.innerHTML = list.length ? list.map(appCard).join('') : `
+    appsBox.innerHTML = list.length ? html`${list.map((a) => appCard(a))}` : html`
       <div class="empty-state">
         <strong>Bạn chưa nộp đơn nhận nuôi nào</strong>
         <p class="muted">Mỗi tin nhận nuôi ghi rõ chi phí, nhu cầu chăm sóc và điều kiện trước khi bạn nộp đơn.</p>
@@ -442,28 +442,28 @@ if (!Account.loggedIn()) {
     const st = ORDER_STATUS[o.status];
     const at = ORDER_FLOW.indexOf(o.status);   // unpaid transfer / wallet orders wait for payment, so the next-step button hides
     const count = o.items.reduce((s, it) => s + it.qty, 0);
-    return `
+    return html`
       <article class="panel app-card${o.status === 'cancelled' ? ' is-closed' : ''}" aria-labelledby="ord-${o.id}">
         <div class="app-card__top">
           <div class="app-card__info">
-            <h2 id="ord-${o.id}" tabindex="-1">Đơn ${esc(o.id)}</h2>
+            <h2 id="ord-${o.id}" tabindex="-1">Đơn ${o.id}</h2>
             <p class="muted">Đặt ngày ${new Date(o.createdAt).toLocaleDateString('vi-VN')} · ${count} sản phẩm</p>
           </div>
           <span class="app-badge ord--${st.cls}">${st.label}</span>
         </div>
         <ul class="ord-items">
-          ${o.items.map((it) => `<li><span>${shopProduct(it.id) ? `<a href="product.html?id=${it.id}">${esc(it.name)}</a>` : esc(it.name)}<span class="muted ord-sub">${esc([optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · '))}</span></span><strong>${money(it.price * it.qty)}</strong></li>`).join('')}
+          ${o.items.map((it) => html`<li><span>${shopProduct(it.id) ? html`<a href="product.html?id=${it.id}">${it.name}</a>` : it.name}<span class="muted ord-sub">${[optsText(it.opts), `× ${it.qty}`].filter(Boolean).join(' · ')}</span></span><strong>${money(it.price * it.qty)}</strong></li>`)}
         </ul>
         <dl class="ord-meta">
-          <dt>Giao tới</dt><dd>${esc(o.receiver.name)} · ${esc(o.receiver.phone)} · ${esc(o.receiver.address)}</dd>
-          <dt>Thanh toán</dt><dd>${esc(PAY_METHODS[o.pay].label)} · <strong>${PAY_STATUS[o.payStatus]}</strong></dd>
+          <dt>Giao tới</dt><dd>${o.receiver.name} · ${o.receiver.phone} · ${o.receiver.address}</dd>
+          <dt>Thanh toán</dt><dd>${PAY_METHODS[o.pay].label} · <strong>${PAY_STATUS[o.payStatus]}</strong></dd>
           <dt>Tổng cộng</dt><dd><strong class="ord-total">${money(o.total)}</strong> <span class="muted">(phí giao ${o.ship ? money(o.ship) : 'miễn phí'})</span></dd>
         </dl>
         <div class="app-card__btns">
           <button type="button" class="btn btn--outline btn--sm" data-ord-again="${o.id}">Mua lại</button>
-          ${o.status === ORD_OPEN ? `<button type="button" class="acc-link acc-link--muted" data-ord-cancel="${o.id}">Hủy đơn</button>` : ''}
-          ${o.payStatus === 'awaiting-payment' && o.status !== 'cancelled' ? `<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
-          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'awaiting-payment' ? `<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
+          ${o.status === ORD_OPEN ? html`<button type="button" class="acc-link acc-link--muted" data-ord-cancel="${o.id}">Hủy đơn</button>` : ''}
+          ${o.payStatus === 'awaiting-payment' && o.status !== 'cancelled' ? html`<button type="button" class="acc-link app-demo" data-ord-paid="${o.id}">Demo: đã thanh toán</button>` : ''}
+          ${at >= 0 && at < ORDER_FLOW.length - 1 && o.payStatus !== 'awaiting-payment' ? html`<button type="button" class="acc-link app-demo" data-ord-next="${o.id}">Demo: sang bước tiếp</button>` : ''}
         </div>
       </article>`;
   }
@@ -482,7 +482,7 @@ if (!Account.loggedIn()) {
   }
   function paintOrders() {
     const list = orders;
-    ordBox.innerHTML = list.length ? list.map(orderCard).join('') : `
+    ordBox.innerHTML = list.length ? html`${list.map((o) => orderCard(o))}` : html`
       <div class="empty-state">
         <strong>Bạn chưa có đơn hàng nào</strong>
         <p class="muted">Đơn đặt ở Petshop sẽ hiện ở đây để bạn theo dõi giao hàng.</p>
@@ -533,32 +533,32 @@ if (!Account.loggedIn()) {
      newest first. Cancelling affects the clinic, so it asks first. BACKEND: docs/api.md#vets-and-appointments */
   const apptBox = $('#appts');
   const APPT_NEXT = {
-    'pending': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
+    'pending': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${a.phone} để chốt giờ khám.`,
     'confirmed': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
   };
   function apptCard(a, upcoming) {
     const closed = !upcoming;
     const canCancel = upcoming && APPT_OPEN.includes(a.status);
     const shared = apptShareLabels(a);
-    return `
+    return html`
       <article class="panel app-card appt-card${closed ? ' is-closed' : ''}" aria-labelledby="ap-${a.id}">
         <div class="app-card__top">
           <span class="appt-card__day" aria-hidden="true"><strong>${a.date.slice(8, 10)}</strong>Th${Number(a.date.slice(5, 7))}</span>
           <div class="app-card__info">
-            <h2 id="ap-${a.id}"><a href="vet-detail.html?id=${a.clinicId}">${esc(a.clinicName)}</a></h2>
-            <p class="muted">${esc(apptWhenText(a))}${a.pet ? ` · ${esc(a.pet)}` : ''}</p>
-            <p class="muted">${esc(apptReasonText(a))}${a.estimate ? ` · Tạm tính ${esc(a.estimate)}` : ''} · Mã ${a.id}</p>
+            <h2 id="ap-${a.id}"><a href="vet-detail.html?id=${a.clinicId}">${a.clinicName}</a></h2>
+            <p class="muted">${apptWhenText(a)}${a.pet ? ` · ${a.pet}` : ''}</p>
+            <p class="muted">${apptReasonText(a)}${a.estimate ? ` · Tạm tính ${a.estimate}` : ''} · Mã ${a.id}</p>
           </div>
           ${apptBadge(a.status)}
         </div>
-        ${shared.length ? `<p class="appt-share">${icon('i-shield')}<span>Cơ sở xem được hồ sơ của bé: ${esc(shared.join(' · '))}</span>
+        ${shared.length ? html`<p class="appt-share">${icon('i-shield')}<span>Cơ sở xem được hồ sơ của bé: ${shared.join(' · ')}</span>
           <button type="button" class="acc-link acc-link--muted" data-ap-unshare="${a.id}">Ngừng chia sẻ</button></p>`
-          : a.shareRevokedAt ? `<p class="appt-share muted">${icon('i-shield')}<span>Đã ngừng chia sẻ hồ sơ với cơ sở.</span></p>` : ''}
-        ${upcoming && APPT_NEXT[a.status] ? `<p class="app-next"><strong>Tiếp theo:</strong> ${APPT_NEXT[a.status](a)}</p>` : ''}
+          : a.shareRevokedAt ? html`<p class="appt-share muted">${icon('i-shield')}<span>Đã ngừng chia sẻ hồ sơ với cơ sở.</span></p>` : ''}
+        ${upcoming && APPT_NEXT[a.status] ? html`<p class="app-next"><strong>Tiếp theo:</strong> ${APPT_NEXT[a.status](a)}</p>` : ''}
         <div class="app-card__btns">
           <a class="btn btn--outline btn--sm" href="vet-booking.html?id=${a.clinicId}">${closed ? 'Đặt lịch lại' : 'Đặt thêm lịch'}</a>
-          ${canCancel ? `<button type="button" class="acc-link acc-link--muted" data-ap-cancel="${a.id}">Hủy lịch</button>` : ''}
-          ${upcoming && a.status === 'pending' ? `<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
+          ${canCancel ? html`<button type="button" class="acc-link acc-link--muted" data-ap-cancel="${a.id}">Hủy lịch</button>` : ''}
+          ${upcoming && a.status === 'pending' ? html`<button type="button" class="acc-link app-demo" data-ap-confirm="${a.id}">Demo: cơ sở xác nhận</button>` : ''}
         </div>
       </article>`;
   }
@@ -582,7 +582,7 @@ if (!Account.loggedIn()) {
     const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => apptSortKey(x).localeCompare(apptSortKey(y)));
     const past = all.filter((a) => !upcoming.includes(a)).sort((x, y) => apptSortKey(y).localeCompare(apptSortKey(x)));
     if (!all.length) {
-      apptBox.innerHTML = `
+      apptBox.innerHTML = html`
         <div class="empty-state">
           <strong>Bạn chưa có lịch hẹn nào</strong>
           <p class="muted">Chọn cơ sở, bé và buổi muốn khám. Cơ sở gọi lại để chốt giờ.</p>
@@ -590,10 +590,10 @@ if (!Account.loggedIn()) {
         </div>`;
       return;
     }
-    apptBox.innerHTML = `
+    apptBox.innerHTML = html`
       <h2 class="appt-group">Sắp tới <span class="muted">(${upcoming.length})</span></h2>
-      ${upcoming.length ? upcoming.map((a) => apptCard(a, true)).join('') : '<p class="muted">Không có lịch hẹn sắp tới.</p>'}
-      ${past.length ? `<h2 class="appt-group">Đã qua &amp; đã hủy <span class="muted">(${past.length})</span></h2>${past.map((a) => apptCard(a, false)).join('')}` : ''}`;
+      ${upcoming.length ? upcoming.map((a) => apptCard(a, true)) : html`<p class="muted">Không có lịch hẹn sắp tới.</p>`}
+      ${past.length ? html`<h2 class="appt-group">Đã qua &amp; đã hủy <span class="muted">(${past.length})</span></h2>${past.map((a) => apptCard(a, false))}` : ''}`;
   }
   apptBox.addEventListener('click', (e) => {
     const cancel = e.target.closest('[data-ap-cancel]');
@@ -661,27 +661,28 @@ if (!Account.loggedIn()) {
   const scList = $('#sc-list');
   const scMsg = $('#sc-msg');
   const blockName = (id) => UIPrefs.HOME_BLOCKS.find((b) => b.id === id).label;
-  const showSwitch = (attr, on, name) => `
-    <label class="switch-row hblock__show"><input type="checkbox" ${attr} aria-label="Hiện khối ${esc(name)} trên trang chủ"${on ? ' checked' : ''}><span>${on ? 'Hiện' : 'Ẩn'}</span></label>`;
-  const SPACER = '<span class="hblock__grip hblock__grip--none" aria-hidden="true"></span>';   // keeps fixed rows aligned
+  // attr is markup from this file (html``), never data
+  const showSwitch = (attr, on, name) => html`
+    <label class="switch-row hblock__show"><input type="checkbox" ${attr} aria-label="Hiện khối ${name} trên trang chủ"${on ? html` checked` : ''}><span>${on ? 'Hiện' : 'Ẩn'}</span></label>`;
+  const SPACER = html`<span class="hblock__grip hblock__grip--none" aria-hidden="true"></span>`;   // keeps fixed rows aligned
   function paintHome() {
     const p = UIPrefs.get();
-    homeList.innerHTML = `
+    homeList.innerHTML = html`
       <li class="hblock hblock--fixed">${SPACER}<span class="hblock__name">Banner</span><span class="hblock__note">Luôn ở đầu trang</span></li>
-      <li class="hblock hblock--fixed${p.quickOff ? ' is-off' : ''}">${SPACER}<span class="hblock__name">Lối tắt</span>${showSwitch('data-quick', !p.quickOff, 'Lối tắt')}</li>
+      <li class="hblock hblock--fixed${p.quickOff ? ' is-off' : ''}">${SPACER}<span class="hblock__name">Lối tắt</span>${showSwitch(html`data-quick`, !p.quickOff, 'Lối tắt')}</li>
       ${p.homeOrder.map((id) => {
         const on = !p.homeHidden.includes(id);
-        const name = esc(blockName(id));
-        return `
+        const name = blockName(id);
+        return html`
       <li class="hblock${on ? '' : ' is-off'}" data-id="${id}">
         <button type="button" class="hblock__grip" aria-label="Đổi chỗ khối ${name}: kéo lên / xuống, hoặc bấm phím mũi tên lên / xuống">${icon('i-grip')}</button>
-        <span class="hblock__name">${name}</span>${showSwitch(`data-show="${id}"`, on, blockName(id))}
+        <span class="hblock__name">${name}</span>${showSwitch(html`data-show="${id}"`, on, name)}
       </li>`;
-      }).join('')}
+      })}
       <li class="hblock hblock--fixed">${SPACER}<span class="hblock__name">Gia nhập cộng đồng + chân trang</span><span class="hblock__note">Luôn ở cuối</span></li>`;
     $('#sc-count').textContent = `${p.shortcuts.length}/${UIPrefs.SHORTCUT_MAX}`;
-    scList.innerHTML = UIPrefs.SHORTCUTS.map((s) => `
-      <label class="hsc__chip"><input type="checkbox" value="${s.id}"${p.shortcuts.includes(s.id) ? ' checked' : ''}><span>${icon(s.icon, 'icon icon--sm')}${esc(s.label)}</span></label>`).join('');
+    scList.innerHTML = html`${UIPrefs.SHORTCUTS.map((s) => html`
+      <label class="hsc__chip"><input type="checkbox" value="${s.id}"${p.shortcuts.includes(s.id) ? html` checked` : ''}><span>${icon(s.icon, 'icon icon--sm')}${s.label}</span></label>`)}`;
   }
   // Saves the order on screen and announces it
   function saveOrder(id) {
@@ -821,26 +822,26 @@ if (!Account.loggedIn()) {
   function paintMembers() {
     const me = Account.get();
     $('#h-mb-list').textContent = `Thành viên (${members.length + 1})`;
-    mbList.innerHTML = `
+    mbList.innerHTML = html`
       <li class="mb-row mb-row--owner">
         ${avatarHTML(me, 'avatar-me mb-av')}
-        <span class="mb-row__text"><strong>${esc(me.ownerName || 'Bạn')} <span class="muted">(bạn)</span></strong><span>Toàn quyền với tất cả các bé</span></span>
+        <span class="mb-row__text"><strong>${me.ownerName || 'Bạn'} <span class="muted">(bạn)</span></strong><span>Toàn quyền với tất cả các bé</span></span>
         <span class="mb-pill mb-pill--owner">Chủ nuôi</span>
-      </li>${members.map((m) => `
+      </li>${members.map((m) => html`
       <li class="mb-row${editing === m.id ? ' is-open' : ''}">
-        <span class="avatar-me mb-av" aria-hidden="true">${esc(Account.initial(label(m).replace(/[[\]]/g, '')) || '?')}</span>
+        <span class="avatar-me mb-av" aria-hidden="true">${Account.initial(label(m).replace(/[[\]]/g, '')) || '?'}</span>
         <span class="mb-row__text">
-          <strong id="mb-n-${esc(m.id)}">${esc(label(m))}</strong>
-          ${m.name ? `<span>${esc(m.email)}</span>` : ''}
-          <span class="mb-row__perm">${esc(permSummary(m))}</span>
+          <strong id="mb-n-${m.id}">${label(m)}</strong>
+          ${m.name ? html`<span>${m.email}</span>` : ''}
+          <span class="mb-row__perm">${permSummary(m)}</span>
         </span>
         <span class="mb-pill mb-pill--${m.status === 'accepted' ? 'ok' : 'wait'}">${m.status === 'accepted' ? 'Đã nhận lời' : 'Chờ nhận lời'}</span>
         <span class="mb-row__btns">
-          ${m.status === 'accepted' ? '' : `<button type="button" class="acc-link app-demo" data-mb-accept="${esc(m.id)}">Demo: đã nhận lời</button>`}
-          <button type="button" class="btn-edit" data-mb-edit="${esc(m.id)}" aria-expanded="${editing === m.id}" aria-controls="mb-perm" aria-describedby="mb-n-${esc(m.id)}">Sửa quyền</button>
+          ${m.status === 'accepted' ? '' : html`<button type="button" class="acc-link app-demo" data-mb-accept="${m.id}">Demo: đã nhận lời</button>`}
+          <button type="button" class="btn-edit" data-mb-edit="${m.id}" aria-expanded="${String(editing === m.id)}" aria-controls="mb-perm" aria-describedby="mb-n-${m.id}">Sửa quyền</button>
         </span>
-      </li>`).join('')}
-      ${members.length ? '' : '<li class="mb-empty">Chưa mời ai. Bấm "+ Mời thành viên" để chia sẻ hồ sơ các bé với người nhà.</li>'}`;
+      </li>`)}
+      ${members.length ? '' : html`<li class="mb-empty">Chưa mời ai. Bấm "+ Mời thành viên" để chia sẻ hồ sơ các bé với người nhà.</li>`}`;
   }
   // Loads the list and repaints it. A newer call wins; an open permission table closes if its member is gone.
   let mbSeq = 0;
@@ -878,11 +879,11 @@ if (!Account.loggedIn()) {
     if (!m) { $(`[data-mb-edit="${id}"]`).focus(); return; }
     draft = savedPerms(m);
     $('#h-mb-perm').textContent = `Quyền của ${label(m)}`;
-    permBody.innerHTML = ACCOUNT_PETS.map((p) => `
+    permBody.innerHTML = html`${ACCOUNT_PETS.map((p) => html`
       <tr>
-        <th scope="row"><span class="mb-pet-name">${petPic(p, 'mb-pet')}${esc(p.name)}</span></th>
-        ${PERMS.map(([k, l]) => `<td><input type="checkbox" data-pet="${p.id}" data-perm="${k}" aria-label="${esc(p.name)}: ${l}"></td>`).join('')}
-      </tr>`).join('');
+        <th scope="row"><span class="mb-pet-name">${petPic(p, 'mb-pet')}${p.name}</span></th>
+        ${PERMS.map(([k, l]) => html`<td><input type="checkbox" data-pet="${p.id}" data-perm="${k}" aria-label="${p.name}: ${l}"></td>`)}
+      </tr>`)}`;
     syncPerm();
     $('#h-mb-perm').focus();
   }
