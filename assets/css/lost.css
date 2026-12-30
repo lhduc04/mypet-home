@@ -134,7 +134,7 @@
 
 .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .detail-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.detail { padding: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.detail { padding: 24px; display: grid; grid-template-columns: min(420px, 50% - 14px) minmax(0, 1fr); gap: 28px; }   /* photo: 420px, or half when narrow */
 .detail__img { aspect-ratio: 1; border-radius: 14px; }
 .pd__thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 .thumb { aspect-ratio: 1; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
