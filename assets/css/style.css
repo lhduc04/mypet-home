@@ -812,7 +812,7 @@ body { min-height: 100vh; }
 }
 /* Very narrow: logo icon only. Sooner on pages that show the cart. */
 @media (max-width: 400px) { .header-top:has(#cart-link:not([hidden])) .logo__text { display: none; } }
-@media (max-width: 359px) { .logo__text { display: none; } }
+@media (max-width: 359px) { .logo__text, .main-nav__quick .icon { display: none; } }
 @media (max-width: 600px) {
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }
