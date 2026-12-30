@@ -89,7 +89,7 @@ function googleDialog() {
   dlg.id = 'g-dlg';
   dlg.className = 'ask-dlg g-dlg';
   dlg.setAttribute('aria-labelledby', 'g-title');
-  dlg.innerHTML = `
+  dlg.innerHTML = html`
     <form class="auth-form" id="g-form" novalidate>
       <h2 class="g-dlg__title" id="g-title">Tiếp tục với Google</h2>
       <p class="note demo-only">Bản demo: chưa nối với Google. Bản thật mở cửa sổ đăng nhập của Google để bạn chọn tài khoản.</p>
@@ -173,8 +173,8 @@ function showStep(n) {
 function setupOtp(onResend) {
   const wrap = $('.otp');
   if (!wrap) return null;
-  wrap.innerHTML = Array.from({ length: 6 }, (_, i) =>
-    `<input inputmode="numeric" maxlength="1" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Số thứ ${i + 1}">`).join('');
+  wrap.innerHTML = html`${Array.from({ length: 6 }, (_, i) =>
+    html`<input inputmode="numeric" maxlength="1" autocomplete="${i === 0 ? 'one-time-code' : 'off'}" aria-label="Số thứ ${i + 1}">`)}`;
   const boxes = $$('input', wrap);
   boxes.forEach((box, i) => {
     box.addEventListener('input', () => {
@@ -345,11 +345,10 @@ if (PAGE === 'partner') {
   };
   const province = $('#p-province');
   const ward = $('#p-ward');
-  province.insertAdjacentHTML('beforeend', Object.keys(AREAS).map((p) => `<option>${p}</option>`).join(''));
+  province.insertAdjacentHTML('beforeend', html`${Object.keys(AREAS).map((p) => html`<option>${p}</option>`)}`);
   province.addEventListener('change', () => {
     ward.disabled = false;
-    ward.innerHTML = '<option value="" selected disabled>Chọn phường / xã</option>' +
-      AREAS[province.value].map((w) => `<option>${w}</option>`).join('');
+    ward.innerHTML = html`<option value="" selected disabled>Chọn phường / xã</option>${AREAS[province.value].map((w) => html`<option>${w}</option>`)}`;
   });
 
   // Preview the picked image in the upload box
