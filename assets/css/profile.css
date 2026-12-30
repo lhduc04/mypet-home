@@ -153,6 +153,22 @@
 .pp-add { min-height: 44px; padding: 8px 12px; border: 2px dashed var(--disabled); border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--green-dark); font-size: calc(14px * var(--fs)); font-weight: 700; text-decoration: none; }
 .pp-add:hover { border-color: var(--green-dark); background: var(--bg); }
 
+/* Pet rail: the top strip of the profile panel. One chip per pet (28px photo + name), the open one filled;
+   scrolls sideways when the pets do not fit. "+ Thêm bé" is a text link at the end. */
+.pp-rail { padding: 12px 22px; border-bottom: 1px solid var(--line); }
+.pp-rail__list { list-style: none; margin: 0; padding: 2px; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+.pp-rail__list::-webkit-scrollbar { display: none; }
+.pp-rail__list > li { flex: none; }
+.pp-rail__pet { height: 40px; padding: 0 14px 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); display: inline-flex; align-items: center; gap: 8px;
+  color: var(--text-2); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-decoration: none; cursor: pointer; }
+.pp-rail__pet:hover { border-color: var(--green-line-2); background: var(--bg); }
+.pp-rail__pet[aria-current="page"] { border-color: var(--green-dark); background: var(--mint); color: var(--green-darker); font-weight: 800; }
+.pp-rail__img { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #6B5A2E; font-size: calc(12px * var(--fs)); font-weight: 800; }
+.pp-rail__name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-rail__more { padding: 0 14px; color: var(--green-dark); font-weight: 700; }
+.pp-rail__add { display: inline-flex; align-items: center; min-height: 40px; padding: 0 6px; white-space: nowrap; font-size: calc(14px * var(--fs)); }
+@media (max-width: 600px) { .pp-rail { padding: 10px 14px; } }
+
 .pp-main { min-width: 0; }   /* overflow: hidden would clip the "Thêm" menu */
 /* ≤1100px: buttons go under the name · ≤600px: one full-width row */
 .pp-head { padding: 22px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "photo info actions" "share share share";

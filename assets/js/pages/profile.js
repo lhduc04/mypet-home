@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 5 tabs: overview, health book (records + weight), diary, cost of the month, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (one pet at a time; a rail of pet chips and a switcher dialog pick the pet, 5 tabs: overview, health book (records + weight), diary, cost of the month, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    Sample tasks, shots and visits, petRecord() and careEvents() live in data/pet-tasks-data.js (the home page reads them too).
    1 Labels · 2 Browser storage · 3 Upcoming task rows · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
@@ -149,6 +149,23 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     }).join('');
     $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
     $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
+    paintRail();
+  }
+  // Pet rail above the profile: the name button alone was hard to discover as a switcher (user, 2026-12-30).
+  // Same pets and order as the dialog. Shows PP_RAIL_MAX pets; past that the open pet takes the last slot
+  // when it would be cut, and "Tất cả (N)" links to the full list (account.html?section=pets, account.js 7a).
+  // "+ Thêm bé" goes to add-pet.html.
+  const PP_RAIL_MAX = 5;
+  function paintRail() {
+    $('#pp-rail').hidden = ACCOUNT_PETS.length < 2;
+    let shown = ACCOUNT_PETS.slice(0, PP_RAIL_MAX);
+    if (!shown.includes(pet)) shown = shown.slice(0, -1).concat(pet);
+    const more = ACCOUNT_PETS.length > PP_RAIL_MAX;
+    $('#pp-rail-list').innerHTML = shown.map((p) => `
+      <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
+        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${esc(p.name)}</span></a></li>`).join('')
+      + (more ? `<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : '')
+      + '<li><a class="link-strong pp-rail__add" href="add-pet.html">+ Thêm bé</a></li>';
   }
   function findPets(q) {
     let shown = 0;
@@ -258,11 +275,16 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $$('#pp-pets [data-pet]').forEach((a) => {   // update in place (no redraw) so keyboard focus stays on the clicked pet
       if (a.dataset.pet === pet.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    // The rail is redrawn (past PP_RAIL_MAX its set of pets can change); keep focus on the picked pet
+    const inRail = !!document.activeElement?.closest?.('#pp-rail');
+    paintRail();
+    if (inRail) $(`#pp-rail [data-pet="${pet.id}"]`)?.focus();   // pet.id came through accountPet()
     setMenu(false);
     setShare(false);
     paintPet();
   }
-  $('#pp-pets').addEventListener('click', (e) => {
+  // Picking a pet in the dialog or on the rail: switch without a reload
+  ['#pp-pets', '#pp-rail'].forEach((s) => $(s).addEventListener('click', (e) => {
     const a = e.target.closest('[data-pet]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // Ctrl + click opens a new tab like a normal link
     e.preventDefault();
@@ -270,8 +292,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       try { history.pushState(null, '', `?pet=${a.dataset.pet}`); } catch (err) { location.href = a.href; return; }   // some browsers block it on file://: reload instead
       selectPet(a.dataset.pet);
     }
-    petsDlg.close();
-  });
+    if (petsDlg.open) petsDlg.close();
+  }));
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
   // 4b. Profile header: photo, name, species · breed · age, PetID. The last update shows on the history box (documents tab).

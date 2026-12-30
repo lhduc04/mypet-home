@@ -21,9 +21,12 @@
      the pet switcher (#pp-pets-dlg) to pick another pet. Pets come from ACCOUNT_PETS; each
      pet's content is drawn by pages/profile.js section 4. CSS: profile.css "Hồ sơ thú cưng". -->
 <main id="main" class="container page-main" data-profile="detail">
-  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
 
     <section class="panel pp-main" aria-labelledby="pp-name">
+      <!-- Pet rail: one small chip per pet (photo + name), the open one filled; one click switches (profile.js 4a, paintRail).
+           Hidden with one pet. Past PP_RAIL_MAX pets a "Tất cả (N)" chip links to the full list in account.html?section=pets. -->
+      <nav class="pp-rail" id="pp-rail" aria-label="Các bé của bạn" hidden><ul class="pp-rail__list" id="pp-rail-list"></ul></nav>
       <div class="pp-head">
         <!-- Click the photo to change it: #pp-pic dialog (upload or
              pick a built-in image). Drawn by profile.js (petPic). -->
