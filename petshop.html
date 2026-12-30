@@ -19,12 +19,9 @@
 <main id="main" class="container page-main shop" data-shop="home">
   <div id="shop-home"></div>
 
-  <!-- First screen: banner, the reorder/freeship row and promises fit exactly
-       one desktop screen. CSS: petshop.css .shop-first-screen -->
-  <div class="shop-first-screen">
-
-  <!-- Main banner, full width -->
-  <section class="shop-top" aria-label="Ưu đãi nổi bật">
+  <!-- One static banner (SHOP_BANNER, filled by petshop.js). Nothing sits between it and the products:
+       free shipping is explained in the cart and on each product page, the shop promises on the product page. -->
+  <section class="shop-top" aria-label="Nổi bật">
     <div class="shop-banner" id="shop-banner">
       <div class="shop-banner__content">
         <span class="eyebrow eyebrow--light" id="shop-banner-eyebrow"></span>
@@ -33,26 +30,8 @@
         <a class="btn btn--white" href="petshop-list.html" id="shop-banner-cta"></a>
       </div>
       <div class="shop-banner__img ph" id="shop-banner-img">Ảnh sản phẩm</div>
-      <div class="shop-banner__deals" id="shop-banner-deals" hidden></div><!-- Flash sale slide: 3 products (petshop.js) -->
-      <div class="shop-banner__dots" id="shop-banner-dots"></div>
     </div>
   </section>
-
-  <!-- Quick reorder and free shipping, one row under the banner. The threshold comes from
-       SHOP_SHIPPING.freeFrom (petshop.js); shipping terms are in the terms of use. -->
-  <div class="shop-strip">
-    <a class="shop-strip__item" href="account.html?section=orders"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg><span><strong>Mua lại nhanh:</strong> đặt lại đơn cũ chỉ với 1 chạm</span><span class="shop-strip__go">Xem đơn đã mua →</span></a>
-    <a class="shop-strip__item shop-strip__item--ship" href="policies.html#terms"><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Freeship</strong> cho đơn từ <span id="freeship-from">[X]đ</span></span><span class="shop-strip__go">Xem điều kiện →</span></a>
-  </div>
-  <!-- Promises -->
-  <ul class="promises" aria-label="Cam kết của MyPet Petshop">
-    <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Nguồn gốc rõ ràng</strong><em>Hàng chính hãng, có hóa đơn</em></span></li>
-    <li><svg class="icon" aria-hidden="true"><use href="#i-return"/></svg><span><strong>Hỗ trợ đổi trả</strong><em>Theo chính sách đổi trả</em></span></li>
-    <li><svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span><strong>Thanh toán khi nhận hàng</strong><em>Hoặc chuyển khoản, ví điện tử</em></span></li>
-    <li><svg class="icon" aria-hidden="true"><use href="#i-truck"/></svg><span><strong>Giao nhanh nội thành</strong><em>Thời gian theo khu vực</em></span></li>
-  </ul>
-
-  </div><!-- /.shop-first-screen -->
 
   <!-- Shop by pet: a scrolling row of large photo circles, like "Khám phá theo loài" on the knowledge hub
        (circleRail() in layout.js draws circles and ‹ › buttons). A species opens petshop-list.html?species=…,
@@ -69,6 +48,8 @@
       </form>
     </div>
     <div class="circles" id="shop-pets"></div>
+    <!-- Popular categories: only the ones that have products, each with its species (petshop.js) -->
+    <nav class="shop-cats" id="shop-cats" aria-label="Danh mục phổ biến"></nav>
   </section>
 
   <!-- Flash sale -->
@@ -81,28 +62,22 @@
     <div class="row-scroll" id="flash-list"></div>
   </section>
 
-  <!-- Picks from the pet profile -->
-  <section class="panel shop-sec" aria-labelledby="h-milo">
-    <div class="shop-sec__head">
-      <h2 class="shop-title" id="h-milo">Gợi ý cho Milo</h2>
-      <span class="muted" id="milo-basis"></span>
-      <a class="link-strong" href="petshop-list.html">Xem thêm →</a>
-    </div>
-    <div class="product-grid product-grid--row" id="milo-list"></div>
+  <!-- Best sellers: one row by sold count, skipping what Flash sale already shows (petshop.js) -->
+  <section class="panel shop-sec" aria-labelledby="h-best">
+    <h2 class="shop-title" id="h-best">Bán chạy</h2>
+    <div class="product-grid product-grid--row" id="best-list"></div>
   </section>
 
-  <section class="panel shop-sec" aria-labelledby="h-brand">
-    <h2 class="shop-title" id="h-brand">Thương hiệu nổi bật</h2>
-    <div class="brand-grid" id="brand-list"></div>
-  </section>
-
-  <section class="shop-sec shop-sec--plain" aria-labelledby="h-feed">
+  <!-- Products for one pet or one species. Logged in: one button per pet first, then Tất cả / Chó / Mèo.
+       Each product once; "Xem thêm" adds 6 until the list ends (petshop.js) -->
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-for">
     <div class="shop-sec__head">
-      <h2 class="shop-title" id="h-feed">Gợi ý hôm nay</h2>
-      <div class="seg" role="tablist" aria-label="Lọc gợi ý" id="feed-tabs"></div>
+      <h2 class="shop-title" id="h-for">Sản phẩm cho bé</h2>
+      <div class="seg for-tabs" role="group" aria-label="Xem sản phẩm cho" id="for-tabs"></div>
+      <a class="link-strong" href="petshop-list.html" id="for-all">Xem tất cả →</a>
     </div>
-    <div class="product-grid" id="feed-list"></div>
-    <div class="center"><button type="button" class="btn btn--outline" id="feed-more">Xem thêm</button></div>
+    <div class="product-grid" id="for-list"></div>
+    <div class="center"><button type="button" class="btn btn--outline" id="for-more">Xem thêm</button></div>
   </section>
 
   <p class="legal-note" data-contact-row>Website bán hàng do <span data-contact="company"></span> vận hành · Đã thông báo Bộ Công Thương: <span data-contact="bct"></span></p>
