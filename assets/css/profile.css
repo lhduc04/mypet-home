@@ -42,7 +42,6 @@
 .todo-item__act { flex: none; height: 32px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--navy); display: flex; align-items: center; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; text-decoration: none; cursor: pointer; }
 
 /* Shared profile parts */
-.badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .share-box { padding: 14px; border-radius: 14px; background: var(--surface-2); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: calc(14px * var(--fs)); }
 .share-box span { flex: 1 1 260px; }
 
@@ -111,11 +110,6 @@
 .doc-add input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .doc-add:focus-within { border-color: var(--green-dark); }
 
-.quick-row { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--bg); color: var(--navy); text-decoration: none; }
-.quick-row:hover { background: var(--mint); }
-.quick-row__tag { flex: none; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; font-size: calc(10px * var(--fs)); font-weight: 800; }
-.quick-row strong { display: block; font-size: calc(14px * var(--fs)); }
-.quick-row em { font-style: normal; font-size: calc(12px * var(--fs)); color: var(--muted); }
 .switch-row--between { justify-content: space-between; align-items: center; font-size: calc(14px * var(--fs)); color: var(--text); }
 
 /* Pet profile (pet-profile.html). Pet list on the left (sticky), profile with 4 tabs on the right.
@@ -189,12 +183,14 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-head h1 { font-size: calc(32px * var(--fs)); line-height: 1.1; color: var(--navy); }
 .pp-head h1:focus { outline: none; }
 .pp-head__kind { font-size: calc(15px * var(--fs)); color: var(--text-2); }
+.pp-head__kind span { white-space: nowrap; }   /* the age (profile.js paintHead) never breaks mid-phrase */
 .pp-head__id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .pp-head__id a { font-weight: 700; }
 .pp-head__id .btn-link { padding: 0; font-size: calc(13px * var(--fs)); }
 .pp-code { font-family: ui-monospace, Consolas, monospace; font-size: calc(12.5px * var(--fs)); color: var(--text-2); overflow-wrap: anywhere; }
 .pp-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .pp-actions .btn { height: 36px; padding: 0 14px; }
+.pp-actions .pp-more__btn { width: 36px; padding: 0; justify-content: center; font-size: calc(20px * var(--fs)); line-height: 1; }   /* "⋯" menu */
 .pp-more { position: relative; }
 .pp-more__menu { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; min-width: 220px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; }
 .pp-more__menu a, .pp-more__menu button { padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
@@ -213,6 +209,15 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
 .pp-small { font-size: calc(13px * var(--fs)); line-height: 1.5; }
 .pp-card .info-dl { grid-template-columns: 150px minmax(0, 1fr); }
+/* Overview facts: 2 columns of label-over-value; long text takes the full row */
+.pp-facts { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.pp-fact { min-width: 0; }
+.pp-fact--wide { grid-column: 1 / -1; }
+.pp-fact dt { font-size: calc(12.5px * var(--fs)); color: var(--muted); }
+.pp-fact dd { margin: 2px 0 0; font-size: calc(15px * var(--fs)); font-weight: 600; color: var(--navy); overflow-wrap: anywhere; }
+.pp-fact dd .muted { font-weight: 400; }
+/* Overview right column: upcoming tasks, then the month's cost */
+.pp-stack { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .pp-card.todo { gap: 6px; }
 .pp-card.todo .todo__head h2 { font-size: calc(17px * var(--fs)); }
 .todo__cal { align-self: flex-start; margin-top: 4px; font-weight: 700; }
@@ -221,7 +226,6 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 @container (max-width: 400px) {
   .pp-todo .todo-item .todo-item__kind { display: none; }
 }
-.pp-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .pp-empty { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); list-style: none; font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text-2); }
 .pp-del { padding: 0 4px; font-size: calc(13px * var(--fs)); color: var(--danger); }
 .pp-log { list-style: none; margin: 0; padding: 0; }
@@ -263,7 +267,6 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-pet__text span { display: none; }
   .pp-add { flex: none; width: 48px; min-height: 48px; padding: 0; border-radius: 50%; font-size: calc(20px * var(--fs)); }
   .pp-add__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* visually hidden, still read by screen readers */
-  .pp-quick { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .pp-head { padding: 16px; gap: 14px; }
@@ -274,7 +277,8 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-actions > .btn:first-child { flex: 1; }
   .pp-more { position: static; }
   .pp-more__menu { left: 0; right: 0; }
-  .pp-tabs { padding: 0 8px; }
+  .pp-tabs { padding: 0 8px; gap: 0; }
+  .pp-tabs button { flex: 1 0 auto; padding: 0 8px; font-size: calc(14px * var(--fs)); }   /* the 4 tabs fit a 390px phone without scrolling */
   .pp-main > .tab-panel { padding: 14px; }
   .pp-card { padding: 14px; }
   .pp-card .info-dl { grid-template-columns: 110px minmax(0, 1fr); }
@@ -301,8 +305,6 @@ html[data-theme="dark"] {
 .pp-list__link strong { display: block; font-size: calc(14px * var(--fs)); }
 .pp-list__link em { font-style: normal; font-size: calc(12px * var(--fs)); color: var(--muted); }
 
-.pp-grid--wide-left { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.pp-grid--wide-left .pp-quick { grid-template-columns: minmax(0, 1fr); }
 .pp-cost__total { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .pp-cost__total strong { font-size: calc(26px * var(--fs)); line-height: 1.1; color: var(--navy); }
 .pp-cost__total span { font-size: calc(13px * var(--fs)); color: var(--muted); }
@@ -395,7 +397,6 @@ html[data-theme="dark"] {
 .petcard-actions .btn { min-height: 36px; padding: 6px 8px; justify-content: center; white-space: nowrap; font-size: calc(13.5px * var(--fs)); }
 
 @media (max-width: 1100px) {
-  .pp-grid--wide-left { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 900px) {
   .pp-list__link { flex: none; width: 48px; height: 48px; padding: 0; border-radius: 50%; justify-content: center; }

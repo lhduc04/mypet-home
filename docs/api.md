@@ -34,6 +34,7 @@ Pages: `login.html`, `register.html`, `forgot-password.html`, `account.html`, pl
 | POST | /me/phone | `{ phone, code }` | Owner. The server checks the OTP; the phone only changes when it matches |
 | POST | /me/avatar | image, 192 × 192 | `{ url }` |
 | PATCH | /me/qr-privacy | `{ qrShowPhone?, qrShowArea?, qrShowFullName? }` | Owner |
+| PATCH | /me/reminder-channels | `{ remindSms?, remindEmail?, remindApp? }` | Owner |
 | PATCH | /me/preferences | Preferences | Preferences |
 
 A Google sign-in whose email matches an existing account is merged into it. A Google account can have no phone. The pages then remind the user to add one and verify it by OTP on the account page; they never block them.
@@ -48,6 +49,7 @@ A Google sign-in whose email matches an existing account is merged into it. A Go
 | ownerProvince, ownerWard, ownerStreet | |
 | emergencyName, emergencyPhone, emergencyRelation | |
 | qrShowPhone, qrShowArea, qrShowFullName | what a PetID scan may show. Defaults: off, on, off |
+| remindSms, remindEmail, remindApp | how care reminders are sent, one setting for every pet. Defaults: on, off, on |
 | ownerGoogle | lowercased email of the linked Google account |
 
 **Preferences**

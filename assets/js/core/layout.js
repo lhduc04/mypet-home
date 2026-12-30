@@ -248,7 +248,14 @@ const Account = {
   },
   // "Nguyễn Văn An" → "An"
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
-  initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); }
+  initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); },
+  // How MyPet sends care reminders, one setting for every pet (Tài khoản › Cài đặt chung, account.js;
+  // read by the reminder dialog in profile.js). Owner fields; defaults: SMS on, email off, app on.
+  REMIND_DEFAULT: { remindSms: true, remindEmail: false, remindApp: true },
+  remindChannels() {
+    const d = this.get();
+    return Object.fromEntries(Object.entries(this.REMIND_DEFAULT).map(([k, def]) => [k, typeof d[k] === 'boolean' ? d[k] : def]));
+  }
 };
 const LOGIN_QS = new URLSearchParams(location.search).get('login');
 if (LOGIN_QS === '1') Account.login();
