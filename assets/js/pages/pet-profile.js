@@ -1109,17 +1109,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // only the code text. The QR is always dark on white (dark mode too) so scanners read it.
   const cardDlg = $('#pp-petcard');
   const lookupUrl = () => new URL(`petid-lookup.html?code=${encodeURIComponent(pet.petId)}`, location.href).href;
-  function makeQr(text) {
-    if (typeof qrcode !== 'function') return null;
-    try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; } catch (e) { return null; }
-  }
-  function qrSvg(q) {
-    const n = q.getModuleCount();
-    const size = n + 8;   // 4-module quiet zone on each side (QR standard)
-    let d = '';
-    for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
-    return html`<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="Mã QR tra cứu PetID của ${pet.name}"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0E2E5C"/></svg>`;
-  }
+  // makeQr / qrSvg: util.js (shared with the home page)
   function setFlip(back) {
     $('#petcard').classList.toggle('is-flipped', back);
     $('#petcard-front').inert = back;
@@ -1150,7 +1140,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       <div class="petcard__foot"><span><span class="petcard__label">Mã PetID</span><code>${pet.petId}</code></span><span class="petcard__status">✓ Đã kích hoạt</span></div>`;
     const q = makeQr(lookupUrl());
     $('#petcard-back').innerHTML = html`
-      <div class="petcard__qr">${q ? qrSvg(q) : html`<span class="petcard__noqr">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi mở lại.</span>`}</div>
+      <div class="petcard__qr">${q ? qrSvg(q, `Mã QR tra cứu PetID của ${pet.name}`) : html`<span class="petcard__noqr">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi mở lại.</span>`}</div>
       <div class="petcard__scan">
         <strong>Quét để xem thông tin của ${pet.name}</strong>
         <span>Người nhặt được bé quét mã bằng camera điện thoại, hoặc nhập mã tại trang Tra cứu PetID.</span>
