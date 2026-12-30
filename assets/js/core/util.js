@@ -19,6 +19,8 @@ function html(strings, ...values) {
   return new SafeHtml(values.reduce((out, v, i) => out + htmlPart(v) + strings[i + 1], strings[0]));
 }
 html.raw = (s) => new SafeHtml(String(s));   // only for markup written in our code, never for data
+// Items with a separator between them, both escaped unless SafeHtml: html.join(parts, ' · '), html.join(lines, html`<br>`)
+html.join = (items, sep) => new SafeHtml(items.map(htmlPart).join(htmlPart(sep)));
 
 // Accent-insensitive search key: "Đà Nẵng " → "da nang"
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();

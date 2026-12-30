@@ -34,7 +34,7 @@ function apptWhenText(a) {
 const apptSortKey = (a) => `${a.date} ${a.slot || (APPT_PART[a.part] || {}).from || ''}`;
 const apptBadge = (status) => {
   const s = APPT_STATUS[status];
-  return `<span class="appt appt--${s.cls}">${icon(s.icon)}${s.label}</span>`;
+  return html`<span class="appt appt--${s.cls}">${icon(s.icon)}${s.label}</span>`;
 };
 
 /* Appointments store. Same pattern as PetData (pet-data.js): reads return a Promise, writes are still

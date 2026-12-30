@@ -16,6 +16,7 @@ test('html`` escapes values, keeps nested markup, prints lists and skips empty v
       list: s(html`<ul>${['a<', 'b'].map((x) => html`<li>${x}</li>`)}</ul>`),
       empty: s(html`[${null}${undefined}${false}${0}${''}]`),
       raw: s(html`${html.raw('<hr>')}`),
+      join: s(html.join(['a&', html`<b>b</b>`], html`<br>`)) + s(html.join(['x', 'y'], ' < ')),
       plainStringIsText: s(html`${'<hr>'}`),
       innerHTML: (() => { const d = document.createElement('div'); d.innerHTML = html`<b>${'x'}</b>`; return d.innerHTML; })(),
       inPlainTemplate: `${html`<b>${'&'}</b>`}`
@@ -28,6 +29,7 @@ test('html`` escapes values, keeps nested markup, prints lists and skips empty v
     list: '<ul><li>a&lt;</li><li>b</li></ul>',
     empty: '[0]',
     raw: '<hr>',
+    join: 'a&amp;<br><b>b</b>x &lt; y',
     plainStringIsText: '&lt;hr&gt;',
     innerHTML: '<b>x</b>',
     inPlainTemplate: '<b>&amp;</b>'

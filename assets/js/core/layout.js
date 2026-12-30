@@ -509,7 +509,7 @@ function footerContactHTML() {
   const lines = [c.company, c.address, c.hotline && `Hotline: ${c.hotline}`, c.email && `Email: ${c.email}`].filter(Boolean);
   const socials = Object.entries(c.socials).filter(([, url]) => url)
     .map(([name, url]) => html`<a href="${url}" target="_blank" rel="noopener">${name}</a>`);
-  return html`${lines.length > 0 && html`<address>${lines.map((l, i) => html`${i > 0 && html`<br>`}${l}`)}</address>`}${socials.length > 0 && html`<div class="socials">${socials}</div>`}`;
+  return html`${lines.length > 0 && html`<address>${html.join(lines, html`<br>`)}</address>`}${socials.length > 0 && html`<div class="socials">${socials}</div>`}`;
 }
 const FOOTER_HTML = html`
 <footer class="site-footer">
