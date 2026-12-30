@@ -335,7 +335,6 @@ if ($('[data-vets="detail"]')) {
 
     if (c.emergency247 === true) badges.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
     if (c.partner) badges.push('<span class="tag tag--ok">Đối tác MyPet</span>');
-    if (c.sample) badges.push('<span class="tag tag--sample">Dữ liệu mẫu</span>');
     $('#vd-badges').innerHTML = badges.join('');
 
     const today = hoursOn(c);
@@ -369,11 +368,7 @@ if ($('[data-vets="detail"]')) {
     $('#vd-doctors').parentElement.hidden = !has(c.doctors);
     $('#vd-equipment').parentElement.hidden = !has(c.equipment);
     $('#vd-team').hidden = !has(c.doctors) && !has(c.equipment);
-    // Where the record comes from (https only)
-    let src = null;
-    try { src = c.sourceUrl ? new URL(c.sourceUrl) : null; } catch (e) { src = null; }
-    $('#vd-source').hidden = !(src && src.protocol === 'https:');
-    if (!$('#vd-source').hidden) $('#vd-source').innerHTML = `Thông tin lấy từ <a href="${esc(src.href)}" target="_blank" rel="noopener">${esc(src.hostname.replace(/^www\./, ''))}</a>${c.sample ? ', chưa được cơ sở xác nhận' : ''}.`;
+    // c.sourceUrl stays in the data (data.js) but is not shown (user, 2026-12-30: no source notes)
 
     // Services by group (without groups, the known services as one list)
     const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);

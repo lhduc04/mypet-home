@@ -235,6 +235,9 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .section { padding-top: 56px; padding-bottom: 8px; }
 .section--tight { padding-top: 48px; padding-bottom: 64px; }
 .home-tune { display: flex; justify-content: flex-end; padding-top: 28px; }
+/* Home vet cards: one row only (4 / 3 / 2 columns of .card-grid), at most 2 on phones; the full list is on vets.html */
+@media (max-width: 1100px) { #vet-list > :nth-child(n+4) { display: none; } }
+@media (max-width: 820px)  { #vet-list > :nth-child(n+3) { display: none; } }
 .home-tune a { display: inline-flex; align-items: center; gap: 6px; font-size: calc(14px * var(--fs)); font-weight: 700; }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
 .section-title { font-size: calc(var(--fs-h2) * var(--fs)); line-height: 1.25; letter-spacing: -0.01em; margin-top: 6px; color: var(--navy); }
@@ -692,7 +695,6 @@ button.quick__item { width: 100%; border: 0; background: none; text-align: left;
 .open-st--off { color: var(--danger); }
 .tag--sos { background: var(--orange-bg); color: var(--orange-text); font-weight: 700; }
 .tag--ok { background: var(--mint); color: var(--green-darker); font-weight: 700; }
-.tag--sample { background: var(--warn-bg); color: var(--warn-text); font-weight: 700; }
 /* Appointment status: colour + icon + text (apptBadge() in appointment-data.js) */
 .appt { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: calc(13px * var(--fs)); font-weight: 800; white-space: nowrap; }
 .appt .icon { width: 16px; height: 16px; }

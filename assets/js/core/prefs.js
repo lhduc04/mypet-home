@@ -173,7 +173,8 @@ const UIPrefs = (() => {
   // Home blocks that can be hidden or reordered. The banner / dashboard stays first,
   // "join" and the footer stay last. id = data-home-block in index.html. 'registration' was
   // removed (2026-12-30): its replacement shows only to logged-out visitors, who cannot open settings;
-  // get() drops it from saved prefs.
+  // get() drops it from saved prefs. 'community' is hidden by default (2026-12-30, shorter home page);
+  // users can turn it back on in Settings › Home.
   const HOME_BLOCKS = [
     { id: 'vets', label: 'Cơ sở thú y' },
     { id: 'lost', label: 'Thú cưng thất lạc gần bạn' },
@@ -198,7 +199,7 @@ const UIPrefs = (() => {
   const SHORTCUT_MAX = 5;
   const DEFAULTS = {
     theme: 'light', font: 'medium', motion: false, accent: 'green',
-    homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: [], quickOff: false,
+    homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: ['community'], quickOff: false,
     shortcuts: ['booking', 'emergency', 'found', 'adopt'],
     views: {}
   };
