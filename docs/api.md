@@ -138,10 +138,11 @@ Adapter: `data/pet-care-data.js` section 3. Page: `pet-expenses.html`
 
 ## Transfers
 
-Page: `pet-transfer.html` (`pages/pet-transfer.js`)
+Adapter: `Transfers` in `pages/pet-common.js`. Page: `pet-transfer.html` (`pages/pet-transfer.js`); the profile header and the delete check read the list too.
 
 | Method | Path | Body |
 |---|---|---|
+| GET | /me/transfers?status=pending | pending requests the user sent: `[{ code, pet, name, date, sentAt }]` |
 | GET | /users/lookup?phone= | returns a masked name if the phone has an account |
 | POST | /pets/{id}/transfers | `{ phone, name, email, date, note }` |
 | DELETE | /transfers/{code} | cancels a pending request |

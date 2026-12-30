@@ -63,6 +63,55 @@ test.describe('flows', () => {
     expect(cost.byCat.length).toBeGreaterThan(0);
   });
 
+  test('transfer: send a request, the profile shows it and blocks delete, cancel clears both', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_transfers') || '[]').map((t) => t.pet));
+    await page.goto('pet-transfer.html?pet=milo');
+    await page.locator('#tr-next').click();
+    await page.locator('#tr-name').fill('Trần Minh Châu');
+    await page.locator('#tr-phone').fill('0987654321');
+    await page.locator('#tr-form [name=agree]').check();
+    await page.locator('#tr-next').click();
+    await page.locator('#tr-submit').click();
+    await expect(page.locator('#tr-done')).toBeVisible();
+    expect(await stored()).toEqual(['milo']);
+
+    // Back on the transfer page the request is listed as pending
+    await page.goto('pet-transfer.html');
+    await expect(page.locator('#tr-pending')).toContainText('Trần Minh Châu');
+
+    await page.goto('pet-profile.html?pet=milo');
+    const bar = page.locator('#pp-transfer-bar');
+    await expect(bar).toContainText('Trần Minh Châu');
+    await page.locator('#pp-more-btn').click();
+    await page.locator('#pp-delete').click();
+    await expect(page.locator('#ask-msg')).toContainText('Yêu cầu chuyển chủ đang chờ');
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+
+    await bar.getByRole('button', { name: 'Hủy yêu cầu' }).click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(bar).toBeHidden();
+    await expect(page.locator('#pp-switch')).toBeFocused();
+    expect(await stored()).toEqual([]);
+  });
+
+  test('transfer: cancel right from the done screen', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('pet-transfer.html?pet=milo');
+    await page.locator('#tr-next').click();
+    await page.locator('#tr-name').fill('Lê Văn Bình');
+    await page.locator('#tr-phone').fill('0911222333');
+    await page.locator('#tr-form [name=agree]').check();
+    await page.locator('#tr-next').click();
+    await page.locator('#tr-submit').click();
+    await page.locator('#tr-cancel').click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('#tr-done-title')).toHaveText('Đã hủy yêu cầu chuyển');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mypet_transfers') || '[]'))).toEqual([]);
+  });
+
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
