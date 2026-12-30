@@ -44,7 +44,7 @@
         <a href="account.html?section=orders" data-section-link="orders">Đơn hàng Petshop</a>
         <a href="account.html?section=lost-posts" data-section-link="lost-posts">Tin thất lạc của tôi</a>
         <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
-        <a href="#" data-demo="Thông báo (SMS, email, Zalo): mục này sẽ làm sau.">Thông báo <span class="soon">Sắp có</span></a>
+        <a href="account.html?section=settings#remind-channels">Thông báo</a>
         <a href="account.html?section=settings" data-section-link="settings">Cài đặt chung</a>
         <hr>
         <button type="button" data-logout>Đăng xuất</button>
@@ -326,7 +326,7 @@
       <div class="acc-head acc-head--row">
         <div>
           <h1 class="acc-title">Cài đặt chung</h1>
-          <p class="muted">Chọn xong là áp dụng ngay cho mọi trang MyPet trên trình duyệt này.</p>
+          <p class="muted">Chọn xong là áp dụng ngay. Giao diện và trang chủ chỉ đổi trên trình duyệt này.</p>
         </div>
         <button type="button" class="btn btn--outline btn--sm" id="ui-reset"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-return"/></svg>Khôi phục mặc định</button>
       </div>
@@ -368,7 +368,7 @@
             <button type="button" data-ui-set="font" data-val="large" aria-pressed="false">Lớn</button>
           </div>
         </div>
-        <label class="switch-row"><input type="checkbox" name="uiMotion"><span>Giảm chuyển động<em>Tắt hiệu ứng trượt, mờ dần và banner tự chạy. Máy đã bật "giảm chuyển động" trong cài đặt hệ thống thì web luôn giảm.</em></span></label>
+        <label class="switch-row"><input type="checkbox" name="uiMotion"><span>Giảm chuyển động<em>Tắt hiệu ứng trượt và mờ dần. Máy đã bật "giảm chuyển động" trong cài đặt hệ thống thì web luôn giảm.</em></span></label>
       </section>
 
       <!-- Home blocks (show/hide, drag to reorder) and 3–5 shortcuts. Lists are UIPrefs.HOME_BLOCKS
@@ -383,6 +383,18 @@
           <div class="hsc__list" id="sc-list"></div>
           <p class="hsc__msg" id="sc-msg" role="status"></p>
         </fieldset>
+      </section>
+
+      <!-- Care reminder channels, one setting for every pet (Account.remindChannels() in layout.js; the
+           reminder dialog in profile.js reads it). Moved here from the pet profile. Saved on toggle. -->
+      <section class="panel acc-card" id="remind-channels" aria-labelledby="h-remind">
+        <div class="acc-card__head"><h2 id="h-remind">Nhắc lịch chăm sóc</h2></div>
+        <p class="acc-card__note">Áp dụng cho mọi bé trong tài khoản. Tắt hết thì nhắc nhở chỉ hiện trong Việc sắp tới và Sổ sức khỏe của bé.</p>
+        <div class="qr-opts" id="remind-opts">
+          <label class="switch-row"><input type="checkbox" name="remindSms"><span>SMS</span></label>
+          <label class="switch-row"><input type="checkbox" name="remindEmail"><span>Email</span></label>
+          <label class="switch-row"><input type="checkbox" name="remindApp"><span>Thông báo trong app</span></label>
+        </div>
       </section>
     </div>
   </div>

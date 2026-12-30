@@ -33,7 +33,7 @@
 .shop-strip__item--ship .shop-strip__go { color: var(--orange-text); }
 .shop-strip__item:hover { border-color: currentColor; }
 
-/* First screen fits header + banner + reorder/freeship row + promises, like .first-screen on the home page.
+/* First screen fits header + banner + reorder/freeship row + promises.
    Only above 1024px. 36px = .page-main padding 20px + gap 16px. */
 .shop-first-screen { display: flex; flex-direction: column; gap: 16px; }
 @media (min-width: 1025px) and (min-height: 560px) {

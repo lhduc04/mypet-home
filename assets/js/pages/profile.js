@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 5 tabs: overview, health book, weight, diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 4 tabs: overview, health book (records + weight), diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    1 Sample data per pet · 2 Browser storage · 3 Upcoming tasks · 3b Calendar events · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
 /* 1. Sample data (keyed by ACCOUNT_PETS id) */
@@ -31,7 +31,7 @@ const TODOS = [
 const neuteredOptions = () => Object.entries(PetRules.NEUTERED).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
 const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
 // Per pet: sample shots (date / next as 'yyyy-mm-dd', empty next = no repeat), visits, weights
-// for the last 6 months, documents, sample history ([date, text]), default reminder channels
+// for the last 6 months, documents, sample history ([date, text])
 const PET_SAMPLE = {
   milo: {
     vaccines: [
@@ -51,8 +51,7 @@ const PET_SAMPLE = {
       { name: 'Giấy chứng nhận PetID', meta: 'PDF · cấp', at: isoDayIn(-400), type: 'PDF', bg: '#ECFAF4' },
       { name: 'Giấy tờ nguồn gốc', meta: 'Ảnh · giấy nhận nuôi', type: 'ẢNH', bg: '#E6EEF8' }
     ],
-    log: [[isoDayIn(-20), 'Thêm lần khám da và đơn thuốc'], [isoDayIn(-359), 'Cơ sở thú y xác nhận mũi vắc xin dại'], [isoDayIn(-400), 'Kích hoạt PetID, đặt thẻ QR'], [isoDayIn(-420), 'Tạo hồ sơ']],
-    remind: { sms: true, email: false, app: true }
+    log: [[isoDayIn(-20), 'Thêm lần khám da và đơn thuốc'], [isoDayIn(-359), 'Cơ sở thú y xác nhận mũi vắc xin dại'], [isoDayIn(-400), 'Kích hoạt PetID, đặt thẻ QR'], [isoDayIn(-420), 'Tạo hồ sơ']]
   },
   mochi: {
     vaccines: [
@@ -64,24 +63,21 @@ const PET_SAMPLE = {
     ],
     weights: [3.4, 3.6, 3.8, 3.9, 4.1, 4.2],
     docs: [{ name: 'Sổ tiêm phòng', meta: 'Ảnh · cập nhật', at: isoDayIn(-200), type: 'ẢNH', bg: '#F6EFD9' }],
-    log: [[isoDayIn(-200), 'Ghi mũi vắc xin phòng nhiều bệnh'], [isoDayIn(-330), 'Tạo hồ sơ']],
-    remind: { sms: true, email: false, app: true }
+    log: [[isoDayIn(-200), 'Ghi mũi vắc xin phòng nhiều bệnh'], [isoDayIn(-330), 'Tạo hồ sơ']]
   },
   bong: {
     vaccines: [],
     visits: [],
     weights: [0.9, 1.1, 1.2, 1.4, 1.5, 1.6],
     docs: [],
-    log: [[isoDayIn(-230), 'Tạo hồ sơ']],
-    remind: { sms: false, email: false, app: true }
+    log: [[isoDayIn(-230), 'Tạo hồ sơ']]
   }
 };
-const SHOP_FOR = { dog: 'dog', cat: 'cat', other: 'small-pet' };   // species → shop list (petshop-list.html?species=…)
 
 /* 2. Browser storage (demo, no server).
    mypet_pets_created: pets made on add-pet.html (PetsCreated in data.js appends them to ACCOUNT_PETS)
    mypet_pet_edits: edited pet fields (name, breed, weight…), merged into ACCOUNT_PETS in data.js
-   mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false }, remind: { sms, email, app } } } (old weights ['21/12', 28.2] are converted on read)
+   mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false } } } (reminder channels are account-wide: Account.remindChannels()) (old weights ['21/12', 28.2] are converted on read)
    BACKEND: docs/api.md#pet-care */
 const PET_REC_KEY = 'mypet_pet_records';
 // One weighing → { id, date, kg }. The old ['dd/mm', kg] form has
@@ -107,8 +103,7 @@ function petRecord(id) {
     weights: ok && Array.isArray(r.weights) ? r.weights.map(normWeight).filter(Boolean) : [],
     weightHidden: ok && Array.isArray(r.weightHidden) ? r.weightHidden.filter((x) => typeof x === 'string') : [],
     log: ok && Array.isArray(r.log) ? r.log.filter((l) => l && typeof l.at === 'string' && typeof l.text === 'string') : [],
-    done: ok && r.done && typeof r.done === 'object' ? r.done : {},
-    remind: ok && r.remind && typeof r.remind === 'object' ? r.remind : null
+    done: ok && r.done && typeof r.done === 'object' ? r.done : {}
   };
 }
 // Transfer requests waiting for the new owner (mypet_transfers, written by the transfer page, section 6).
@@ -259,7 +254,7 @@ if ($('[data-profile="detail"]')) {
   let rec = petRecord(pet.id);
   let care = petCare(pet.id);   // diary, reminders, visit / medicine / test records (pet-care-data.js)
   const uploads = {};   // documents uploaded during this visit (demo, not saved)
-  const sample = () => PET_SAMPLE[pet.id] || { vaccines: [], visits: [], weights: [], docs: [], log: [], remind: { sms: false, email: false, app: true } };
+  const sample = () => PET_SAMPLE[pet.id] || { vaccines: [], visits: [], weights: [], docs: [], log: [] };
 
   // Device-time dates: isoDay in util.js
   const pad = (n) => String(n).padStart(2, '0');
@@ -415,21 +410,19 @@ if ($('[data-profile="detail"]')) {
   });
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
-  // 4b. Profile header: photo, name, tags, PetID
+  // 4b. Profile header: photo, name, species · breed · age, PetID. The last update shows on the history box (documents tab).
   const pendingTransfer = () => pendingTransfers().find((t) => t.pet === pet.id);
   function paintHead() {
     const photo = $('#pp-photo');
     photo.innerHTML = petPic(pet, 'pp-head__pic') + `<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
     photo.setAttribute('aria-label', `Đổi ảnh của ${pet.name}`);
     $('#pp-name').textContent = pet.name;
-    $('#pp-kind').textContent = [pet.speciesLabel, pet.breed, pet.age].join(' · ');
+    $('#pp-kind').innerHTML = [esc(pet.speciesLabel), esc(pet.breed), `<span>${esc(pet.age)}</span>`].join(' · ');   // the age span never breaks mid-phrase
     // Last update: the newest own change, else the newest sample history entry
     const lastDay = rec.log[0] ? isoDay(new Date(rec.log[0].at)) : (sample().log[0] || [''])[0];
     const ago = lastDay ? Math.round((new Date(today()) - new Date(lastDay)) / 864e5) : 0;
     const tr = pendingTransfer();
-    $('#pp-badges').innerHTML =
-      '<span class="tag tag--mint">✓ PetID đã kích hoạt</span>' +   // every pet has a PetID (issued on create)
-      (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '');
+    $('#pp-updated').textContent = lastDay ? `Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}` : '';
     // Pending transfer: one line with the new owner and a cancel button
     const bar = $('#pp-transfer-bar');
     bar.hidden = !tr;
@@ -477,7 +470,7 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4d. Overview tab: pet info, upcoming tasks, quick actions, cost of the month.
+  // 4d. Overview tab: pet facts, upcoming tasks, cost of the month.
   // Shots and upcoming tasks come from section 3 (shared with the care calendar).
   const vacList = () => petVaccines(pet.id, rec);
   const todoList = () => petTodos(pet.id, rec);
@@ -547,26 +540,20 @@ if ($('[data-profile="detail"]')) {
     $('#todo-list [data-todo-more]').focus();
   });
 
+  // Facts grid: species, breed and age are already in the header. wide = full row (long text).
+  const fact = (k, v, wide = false) => `<div class="pp-fact${wide ? ' pp-fact--wide' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`;
   function paintOverview() {
     $('#pp-info').innerHTML =
-      row('Loài', esc(pet.speciesLabel)) +
-      row('Giống', esc(pet.breed)) +
-      row('Giới tính', esc(pet.sex)) +
-      row('Ngày sinh', pet.birth ? `${vnDate(pet.birth)} · ${esc(pet.age)}` : pet.ageMonths == null ? NONE : `Chưa ghi · khoảng ${esc(pet.age)}`) +   // ageMonths null: created pet without a birth date
-      row('Cân nặng', esc(pet.weight)) +
-      row('Màu lông', pet.color ? esc(pet.color) : NONE) +
-      row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
-      row('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : NONE) +
-      row('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : NONE);
+      fact('Giới tính', esc(pet.sex)) +
+      fact('Ngày sinh', pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? NONE : `Chưa ghi · khoảng ${esc(pet.age)}`) +   // ageMonths null: created pet without a birth date
+      fact('Cân nặng', esc(pet.weight)) +
+      fact('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : NONE) +
+      fact('Màu lông', pet.color ? esc(pet.color) : NONE, true) +
+      fact('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE, true) +
+      fact('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : NONE, true);
     paintTodos();
     $('#todo-left').textContent = leftCount();
     paintCost();
-    $('#pp-quick').innerHTML = [
-      [`vet-booking.html?pet=${pet.id}`, 'KHÁM', 'var(--tint)', 'var(--navy)', 'Đặt lịch khám', 'Chọn cơ sở thú y gần bạn'],
-      [`petshop-list.html?species=${SHOP_FOR[pet.species] || 'dog'}`, 'SHOP', 'var(--mint)', 'var(--green-darker)', `Mua đồ hợp với ${esc(pet.name)}`, `Sản phẩm cho ${esc(pet.speciesLabel.toLowerCase())}`],
-      ['pet-declaration-guide.html', 'KHAI', 'var(--warn-bg)', 'var(--warn-text)', 'Khai báo với phường / xã', 'Giấy tờ cần chuẩn bị']
-    ].map(([href, tag, bg, color, title, sub]) => `
-      <a class="quick-row" href="${href}"><span class="quick-row__tag" style="background:${bg};color:${color}">${tag}</span><span><strong>${title}</strong><em>${sub}</em></span></a>`).join('');
   }
   // Tick / untick in place (no list redraw, focus stays on the box)
   $('#todo-list').addEventListener('change', (e) => {
@@ -655,7 +642,7 @@ if ($('[data-profile="detail"]')) {
     $(`#hb-filter [data-hb="${hbFilter}"]`).focus();
   });
 
-  /* Weight tab: latest value and change, chart of the last 6,
+  /* Weight (end of the health book tab): latest value and change, chart of the last 6,
      dated weight log. Sample weights (PET_SAMPLE: one per month on the 15th, never after
      today) can be edited / deleted: edit = hide the sample and add your own; delete = hide
      (rec.weightHidden). The profile weight always follows the newest dated weighing. */
@@ -770,14 +757,12 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4f. Documents tab: identity (colour and marks are on the overview), reminders, documents
+  // 4f. Documents tab: identity (colour and marks are on the overview), documents
   function paintDocs() {
     $('#pp-ident').innerHTML =
       row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
       row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : NONE);
-    const remind = rec.remind || sample().remind;
-    $$('[data-remind]').forEach((cb) => { cb.checked = !!remind[cb.dataset.remind]; });
     $$('#doc-grid .doc').forEach((d) => d.remove());
     $('#doc-grid').insertAdjacentHTML('afterbegin', sample().docs.map((d) => `
       <a class="doc" href="#" data-demo="Chưa mở được giấy tờ trên web."><span class="doc__thumb" style="background:${d.bg}">${d.type}</span>
@@ -786,12 +771,6 @@ if ($('[data-profile="detail"]')) {
       <div class="doc"><span class="doc__thumb" style="background:#F2F6F9">${f.pdf ? 'PDF' : 'ẢNH'}</span>
       <span class="doc__body"><strong>${esc(f.name)}</strong><span>Vừa tải lên (demo, chưa lưu)</span></span></div>`).join(''));
   }
-  $$('[data-remind]').forEach((cb) => cb.addEventListener('change', () => {
-    rec.remind = {};
-    $$('[data-remind]').forEach((x) => { rec.remind[x.dataset.remind] = x.checked; });
-    saveRec();
-    showToast('Đã lưu cách nhắc lịch.');
-  }));
   $('#doc-input').addEventListener('change', (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -1101,7 +1080,7 @@ if ($('[data-profile="detail"]')) {
     },
     title: () => (MF.title.value.trim() ? '' : 'Nhập việc cần nhắc, VD: Cho uống thuốc.')
   });
-  const CHANNEL = { sms: 'SMS', email: 'Email', app: 'Thông báo trong app' };
+  const CHANNEL = { remindSms: 'SMS', remindEmail: 'Email', remindApp: 'Thông báo trong app' };   // Account.remindChannels() keys
   // day = 'yyyy-mm-dd' (from the care calendar): a new
   // reminder starts at 9:00 that day (in one hour if today)
   function openRemind(id = null, day = '') {
@@ -1116,12 +1095,13 @@ if ($('[data-profile="detail"]')) {
     MF.at.min = careNow();
     MF.title.value = remEditing ? remEditing.title : '';
     MF.note.value = remEditing ? remEditing.note : '';
-    const ch = rec.remind || sample().remind;
+    const ch = Account.remindChannels();   // one setting for every pet (Tài khoản › Cài đặt chung)
     const on = Object.keys(CHANNEL).filter((k) => ch[k]).map((k) => CHANNEL[k]);
     $('#pm-channels').innerHTML = (on.length
       ? `Hiện trong Việc sắp tới và Sổ sức khỏe, nhắc qua <strong>${on.join(', ')}</strong>.`
       : 'Bạn đang tắt mọi cách nhắc: nhắc nhở chỉ hiện trong Việc sắp tới và Sổ sức khỏe.')
-      + ' <button type="button" class="btn-link" data-goto-docs>Đổi cách nhắc</button>';
+      // New tab, so a half-written reminder is not lost
+      + ' <a class="link-strong" href="account.html?section=settings#remind-channels" target="_blank" rel="noopener">Đổi cách nhắc trong Tài khoản ↗</a>';
     REM.clear();
     remDlg.showModal();
     MF.title.focus();
@@ -1134,12 +1114,6 @@ if ($('[data-profile="detail"]')) {
     setTimeout(() => openRemind(null, askDay));
     try { history.replaceState(null, '', `?pet=${pet.id}`); } catch (e) { /* some browsers block it on file:// */ }
   }
-  $('#pm-channels').addEventListener('click', (e) => {
-    if (!e.target.closest('[data-goto-docs]')) return;
-    remDlg.close();
-    selectTab($('#t-docs'));
-    $('[data-remind]').focus();
-  });
   $('#pp-remind-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!REM.ok()) return;
@@ -1728,7 +1702,7 @@ if ($('[data-profile="add"]')) {
     // "Ngày tiêm phòng gần nhất": one record without a vaccine type; the owner adds the type later on the profile
     const vaccines = form.vacDate.value ? [{ id: `v${Date.now().toString(36)}0`, name: 'Tiêm phòng (chủ nuôi khai)', date: form.vacDate.value, next: '', place: '' }] : [];
     const weights = pet.weightKg ? [{ id: `w-${Date.now().toString(36)}`, date: isoDayIn(0), kg: pet.weightKg }] : [];
-    savePetRecord(pet.id, { vaccines, weights, weightHidden: [], log: [{ at: pet.createdAt, text: 'Tạo hồ sơ, cấp mã PetID' }], done: {}, remind: null });
+    savePetRecord(pet.id, { vaccines, weights, weightHidden: [], log: [{ at: pet.createdAt, text: 'Tạo hồ sơ, cấp mã PetID' }], done: {} });
     if (form.tag.checked) Cart.add(5, 1);   // PetID QR tag (shop product id 5) into the cart
 
     made.push(pet);

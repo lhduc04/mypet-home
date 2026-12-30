@@ -1,11 +1,11 @@
 /* Ambassadors page (ambassadors.html). Loads after data.js, layout.js, ambassador-data.js.
-   1 Ambassador list: group filter chips and "Xem thêm" · 2 Certificate: one style per group, click to open it large.
+   1 Ambassador list: group filter chips and "Xem thêm" · 2 Sample certificate in a dialog, one style per group.
    The sign-up form lives on ambassador-register.html (ambassador-register.js); old #signup links are sent there. */
 
 if (location.hash === '#signup') location.replace('ambassador-register.html');
 
 /* 1. Ambassador list */
-const PAGE_SIZE = 5;            // 5 more cards per click (one desktop row)
+const PAGE_SIZE = 6;            // 6 more cards per click (one wide-screen row, two tablet rows)
 let ambRole = 'all';
 let ambShown = PAGE_SIZE;
 
@@ -62,7 +62,7 @@ ambChips.addEventListener('click', (e) => {
   renderAmbassadors();
 });
 ambMore.addEventListener('click', () => { ambShown += PAGE_SIZE; renderAmbassadors(); });
-// Expand / collapse the bio (3 lines by default)
+// Show / hide the bio (hidden by default; the headline already says what the ambassador does)
 ambList.addEventListener('click', (e) => {
   const btn = e.target.closest('.amb-card__more');
   if (!btn) return;
@@ -73,9 +73,9 @@ ambList.addEventListener('click', (e) => {
 });
 renderAmbassadors();
 
-/* 2. Certificate: one style per group, large view */
+/* 2. Sample certificate: lives in #cert-dialog, opened from the perks panel ([data-cert-open])
+   or by ambassadors.html#certificate (linked from ambassador-register.html). */
 const certDialog = $('#cert-dialog');
-const certSample = $('#cert-sample');
 const certTabs = $('#cert-tabs');
 const CERT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 let certRole = AMB_ROLES[0].id;   // group shown on the sample certificate
@@ -105,13 +105,13 @@ function setCert(id) {
   if (!r) return;
   certRole = id;
   $$('[data-cert-role]', certTabs).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.certRole === id)));
-  $$('.cert').forEach((el) => fillCert(el, r));   // the sample and the dialog copy, if open
+  $$('.cert', certDialog).forEach((el) => fillCert(el, r));
 }
 certTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cert-role]');
   if (btn) setCert(btn.dataset.certRole);
 });
-// Filtering by a group switches the sample certificate too
+// Filtering the list by a group opens the certificate on that group next time
 ambChips.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-role]');
   if (btn && btn.dataset.role !== 'all') setCert(btn.dataset.role);
@@ -119,18 +119,10 @@ ambChips.addEventListener('click', (e) => {
 setCert(certRole);
 
 function openCert() {
-  if (!certDialog.showModal) { showToast('Trình duyệt chưa hỗ trợ xem cỡ lớn.'); return; }
-  // Re-clone the sample on each open so the dialog shows the current group
-  const copy = certSample.cloneNode(true);
-  // The copy is view-only: drop the id (must stay unique), the button role, the zoom cursor and the shadow
-  ['id', 'role', 'tabindex', 'aria-label'].forEach((attr) => copy.removeAttribute(attr));
-  copy.classList.remove('amb-cert__sample');
-  $('#cert-dialog-body').replaceChildren(copy);
+  if (!certDialog.showModal) { showToast('Trình duyệt chưa hỗ trợ xem mẫu giấy.'); return; }
   certDialog.showModal();
-}certSample.addEventListener('click', openCert);
-// The sample is a div with role="button", so it handles Enter / Space itself
-certSample.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCert(); }
-});
+}
+document.addEventListener('click', (e) => { if (e.target.closest('[data-cert-open]')) openCert(); });
+if (location.hash === '#certificate') openCert();
 // Click on the backdrop closes it (e.target is the <dialog> itself)
 certDialog.addEventListener('click', (e) => { if (e.target === certDialog) certDialog.close(); });

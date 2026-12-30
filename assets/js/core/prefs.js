@@ -173,15 +173,17 @@ const UIPrefs = (() => {
   // Home blocks that can be hidden or reordered. The banner stays first,
   // "join" and the footer stay last. id = data-home-block in index.html.
   const HOME_BLOCKS = [
+    { id: 'registration', label: 'Khai báo thông tin (PetID)' },
     { id: 'vets', label: 'Cơ sở thú y' },
     { id: 'lost', label: 'Thú cưng thất lạc gần bạn' },
-    { id: 'registration', label: 'Khai báo thông tin (PetID)' },
     { id: 'community', label: 'Cùng nhau vì thú cưng' },
     { id: 'articles', label: 'Bài viết cho người nuôi' }
   ];
-  // Shortcuts under the home banner (user picks 3–5). icon = id in the layout.js sprite.
+  // "Bạn cần gì hôm nay?" tasks under the home banner (user picks 3–5). icon = id in the layout.js sprite.
+  // The defaults leave out what the header already offers (Đăng ký PetID, Báo mất, Hồ sơ thú cưng).
   const SHORTCUTS = [
     { id: 'booking', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
+    { id: 'emergency', label: 'Cấp cứu 24/7', href: 'vets.html?emergency=1', icon: 'i-alert' },
     { id: 'vets', label: 'Cơ sở thú y', href: 'vets.html', icon: 'i-pin' },
     { id: 'lost', label: 'Tìm thú cưng thất lạc', href: 'lost.html', icon: 'i-search' },
     { id: 'shop', label: 'Mua sắm phụ kiện', href: 'petshop.html', icon: 'i-bag' },
@@ -196,7 +198,7 @@ const UIPrefs = (() => {
   const DEFAULTS = {
     theme: 'light', font: 'medium', motion: false, accent: 'green',
     homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: [], quickOff: false,
-    shortcuts: SHORTCUTS.slice(0, 5).map((s) => s.id),
+    shortcuts: ['booking', 'emergency', 'found', 'adopt'],
     views: {}
   };
   const root = document.documentElement;

@@ -43,19 +43,18 @@
              pick a built-in image). Drawn by profile.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
-          <div class="badge-row" id="pp-badges"></div>
           <h1 id="pp-name" tabindex="-1">Milo</h1>
           <p class="pp-head__kind" id="pp-kind"></p>
           <p class="pp-head__id" id="pp-id"></p>
           <p class="pp-transfer" id="pp-transfer-bar" hidden></p>
         </div>
-        <!-- 3 buttons always visible (desktop: top right; phones: a row under the name).
-             Rarely used actions sit in "Thêm". "Báo mất" is also in every page header. -->
+        <!-- 2 buttons + "⋯" always visible (desktop: top right; phones: a row under the name).
+             Rarely used actions sit in the "⋯" menu. "Báo mất" is also in every page header. -->
         <div class="pp-actions">
           <button type="button" class="btn btn--navy btn--sm" id="pp-edit-open">Sửa hồ sơ</button>
           <button type="button" class="btn btn--outline btn--sm pp-btn-icon" id="pp-card-open" title="Thẻ PetID &amp; mã QR"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Thẻ PetID</button>
           <div class="pp-more">
-            <button type="button" class="btn btn--outline btn--sm" id="pp-more-btn" aria-expanded="false" aria-controls="pp-more-menu">Thêm <span aria-hidden="true">▾</span></button>
+            <button type="button" class="btn btn--outline btn--sm pp-more__btn" id="pp-more-btn" aria-expanded="false" aria-controls="pp-more-menu" aria-label="Thêm thao tác" title="Thêm thao tác"><span aria-hidden="true">⋯</span></button>
             <div class="pp-more__menu" id="pp-more-menu" hidden>
               <button type="button" id="share-toggle" aria-expanded="false" aria-controls="share-box">Chia sẻ với bác sĩ</button>
               <a href="pet-transfer.html" id="pp-transfer">Chuyển chủ / tặng</a>
@@ -72,38 +71,35 @@
         </div>
       </div>
 
-      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-weight" aria-controls="p-weight" aria-selected="false" tabindex="-1">Cân nặng</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
+      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
 
       <!-- Tab 1: overview -->
       <div class="tab-panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
         <div class="pp-grid">
+          <!-- Species, breed and age are in the header; the rest sits in a 2-column grid -->
           <section class="pp-card" aria-labelledby="h-pp-info">
             <h2 id="h-pp-info">Thông tin của bé</h2>
-            <dl class="info-dl" id="pp-info"></dl>
+            <dl class="pp-facts" id="pp-info"></dl>
           </section>
-          <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
-            <div class="todo__head">
-              <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
-              <button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Tạo nhắc nhở</button>
-            </div>
-            <ul class="todo__list" id="todo-list"></ul>
-            <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
-          </section>
-        </div>
-        <div class="pp-grid pp-grid--wide-left">
-          <section class="pp-card" aria-labelledby="h-pp-quick">
-            <h2 id="h-pp-quick">Làm nhanh</h2>
-            <div class="pp-quick" id="pp-quick"></div>
-          </section>
-          <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
-            <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="pp-small" href="pet-expenses.html" id="pp-cost-link">Xem chi tiết</a></div>
-            <div id="pp-cost"></div>
-          </section>
+          <div class="pp-stack">
+            <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
+              <div class="todo__head">
+                <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+                <button type="button" class="btn btn--outline btn--sm pp-btn-tight" data-remind-new>+ Tạo nhắc nhở</button>
+              </div>
+              <ul class="todo__list" id="todo-list"></ul>
+              <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
+            </section>
+            <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
+              <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="pp-small" href="pet-expenses.html" id="pp-cost-link">Xem chi tiết</a></div>
+              <div id="pp-cost"></div>
+            </section>
+          </div>
         </div>
       </div>
 
-      <!-- Tab 2: health history (vaccination · visits · medicine · tests, filterable).
-           Upcoming care lives only on the overview ("Việc sắp tới"). -->
+      <!-- Tab 2: health book. History (vaccination · visits · medicine · tests, filterable), then weight
+           (latest value, chart of the last 6, dated log with edit / delete). Upcoming care lives only on the overview. -->
       <div class="tab-panel" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
         <section class="pp-card" aria-labelledby="h-hb">
           <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="hb-add">+ Thêm bản ghi</button></div>
@@ -111,33 +107,29 @@
           <p class="muted pp-small"><span id="hb-count"></span> · Dấu <span class="ok-mark">✓</span> xanh: do cơ sở thú y xác nhận, còn lại do chủ nuôi tự ghi</p>
           <ol class="hb-list" id="hb-list"></ol>
         </section>
+        <section class="pp-card wt" aria-labelledby="h-pp-weight">
+          <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" id="wt-add">+ Ghi cân</button></div>
+          <p class="wt-now" id="wt-now"></p>
+          <figure class="weight__chart">
+            <figcaption class="visually-hidden">6 lần cân gần nhất (kg)</figcaption>
+            <div class="bars" id="weight-bars"></div>
+            <div class="bar-labels" id="weight-labels" aria-hidden="true"></div>
+          </figure>
+          <form class="wt-form" id="weight-form" novalidate hidden>
+            <div class="wt-form__row">
+              <label class="field">Ngày cân<input type="date" id="wt-date" aria-describedby="weight-msg"></label>
+              <label class="field">Cân nặng (kg)<input id="weight-input" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="weight-msg"></label>
+            </div>
+            <div class="wt-form__acts"><button type="submit" class="btn btn--primary btn--sm" id="wt-save">Lưu</button><button type="button" class="btn btn--outline btn--sm" id="wt-cancel">Hủy</button><button type="button" class="wt-del" id="wt-del" hidden>Xóa lần cân này</button></div>
+          </form>
+          <span class="f-msg" id="weight-msg" role="status"></span>
+          <ol class="wt-log" id="wt-log" aria-label="Nhật ký cân, mới nhất ở trên"></ol>
+          <button type="button" class="wt-more" id="wt-more" hidden></button>
+          <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
+        </section>
       </div>
 
-      <!-- Tab 3: weight (latest value, chart of the last 6, dated log with edit / delete) -->
-      <div class="tab-panel" role="tabpanel" id="p-weight" aria-labelledby="t-weight" hidden>
-          <section class="pp-card wt" aria-labelledby="h-pp-weight">
-            <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm pp-btn-tight" id="wt-add">+ Ghi cân</button></div>
-            <p class="wt-now" id="wt-now"></p>
-            <figure class="weight__chart">
-              <figcaption class="visually-hidden">6 lần cân gần nhất (kg)</figcaption>
-              <div class="bars" id="weight-bars"></div>
-              <div class="bar-labels" id="weight-labels" aria-hidden="true"></div>
-            </figure>
-            <form class="wt-form" id="weight-form" novalidate hidden>
-              <div class="wt-form__row">
-                <label class="field">Ngày cân<input type="date" id="wt-date" aria-describedby="weight-msg"></label>
-                <label class="field">Cân nặng (kg)<input id="weight-input" inputmode="decimal" placeholder="VD: 28,2" aria-describedby="weight-msg"></label>
-              </div>
-              <div class="wt-form__acts"><button type="submit" class="btn btn--primary btn--sm" id="wt-save">Lưu</button><button type="button" class="btn btn--outline btn--sm" id="wt-cancel">Hủy</button><button type="button" class="wt-del" id="wt-del" hidden>Xóa lần cân này</button></div>
-            </form>
-            <span class="f-msg" id="weight-msg" role="status"></span>
-            <ol class="wt-log" id="wt-log" aria-label="Nhật ký cân, mới nhất ở trên"></ol>
-            <button type="button" class="wt-more" id="wt-more" hidden></button>
-            <p class="note">Cân nặng phù hợp tùy giống, tuổi và thể trạng. Hỏi bác sĩ thú y nếu bé tăng hoặc giảm cân nhanh.</p>
-          </section>
-      </div>
-
-      <!-- Tab 4: diary (owner posts: date and time, title, photo, text) -->
+      <!-- Tab 3: diary (owner posts: date and time, title, photo, text) -->
       <div class="tab-panel" role="tabpanel" id="p-diary" aria-labelledby="t-diary" hidden>
         <section class="pp-card" aria-labelledby="h-diary">
           <div class="pp-card__head"><h2 id="h-diary">Nhật ký</h2><button type="button" class="btn btn--primary btn--sm pp-btn-tight" id="diary-add">+ Viết nhật ký</button></div>
@@ -146,22 +138,15 @@
         </section>
       </div>
 
-      <!-- Tab 5: identity, reminder channels, documents, and the profile change history (collapsed) -->
+      <!-- Tab 4: identity, documents, and the profile change history (collapsed).
+           Reminder channels moved to Tài khoản › Cài đặt chung (account.html?section=settings). -->
       <div class="tab-panel" role="tabpanel" id="p-docs" aria-labelledby="t-docs" hidden>
-        <div class="pp-grid">
-          <section class="pp-card" aria-labelledby="h-pp-ident">
-            <h2 id="h-pp-ident">Định danh</h2>
-            <dl class="info-dl" id="pp-ident"></dl>
-            <button type="button" class="btn btn--outline btn--sm pp-btn-icon pp-btn-tight" data-card-open><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Xem thẻ PetID &amp; mã QR</button>
-            <p class="muted pp-small">Người quét QR PetID chỉ thấy tên, loài, giống, màu lông, đặc điểm nhận dạng và phần thông tin chủ nuôi bạn cho phép (<a href="account.html">cài đặt trong Tài khoản</a>). Số microchip và sức khỏe không công khai.</p>
-          </section>
-          <section class="pp-card" aria-labelledby="h-pp-remind">
-            <h2 id="h-pp-remind">Nhắc lịch qua</h2>
-            <label class="switch-row switch-row--between"><span>SMS</span><input type="checkbox" data-remind="sms"></label>
-            <label class="switch-row switch-row--between"><span>Email</span><input type="checkbox" data-remind="email"></label>
-            <label class="switch-row switch-row--between"><span>Thông báo trong app</span><input type="checkbox" data-remind="app"></label>
-          </section>
-        </div>
+        <section class="pp-card" aria-labelledby="h-pp-ident">
+          <h2 id="h-pp-ident">Định danh</h2>
+          <dl class="info-dl" id="pp-ident"></dl>
+          <button type="button" class="btn btn--outline btn--sm pp-btn-icon pp-btn-tight" data-card-open><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>Xem thẻ PetID &amp; mã QR</button>
+          <p class="muted pp-small">Người quét QR PetID chỉ thấy tên, loài, giống, màu lông, đặc điểm nhận dạng và phần thông tin chủ nuôi bạn cho phép (<a href="account.html">cài đặt trong Tài khoản</a>). Số microchip và sức khỏe không công khai.</p>
+        </section>
         <section class="pp-card" aria-labelledby="h-pp-docs">
           <h2 id="h-pp-docs">Giấy tờ</h2>
           <div class="doc-grid" id="doc-grid">
@@ -169,7 +154,7 @@
           </div>
         </section>
         <details class="pp-card pp-log-box">
-          <summary><h2 id="h-pp-log">Lịch sử hồ sơ</h2><span class="muted pp-small">Mới nhất ở trên</span></summary>
+          <summary><h2 id="h-pp-log">Lịch sử hồ sơ</h2><span class="muted pp-small" id="pp-updated"></span></summary>
           <ol class="pp-log" id="pp-log"></ol>
         </details>
         <p class="privacy-note"><strong>Quyền riêng tư:</strong> hồ sơ sức khỏe chỉ bạn, người cùng chăm và bác sĩ bạn chia sẻ mới xem được. Trang công khai khi quét QR PetID không hiện số điện thoại của bạn nếu bạn không cho phép.</p>

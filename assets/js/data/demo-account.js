@@ -17,37 +17,34 @@ const DemoAccount = (() => {
   };
   const QR = { qrShowPhone: true, qrShowArea: true, qrShowFullName: false };
 
-  const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];   // getDay() order
   const pad = (n) => String(n).padStart(2, '0');
   const dayFrom = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return d; };
   const code = (d) => isoDay(d).slice(2).replace(/-/g, '');
-  const when = (slot, d) => `${slot}, ${WEEKDAYS[d.getDay()]} ${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-
+  // Requests ask for a part of the day; a confirmed or finished visit also has the time the clinic set (slot)
   function appointments() {
-    const appt = ({ n, booked, slot, clinicId, clinicName, clinicAddress, services, pet, petId, status, note, cancelled }) => {
+    const appt = ({ n, booked, part, slot, clinicId, clinicName, clinicAddress, reason, pet, petId, share, status, note, cancelled }) => {
       const d = dayFrom(n);
       const b = dayFrom(booked);
       return {
-        id: `LK${code(b)}-${pad(clinicId)}${pad(Math.abs(n) % 100)}`, clinicId: String(clinicId), clinicName, clinicAddress,
-        services, estimate: '', pet, petId, date: isoDay(d), slot, time: when(slot, d),
+        id: `LK${code(b)}-${pad(clinicId % 100)}${pad(Math.abs(n) % 100)}`, clinicId: String(clinicId), clinicName, clinicAddress,
+        pet, petId, share, reason, date: isoDay(d), part, slot,
         fullName: NAME, phone: PHONE, note, status, createdAt: b.toISOString(),
         ...(cancelled !== undefined ? { cancelledAt: dayFrom(cancelled).toISOString() } : {})
       };
     };
+    // Snapshots of the two MyPet partner clinics (CLINICS 130, 131 in data.js)
+    const C1 = { clinicId: 130, clinicName: 'MyPet Cơ sở 1', clinicAddress: '126 Phố Bạch Mai, Phường Bạch Mai, Thành phố Hà Nội' };
+    const C2 = { clinicId: 131, clinicName: 'MyPet Hà Đông', clinicAddress: '132 Phùng Hưng, Phường Hà Đông, Thành phố Hà Nội' };
     return [
-      appt({ n: 3, booked: -2, slot: '09:00', clinicId: 1, clinicName: 'Bệnh viện thú y PetHealth Cầu Giấy',
-        clinicAddress: '455 Nguyễn Khang, Yên Hoà, Cầu Giấy, Hà Nội', services: ['Tiêm phòng'],
-        pet: 'Milo · Chó · Golden Retriever · 2 tuổi 3 tháng', petId: 'milo', status: 'confirmed',
+      appt({ ...C1, n: 3, booked: -2, part: 'morning', slot: '09:00', reason: 'vaccine',
+        pet: 'Milo · Chó · Golden Retriever · 2 tuổi 3 tháng', petId: 'milo', share: ['vaccines', 'allergies'], status: 'confirmed',
         note: 'Tiêm nhắc lại vắc xin dại. Bé hơi sợ kim tiêm, nhờ bác sĩ nhẹ tay.' }),
-      appt({ n: -20, booked: -24, slot: '15:00', clinicId: 5, clinicName: 'Bệnh Viện Thú Y PetHealth Hai Bà Trưng',
-        clinicAddress: '255A Đường Trần Khát Chân, Bạch Mai, Hà Nội', services: ['Spa & Làm đẹp'],
-        pet: 'Mochi · Mèo · Anh lông ngắn · 1 tuổi', petId: 'mochi', status: 'completed', note: 'Tắm, cắt móng, vệ sinh tai.' }),
-      appt({ n: -45, booked: -50, slot: '10:00', clinicId: 2, clinicName: 'Bệnh viện thú y PetHealth Long Biên',
-        clinicAddress: '443 Nguyễn Văn Cừ, Ngọc Lâm, Long Biên, Hà Nội', services: ['Khám tổng quát'],
-        pet: 'Bông · Thỏ · Hà Lan · 8 tháng', petId: 'bong', status: 'cancelled', note: '', cancelled: -47 })
+      appt({ ...C2, n: -20, booked: -24, part: 'afternoon', slot: '15:00', reason: 'spa',
+        pet: 'Mochi · Mèo · Anh lông ngắn · 1 tuổi', petId: 'mochi', share: [], status: 'completed', note: 'Tắm, cắt móng, vệ sinh tai.' }),
+      appt({ ...C1, n: -45, booked: -50, part: 'morning', slot: '', reason: 'checkup',
+        pet: 'Bông · Thỏ · Hà Lan · 8 tháng', petId: 'bong', share: [], status: 'cancelled', note: '', cancelled: -47 })
     ];
   }
-
   function orders() {
     const receiver = { name: NAME, phone: PHONE, address: ADDRESS };
     const order = ({ n, seq, items, ship, pay, payStatus, status, note }) => {
