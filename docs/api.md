@@ -71,12 +71,13 @@ A notification about a pet carries its `pet` id; the header drops the ones whose
 
 ## Pets
 
-Adapters: `ACCOUNT_PETS`, `PetsCreated`, `PetsDeleted`, `applyPetEdit` in `data/data.js`
-Pages: `pet-profile.html`, `add-pet.html`, and every pet picker (booking, adoption, lost report, stray claim, knowledge, PetID lookup)
+Adapters: `ACCOUNT_PETS`, `PetsCreated`, `PetsDeleted`, `applyPetEdit` in `data/data.js`; `PetData.nextTasks()` and the `summary` part of `PetData.get()` in `data/pet-data.js`
+Pages: `pet-profile.html`, `add-pet.html`, `index.html` and `account.html?section=pets` (next task per pet), and every pet picker (booking, adoption, lost report, stray claim, knowledge, PetID lookup)
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| GET | /me/pets | | Pet[], in the user's order |
+| GET | /me/pets | | Pet[], in the user's order, each with `nextTask` |
+| GET | /pets/{id}/summary | | `{ nextTask, cost: { month: 'yyyy-mm', total, prev, byCat: [{ cat, total }] } }`: the profile's Chi phí tab. `prev` = the month before, amounts in whole VND, `byCat` largest first |
 | POST | /pets | multipart: photo + Pet fields | Pet, with `id` and `petId` made by the server |
 | PATCH | /pets/{id} | changed Pet fields | Pet |
 | PUT | /pets/{id}/photo | JPEG, 320 × 320 | |
@@ -100,6 +101,7 @@ Pages: `pet-profile.html`, `add-pet.html`, and every pet picker (booking, adopti
 | neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
 | photo | URL, or absent |
+| nextTask | `{ title, date: 'yyyy-mm-dd' }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date` |
 
 Delete is refused while the pet has an open adoption post, an open lost post, a pending transfer or an upcoming appointment. The page lists which of these is blocking.
 

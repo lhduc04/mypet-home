@@ -93,6 +93,8 @@ function petRecord(id) {
     done: ok && r.done && typeof r.done === 'object' ? r.done : {}
   };
 }
+// false = the browser refused to store. Pages save through PetData.save (pet-data.js); add-pet writes the first record here.
+function savePetRecord(id, rec) { const all = readObj(PET_REC_KEY); all[id] = rec; return writeJSON(PET_REC_KEY, all); }
 
 const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 function dueText(days) {   // days until due → [text, urgency]

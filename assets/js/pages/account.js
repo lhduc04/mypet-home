@@ -1,5 +1,5 @@
 /* Account page (account.html): profile, my pets (?section=pets), members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
-   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, pet-care-data.js, pet-tasks-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
+   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
    1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections (7a My pets) · 8 Settings · 9 Members */
 
 /* 1. Utilities */
@@ -323,27 +323,29 @@ if (!Account.loggedIn()) {
   }
 
   /* 7a. My pets (?section=pets): every ACCOUNT_PETS entry in the saved order, with its next care task
-     (nextCare, pet-tasks-data.js). A row opens that pet's profile. Search from PETS_FIND_MIN pets,
-     accent-insensitive (foldText) on name / species / breed. The pet profile's breadcrumb and its
-     "Tất cả (N)" chip link here, so an owner with many pets has one place to find them. */
+     (PetData.nextTasks(), pet-data.js: one request for every pet; rows draw at once, the task fills in).
+     A row opens that pet's profile. Search from PETS_FIND_MIN pets, accent-insensitive (foldText) on
+     name / species / breed. The pet profile's breadcrumb and its "Tất cả (N)" chip link here. */
   const PETS_FIND_MIN = 6;
-  function petRow(p) {
-    const t = nextCare(p.id);
-    const next = t
-      ? `<span class="pet-row__next"><span class="pet-row__task">${esc(t.title)}</span><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b></span>`
-      : '<span class="pet-row__next is-empty">Chưa có việc nào</span>';
-    return `
+  const nextHTML = (t) => (t ? `<span class="pet-row__task">${esc(t.title)}</span><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b>` : 'Chưa có việc nào');
+  const petRow = (p) => `
       <li data-find="${esc(foldText(`${p.name} ${p.speciesLabel} ${p.breed}`))}"><a class="pet-row" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
         ${petPic(p, 'pet-row__img')}
         <span class="pet-row__who"><strong>${esc(p.name)}</strong><span>${[p.speciesLabel, p.breed, p.age].filter(Boolean).map(esc).join(' · ')}</span></span>
-        ${next}
+        <span class="pet-row__next is-empty" data-next="${esc(p.id)}">Đang tải…</span>
       </a></li>`;
-  }
   function paintPets() {
     $('#pets-count').textContent = `(${ACCOUNT_PETS.length})`;
     $('#acc-pets').innerHTML = ACCOUNT_PETS.map(petRow).join('');
     $('#acc-pets').hidden = !ACCOUNT_PETS.length;
     $('#pets-find-wrap').hidden = ACCOUNT_PETS.length < PETS_FIND_MIN;
+    PetData.nextTasks().then((all) => {
+      $$('#acc-pets [data-next]').forEach((box) => {
+        const t = nextTaskView(all[box.dataset.next]);
+        box.classList.toggle('is-empty', !t);
+        box.innerHTML = nextHTML(t);
+      });
+    }, () => $$('#acc-pets [data-next]').forEach((box) => { box.textContent = 'Chưa tải được'; }));
   }
   $('#pets-find').addEventListener('input', (e) => {
     const q = foldText(e.target.value.trim());
