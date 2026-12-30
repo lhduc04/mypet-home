@@ -138,6 +138,8 @@ body.no-scroll { overflow: hidden; }
 .vb-clinic__img { flex: none; width: 56px; height: 56px; border-radius: 12px; background: var(--ph); }
 .vb-clinic__text { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .vb-clinic__text strong { color: var(--navy); }
+.vb-clinic__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }   /* Xem chi tiết · Đổi cơ sở / Cơ sở khác */
+.vb-clinic__acts > span:empty { display: none; }
 .f-err { margin: 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
 .f-err:empty { display: none; }
 .field [aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
