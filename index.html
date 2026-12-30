@@ -76,18 +76,26 @@
        To make a new block configurable, add data-home-block="…" and a row in HOME_BLOCKS in prefs.js. -->
   <div class="home-rest" id="home-rest">
 
-  <!-- How PetID works: logged out only (home.js), fixed place (not in Settings › Home, whose page needs login) -->
-  <section class="container section how" id="home-how" aria-labelledby="h-how">
-    <span class="eyebrow">PETID · HỒ SƠ THÚ CƯNG</span>
-    <h2 class="section-title" id="h-how">Một hồ sơ cho cả đời của bé</h2>
-    <ol class="how__steps">
-      <li class="how__step"><span class="how__n" aria-hidden="true">1</span><h3>Tạo hồ sơ</h3><p>Nhập thông tin cơ bản của bé. Hồ sơ được cấp mã PetID ngay khi tạo.</p></li>
-      <li class="how__step"><span class="how__n" aria-hidden="true">2</span><h3>Đeo thẻ QR</h3><p>Ai nhặt được bé chỉ cần quét mã để báo cho bạn. Số điện thoại của bạn không hiện nếu bạn không cho phép.</p></li>
-      <li class="how__step"><span class="how__n" aria-hidden="true">3</span><h3>Theo dõi sức khỏe</h3><p>Ghi mũi tiêm, lần khám, cân nặng trong sổ sức khỏe và nhận nhắc khi đến hạn.</p></li>
-    </ol>
-    <div class="btn-row">
-      <a class="btn btn--primary" href="add-pet.html">Đăng ký PetID</a>
-      <a class="btn btn--outline" href="pet-declaration-guide.html">Xem hướng dẫn khai báo</a>
+  <!-- Sample PetID card: logged out only (home.js), fixed place (not in Settings › Home, whose page needs login).
+       A simple front-only copy for the home page (the real card with its QR is drawn in profile.js); home.js fills it
+       with the first sample pet that has a PetID and links to that pet's lookup result, the page a finder sees.
+       Same fields as the real card front. The "sẽ thấy" list follows publicPet() in data/petid-lookup.js. No sign-up button: the hero has it. -->
+  <section class="container section home-pid" id="home-how" aria-labelledby="h-how">
+    <h2 class="section-title" id="h-how">Thẻ PetID trông như thế nào?</h2>
+    <div class="home-pid__grid">
+      <div class="pidcard" id="pid-card" role="group" aria-label="Thẻ PetID"></div>
+      <div class="home-pid__text">
+        <h3>Người nhặt được bé quét mã trên thẻ sẽ thấy</h3>
+        <ul class="home-pid__list">
+          <li>Ảnh, tên, loài, giống, màu lông và đặc điểm nhận dạng của bé</li>
+          <li>Tên gọi của chủ và khu vực đang nuôi</li>
+          <li>Số điện thoại của bạn, chỉ khi bạn bật trong Tài khoản</li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn btn--outline" id="pid-try" href="petid-lookup.html">Xem trang người nhặt thấy →</a>
+          <a class="link-strong" href="pet-declaration-guide.html">Hướng dẫn khai báo</a>
+        </div>
+      </div>
     </div>
   </section>
 

@@ -725,13 +725,37 @@ legend.filter-group__title { margin-bottom: 8px; }
 .lost-row__text span { font-size: calc(14px * var(--fs)); color: var(--muted); }
 .lost-row__btn { flex: none; border: 1.5px solid var(--orange); color: var(--orange-text); background: var(--surface); }
 @media (max-width: 560px) { .lost-row { flex-direction: column; align-items: flex-start; gap: 8px; } }
-/* How PetID works (home, logged out): 3 numbered steps */
-.how__steps { list-style: none; margin: 20px 0 24px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.how__step { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
-.how__n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--green-darker); font-weight: 800; }
-.how__step h3 { font-size: calc(17px * var(--fs)); color: var(--navy); }
-.how__step p { font-size: calc(15px * var(--fs)); line-height: 1.55; color: var(--text-2); }
-@media (max-width: 760px) { .how__steps { grid-template-columns: minmax(0, 1fr); } }
+/* Sample PetID card (home, logged out): a front-only copy of the card in profile.css (.petcard), same colours.
+   Left the card, right what a finder sees. One column on phones. */
+.home-pid__grid { margin-top: 20px; display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 32px; align-items: center; }
+.pidcard { min-height: 270px; padding: 20px; border-radius: 20px; display: flex; flex-direction: column; gap: 16px; color: var(--white); box-shadow: var(--shadow);
+  background: radial-gradient(circle at 100% 0, rgba(255, 255, 255, .14) 0 70px, transparent 71px 100px, rgba(255, 255, 255, .08) 101px 102px, transparent 103px), linear-gradient(135deg, var(--btn-hover), var(--btn)); }
+.pidcard__top, .pidcard__foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.pidcard__brand { display: inline-flex; align-items: center; gap: 6px; font-size: calc(17px * var(--fs)); font-weight: 800; }
+.pidcard__kind, .pidcard__label { font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+.pidcard__label { display: block; }
+.pidcard__main { display: flex; gap: 16px; align-items: center; }
+.pidcard__photo { flex: none; width: 96px; height: 96px; border-radius: 18px; border: 3px solid rgba(255, 255, 255, .5); display: grid; place-items: center; overflow: hidden; color: #6B5A2E; font-size: calc(38px * var(--fs)); font-weight: 800; }
+.pidcard__info { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.pidcard__name { font-size: calc(26px * var(--fs)); line-height: 1.1; }
+.pidcard dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+.pidcard dt { font-size: calc(11.5px * var(--fs)); opacity: .8; }
+.pidcard dd { margin: 0; font-size: calc(14px * var(--fs)); font-weight: 700; overflow-wrap: anywhere; }
+.pidcard__wide { grid-column: 1 / -1; }
+.pidcard__foot { margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, .25); align-items: flex-end; flex-wrap: wrap; }
+.pidcard code { font-family: ui-monospace, Consolas, monospace; font-size: calc(13px * var(--fs)); font-weight: 700; overflow-wrap: anywhere; }
+.pidcard__status { padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .18); font-size: calc(12px * var(--fs)); font-weight: 800; }
+.home-pid__text { display: flex; flex-direction: column; gap: 14px; }
+.home-pid__text h3 { font-size: calc(18px * var(--fs)); color: var(--navy); }
+.home-pid__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.home-pid__list li { position: relative; padding-left: 28px; color: var(--text); line-height: 1.5; }
+.home-pid__list li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--mint); color: var(--green-darker); font-size: 12px; font-weight: 800; }
+.home-pid__text .btn-row { align-items: center; gap: 12px 20px; }
+@media (max-width: 760px) {
+  .home-pid__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .pidcard { min-height: 0; padding: 16px; }
+  .pidcard__photo { width: 72px; height: 72px; font-size: calc(28px * var(--fs)); }
+}
 
 
 .pet-card { flex: 1 1 380px; max-width: 420px; margin: 0 auto; background: var(--surface); border-radius: 24px; box-shadow: var(--shadow-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
