@@ -548,6 +548,11 @@ html.home-fs .quick-wrap,
 html.home-fs .home-rest { position: relative; z-index: 1; background: var(--bg); }
 html.home-fs .quick-wrap { display: flow-root; z-index: 2; }   /* flow-root keeps the 20px top gap inside the background; z-index 2 keeps the shadow visible */
 
+/* Sub pages: a lower banner (ambassadors) */
+@media (min-width: 901px) { .hero--compact .hero__frame { height: 380px; } }
+.hero__facts { font-size: calc(14px * var(--fs)); color: #E3F2EE; }
+.hero__facts strong { color: var(--white); font-size: calc(16px * var(--fs)); }
+
 /* 6. Sections */
 .quick {
   margin-top: 20px; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow);

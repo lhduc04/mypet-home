@@ -4,65 +4,47 @@
 
 .amb-icon { align-self: flex-start; flex: none; width: 48px; height: 48px; border-radius: 14px; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; }
 .amb-icon--dark { background: rgba(255, 255, 255, .1); color: #9FE3C4; }
-.amb-icon--plain { width: auto; height: auto; border-radius: 0; background: none; line-height: 0; }
 
-/* 1. Stats bar */
-.amb-stats { list-style: none; margin-bottom: 0; }
-.amb-stats .quick__item { font-weight: 600; }
-.amb-stats .quick__item:hover { background: transparent; }
-.amb-stats strong { display: block; font-size: calc(20px * var(--fs)); font-weight: 800; color: var(--navy); }
+/* 2. Role and perks: two panels side by side, light (what they do) and navy (what they get) */
+.amb-about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.amb-about__col { display: flex; flex-direction: column; padding: 24px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.amb-about__col--dark { border-color: transparent; background: var(--navy-bg); }
+.amb-about .section-title { margin-bottom: 16px; font-size: calc(22px * var(--fs)); }
+.amb-about__col--dark .section-title { color: var(--white); }
+.amb-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.amb-points li { display: flex; align-items: flex-start; gap: 12px; font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text-2); }
+.amb-points strong { display: block; font-size: calc(15px * var(--fs)); color: var(--navy); }
+.amb-points .amb-icon { width: 40px; height: 40px; border-radius: 12px; }
+.amb-about__col--dark .amb-points li { color: #D6E2F0; }
+.amb-about__col--dark .amb-points strong { color: var(--white); }
+.amb-cert-open { display: block; margin-top: 4px; padding: 0; border: 0; background: none; color: #9FE3C4; font: inherit; font-weight: 700; cursor: pointer; }
+.amb-cert-open:hover { text-decoration: underline; }
 
-/* 3. Meet the ambassadors */
-/* Ambassador cards have no buttons, so 5 fit in a row above 1024px. Below that they follow .card-grid. */
-@media (min-width: 1025px) { .amb-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.amb-card .card__img { position: relative; height: auto; aspect-ratio: 3 / 4; }
-.amb-card .card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }   /* portraits are pre-cropped to 3:4 */
+/* 3. Meet the ambassadors: 6 compact cards a row on wide screens, 3 on tablets (one page = PAGE_SIZE 6) */
+@media (min-width: 1200px) { .amb-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 821px) and (max-width: 1199px) { .amb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.amb-card .card__img { position: relative; height: auto; aspect-ratio: 4 / 5; }
+.amb-card .card__body { padding: 12px 14px 14px; gap: 6px; }
+.amb-card .card__title { font-size: calc(16px * var(--fs)); }
+.amb-card .card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }   /* portraits are 3:4; the 4:5 frame trims the bottom */
 .amb-card__role { align-self: flex-start; }
-.amb-card__headline { font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--navy); }
+.amb-card__headline { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--navy); }
 .amb-card__area { display: flex; align-items: center; gap: 4px; }
-.amb-card__bio { font-size: calc(14px * var(--fs)); color: var(--text-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.amb-card__bio { display: none; font-size: calc(13px * var(--fs)); color: var(--text-2); }   /* "Đọc thêm" shows it */
 .amb-card__bio.is-open { display: block; }
 .amb-card__foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .amb-card__more { padding: 0; background: none; border: 0; color: var(--green-dark); font-weight: 700; font-size: calc(13px * var(--fs)); cursor: pointer; }
 .amb-card__fb { font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--green-dark); }
-/* Narrow screens: horizontal card, a full-width 3:4 photo is too tall */
+/* Narrow screens: 2 cards a row, photo on top; the group chips stay on one row that scrolls sideways */
 @media (max-width: 820px) {
-  .amb-card { display: grid; grid-template-columns: 112px minmax(0, 1fr); }
-  .amb-card .card__img { align-self: start; }
-  .amb-card .card__body { padding: 12px 14px; gap: 6px; }
+  .amb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .amb-card .card__body { padding: 10px 12px 12px; gap: 4px; }
+  #amb-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  #amb-chips .chip { flex: none; }
 }
 .amb-more { display: flex; justify-content: center; margin-top: 20px; }
 
-/* 4. Perks: a <details>, closed by default */
-.amb-perks { background: var(--navy-bg); border-radius: 20px; padding: 20px 28px; }
-.amb-perks > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
-.amb-perks > summary::-webkit-details-marker { display: none; }
-.amb-perks > summary:focus-visible { outline: 3px solid var(--white); outline-offset: 4px; border-radius: 12px; }
-.amb-perks__head { display: flex; flex-direction: column; gap: 2px; }
-.amb-perks__head .section-title { font-size: calc(22px * var(--fs)); }
-.amb-perks__sum { font-size: calc(14px * var(--fs)); color: #D6E2F0; }
-.amb-perks[open] .amb-perks__sum { display: none; }
-.amb-perks__toggle { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5); position: relative; }
-.amb-perks__toggle::before { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-right: 2px solid var(--white); border-bottom: 2px solid var(--white); transform: translateY(-2px) rotate(45deg); }
-.amb-perks[open] .amb-perks__toggle::before { transform: translateY(2px) rotate(-135deg); }
-.amb-perks[open] > .amb-perks__list { margin-top: 20px; }
-.amb-perks .section-title { color: var(--white); }
-.amb-perks__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
-.amb-perks__list li { display: flex; flex-direction: column; gap: 8px; font-size: calc(14px * var(--fs)); color: #D6E2F0; }
-.amb-perks__list strong { font-size: calc(16px * var(--fs)); color: var(--white); }
-
-/* 5. Certificate */
-.amb-cert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 32px; align-items: center; }   /* sample kept small; click opens it large */
-.amb-cert__figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
-.amb-cert__figure figcaption { text-align: center; }
-.amb-cert__sample { cursor: zoom-in; }
-.amb-cert__sample .cert { box-shadow: var(--shadow); }
-.amb-cert__info { display: flex; flex-direction: column; gap: 12px; }
-.amb-cert__info > p { color: var(--text-2); }
-.amb-cert__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.amb-cert__list li { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; }
-.amb-cert__list .icon { color: var(--green-dark); margin-top: 2px; }
-
+/* 4. Sample certificate (in #cert-dialog) */
 /* Certificate, landscape A4 (297 × 210 mm). The frame is a size container and the base font is 1.6% of its width, so everything in em scales together (1000px frame → 16px).
    Each group sets --cert-c via data-cert. Other colours are fixed so dark mode and the accent theme leave the paper alone. */
 .cert-frame { container-type: inline-size; }
@@ -173,7 +155,7 @@
 .cert__note { font-style: italic; }
 .cert__signer { margin-top: 3em; width: 15.83em; padding-top: .333em; border-top: 1px solid var(--cert-ink); }
 
-.cert-tabs { justify-content: center; }
+
 /* Large view dialog */
 .cert-dialog { width: min(1120px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; box-shadow: var(--shadow-lg); color: var(--text); overflow: auto; }
 .cert-dialog::backdrop { background: rgba(14, 46, 92, .55); }
@@ -181,10 +163,12 @@
 .cert-dialog__head h2 { font-size: calc(18px * var(--fs)); }
 .cert-dialog__close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--bg); color: var(--text); display: grid; place-items: center; }
 .cert-dialog__close:hover { background: var(--line); }
+.cert-dialog__bar { padding: 16px 24px 0; display: flex; flex-direction: column; gap: 8px; }
+.cert-dialog__bar .chips { margin-bottom: 0; }
 .cert-dialog__hint { display: none; padding: 12px 24px 0; }
 .cert-dialog__body { padding: 24px; overflow-x: auto; }
-/* As large as possible without being taller than the screen (height = width × 210/297) */
-.cert-dialog .cert-frame { width: min(100%, calc((100svh - 160px) * 297 / 210)); min-width: 640px; margin: 0 auto; }
+/* As large as possible without being taller than the screen (height = width × 210/297); 240px = head + group bar + padding */
+.cert-dialog .cert-frame { width: min(100%, calc((100svh - 240px) * 297 / 210)); min-width: 640px; margin: 0 auto; }
 
 /* 7. Sign-up (ambassador-register.html) */
 .amb-form, .amb-done { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
@@ -216,23 +200,14 @@
 .amb-reg-head { margin-bottom: 16px; }
 .amb-reg-head .muted { margin-top: 4px; }
 
-/* 6. Join strip on ambassadors.html */
-.amb-join { padding: 20px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
-.amb-join .section-title { font-size: calc(22px * var(--fs)); }
-.amb-join p { margin-top: 4px; }
 
-@media (max-width: 1100px) {
-  .amb-perks__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .amb-cert { grid-template-columns: 1fr; gap: 24px; }
-  .amb-cert__figure { max-width: 480px; }
-}
+@media (max-width: 900px) { .amb-about { grid-template-columns: 1fr; } }
 @media (max-width: 760px) {
   .amb-form__grid { grid-template-columns: 1fr; }
   .cert-dialog__hint { display: block; }                    /* phones keep the sheet at 640px minimum and scroll sideways */
 }
 @media (max-width: 560px) {
-  .amb-perks { padding: 18px; }
-  .amb-join { padding: 18px; }
-  .amb-perks__list { grid-template-columns: 1fr; }
+  .amb-about__col { padding: 18px; }
   .cert-dialog__body { padding: 16px; }
+  .cert-dialog__bar { padding: 12px 16px 0; }
 }
