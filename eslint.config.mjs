@@ -19,6 +19,19 @@ const declared = new Map(FILES.map((f) => [f, new Set([...readFileSync(f, 'utf8'
 // CDN libraries: qrcode-generator (pet-profile.html), html5-qrcode (petid-lookup.html)
 const LIBS = { qrcode: 'readonly', Html5Qrcode: 'readonly', Html5QrcodeSupportedFormats: 'readonly' };
 
+// Markup goes into the page only through the html`` tag (util.js), which escapes every value. An untagged
+// template literal or a string built with + in an HTML sink would put data in unescaped. Plain string
+// literals (no values) stay allowed.
+const SINK = ':matches(AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/], CallExpression[callee.property.name="insertAdjacentHTML"])';
+const UNSAFE = [
+  [`${SINK} > TemplateLiteral`, 'an untagged template literal'],
+  [`${SINK} > ConditionalExpression > TemplateLiteral`, 'an untagged template literal'],
+  [`${SINK} > ConditionalExpression > ConditionalExpression > TemplateLiteral`, 'an untagged template literal'],
+  [`${SINK} > LogicalExpression > TemplateLiteral`, 'an untagged template literal'],
+  [`${SINK} > BinaryExpression[operator="+"]`, 'a string built with +'],
+  [`${SINK} > ConditionalExpression > BinaryExpression[operator="+"]`, 'a string built with +']
+].map(([selector, what]) => ({ selector, message: `HTML sink gets ${what}: build the markup with html\`\` (util.js) so values are escaped.` }));
+
 // Which files load together: the local <script src> tags of every page. A file gets the names of the files
 // it shares a page with (so a clash only counts where both really load, and the auth pages' own copies of
 // $ / showToast in auth.js do not clash with layout.js). A file no page loads gets every other file's names.
@@ -41,7 +54,8 @@ export default [
     languageOptions: { ecmaVersion: 'latest', sourceType: 'script', globals: { ...globals.browser, ...LIBS } },
     rules: {
       'no-unused-vars': ['warn', { vars: 'local', args: 'none', caughtErrors: 'none' }],
-      'no-empty': ['error', { allowEmptyCatch: true }]
+      'no-empty': ['error', { allowEmptyCatch: true }],
+      'no-restricted-syntax': ['error', ...UNSAFE]
     }
   },
   ...FILES.map((f) => ({ files: [f], languageOptions: { globals: othersOf(f) } })),
