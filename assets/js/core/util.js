@@ -51,3 +51,17 @@ const readObj = (key) => { const v = readJSON(key); return v && typeof v === 'ob
 function writeJSON(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
 }
+
+// PetID QR (pet card, home page). Needs qrcode-generator from the CDN on the page; null when it did not load.
+function makeQr(text) {
+  if (typeof qrcode !== 'function') return null;
+  try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; } catch (e) { return null; }
+}
+// Always dark on white (dark mode too) so scanners read it; 4-module quiet zone on each side (QR standard).
+function qrSvg(q, label) {
+  const n = q.getModuleCount();
+  const size = n + 8;
+  let d = '';
+  for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+  return html`<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="${label}"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0E2E5C"/></svg>`;
+}

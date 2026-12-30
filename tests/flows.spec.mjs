@@ -1,7 +1,7 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { fresh, watchErrors, isoIn } from './helpers.mjs';
-/* global PetData, Expenses, costMonth, PRODUCTS, Cart, ADOPT_PETS, AdoptPosts, AdoptApps, LostMine, STRAY_NOTICES, strayStatus -- page globals, read inside page.evaluate */
+/* global makeQr, qrSvg, PetData, Expenses, costMonth, PRODUCTS, Cart, ADOPT_PETS, AdoptPosts, AdoptApps, LostMine, STRAY_NOTICES, strayStatus -- page globals, read inside page.evaluate */
 
 test.describe('flows', () => {
   let errors;
@@ -375,5 +375,15 @@ test.describe('flows', () => {
     await expect(page.locator('#booking-layout')).toBeHidden();
     await expect(page.locator('#vb-elsewhere')).toBeVisible();
     await expect(page.locator('#vb-else-actions .btn--primary')).toHaveAttribute('href', /^tel:/);
+  });
+
+  test('pet card: the back shows a QR for the lookup link', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('pet-profile.html?pet=milo');
+    await page.locator('#pp-card-open').click();
+    await expect(page.locator('#petcard-back svg[role=img]')).toHaveAttribute('aria-label', 'Mã QR tra cứu PetID của Milo');
+    // Shared helpers (util.js): the label is a parameter, so other pages can draw a QR too
+    expect(await page.evaluate(() => String(qrSvg(makeQr('https://example.com/x'), 'Nhãn thử')))).toContain('aria-label="Nhãn thử"');
   });
 });
