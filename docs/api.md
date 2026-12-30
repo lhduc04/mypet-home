@@ -8,7 +8,8 @@ Search the code for `BACKEND:` to find the exact call site.
 
 - Base path `/api/v1`, the same as mypet.com.vn.
 - Responses are wrapped like the ones mypet.com.vn sends: `{ "success": true, "data": … }`. The shapes below are what goes in `data`.
-- JSON in and out. Dates are `yyyy-mm-dd`, times `hh:mm`, timestamps ISO 8601.
+- JSON in and out. Dates are `yyyy-mm-dd`, times `hh:mm`, timestamps ISO 8601 in UTC (`…Z`, from `toISOString()`).
+- Dates, times and date-times without an offset (`yyyy-mm-ddThh:mm` in reminders and the diary, appointment `date` + `slot`) are Vietnam local time, Asia/Ho_Chi_Minh (UTC+07:00).
 - Codes are English kebab-case (`pending`, `dog`, `lab-test`). The frontend owns every Vietnamese label, so the API sends codes, never display text for a status.
 - `/me/…` is the logged-in user.
 - Money is whole VND.

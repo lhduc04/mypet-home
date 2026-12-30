@@ -208,8 +208,9 @@ if ($('[data-profile="expenses"]')) {
     const rows = ofPeriod(ofPet(data.all)).slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount)
       .filter((x) => !q || [x.title, x.note, expenseCat(x.cat).label, petName(x.pet)].join(' ').toLowerCase().includes(q));
     if (!rows.length) { showToast('Không có khoản chi nào để xuất.'); return; }
-    const lines = [['Ngày', 'Nội dung', 'Hạng mục', 'Bé', 'Số tiền (đ)', 'Ghi chú']]
-      .concat(rows.map((x) => [careDate(x.date), x.title, expenseCat(x.cat).label, petName(x.pet), x.amount, x.note || '']));
+    // Two date columns: dd/mm/yyyy to read, yyyy-mm-dd (ISO 8601) so other tools parse it without guessing.
+    const lines = [['Ngày', 'Ngày (yyyy-mm-dd)', 'Nội dung', 'Hạng mục', 'Bé', 'Số tiền (đ)', 'Ghi chú']]
+      .concat(rows.map((x) => [careDate(x.date), x.date, x.title, expenseCat(x.cat).label, petName(x.pet), x.amount, x.note || '']));
     const csv = '\ufeff' + lines.map((r) => r.map(csvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
