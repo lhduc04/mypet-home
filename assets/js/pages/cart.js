@@ -18,7 +18,7 @@ function cartLines() {
   return lines;
 }
 // Subtotal · shipping · total rows (sample prices)
-const totalsHTML = (t) => `
+const totalsHTML = (t) => html`
   <dt>Tạm tính (${t.count} sản phẩm)</dt><dd>${money(t.subtotal)}</dd>
   <dt>Phí giao hàng</dt><dd>${t.ship ? money(t.ship) : 'Miễn phí'}</dd>
   <dt class="sum-total">Tổng cộng</dt><dd class="sum-total">${money(t.total)}</dd>`;
@@ -28,19 +28,19 @@ if ($('#cart-page')) {
   const box = $('#cart-lines');
 
   function lineHTML(l) {
-    const name = esc(l.p.name);
-    return `
-      <li class="cart-line" data-line="${esc(l.key)}">
+    const name = l.p.name;
+    return html`
+      <li class="cart-line" data-line="${l.key}">
         <a class="cart-line__img ph" href="product.html?id=${l.p.id}" style="background:${l.p.bg}" tabindex="-1" aria-hidden="true">${shopImg(l.p) || 'Ảnh'}</a>
         <div class="cart-line__info">
           <a class="cart-line__name" href="product.html?id=${l.p.id}">${name}</a>
-          ${Object.keys(l.opts).length ? `<span class="muted">${esc(optsText(l.opts))}</span>` : ''}
-          <span class="cart-line__unit">${money(l.price)}${l.p.was > l.price ? ` <s>${money(l.p.was)}</s>` : ''}${l.freeship ? ' <span class="ptag ptag--line">Freeship</span>' : ''}</span>
+          ${Object.keys(l.opts).length > 0 && html`<span class="muted">${optsText(l.opts)}</span>`}
+          <span class="cart-line__unit">${money(l.price)}${l.p.was > l.price && html` <s>${money(l.p.was)}</s>`}${l.freeship && html` <span class="ptag ptag--line">Freeship</span>`}</span>
         </div>
         <div class="qty qty--sm" role="group" aria-label="Số lượng ${name}">
-          <button type="button" data-qty="-1" aria-label="Giảm số lượng ${name}"${l.qty <= 1 ? ' disabled' : ''}>−</button>
+          <button type="button" data-qty="-1" aria-label="Giảm số lượng ${name}"${l.qty <= 1 && html` disabled`}>−</button>
           <span aria-live="polite">${l.qty}</span>
-          <button type="button" data-qty="1" aria-label="Tăng số lượng ${name}"${l.qty >= Cart.MAX ? ' disabled' : ''}>+</button>
+          <button type="button" data-qty="1" aria-label="Tăng số lượng ${name}"${l.qty >= Cart.MAX && html` disabled`}>+</button>
         </div>
         <strong class="cart-line__sum">${money(l.price * l.qty)}</strong>
         <button type="button" class="text-btn cart-line__rm" data-rm aria-label="Xóa ${name} khỏi giỏ">Xóa</button>
@@ -52,7 +52,7 @@ if ($('#cart-page')) {
     $('#cart-empty').hidden = lines.length > 0;
     $('#cart-page').hidden = !lines.length;
     if (!lines.length) return;
-    box.innerHTML = lines.map(lineHTML).join('');
+    box.innerHTML = html`${lines.map((l) => lineHTML(l))}`;
     const t = shopTotals(lines);
     $('#cart-totals').innerHTML = totalsHTML(t);
     const gap = SHOP_SHIPPING.freeFrom - t.subtotal;
@@ -114,8 +114,8 @@ if ($('#co-form')) {
 
   function paintSummary() {
     lines = cartLines();
-    $('#co-items').innerHTML = lines.map((l) => `
-      <li><span>${esc(l.p.name)}${Object.keys(l.opts).length ? `<em>${esc(optsText(l.opts))}</em>` : ''}<em>× ${l.qty}</em></span><strong>${money(l.price * l.qty)}</strong></li>`).join('');
+    $('#co-items').innerHTML = html`${lines.map((l) => html`
+      <li><span>${l.p.name}${Object.keys(l.opts).length > 0 && html`<em>${optsText(l.opts)}</em>`}<em>× ${l.qty}</em></span><strong>${money(l.price * l.qty)}</strong></li>`)}`;
     const t = shopTotals(lines);
     $('#co-totals').innerHTML = totalsHTML(t);
     $('#co-submit').textContent = `Đặt hàng · ${money(t.total)}`;
@@ -132,9 +132,9 @@ if ($('#co-form')) {
     paintSummary();
 
     // Payment methods (PAY_METHODS), COD by default
-    $('#co-pay').innerHTML = Object.entries(PAY_METHODS).map(([id, m], i) => `
-      <label class="pay-opt"><input type="radio" name="pay" value="${id}"${i === 0 ? ' checked' : ''}>
-        <span><strong>${esc(m.label)}</strong><em>${esc(m.hint)}</em></span></label>`).join('');
+    $('#co-pay').innerHTML = html`${Object.entries(PAY_METHODS).map(([id, m], i) => html`
+      <label class="pay-opt"><input type="radio" name="pay" value="${id}"${i === 0 && html` checked`}>
+        <span><strong>${m.label}</strong><em>${m.hint}</em></span></label>`)}`;
 
     // Prefill from the account (shared with booking, add-pet…)
     const me = Account.get();
@@ -221,8 +221,8 @@ if ($('#co-form')) {
     if (pay === 'bank') {
       // No real receiving account yet (null): hide the row. NEVER fill a sample account number (public site).
       const b = PayMock.bankInfo(order);
-      $('#done-bank').innerHTML = [['Ngân hàng', b.bank], ['Số tài khoản', b.account], ['Chủ tài khoản', b.holder], ['Số tiền', money(order.total)], ['Nội dung', b.memo]]
-        .filter(([, val]) => val).map(([k, val]) => `<dt>${k}</dt><dd>${esc(val)}</dd>`).join('');
+      $('#done-bank').innerHTML = html`${[['Ngân hàng', b.bank], ['Số tài khoản', b.account], ['Chủ tài khoản', b.holder], ['Số tiền', money(order.total)], ['Nội dung', b.memo]]
+        .filter(([, val]) => val).map(([k, val]) => html`<dt>${k}</dt><dd>${val}</dd>`)}`;
       if (!b.account) $('#done-pay').textContent = 'Chuyển khoản sau khi MyPet gọi xác nhận đơn. Thông tin tài khoản nhận tiền gửi kèm tin xác nhận; ghi nội dung chuyển khoản như bên dưới.';
       $('#done-bank').hidden = false;
     }
