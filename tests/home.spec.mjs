@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET, PetData -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-hero', '#home-tasks', '#home-how'];
@@ -198,5 +198,15 @@ test.describe('home', () => {
     await page.goto('index.html');
     const n = await page.evaluate(() => CLINICS.length);
     await expect(page.locator('#more-vets-count')).toHaveText(String(n));
+  });
+
+  // Logged-in home: greeting, one card per pet with its next task, shortcuts, lost posts near the owner
+  test('nextTask carries the care event kind', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const all = await page.evaluate(() => PetData.nextTasks());
+    expect(all.milo).toMatchObject({ title: 'Tiêm nhắc lại vắc xin dại', kind: 'vaccine' });
+    expect(all.mochi.kind).toBe('deworm');
   });
 });
