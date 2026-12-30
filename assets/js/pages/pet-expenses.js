@@ -27,15 +27,14 @@ if ($('[data-profile="expenses"]')) {
     // 3 consecutive months with the chosen one in the middle (the current month sits last; no future months)
     const end = state.month === CURRENT ? CURRENT : shiftMonth(state.month, 1);
     const months = [-2, -1, 0].map((n) => shiftMonth(end, n));
-    $('#ex-month-list').innerHTML = months.map((m) => `
-      <button type="button" class="ex-months__btn" data-month="${m}" aria-pressed="${!state.all && m === state.month}">${monthLabel(m)}</button>`).join('');
+    $('#ex-month-list').innerHTML = html`${months.map((m) => html`
+      <button type="button" class="ex-months__btn" data-month="${m}" aria-pressed="${String(!state.all && m === state.month)}">${monthLabel(m)}</button>`)}`;
     $('#ex-prev').disabled = state.all || state.month <= OLDEST;
     $('#ex-next').disabled = state.all || state.month >= CURRENT;
     $('#ex-month-list').classList.toggle('is-off', state.all);
     $('#ex-all').setAttribute('aria-pressed', String(state.all));
-    $('#ex-pets').innerHTML = [`<button type="button" class="chip" data-pet="all" aria-pressed="${state.pet === 'all'}">Tất cả bé</button>`]
-      .concat(ACCOUNT_PETS.map((p) => `
-        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${state.pet === p.id}">${petPic(p, 'ex-dot')}${esc(p.name)}</button>`)).join('');
+    $('#ex-pets').innerHTML = html`<button type="button" class="chip" data-pet="all" aria-pressed="${String(state.pet === 'all')}">Tất cả bé</button>${ACCOUNT_PETS.map((p) => html`
+        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${String(state.pet === p.id)}">${petPic(p, 'ex-dot')}${p.name}</button>`)}`;
   }
   $('#ex-month-list').addEventListener('click', (e) => {
     const b = e.target.closest('[data-month]');
@@ -74,14 +73,14 @@ if ($('[data-profile="expenses"]')) {
       $('#ex-delta').innerHTML = d === null ? 'Tháng trước chưa có khoản chi để so sánh'
         : total === prev ? 'Bằng tháng trước'
         : d === 0 ? `Gần bằng tháng trước (${money(prev)})`
-          : `<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${money(prev)})`;
+          : html`<span class="ex-arrow" aria-hidden="true">${d > 0 ? '▲' : '▼'}</span> ${d > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(d)}% so với tháng trước (${money(prev)})`;
     }
     const cats = sumByCat(period);
-    $('#ex-seg').innerHTML = cats.map((c) => `<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`).join('');
+    $('#ex-seg').innerHTML = html`${cats.map((c) => html`<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`)}`;
     $('#ex-seg').hidden = !cats.length;
-    $('#ex-cats').innerHTML = cats.length ? cats.map((c) => `
-      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><em>${pct(c.total, total)}%</em><strong>${money(c.total)}</strong></li>`).join('')
-      : '<li class="pp-empty">Chưa có khoản chi nào trong khoảng này.</li>';
+    $('#ex-cats').innerHTML = cats.length ? html`${cats.map((c) => html`
+      <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${expenseCat(c.cat).label}</span><em>${pct(c.total, total)}%</em><strong>${money(c.total)}</strong></li>`)}`
+      : html`<li class="pp-empty">Chưa có khoản chi nào trong khoảng này.</li>`;
   }
 
   // Monthly bars: one colour, the viewed month darker (the rest is context). The amount shows on the viewed
@@ -91,15 +90,15 @@ if ($('[data-profile="expenses"]')) {
     const months = [-5, -4, -3, -2, -1, 0].map((n) => shiftMonth(end, n));
     const sums = months.map((m) => sumOf(petItems.filter((x) => monthKey(x.date) === m)));
     const max = Math.max(...sums, 1);
-    $('#ex-trend').innerHTML = `<div class="ex-cols">${months.map((m, i) => {
+    $('#ex-trend').innerHTML = html`<div class="ex-cols">${months.map((m, i) => {
       const sel = !state.all && m === state.month;
-      return `
-      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${sums[i].toLocaleString('vi-VN')} đồng">
-        <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? money(sums[i]).replace('đ', '') : ''}</span>
+      return html`
+      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${String(sel)}" aria-label="${monthLabel(m, true)}: ${sums[i].toLocaleString('vi-VN')} đồng">
+        <span class="ex-col__val"${sel ? '' : html` aria-hidden="true"`}>${sel ? money(sums[i]).replace('đ', '') : ''}</span>
         <span class="ex-col__bar" style="height:${sums[i] ? Math.max(2, Math.round((sums[i] / max) * 100)) : 0}%"></span>
       </button>`;
-    }).join('')}</div>
-      <div class="ex-cols__labels" aria-hidden="true">${months.map((m) => `<span>${monthLabel(m).replace(/\/\d{4}$/, '')}</span>`).join('')}</div>`;
+    })}</div>
+      <div class="ex-cols__labels" aria-hidden="true">${months.map((m) => html`<span>${monthLabel(m).replace(/\/\d{4}$/, '')}</span>`)}</div>`;
     $('#ex-tip').textContent = '';
   }
   const showTip = (el) => { $('#ex-tip').textContent = el ? el.getAttribute('aria-label') : ''; };
@@ -123,14 +122,14 @@ if ($('[data-profile="expenses"]')) {
     const total = sumOf(period);
     const rows = ACCOUNT_PETS.map((p) => ({ p, sum: sumOf(period.filter((x) => x.pet === p.id)) })).sort((a, b) => b.sum - a.sum);
     const max = Math.max(...rows.map((r) => r.sum), 1);
-    $('#ex-bypet').innerHTML = rows.map(({ p, sum }) => `
+    $('#ex-bypet').innerHTML = html`${rows.map(({ p, sum }) => html`
       <li><button type="button" class="ex-meter" data-pet="${p.id}">
         ${petPic(p, 'ex-dot')}
-        <span class="ex-meter__name">${esc(p.name)}</span>
+        <span class="ex-meter__name">${p.name}</span>
         <span class="ex-meter__track" aria-hidden="true"><i style="width:${sum ? Math.max(1, Math.round((sum / max) * 100)) : 0}%"></i></span>
         <span class="ex-meter__pct">${pct(sum, total)}%</span>
-        <strong>${sum.toLocaleString('vi-VN')}</strong><span class="visually-hidden"> đồng, bấm để xem riêng ${esc(p.name)}</span>
-      </button></li>`).join('');   // the name comes from the visible text, so voice control can say what it sees (WCAG 2.5.3)
+        <strong>${sum.toLocaleString('vi-VN')}</strong><span class="visually-hidden"> đồng, bấm để xem riêng ${p.name}</span>
+      </button></li>`)}`;   // the name comes from the visible text, so voice control can say what it sees (WCAG 2.5.3)
   }
   $('#ex-bypet').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pet]');
@@ -162,36 +161,36 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-count').textContent = q ? `${list.length} / ${all.length} khoản` : `${list.length} khoản`;
     $('#ex-pager').hidden = pages < 2;
     if (q && !list.length) {
-      $('#ex-items').innerHTML = `<p class="pp-empty">Không có khoản nào khớp "${esc(q)}". <button type="button" class="btn-link" data-ex-clear-q>Xóa ô tìm</button></p>`;
+      $('#ex-items').innerHTML = html`<p class="pp-empty">Không có khoản nào khớp "${q}". <button type="button" class="btn-link" data-ex-clear-q>Xóa ô tìm</button></p>`;
       return;
     }
     if (!list.length) {
-      $('#ex-items').innerHTML = `<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. <button type="button" class="btn-link" data-proxy="#ex-add">+ Thêm khoản chi</button></p>`;
+      $('#ex-items').innerHTML = html`<p class="pp-empty">Chưa có khoản chi nào${state.all ? '' : ` trong ${monthLabel(state.month, true).toLowerCase()}`}. <button type="button" class="btn-link" data-proxy="#ex-add">+ Thêm khoản chi</button></p>`;
       return;
     }
     const shown = list.slice(page * EX_PAGE, (page + 1) * EX_PAGE);
     // Each row shows its date; a row with the same date as
     // the one above shows it faded, so days group visually
-    $('#ex-items').innerHTML = `<ul class="ex-rows">${shown.map((x, i) => `
+    $('#ex-items').innerHTML = html`<ul class="ex-rows">${shown.map((x, i) => html`
         <li class="ex-row">
-          <time class="ex-row__date${i && shown[i - 1].date === x.date ? ' is-same' : ''}" datetime="${esc(x.date)}">${state.all ? careDate(x.date) : careDate(x.date).replace(/\/\d{4}$/, '')}</time>
+          <time class="ex-row__date${i && shown[i - 1].date === x.date ? ' is-same' : ''}" datetime="${x.date}">${state.all ? careDate(x.date) : careDate(x.date).replace(/\/\d{4}$/, '')}</time>
           <i class="ex-row__sw" style="background:var(--cat-${catSlot(x.cat)})" aria-hidden="true"></i>
           <span class="ex-row__text">
-            <span class="ex-row__title"><strong>${esc(x.title)}</strong></span>
-            <span class="ex-row__meta">${esc(expenseCat(x.cat).label)} · ${esc(petName(x.pet))}${x.note ? ` · ${esc(x.note)}` : ''}</span>
+            <span class="ex-row__title"><strong>${x.title}</strong></span>
+            <span class="ex-row__meta">${expenseCat(x.cat).label} · ${petName(x.pet)}${x.note ? ` · ${x.note}` : ''}</span>
           </span>
           <strong class="ex-row__amount">${money(x.amount)}</strong>
-          <button type="button" class="btn-link" data-edit="${esc(x.id)}" aria-label="Sửa khoản: ${esc(x.title)}">Sửa</button>
-        </li>`).join('')}</ul>`;
+          <button type="button" class="btn-link" data-edit="${x.id}" aria-label="Sửa khoản: ${x.title}">Sửa</button>
+        </li>`)}</ul>`;
     if (pages < 2) return;
     const from = page * EX_PAGE + 1;
     const to = from + shown.length - 1;
-    $('#ex-pager').innerHTML = `
+    $('#ex-pager').innerHTML = html`
       <span class="ex-pager__info">${from}–${to} / ${list.length}</span>
-      <button type="button" class="ex-pager__btn" data-page="${page - 1}" aria-label="Trang trước"${page ? '' : ' disabled'}>‹</button>
-      ${pageNums(pages, page).map((i) => (i === '…' ? '<span class="ex-pager__gap" aria-hidden="true">…</span>'
-        : `<button type="button" class="ex-pager__btn" data-page="${i}" aria-label="Trang ${i + 1}"${i === page ? ' aria-current="page"' : ''}>${i + 1}</button>`)).join('')}
-      <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : ' disabled'}>›</button>`;
+      <button type="button" class="ex-pager__btn" data-page="${page - 1}" aria-label="Trang trước"${page ? '' : html` disabled`}>‹</button>
+      ${pageNums(pages, page).map((i) => (i === '…' ? html`<span class="ex-pager__gap" aria-hidden="true">…</span>`
+        : html`<button type="button" class="ex-pager__btn" data-page="${i}" aria-label="Trang ${i + 1}"${i === page ? html` aria-current="page"` : ''}>${i + 1}</button>`))}
+      <button type="button" class="ex-pager__btn" data-page="${page + 1}" aria-label="Trang sau"${page < pages - 1 ? '' : html` disabled`}>›</button>`;
   }
   $('#ex-q').addEventListener('input', () => paintList(ofPeriod(ofPet(data.all))));
   $('#ex-items').addEventListener('click', (e) => {
@@ -267,8 +266,8 @@ if ($('[data-profile="expenses"]')) {
   const dlg = $('#ex-dlg');
   const F = $('#ex-form').elements;
   let editing = null;
-  $('#ex-cat').innerHTML = EXPENSE_CATS.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
-  $('#ex-pet').innerHTML = ACCOUNT_PETS.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  $('#ex-cat').innerHTML = html`${EXPENSE_CATS.map((c) => html`<option value="${c.id}">${c.label}</option>`)}`;
+  $('#ex-pet').innerHTML = html`${ACCOUNT_PETS.map((p) => html`<option value="${p.id}">${p.name}</option>`)}`;
   const parseAmount = (v) => Number(String(v).replace(/\D/g, '')) || 0;
   F.amount.addEventListener('input', () => {   // add thousands dots while typing: 250000 → 250.000
     const n = parseAmount(F.amount.value);
