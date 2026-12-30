@@ -32,6 +32,35 @@ test.describe('pet profile', () => {
     await expect(mochi).toHaveAttribute('aria-current', 'page');
   });
 
+  test('no other pet shows while the page loads', async ({ page }) => {
+    await fresh(page, { login: true });
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    await page.route('**/pages/pet-profile.js', async (route) => { await gate; await route.continue(); });
+    errors = watchErrors(page);
+    await page.goto('pet-profile.html?pet=mochi', { waitUntil: 'commit' });
+    await expect(page.locator('.pp-main')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#main')).not.toContainText('Milo');
+    release();
+    await expect(page.locator('#pp-name')).toHaveText('Mochi');
+    await expect(page.locator('#pp-crumb')).toHaveText('Mochi');
+    await expect(page.locator('.pp-main')).not.toHaveAttribute('aria-busy', 'true');
+  });
+
+  test('the delete part loads on click, and says so when it cannot', async ({ page }) => {
+    await fresh(page, { login: true });
+    const asked = [];
+    page.on('request', (r) => { if (/pet-profile\/delete\.js/.test(r.url())) asked.push(r.url()); });
+    await open(page);
+    expect(asked).toEqual([]);
+    await page.route('**/pet-profile/delete.js', (route) => route.abort());
+    await page.locator('#pp-more-btn').click();
+    await page.locator('#pp-delete').click();
+    await expect(page.getByText('Chưa mở được phần xóa hồ sơ')).toBeVisible();
+    expect(asked).toHaveLength(1);
+    errors.length = 0;   // the browser logs the aborted request
+  });
+
   test('one pet: no chips row, "Thêm bé" moves to the "⋯" menu', async ({ page }) => {
     await fresh(page, { login: true });
     await page.addInitScript(() => localStorage.setItem('mypet_pets_deleted', JSON.stringify(['mochi', 'bong'])));
