@@ -93,7 +93,7 @@ if ($('[data-profile="expenses"]')) {
     $('#ex-trend').innerHTML = `<div class="ex-cols">${months.map((m, i) => {
       const sel = !state.all && m === state.month;
       return `
-      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${money(sums[i])}">
+      <button type="button" class="ex-col${sel ? ' is-sel' : ''}" data-col="${m}" aria-pressed="${sel}" aria-label="${monthLabel(m, true)}: ${sums[i].toLocaleString('vi-VN')} đồng">
         <span class="ex-col__val"${sel ? '' : ' aria-hidden="true"'}>${sel ? money(sums[i]).replace('đ', '') : ''}</span>
         <span class="ex-col__bar" style="height:${sums[i] ? Math.max(2, Math.round((sums[i] / max) * 100)) : 0}%"></span>
       </button>`;
@@ -123,13 +123,13 @@ if ($('[data-profile="expenses"]')) {
     const rows = ACCOUNT_PETS.map((p) => ({ p, sum: sumOf(period.filter((x) => x.pet === p.id)) })).sort((a, b) => b.sum - a.sum);
     const max = Math.max(...rows.map((r) => r.sum), 1);
     $('#ex-bypet').innerHTML = rows.map(({ p, sum }) => `
-      <li><button type="button" class="ex-meter" data-pet="${p.id}" aria-label="${esc(p.name)}: ${money(sum)}, ${pct(sum, total)}%. Bấm để xem riêng ${esc(p.name)}">
+      <li><button type="button" class="ex-meter" data-pet="${p.id}">
         ${petPic(p, 'ex-dot')}
         <span class="ex-meter__name">${esc(p.name)}</span>
         <span class="ex-meter__track" aria-hidden="true"><i style="width:${sum ? Math.max(1, Math.round((sum / max) * 100)) : 0}%"></i></span>
         <span class="ex-meter__pct">${pct(sum, total)}%</span>
-        <strong>${sum.toLocaleString('vi-VN')}</strong>
-      </button></li>`).join('');
+        <strong>${sum.toLocaleString('vi-VN')}</strong><span class="visually-hidden"> đồng, bấm để xem riêng ${esc(p.name)}</span>
+      </button></li>`).join('');   // the name comes from the visible text, so voice control can say what it sees (WCAG 2.5.3)
   }
   $('#ex-bypet').addEventListener('click', (e) => {
     const b = e.target.closest('[data-pet]');

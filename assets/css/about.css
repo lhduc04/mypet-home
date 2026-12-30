@@ -24,7 +24,7 @@
 
 .about-cta { padding: 28px; border-radius: var(--radius, 20px); background: var(--btn); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .about-cta h2 { font-size: calc(24px * var(--fs)); color: #fff; }
-.about-cta p { margin-top: 6px; color: rgba(255, 255, 255, .88); }
+.about-cta p { margin-top: 6px; color: #fff; }   /* 88% white fell under 4.5:1 on --btn */
 .about-cta .btn { flex: none; }
 
 @media (max-width: 900px) {

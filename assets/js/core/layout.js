@@ -284,7 +284,7 @@ function paintAccountHeader() {
 
 function accountHeaderHTML() {
   if (!Account.loggedIn()) return `
-      <a class="header-link header-link--account" href="login.html" aria-label="Đăng nhập">
+      <a class="header-link header-link--account" href="login.html" aria-label="Xin chào, đăng nhập">
         <svg class="icon icon--lg" aria-hidden="true"><use href="#i-user"/></svg>
         <span class="account-text">
           <span class="account-text__hello">Xin chào</span>
@@ -433,12 +433,13 @@ const HEADER_HTML = `
 <header class="site-header" id="site-header">
   <!-- Row 1: logo, search, account -->
   <div class="container header-top">
-    <a class="logo" href="index.html" aria-label="MyPet – Trang chủ">
+    <a class="logo" href="index.html">
       <svg class="logo__icon" aria-hidden="true"><use href="#i-paw"/></svg>
       <span class="logo__text">
         <span class="logo__name">MyPet</span>
         <span class="logo__tagline">Vì thú cưng hạnh phúc hơn</span>
       </span>
+      <span class="visually-hidden">, trang chủ</span>
     </a>
 
     <form class="search" id="search-form" role="search" aria-label="Tìm trên MyPet">
