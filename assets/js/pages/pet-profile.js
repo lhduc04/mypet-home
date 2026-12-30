@@ -51,16 +51,19 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // 4a. Pet chips above the profile, the only pet switcher on the page: same pets and order as everywhere.
   // Picking one switches the profile without a reload and sets ?pet=…. Shows PP_RAIL_MAX pets; past that the
   // open pet takes the last slot when it would be cut, and "Tất cả (N)" links to the full list with search
-  // (account.html?section=pets, account.js 7a). "+ Thêm bé" goes to add-pet.html, so the row also shows with one pet.
+  // (account.html?section=pets, account.js 7a). With one pet there is nothing to switch:
+  // the row hides and "Thêm bé" moves to the "⋯" menu.
   const PP_RAIL_MAX = 5;
   function paintRail() {
+    $('#pp-rail').hidden = ACCOUNT_PETS.length < 2;
+    $('#pp-add-item').hidden = ACCOUNT_PETS.length > 1;
     $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
     let shown = ACCOUNT_PETS.slice(0, PP_RAIL_MAX);
     if (!shown.includes(pet)) shown = shown.slice(0, -1).concat(pet);
     const more = ACCOUNT_PETS.length > PP_RAIL_MAX;
     $('#pp-rail-list').innerHTML = html`${shown.map((p) => html`
       <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? html` aria-current="page"` : ''}>
-        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${p.name}</span></a></li>`)}${more ? html`<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : ''}<li><a class="link-strong pp-rail__add" href="add-pet.html">+ Thêm bé</a></li>`;
+        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${p.name}</span></a></li>`)}${more ? html`<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : ''}<li><a class="link-strong pp-rail__add" href="add-pet.html" title="Thêm bé"><span aria-hidden="true">+</span><span class="pp-rail__add-text">Thêm bé</span></a></li>`;
   }
   // 4a'. Reorder pets (a dialog, so it also works when the list is a phone row): drag ⠿ with mouse or
   // finger, or ↑ ↓ buttons for keyboards. Saved in mypet_pet_order; data.js applies the order on every page.

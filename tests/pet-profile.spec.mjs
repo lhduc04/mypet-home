@@ -32,11 +32,27 @@ test.describe('pet profile', () => {
     await expect(mochi).toHaveAttribute('aria-current', 'page');
   });
 
-  test('one pet: the chips row still offers "Thêm bé"', async ({ page }) => {
+  test('one pet: no chips row, "Thêm bé" moves to the "⋯" menu', async ({ page }) => {
     await fresh(page, { login: true });
     await page.addInitScript(() => localStorage.setItem('mypet_pets_deleted', JSON.stringify(['mochi', 'bong'])));
     await open(page);
-    await expect(page.locator('#pp-rail').getByRole('link', { name: 'Thêm bé' })).toBeVisible();
+    await expect(page.locator('#pp-name')).toHaveText('Milo');
+    await expect(page.locator('#pp-rail')).toBeHidden();
+    await page.locator('#pp-more-btn').click();
+    await expect(page.locator('#pp-more-menu').getByRole('link', { name: 'Thêm bé' })).toHaveAttribute('href', 'add-pet.html');
+  });
+
+  test('phone: no account links row, "Thêm bé" is a round button that fits beside three pets', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await fresh(page, { login: true });
+    await open(page);
+    await expect(page.locator('.acc-side')).toBeHidden();
+    const add = page.locator('#pp-rail').getByRole('link', { name: 'Thêm bé' });
+    const box = await add.boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(390);
+    expect(box.width).toBeLessThanOrEqual(44);
+    await page.locator('#pp-more-btn').click();
+    await expect(page.locator('#pp-more-menu').getByRole('link', { name: 'Thêm bé' })).toBeHidden();
   });
 
   test('urgent strip: shows the task due within a week, goes away when ticked, hidden when nothing is urgent', async ({ page }) => {
