@@ -126,7 +126,27 @@
       </div>
     </div>
   </section>
-</main>
+
+  <!-- Lost posts near the owner: loadLost() in home.js (LostNear.list, GET /lost-posts?status=open&near=me&limit=3),
+       started when the band scrolls near. Orange is allowed here (lost pets). -->
+  <section class="landing owner-lost" id="home-lost" aria-labelledby="h-lost" hidden>
+    <div class="landing__wrap">
+      <div class="owner-lost__box">
+        <div class="owner-lost__text">
+          <h2 class="landing__h2" id="h-lost">Thất lạc gần bạn</h2>
+          <p id="lost-note">Tin quanh nơi bạn ở, mới nhất trước. Bé có PetID được nối với chủ mà không lộ số điện thoại.</p>
+          <div class="owner-lost__actions">
+            <a class="btn btn--danger landing__btn" href="lost-report.html">Báo mất thú cưng</a>
+            <a class="btn btn--outline landing__btn" href="found-report.html">Tôi nhặt được thú cưng</a>
+          </div>
+        </div>
+        <div class="owner-lost__side">
+          <div class="owner-lost__list" id="lost-near" aria-busy="true" aria-live="polite"></div>
+          <a class="owner-head__link owner-lost__all" href="lost.html">Xem tất cả tin thất lạc →</a>
+        </div>
+      </div>
+    </div>
+  </section></main>
 
 <!-- Footer is injected by layout.js -->
 <div id="site-footer"></div>

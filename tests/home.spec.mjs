@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, loadPets, shortPetId -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, loadLost, loadPets, shortPetId -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-tasks', '#home-owner', '#mine'];   // owner sections, hidden for guests
@@ -290,5 +290,47 @@ test.describe('home', () => {
     expect(r.posts).toHaveLength(3);
     const at = r.posts.map((p) => new Date(p.at).getTime());
     expect(at).toEqual([...at].sort((a, b) => b - a));
+  });
+
+  test('lost band: 3 rows near the owner, loads when scrolled to', async ({ page }) => {
+    await fresh(page, { login: true });
+    await store(page, { mypet_owner: { ownerName: 'An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Cầu Giấy' } });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const band = page.locator('#home-lost');
+    await expect(band.getByRole('link', { name: 'Báo mất thú cưng' })).toHaveAttribute('href', 'lost-report.html');
+    await expect(band.getByRole('link', { name: 'Tôi nhặt được thú cưng' })).toHaveAttribute('href', 'found-report.html');
+    await expect(band.getByRole('link', { name: 'Xem tất cả tin thất lạc →' })).toHaveAttribute('href', 'lost.html');
+    await band.scrollIntoViewIfNeeded();
+    const rows = page.locator('#lost-near li');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.first()).toContainText('Cầu Giấy');
+    await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^lost-detail\.html\?id=/);
+    await expect(band).not.toContainText('Bạn chưa có địa chỉ');
+    await expect(page.locator('#lost-near')).toHaveAttribute('aria-busy', 'false');
+  });
+
+  test('lost band: no address note, error + Thử lại', async ({ page }) => {
+    await fresh(page, { login: true });
+    await store(page, { mypet_owner: { ownerName: 'An' } });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.locator('#home-lost').scrollIntoViewIfNeeded();
+    await expect(page.locator('#home-lost')).toContainText('Bạn chưa có địa chỉ');
+    await expect(page.locator('#home-lost').getByRole('link', { name: 'Tài khoản' })).toHaveAttribute('href', 'account.html?section=settings');
+    await page.evaluate(() => { window.__lost = LostNear.list; LostNear.list = () => Promise.reject(new Error('x')); return loadLost(); });
+    await expect(page.locator('#home-lost')).toContainText('Chưa tải được tin.');
+    await page.evaluate(() => { LostNear.list = window.__lost; });
+    await page.locator('#home-lost').getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.locator('#lost-near li')).toHaveCount(3);
+  });
+
+  test('lost band: none near → empty text', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.evaluate(() => { LostNear.list = () => Promise.resolve({ posts: [], near: true }); return loadLost(); });
+    await expect(page.locator('#home-lost')).toContainText('Chưa có tin nào quanh bạn.');
+    await expect(page.locator('#lost-near li')).toHaveCount(0);
   });
 });

@@ -2,14 +2,14 @@
    Logged out: the landing (#home-landing, #home-lost-strip, #home-more; filled by home-landing.js).
    Logged in: greeting, one card per pet with its next care task, shortcuts, lost posts near the owner.
    Each block that needs data makes one call and has its own loading, empty and error state.
-   3 Who sees what · 4 Greeting · 5 Pet cards */
+   3 Who sees what · 4 Greeting · 5 Pet cards · 6 Lost posts near the owner */
 
 /* 3. Who sees what. Shortcuts come from Settings › Home (UIPrefs.SHORTCUTS / shortcuts / quickOff in prefs.js). */
 (() => {
   const p = UIPrefs.get();
   const owner = Account.loggedIn();
   ['#home-landing', '#home-lost-strip', '#home-more'].forEach((s) => { $(s).hidden = owner; });
-  ['#home-owner', '#home-pets'].forEach((s) => { $(s).hidden = !owner; });
+  ['#home-owner', '#home-pets', '#home-lost'].forEach((s) => { $(s).hidden = !owner; });
   $('#home-tasks').hidden = !owner || p.quickOff;
   $('#home-quick').innerHTML = html`${p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
     .map((s) => html`<a class="task" href="${s.href}"><span class="task__icon">${icon(s.icon)}</span>${s.label}</a>`)}`;
@@ -80,4 +80,45 @@ function loadPets() {
 if (Account.loggedIn()) {
   $('#mine').addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) loadPets(); });
   loadPets();
+}
+
+/* 6. Lost posts near the owner. loadLost() asks LostNear.list (lost-data.js; GET /lost-posts?status=open&near=me&limit=3)
+   once the band scrolls within 200px, or at once without IntersectionObserver. Grey rows while loading;
+   without an owner address the list is the newest posts anywhere, and the note says so. */
+const LOST_NOTE = 'Tin quanh nơi bạn ở, mới nhất trước. Bé có PetID được nối với chủ mà không lộ số điện thoại.';
+let lostSeq = 0;
+
+function loadLost() {
+  const box = $('#lost-near');
+  const seq = ++lostSeq;
+  box.setAttribute('aria-busy', 'true');
+  box.innerHTML = html`<ul class="owner-lost__rows">${[1, 2, 3].map(() => html`<li class="owner-skel owner-skel--row" aria-hidden="true"></li>`)}</ul>`;
+  const done = () => { if (seq === lostSeq) box.setAttribute('aria-busy', 'false'); };
+  return LostNear.list({ limit: 3 }).then(({ posts, near }) => {
+    if (seq !== lostSeq) return;
+    $('#lost-note').innerHTML = near ? html`${LOST_NOTE}`
+      : html`Bạn chưa có địa chỉ nên đây là tin mới nhất. Thêm địa chỉ trong <a href="account.html?section=settings">Tài khoản</a> để xem tin gần bạn.`;
+    box.innerHTML = !posts.length ? html`<p class="owner-lost__msg">Chưa có tin nào quanh bạn.</p>`
+      : html`<ul class="owner-lost__rows">${posts.map((p) => html`
+        <li><a class="owner-lost__row" href="lost-detail.html?id=${encodeURIComponent(p.id)}">
+          <span class="owner-lost__badge is-${p.status}">${p.status === 'lost' ? 'Mất' : 'Nhặt được'}</span>
+          <span class="owner-lost__what"><b>${p.name}</b> · ${p.desc}<span>${p.area} · ${lostAgo(p.at)}</span></span>
+        </a></li>`)}</ul>`;
+  }, () => {
+    if (seq !== lostSeq) return;
+    box.innerHTML = html`<div class="owner-lost__msg"><p>Chưa tải được tin.</p><button type="button" class="btn btn--outline btn--sm" data-retry>Thử lại</button></div>`;
+  }).then(done, done);
+}
+
+if (Account.loggedIn()) {
+  $('#lost-near').addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) loadLost(); });
+  const band = $('#home-lost');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      loadLost();
+    }, { rootMargin: '200px' });
+    io.observe(band);
+  } else loadLost();
 }
