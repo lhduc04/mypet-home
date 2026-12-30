@@ -572,14 +572,14 @@ const siteHeader = $('#site-header');
 function updateHeaderHeight() {
   document.documentElement.style.setProperty('--header-h', siteHeader.offsetHeight + 'px');
 }
-updateHeaderHeight();
+// The observer also reports once on start, before the first paint; measuring here as well would force an extra layout
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
 
 // ≤900px: scrolling down hides the nav row and quick buttons; scrolling up shows
 // them. The header keeps its height (.is-compact in style.css) so content and
 // --header-h do not change. Never while something is open (aria-expanded="true").
 const compactMq = matchMedia('(max-width: 900px)');
-let lastY = scrollY, compactTick = false;
+let lastY = 0, compactTick = false;   // the start position is read in the nav observer below, once the layout is done
 function updateCompact() {
   compactTick = false;
   const y = scrollY, dy = y - lastY;
@@ -616,13 +616,18 @@ $$('[data-nav]').forEach((el) => {
 // until the end, and scrolls the current item into view on load
 const navFade = () => navList.classList.toggle('is-end', navList.scrollLeft + navList.clientWidth >= navList.scrollWidth - 2);
 const navActive = $('.nav-btn.is-active', navList);
-if (navActive) {
-  const r = navActive.getBoundingClientRect(), box = navList.getBoundingClientRect();
-  if (r.right > box.right) navList.scrollLeft += r.right - box.right + 24;
-}
 navList.addEventListener('scroll', navFade, { passive: true });
-new ResizeObserver(navFade).observe(navList);
-navFade();
+// Measured inside the observer (it also reports once on start), when the layout is already done
+let navPlaced = false;
+new ResizeObserver(() => {
+  if (navActive && !navPlaced) {
+    const r = navActive.getBoundingClientRect(), box = navList.getBoundingClientRect();
+    if (r.right > box.right) navList.scrollLeft += r.right - box.right + 24;
+  }
+  if (!navPlaced) lastY = scrollY;
+  navPlaced = true;
+  navFade();
+}).observe(navList);
 
 // { label, href }, or { label, soon: true } for pages that do not exist yet
 const megaLink = (l) => (l.soon
@@ -761,7 +766,7 @@ export function markAccountNav(section) {
     if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
     a.setAttribute('aria-current', 'page');
     const nav = a.parentElement;
-    nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // phones: scroll the open tab into view
+    requestAnimationFrame(() => { nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16; });   // phones: scroll the open tab into view
   });
 }
 const accountNavBox = $('[data-account-nav]');
