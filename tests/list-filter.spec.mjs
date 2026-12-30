@@ -158,6 +158,23 @@ test('petshop list: categories stay on one row, the rest opens with "Thêm"', as
   expect(errors).toEqual([]);
 });
 
+test('knowledge list: topics stay on one row, a folded topic from the URL shows', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 900 });
+  const errors = await open(page, 'knowledge-list.html?topic=travel');
+  const more = page.locator('#kt-topics .lbar__more');
+  await expect(more).toHaveText(/^Thêm \d+$/);
+  await expect(page.locator('#kt-topics [data-topic="travel"]')).toBeVisible();
+  const rows = () => page.evaluate(() => new Set([...document.querySelectorAll('#kt-topics .chip:not([hidden])')].map((c) => Math.round(c.getBoundingClientRect().top))).size);
+  expect(await rows()).toBe(1);
+  await more.click();
+  expect(await rows()).toBeGreaterThan(1);
+  await page.locator('#kt-topics [data-topic=""]').click();
+  await more.click();
+  expect(await rows()).toBe(1);
+  await expect(page.locator('#kt-topics [data-topic="travel"]')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
 for (const w of [320, 390, 1888]) {
   test(`the filter bar does not widen the page at ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 844 });

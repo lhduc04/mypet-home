@@ -3,7 +3,7 @@
 import { html, money } from '../core/util.js';
 import { ACCOUNT_PETS } from '../data/data.js';
 import { orTodo, $, circleRail, Account, icon, layoutToggle, $$ } from '../core/layout.js';
-import { listFilter } from '../core/list-filter.js';
+import { listFilter, foldChips } from '../core/list-filter.js';
 import { PRODUCTS, shopImg } from '../data/shop-data.js';
 import {
   KT_TOPICS, KT_GROUPS, KT_SPECIES, KT_ANIMAL_GROUP, ktAgeOf, ARTICLES, KT_FAQ
@@ -144,6 +144,7 @@ if ($('[data-kt="list"]')) {
   // Topic chips: built once; filtering only changes aria-pressed and counts, so keyboard focus is kept
   const topicBox = $('#kt-topics');
   topicBox.innerHTML = html`${[{ id: '', label: 'Tất cả' }, ...KT_TOPICS].map((t) => html`<button type="button" class="chip" data-topic="${t.id}">${t.label} <span class="lbar__n" data-count></span></button>`)}`;
+  const fitTopics = foldChips(topicBox);
   function setFilter(change) {
     Object.assign(state, change);
     shown = PAGE_SIZE;
@@ -171,6 +172,7 @@ if ($('[data-kt="list"]')) {
       b.setAttribute('aria-pressed', String(b.dataset.topic === state.topic));
       $('[data-count]', b).textContent = ARTICLES.filter((a) => matchesBase(a) && (!b.dataset.topic || a.topic === b.dataset.topic)).length;
     });
+    fitTopics();   // after the counts, they change the chip widths
     const who = ktFind(KT_GROUPS, state.group) || ktFind(KT_SPECIES, state.species);
     paintFilter({ items: who ? [{ label: `Loài: ${who.label}`, drop() { setFilter({ species: '', group: '' }); } }] : [], canClear: Boolean(who && state.topic) });
     saveToUrl();
@@ -183,12 +185,11 @@ if ($('[data-kt="list"]')) {
     setFilter({ topic: state.topic === btn.dataset.topic ? '' : btn.dataset.topic });
   });
   // "Bỏ chọn chủ đề" (when the picked topic has no articles):
-  // keep the species, clear the topic, focus the cleared chip
+  // keep the species, clear the topic, focus "Tất cả" (the cleared chip may fold away)
   grid.addEventListener('click', (e) => {
     if (!e.target.closest('#kt-clear')) return;
-    const prev = state.topic;
     setFilter({ topic: '' });
-    $(`[data-topic="${prev}"]`, topicBox).focus();
+    $('[data-topic=""]', topicBox).focus();
   });
   more.addEventListener('click', () => { shown += PAGE_SIZE; render(); });
   render();

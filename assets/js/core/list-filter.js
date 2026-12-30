@@ -49,7 +49,7 @@ export function listFilter({ onClear }) {
 
 /* foldChips(box): keeps the quick chips on one row; the ones that do not fit go behind a "Thêm" button at the end of
    the box, which opens the other rows. The picked chip always shows. Phones keep every chip in their swipe row.
-   Returns fit(), to call after the picked chip changes. */
+   Returns fit(), to call after the picked chip or a chip's text changes. */
 export function foldChips(box) {
   const phone = matchMedia('(max-width: 760px)');
   const chips = $$('.chip', box);
