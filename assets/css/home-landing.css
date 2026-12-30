@@ -174,7 +174,7 @@
 .owner-lost__rows li + li { border-top: 1px solid var(--orange-line); }
 .owner-lost__row { display: flex; gap: 12px; align-items: center; padding: 12px 14px; color: var(--text); text-decoration: none; min-height: 44px; }
 .owner-lost__row:hover { background: var(--surface-2); }
-.owner-lost__badge { flex: none; font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--white); padding: 3px 8px; border-radius: 999px; background: var(--orange-solid); }
+.owner-lost__badge { flex: none; min-width: 7em; text-align: center; font-size: calc(12px * var(--fs)); font-weight: 700; color: var(--white); padding: 3px 8px; border-radius: 999px; background: var(--orange-solid); }
 .owner-lost__badge.is-found { background: var(--navy-bg); }
 .owner-lost__what { flex: 1; min-width: 0; font-size: calc(15px * var(--fs)); }
 .owner-lost__what b { font-weight: 600; }
@@ -188,4 +188,8 @@
   .owner-lost { padding: 28px 0 40px; }
   .owner-lost__box { padding: 20px; }
   .owner-lost__side { flex-basis: 100%; }
+  /* The short PetID gets its own line above the two buttons */
+  .owner-pet__foot { flex-wrap: wrap; }
+  .owner-pet__code { flex-basis: 100%; }
+  .owner-pet__foot .btn { flex: 1; }
 }

@@ -386,4 +386,21 @@ test.describe('home', () => {
       });
     }
   }
+
+  for (const width of [390, 1440]) {
+    test(`owner page at ${width}px: lost rows line up, the short PetID is not cut`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await fresh(page, { login: true });
+      errors = watchErrors(page);
+      await page.goto('index.html');
+      await page.locator('#home-lost').scrollIntoViewIfNeeded();
+      const texts = page.locator('#lost-near .owner-lost__what');
+      await expect(texts).toHaveCount(3);
+      await expect(page.locator('#lost-near')).toContainText('Nhặt được');   // both badge lengths are on screen
+      const xs = await texts.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
+      expect(new Set(xs).size).toBe(1);
+      const cut = await page.locator('.owner-pet__code').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).length);
+      expect(cut).toBe(0);
+    });
+  }
 });
