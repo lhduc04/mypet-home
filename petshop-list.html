@@ -17,19 +17,25 @@
 <div id="site-header"></div>
 
 <main id="main" class="container page-main shop">
-  <!-- One species page: ?species=dog|meo|chim|bo-sat|thu-nho|ca (missing = dogs), ?category=…
+  <!-- Petshop bar: the shop's own product search, same place on every shop page (core/shop-bar.js).
+       Separate from the header search, which stays site-wide. -->
+  <div class="shop-bar">
+    <a class="shop-bar__name" href="petshop.html">MyPet Petshop</a>
+    <form class="shop-search shop-bar__search" id="shop-search" role="search" aria-label="Tìm trong Petshop">
+      <label for="shop-q" class="visually-hidden">Tìm sản phẩm trong Petshop</label>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="shop-q" type="search" placeholder="Tìm trong Petshop…" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="btn btn--primary btn--sm">Tìm</button>
+    </form>
+  </div>
+  <!-- One species page: ?species=dog|cat|bird|reptile|small-pet|fish (missing = dogs), ?category=…
        (selected category). Title, breadcrumb and category bar are built by petshop.js per species. -->
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span id="list-crumb"><span aria-current="page">Chó</span></span></nav>
 
   <div class="list-head">
     <h1 class="shop-title shop-title--lg" id="h-list">Mua sắm cho chó</h1>
     <span class="muted" id="list-count" aria-live="polite"></span>
-    <!-- Search by product name within this species, writes ?q= to the URL (petshop.js) -->
-    <form class="shop-search" id="list-search" role="search" aria-label="Tìm sản phẩm">
-      <label for="list-q" class="visually-hidden">Tìm sản phẩm theo tên</label>
-      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
-      <input id="list-q" type="search" placeholder="Tìm sản phẩm theo tên" autocomplete="off" enterkeyhint="search">
-    </form>
+    <!-- Product search: the Petshop bar above filters this species in place and writes ?q= (petshop.js) -->
   </div>
 
   <!-- Categories of this species: a row of small buttons, "Tất cả" plus each category
@@ -38,14 +44,13 @@
   <div class="cat-chips" id="list-cats" role="group" aria-label="Danh mục"></div>
 
   <div class="list-layout" id="shop-list">
-    <!-- Filters (220px). At ≤760 (filters above the list) the
-         panel starts collapsed; "Bộ lọc" opens it (petshop.js) -->
+    <!-- Filters (220px column). At ≤760 only the head shows: "Bộ lọc" opens #filter-sheet
+         and #filter-body moves into it (petshop.js) -->
     <aside class="panel shop-filter" id="shop-filter" aria-label="Bộ lọc">
       <div class="shop-filter__head">
         <button type="button" class="shop-filter__toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-body">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg> Bộ lọc
           <span class="shop-filter__count" id="filter-count" hidden></span>
-          <svg class="icon icon--xs shop-filter__chev" aria-hidden="true"><use href="#i-chev"/></svg>
         </button>
         <button type="button" class="text-btn" id="filter-clear">Xóa lọc</button>
       </div>
@@ -58,14 +63,29 @@
       </div>
       <label class="fit-toggle"><input type="checkbox" id="fit-only"><span><strong>Hợp với Milo</strong><em>Theo hồ sơ thú cưng</em></span></label>
       <div id="filter-groups"></div>
-      <fieldset class="fgroup fgroup--price">
-        <legend>Khoảng giá</legend>
-        <label class="field field--sm">Từ<input type="text" inputmode="numeric" id="price-min" placeholder="₫ Từ"></label>
-        <label class="field field--sm">Đến<input type="text" inputmode="numeric" id="price-max" placeholder="₫ Đến"></label>
-        <button type="button" class="btn btn--primary btn--sm" id="price-apply">Áp dụng</button>
-      </fieldset>
+      <details class="fgroup">
+        <summary>Khoảng giá</summary>
+        <div class="fgroup__items">
+          <label class="field field--sm">Từ<input type="text" inputmode="numeric" id="price-min" placeholder="₫ Từ"></label>
+          <label class="field field--sm">Đến<input type="text" inputmode="numeric" id="price-max" placeholder="₫ Đến"></label>
+          <button type="button" class="btn btn--primary btn--sm" id="price-apply">Áp dụng</button>
+        </div>
+      </details>
       </div>
     </aside>
+
+    <!-- Phones: the filter sheet. #filter-sheet-slot receives #filter-body (petshop.js) -->
+    <dialog class="filter-sheet" id="filter-sheet" aria-labelledby="filter-sheet-title">
+      <div class="filter-sheet__head">
+        <h2 class="shop-title" id="filter-sheet-title">Bộ lọc</h2>
+        <button type="button" class="filter-sheet__close" data-close aria-label="Đóng bộ lọc">×</button>
+      </div>
+      <div class="filter-sheet__body" id="filter-sheet-slot"></div>
+      <div class="filter-sheet__foot">
+        <button type="button" class="btn btn--outline" id="filter-sheet-clear">Xóa lọc</button>
+        <button type="button" class="btn btn--primary" id="filter-done">Xem sản phẩm</button>
+      </div>
+    </dialog>
 
     <section class="list-main" aria-label="Sản phẩm">
       <div class="sort-bar" id="sort-wrap">
@@ -107,6 +127,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/core/shop-bar.js"></script>
 <script src="assets/js/pages/petshop.js"></script>
 </body>
 </html>

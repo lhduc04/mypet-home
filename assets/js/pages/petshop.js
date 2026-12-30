@@ -10,64 +10,55 @@ const FIT_PET = Account.loggedIn() ? accountPet('milo') : null;
 const fitsPet = (p) => !!FIT_PET && !!p.fit;
 const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 
-// Prices are samples, so a "Giá mẫu" tag sits on the image corner to keep the tag row short. Real products
-// (p.real, CAT_SHOP) have no tag and no reviews yet, so the last row shows the supplier instead of ★ / sold.
-// Price, discount and old price share one line; the old price drops out when the card is too narrow (petshop.css).
+// One card for every product list in the shop. Price in navy with a neutral -X% chip (orange is kept for
+// lost reports and warnings); the old price shows only in the list view, where rows have room (petshop.css).
+// Real products (p.real, CAT_SHOP) have no reviews yet, so the last row shows the supplier instead of ★ / sold.
+// At most one tag: the fit label where it tells products apart (fit: true, list page), else Freeship.
 // sold: false drops "Đã bán" from the last row (Flash sale has its own sold bar).
-function productCard(p, { sold = true } = {}) {
+function productCard(p, { sold = true, fit = false } = {}) {
   const pct = salePct(p);
+  const tag = fit && fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>`
+    : p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : '';
   return `
     <a class="product-card" href="product.html?id=${p.id}">
-      <span class="product-card__img ph" style="background:${p.bg}">
-        ${shopImg(p) || 'Ảnh sản phẩm'}
-        ${p.real ? '' : '<span class="ptag ptag--sample product-card__sample">Giá mẫu</span>'}
-      </span>
+      <span class="product-card__img ph" style="background:${p.bg}">${shopImg(p) || 'Ảnh sản phẩm'}</span>
       <span class="product-card__body">
         <span class="product-card__name">${esc(p.name)}</span>
-        <span class="product-card__tags">
-          ${p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : ''}
-          ${fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>` : ''}
+        <span class="product-card__tags">${tag}</span>
+        <span class="product-card__buy">
+          <span class="product-card__price"><strong>${money(p.price)}</strong>${pct ? `<span class="product-card__off">-${pct}%</span><s>${money(p.was)}</s>` : ''}</span>
         </span>
-        <span class="product-card__price"><strong>${money(p.price)}</strong>${pct ? `<span class="product-card__off">-${pct}%</span><s>${money(p.was)}</s>` : ''}</span>
         <span class="product-card__meta">${p.rate ? `★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}` : esc(p.brand || '')}</span>
       </span>
     </a>`;
 }
-const renderGrid = (el, list) => { el.innerHTML = list.map((p) => productCard(p)).join(''); };
+const renderGrid = (el, list, opts) => { el.innerHTML = list.map((p) => productCard(p, opts)).join(''); };
 
 // Products per species on the list page: dogs = samples (DOG_FOOD),
 // cats = real products (CAT_SHOP), others have none yet
 const LIST_SOURCE = { dog: DOG_FOOD, cat: CAT_SHOP };
-// Search by product name (and brand): ignores diacritics,
-// needs every typed word. BACKEND: docs/api.md#shop-orders-and-payments
-const SHOP_Q_MAX = 80;
+// Search by product name (and brand): ignores diacritics, needs every typed word.
+// SHOP_Q_MAX and listSearchUrl live in shop-data.js (the Petshop bar uses them on every shop page).
 function productHit(p, q) {
   const text = foldText(`${p.name} ${p.brand || ''}`);
   return foldText(q).split(/\s+/).filter(Boolean).every((w) => text.includes(w));
 }
-const listSearchUrl = (q, species) => `petshop-list.html?${new URLSearchParams(species ? { species, q } : { q })}`;
 
 /* 2. Shop home */
 if ($('#shop-home')) {
-  // Banner: one static message (SHOP_BANNER in shop-data.js)
-  const B = SHOP_BANNER;
-  $('#shop-banner').style.background = B.bg;
-  $('#shop-banner-eyebrow').textContent = B.eyebrow;
-  $('#shop-banner-title').textContent = B.title;
-  $('#shop-banner-desc').textContent = B.desc;
-  $('#shop-banner-cta').textContent = B.cta;
-  $('#shop-banner-cta').setAttribute('href', B.href);
-  $('#shop-banner-img').innerHTML = B.img ? shopImg(B) : 'Ảnh sản phẩm';
-
-  // Shop by pet: a scrolling row of large circles (circleRail() in layout.js,
-  // shared with Knowledge). A species opens its list page with the category bar.
-  circleRail($('#shop-pets'), SHOP_PETS.map((p) => ({ ...p, href: `petshop-list.html?species=${p.id}` })), { labelledby: 'h-pets' });
-  // Popular categories: every species list (LIST_SOURCE) × category that has products, so no chip
-  // opens an empty page. Label like the list page title: "Thức ăn hạt cho chó".
-  $('#shop-cats').innerHTML = SHOP_PETS.flatMap((s) => SHOP_CATEGORIES
-    .filter((c) => (LIST_SOURCE[s.id] || []).some((p) => p.cat === c.id))
-    .map((c) => `<a class="cat-chip" href="petshop-list.html?species=${s.id}&amp;category=${c.id}">${esc(c.label)} cho ${esc(s.label.toLowerCase())}</a>`)).join('');
-  $('#shop-cats').hidden = !$('#shop-cats').children.length;
+  // Categories (tile grid, first on the page): every species list (LIST_SOURCE)
+  // × category that has products, so no item opens an empty page. Logged in, the species of the owner's
+  // first dog or cat comes first. Each item: small photo (first product of that category with a photo)
+  // and "<category> cho <species>". Only dogs and cats have products; other species are not offered here
+  // (their list pages still answer by URL).
+  const firstOwn = Account.loggedIn() && ACCOUNT_PETS.find((x) => LIST_SOURCE[x.species]);
+  const catSpecies = SHOP_PETS.filter((s) => (LIST_SOURCE[s.id] || []).length)
+    .sort((a, b) => (firstOwn ? (b.id === firstOwn.species) - (a.id === firstOwn.species) : 0));
+  $('#shop-cats').innerHTML = catSpecies.flatMap((s) => SHOP_CATEGORIES
+    .map((c) => ({ c, items: LIST_SOURCE[s.id].filter((p) => p.cat === c.id) })).filter((x) => x.items.length)
+    .map(({ c, items }) => `<li><a class="shop-cat" href="petshop-list.html?species=${s.id}&amp;category=${c.id}">
+      <span class="shop-cat__img ph" style="background:${c.bg}">${shopImg(items.find((p) => p.img))}</span>
+      <span class="shop-cat__name">${esc(c.label)} cho ${esc(s.label.toLowerCase())}</span></a></li>`)).join('');
 
   // Flash sale: 6 discounted products, clock and sold bar
   const FLASH = PRODUCTS.filter((p) => p.sale).slice(0, 6);
@@ -85,13 +76,14 @@ if ($('#shop-home')) {
   paintClock();
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
-  // Best sellers: one row by sold count from the sample lists (same-name duplicates once), skipping
-  // products Flash sale already shows. Real products have no sold count yet. BACKEND: best sellers.
+  // "Sản phẩm mới cập nhật": one row, newest first. The data has no added date, so newest = highest id,
+  // like the list page's "Mới nhất" sort. Same-name duplicates once, skipping what Flash sale shows.
+  // BACKEND: newest products (docs/api.md#shop-orders-and-payments).
   const flashNames = new Set(FLASH.map((p) => p.name));
-  const bestSeen = new Set();
-  const BEST = PRODUCTS.concat(DOG_FOOD).filter((p) => p.soldN && !flashNames.has(p.name))
-    .sort((x, y) => y.soldN - x.soldN).filter((p) => !bestSeen.has(p.name) && bestSeen.add(p.name)).slice(0, 6);
-  renderGrid($('#best-list'), BEST);
+  const newSeen = new Set();
+  const NEWEST = PRODUCTS.concat(DOG_FOOD, CAT_SHOP).filter((p) => !flashNames.has(p.name))
+    .sort((x, y) => y.id - x.id).filter((p) => !newSeen.has(p.name) && newSeen.add(p.name)).slice(0, 6);
+  renderGrid($('#new-list'), NEWEST);
 
   // "Sản phẩm cho bé": logged in, one button per pet first (starts on Milo when he exists, else the first
   // pet), then Tất cả / Chó / Mèo. Milo uses the sample fit flags; other pets get their species group
@@ -129,14 +121,7 @@ if ($('#shop-home')) {
   });
   $('#for-more').addEventListener('click', () => { forShown += 6; paintFor(); });
   paintFor();
-
-  // "Tìm sản phẩm" box (Shop by pet block) and Enter in the header search go to the list with ?q=
-  const goSearch = (q) => { q = q.trim().slice(0, SHOP_Q_MAX); if (q) location.href = listSearchUrl(q); };
-  $('#shop-search').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if ($('#shop-q').value.trim()) goSearch($('#shop-q').value); else $('#shop-q').focus();
-  });
-  SiteSearch.onSearch = goSearch;
+  // Product search: the Petshop bar (shop-bar.js). The header search stays site-wide.
 }
 
 /* 3. List */
@@ -166,7 +151,6 @@ if ($('#shop-list')) {
     $('#shop-filter').hidden = true;
     $('#shop-list').classList.add('list-layout--full');
     $('#sort-wrap').hidden = true;
-    $('#list-search').hidden = true;
   }
   layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // grid / list buttons in the sort bar (layout.js)
 
@@ -232,9 +216,9 @@ if ($('#shop-list')) {
     try { history.replaceState(null, '', `?${p}`); } catch (err) { /* some browsers block it on file:// */ }
   }
 
-  // Left filters (groups collapse with <details>)
+  // Filter groups start collapsed (<details>); the picked filters show as chips above the products
   $('#filter-groups').innerHTML = LIST_FILTERS.filter((g) => !g.pets || g.pets.includes(pet.id)).map((g) => `
-    <details class="fgroup" ${g.open ? 'open' : ''}>
+    <details class="fgroup">
       <summary>${esc(g.title)}</summary>
       <div class="fgroup__items">
         ${g.items.map((it) => `<label class="check check--sm"><input type="checkbox" data-key="${g.key}" value="${esc(it)}">${esc(it)}</label>`).join('')}
@@ -261,13 +245,29 @@ if ($('#shop-list')) {
     return true;
   }
 
-  // Active filters ("Đang lọc:" chips and the count on "Bộ lọc")
+  // Active filters: one removable chip each above the products, and the count on "Bộ lọc"
   function filterChips() {
     const chips = [];
-    if (state.fitOnly) chips.push(fitLabel);
-    Object.values(state.checked).forEach((v) => chips.push(...v));
-    if (state.min !== null || state.max !== null) chips.push(`Giá ${state.min !== null ? money(state.min) : '0đ'} – ${state.max !== null ? money(state.max) : 'trở lên'}`);
+    if (state.fitOnly) chips.push({ label: fitLabel, kind: 'fit' });
+    Object.entries(state.checked).forEach(([key, values]) => values.forEach((value) => chips.push({ label: value, kind: 'check', key, value })));
+    if (state.min !== null || state.max !== null) chips.push({ label: `Giá ${state.min !== null ? money(state.min) : '0đ'} – ${state.max !== null ? money(state.max) : 'trở lên'}`, kind: 'price' });
     return chips;
+  }
+  // Undo one chip in the state and in the matching control (the controls may sit in the filter sheet)
+  function dropChip(c) {
+    if (c.kind === 'fit') { state.fitOnly = false; $('#fit-only').checked = false; }
+    if (c.kind === 'check') {
+      state.checked[c.key] = state.checked[c.key].filter((v) => v !== c.value);
+      const box = $$(`#filter-groups input[data-key="${c.key}"]`).find((i) => i.value === c.value);
+      if (box) box.checked = false;
+    }
+    if (c.kind === 'price') { state.min = null; state.max = null; $('#price-min').value = ''; $('#price-max').value = ''; }
+    state.page = 1;
+  }
+  function clearFilters() {
+    state.fitOnly = false; state.checked = {}; state.min = null; state.max = null; state.page = 1;
+    $$('#filter-body input[type="checkbox"]').forEach((i) => { i.checked = false; });
+    $$('#filter-body input[inputmode="numeric"]').forEach((i) => { i.value = ''; });
   }
   const chipCount = () => filterChips().length;
 
@@ -286,7 +286,7 @@ if ($('#shop-list')) {
     state.page = Math.min(state.page, pages);
     $('#list-count').textContent = `${list.length} sản phẩm`;
     paintPager(list.length ? pages : 0);
-    if (list.length) renderGrid($('#list-grid'), list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE));
+    if (list.length) renderGrid($('#list-grid'), list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE), { fit: true });
     else if (!source.length) {
       $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?species=dog">Xem đồ cho chó</a></div>`;
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
@@ -303,28 +303,57 @@ if ($('#shop-list')) {
     }
 
     const chips = filterChips();
-    // The keyword is one button (click to clear) and does not count toward the "Bộ lọc" number
-    const qChip = state.q ? `<button type="button" class="fchip fchip--q" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” ×</button>` : '';
+    // Every chip is a button that removes its filter. The keyword chip clears the search box and does
+    // not count toward the "Bộ lọc" number. "Xóa tất cả" shows from 2 filter chips.
+    const qChip = state.q ? `<button type="button" class="fchip fchip--x" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” <span aria-hidden="true">×</span></button>` : '';
     $('#active-filters').innerHTML = chips.length || qChip
-      ? '<span class="muted">Đang lọc:</span>' + qChip + chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join('')
+      ? '<span class="muted">Đang lọc:</span>' + qChip
+        + chips.map((c, i) => `<button type="button" class="fchip fchip--x" data-chip="${i}" aria-label="Bỏ lọc ${esc(c.label)}">${esc(c.label)} <span aria-hidden="true">×</span></button>`).join('')
+        + (chips.length > 1 ? '<button type="button" class="text-btn" data-action="clear-filters">Xóa tất cả</button>' : '')
       : '';
-    $('#filter-count').hidden = !chips.length;   // active filter count, shown even when the panel is collapsed
+    $('#filter-count').hidden = !chips.length;   // active filter count, shown on the "Bộ lọc" button
     $('#filter-count').textContent = chips.length;
+    $('#filter-done').textContent = `Xem ${list.length} sản phẩm`;
   }
-
-  // At ≤760 the filter panel sits above the list, so it starts collapsed and "Bộ lọc" toggles it.
-  // Wide screens keep the column open (CSS ignores .is-collapsed and the button does nothing).
-  const filterBox = $('#shop-filter');
-  const narrowList = matchMedia('(max-width: 760px)');
-  const setFilterOpen = (open) => {
-    filterBox.classList.toggle('is-collapsed', !open);
-    $('#filter-toggle').setAttribute('aria-expanded', String(open || !narrowList.matches));
-  };
-  setFilterOpen(!narrowList.matches);
-  narrowList.addEventListener('change', () => setFilterOpen(!narrowList.matches));
-  $('#filter-toggle').addEventListener('click', () => {
-    if (narrowList.matches) setFilterOpen(filterBox.classList.contains('is-collapsed'));
+  // Chip click: drop that filter, then focus the chip now in its place (or the "Bộ lọc" button when none is left)
+  $('#active-filters').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-chip], [data-action="clear-filters"]');
+    if (!b) return;
+    const i = b.dataset.chip === undefined ? -1 : Number(b.dataset.chip);
+    if (i < 0) clearFilters(); else dropChip(filterChips()[i]);
+    paint();
+    const left = $$('#active-filters [data-chip]');
+    (left[Math.min(Math.max(i, 0), left.length - 1)] || $('#filter-toggle')).focus();
   });
+
+  // Phones (≤760): the filter column becomes a "Bộ lọc" button that opens a bottom sheet (<dialog>, so
+  // focus stays inside and Esc closes it). The filter body moves into the sheet and back, so every
+  // control keeps its listeners. Filters apply at once; "Xem N sản phẩm" closes the sheet.
+  // Wide screens keep the column and the button does nothing.
+  const narrowList = matchMedia('(max-width: 760px)');
+  const sheet = $('#filter-sheet');
+  const placeFilters = () => {
+    if (!narrowList.matches && sheet.open) sheet.close();
+    (narrowList.matches ? $('#filter-sheet-slot') : $('#shop-filter')).append($('#filter-body'));
+    $('#filter-toggle').setAttribute('aria-haspopup', narrowList.matches ? 'dialog' : 'false');
+    $('#filter-toggle').setAttribute('aria-expanded', String(!narrowList.matches || sheet.open));
+  };
+  placeFilters();
+  narrowList.addEventListener('change', placeFilters);
+  $('#filter-toggle').addEventListener('click', () => {
+    if (!narrowList.matches) return;
+    sheet.showModal();
+    $('#filter-toggle').setAttribute('aria-expanded', 'true');
+  });
+  sheet.addEventListener('close', () => {
+    $('#filter-toggle').setAttribute('aria-expanded', String(!narrowList.matches));
+    if (narrowList.matches) $('#filter-toggle').focus();
+  });
+  sheet.addEventListener('click', (e) => {
+    if (e.target === sheet || e.target.closest('[data-close]')) sheet.close();
+  });
+  $('#filter-done').addEventListener('click', () => sheet.close());
+  $('#filter-sheet-clear').addEventListener('click', () => { clearFilters(); paint(); });
 
   // "Hợp với Milo" box hides when Milo is deleted
   if (FIT_PET) $('#fit-only + span strong').textContent = fitLabel;
@@ -337,12 +366,7 @@ if ($('#shop-list')) {
     state.page = 1;
     paint();
   });
-  $('#filter-clear').addEventListener('click', () => {
-    state.fitOnly = false; state.checked = {}; state.min = null; state.max = null; state.page = 1;
-    $$('#shop-filter input[type="checkbox"]').forEach((i) => { i.checked = false; });
-    $$('#shop-filter input[inputmode="numeric"]').forEach((i) => { i.value = ''; });
-    paint();
-  });
+  $('#filter-clear').addEventListener('click', () => { clearFilters(); paint(); });
 
   // Price range accepts "100000", "100.000", "100k"; empty = no limit.
   // BACKEND: filter prices in the API once there are many products
@@ -361,15 +385,18 @@ if ($('#shop-list')) {
     paint();
   });
 
-  // "Tìm sản phẩm": filters while typing (250 ms wait), Enter filters
-  // at once. Enter in the header search also filters this list.
-  const qInput = $('#list-q');
-  qInput.maxLength = SHOP_Q_MAX;
+  // The Petshop bar search (#shop-q) filters this list: while typing (250 ms wait), Enter at once.
+  // data-live tells shop-bar.js to leave Enter to this page. A species without products keeps the bar's
+  // default (go to the search over every species). The header search stays site-wide.
+  const qInput = $('#shop-q');
   qInput.value = state.q;
   const setQ = (q) => { q = q.trim().slice(0, SHOP_Q_MAX); if (q === state.q) return; state.q = q; state.page = 1; paint(); };
   let typing;
-  qInput.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => setQ(qInput.value), 250); });
-  $('#list-search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); setQ(qInput.value); });
+  if (source.length) {
+    $('#shop-search').dataset.live = '1';
+    qInput.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => setQ(qInput.value), 250); });
+    $('#shop-search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); setQ(qInput.value); });
+  }
   $('#shop-list').addEventListener('click', (e) => {
     if (!e.target.closest('[data-action="clear-q"]')) return;
     clearTimeout(typing);
@@ -377,11 +404,6 @@ if ($('#shop-list')) {
     setQ('');
     qInput.focus();
   });
-  SiteSearch.onSearch = (q) => {
-    qInput.value = q.trim().slice(0, SHOP_Q_MAX);
-    setQ(q);
-    $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
-  };
 
   // Sort and paging. BACKEND: docs/api.md#shop-orders-and-payments
   const setSort = (key) => {
@@ -435,16 +457,29 @@ if (pdProduct) {
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
   const listPet = p.kind === 'cat' ? ['cat', 'mèo'] : ['dog', 'chó'];
   $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?species=${listPet[0]}&amp;category=${cat.id}">${esc(cat.label)} cho ${listPet[1]}</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
-  $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="ptag ptag--orange">-${pct}%</span>` : ''}${p.real ? '' : '<span class="tag tag--sample">Giá mẫu</span>'}`;
-  // Real products: description and specs copied from the source
-  // page (shop-data.js) replace the placeholders in product.html
+  $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="product-card__off">-${pct}%</span>` : ''}`;
+  const shipText = p.freeship ? 'Freeship' : `Phí giao ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
+  const specs = (rows) => `<dl class="pd-specs">${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
   if (p.real) {
+    // Real products: description and specs copied from the source page (shop-data.js)
     $('#p-desc').innerHTML = `<p>${esc(p.desc)}</p><p class="muted">Nguồn: <a href="${esc(p.src)}" target="_blank" rel="noopener">trang sản phẩm trên mypet.com.vn</a></p>`;
-    $('#p-ing').innerHTML = `<dl class="pd-specs">${[['Mã sản phẩm', p.sku], ...p.specs].map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+    $('#p-ing').innerHTML = specs([['Mã sản phẩm', p.sku], ...p.specs]);
+  } else {
+    // Sample products: a table of what the data holds. They have no specs, so the "Thông số" tab is dropped
+    // (before the tab code below collects the tabs). DOG_FOOD items have no kind: they are the dog list.
+    const kind = p.kind || (DOG_FOOD.includes(p) ? 'dog' : '');
+    $('#p-desc').innerHTML = specs([
+      ['Danh mục', cat && cat.label],
+      ['Dành cho', { dog: 'Chó', cat: 'Mèo', all: 'Chó và mèo' }[kind]],
+      ['Độ tuổi', p.age], ['Kích cỡ giống', p.size], ['Nhu cầu đặc biệt', p.need],
+      ...(p.options || []).map((g) => [g.label, g.values.join(', ')]),
+      ['Vận chuyển', shipText],
+      ['Đánh giá', p.rate && `★ ${p.rate.toFixed(1)} · ${p.reviews} đánh giá (số liệu mẫu)`]
+    ]);
+    $('#t-ing').remove();
+    $('#p-ing').remove();
   }
-  $('#pd-ship').innerHTML = p.freeship
-    ? 'Giao đến <strong>Hà Nội</strong> · <strong>Freeship</strong>'
-    : `Giao đến <strong>Hà Nội</strong> · Phí mẫu ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
+  $('#pd-ship').innerHTML = `Giao đến <strong>Hà Nội</strong> · ${p.freeship ? '<strong>Freeship</strong>' : esc(shipText)}`;
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 

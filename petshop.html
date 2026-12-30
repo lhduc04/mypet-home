@@ -17,56 +17,37 @@
 <div id="site-header"></div>
 
 <main id="main" class="container page-main shop" data-shop="home">
+  <!-- Petshop bar: the shop's own product search, same place on every shop page (core/shop-bar.js).
+       Separate from the header search, which stays site-wide. -->
+  <div class="shop-bar">
+    <a class="shop-bar__name" href="petshop.html">MyPet Petshop</a>
+    <form class="shop-search shop-bar__search" id="shop-search" role="search" aria-label="Tìm trong Petshop">
+      <label for="shop-q" class="visually-hidden">Tìm sản phẩm trong Petshop</label>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="shop-q" type="search" placeholder="Tìm trong Petshop…" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="btn btn--primary btn--sm">Tìm</button>
+    </form>
+  </div>
   <div id="shop-home"></div>
 
-  <!-- One static banner (SHOP_BANNER, filled by petshop.js). Nothing sits between it and the products:
-       free shipping is explained in the cart and on each product page, the shop promises on the product page. -->
-  <section class="shop-top" aria-label="Nổi bật">
-    <div class="shop-banner" id="shop-banner">
-      <div class="shop-banner__content">
-        <span class="eyebrow eyebrow--light" id="shop-banner-eyebrow"></span>
-        <h1 id="shop-banner-title"></h1>
-        <p id="shop-banner-desc"></p>
-        <a class="btn btn--white" href="petshop-list.html" id="shop-banner-cta"></a>
-      </div>
-      <div class="shop-banner__img ph" id="shop-banner-img">Ảnh sản phẩm</div>
-    </div>
+  <h1 class="visually-hidden">MyPet Petshop</h1>
+
+  <!-- Order: categories first (no banner), then Flash sale, products for the owner's pets, newest products.
+       Categories: a grid of tiles (white rounded square with a photo, name under it), only those with products (petshop.js) -->
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-cats">
+    <h2 class="shop-title" id="h-cats">Danh mục</h2>
+    <ul class="shop-cats" id="shop-cats"></ul>
   </section>
 
-  <!-- Shop by pet: a scrolling row of large photo circles, like "Khám phá theo loài" on the knowledge hub
-       (circleRail() in layout.js draws circles and ‹ › buttons). A species opens petshop-list.html?species=…,
-       which has the category bar. No separate category block here (categories live on each species page). -->
-  <section class="shop-sec shop-sec--plain" aria-labelledby="h-pets">
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-flash">
     <div class="shop-sec__head">
-      <h2 class="shop-title" id="h-pets">Mua theo thú cưng</h2>
-      <!-- Search by product name → petshop-list.html?q=… (petshop.js) -->
-      <form class="shop-search" id="shop-search" role="search" aria-label="Tìm sản phẩm">
-        <label for="shop-q" class="visually-hidden">Tìm sản phẩm theo tên</label>
-        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="shop-q" type="search" placeholder="Tìm sản phẩm theo tên" autocomplete="off" enterkeyhint="search" maxlength="80">
-        <button type="submit" class="btn btn--primary btn--sm">Tìm</button>
-      </form>
-    </div>
-    <div class="circles" id="shop-pets"></div>
-    <!-- Popular categories: only the ones that have products, each with its species (petshop.js) -->
-    <nav class="shop-cats" id="shop-cats" aria-label="Danh mục phổ biến"></nav>
-  </section>
-
-  <!-- Flash sale -->
-  <section class="panel shop-sec flash" aria-labelledby="h-flash">
-    <div class="shop-sec__head">
-      <h2 class="shop-title shop-title--orange" id="h-flash">Flash sale</h2>
+      <h2 class="shop-title" id="h-flash">Flash sale</h2>
       <span class="clock" aria-label="Thời gian còn lại">Kết thúc sau <b data-fs="h">00</b>:<b data-fs="m">00</b>:<b data-fs="s">00</b></span>
       <a class="link-strong" href="petshop-list.html">Xem tất cả →</a>
     </div>
     <div class="row-scroll" id="flash-list"></div>
   </section>
 
-  <!-- Best sellers: one row by sold count, skipping what Flash sale already shows (petshop.js) -->
-  <section class="panel shop-sec" aria-labelledby="h-best">
-    <h2 class="shop-title" id="h-best">Bán chạy</h2>
-    <div class="product-grid product-grid--row" id="best-list"></div>
-  </section>
 
   <!-- Products for one pet or one species. Logged in: one button per pet first, then Tất cả / Chó / Mèo.
        Each product once; "Xem thêm" adds 6 until the list ends (petshop.js) -->
@@ -80,6 +61,12 @@
     <div class="center"><button type="button" class="btn btn--outline" id="for-more">Xem thêm</button></div>
   </section>
 
+  <!-- Newest products: one row, newest first, skipping what Flash sale already shows (petshop.js) -->
+  <section class="shop-sec shop-sec--plain" aria-labelledby="h-new">
+    <h2 class="shop-title" id="h-new">Sản phẩm mới cập nhật</h2>
+    <div class="product-grid product-grid--row" id="new-list"></div>
+  </section>
+
   <p class="legal-note" data-contact-row>Website bán hàng do <span data-contact="company"></span> vận hành · Đã thông báo Bộ Công Thương: <span data-contact="bct"></span></p>
 </main>
 
@@ -89,6 +76,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/core/shop-bar.js"></script>
 <script src="assets/js/pages/petshop.js"></script>
 </body>
 </html>

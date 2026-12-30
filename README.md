@@ -78,7 +78,7 @@ util.js has the plain helpers every page can use, auth pages included: `foldText
 
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
-The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js and the shop list do to filter their lists.
+The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js does to filter its list. The shop pages do not: they have their own product search box, and the header search stays site-wide there.
 
 At 900px and below the header has four rows, so layout.js hides the menu row and the two pills while you scroll down and brings them back when you scroll up. The header keeps its height in the page (the lower part just goes transparent), so content doesn't jump and `--header-h` stays the same. It stays open while a menu, dropdown or the search panel is open.
 

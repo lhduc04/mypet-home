@@ -20,7 +20,7 @@ function cartLines() {
 // Subtotal · shipping · total rows (sample prices)
 const totalsHTML = (t) => `
   <dt>Tạm tính (${t.count} sản phẩm)</dt><dd>${money(t.subtotal)}</dd>
-  <dt>Phí giao hàng <span class="tag tag--sample">Giá mẫu</span></dt><dd>${t.ship ? money(t.ship) : 'Miễn phí'}</dd>
+  <dt>Phí giao hàng</dt><dd>${t.ship ? money(t.ship) : 'Miễn phí'}</dd>
   <dt class="sum-total">Tổng cộng</dt><dd class="sum-total">${money(t.total)}</dd>`;
 
 /* 2. Cart page */

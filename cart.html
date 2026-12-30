@@ -18,6 +18,17 @@
 
 <!-- Cart: items from Cart (layout.js), prices re-read from shop-data.js. JS: pages/cart.js section 2 -->
 <main id="main" class="container page-main shop">
+  <!-- Petshop bar: the shop's own product search, same place on every shop page (core/shop-bar.js).
+       Separate from the header search, which stays site-wide. -->
+  <div class="shop-bar">
+    <a class="shop-bar__name" href="petshop.html">MyPet Petshop</a>
+    <form class="shop-search shop-bar__search" id="shop-search" role="search" aria-label="Tìm trong Petshop">
+      <label for="shop-q" class="visually-hidden">Tìm sản phẩm trong Petshop</label>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="shop-q" type="search" placeholder="Tìm trong Petshop…" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="btn btn--primary btn--sm">Tìm</button>
+    </form>
+  </div>
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span aria-current="page">Giỏ hàng</span></nav>
   <h1 class="shop-title shop-title--lg" id="cart-title" tabindex="-1">Giỏ hàng</h1>
 
@@ -37,7 +48,6 @@
       <dl class="sum-rows" id="cart-totals"></dl>
       <p class="sum-hint" id="cart-free"></p>
       <a class="btn btn--primary btn--lg full" id="cart-go" href="checkout.html">Thanh toán</a>
-      <p class="muted sum-note">Giá và phí giao hàng là <strong>giá mẫu</strong>.</p>
     </aside>
   </div>
 </main>
@@ -48,6 +58,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/core/shop-bar.js"></script>
 <script src="assets/js/data/order-data.js"></script>
 <script src="assets/js/pages/cart.js"></script>
 </body>

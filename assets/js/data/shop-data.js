@@ -1,4 +1,4 @@
-/* Sample shop data. MyPet is the only seller. price / was are SAMPLE prices in VND and every page that shows them says "Giá mẫu". rate, reviews, soldN are sample numbers; sold = flash sale bar %. need: special needs filter. No real brands yet, so none are shown. img: illustrative Unsplash photos (README › Photo credits), not product photos.
+/* Sample shop data. MyPet is the only seller. price / was are SAMPLE prices in VND (no on-page label since 2026-12-30, user request). rate, reviews, soldN are sample numbers; sold = flash sale bar %. need: special needs filter. No real brands yet, so none are shown. img: illustrative Unsplash photos (README › Photo credits), not product photos.
    CAT_SHOP below holds REAL MyPet products copied from mypet.com.vn/petshop. options: choices with the same price; the cart stores the exact value text.
    BACKEND: docs/api.md#shop-orders-and-payments */
 
@@ -35,7 +35,7 @@ const DOG_FOOD = [
 ];
 
 // REAL products on mypet.com.vn/petshop (supplier PetBite, cat items), copied 2026-12-29. Used by
-// the cat list and the "Mèo" tab on the shop home. real: true, so no "Giá mẫu" label. The source
+// the cat list and the "Mèo" tab on the shop home. real: true (real description and specs). The source
 // says "Chưa có đánh giá", so there is no rate / reviews / soldN and the card shows the supplier
 // instead. The source lists them as unavailable; the demo still lets you add them to the cart.
 // sku, desc, specs copied from the detail page (src); images in assets/images/shop/pb-*.webp.
@@ -96,9 +96,6 @@ const CAT_SHOP = [
     src: 'https://mypet.com.vn/petshop/san-pham/combo-an-ngon-song-khoe-danh-cho-boss' }
 ];
 
-// The one static banner on the shop home (no carousel; Flash sale has its own section)
-const SHOP_BANNER = { bg: '#05603C', eyebrow: 'PETID', title: 'Thẻ đeo QR PetID – đeo là yên tâm', desc: 'Người nhặt được quét mã là liên hệ được với bạn.', cta: 'Xem thẻ PetID', href: 'product.html?id=5', img: 'assets/images/shop/sp-5.jpg' };
-
 // Categories on each species page (petshop-list.html?species=…), filtering by ?category=.
 // pets: species that have it, missing = all. SAMPLE: MyPet decides the real list.
 const SHOP_CATEGORIES = [
@@ -115,7 +112,8 @@ const SHOP_CATEGORIES = [
   { id: 'carriers', label: 'Balo vận chuyển', bg: '#F2E8E3', pets: ['dog', 'cat', 'small-pet'] }
 ];
 
-// Shop pet rail → petshop-list.html?species=<id>. img null shows bg + "Ảnh …".
+// Species of petshop-list.html?species=<id>. Only those with products (LIST_SOURCE in petshop.js)
+// appear on the shop home; img is no longer drawn there.
 const SHOP_PETS = [
   { id: 'dog', label: 'Chó', bg: '#F4E9D8', img: 'assets/images/pets/dog-corgi.jpg' },
   { id: 'cat', label: 'Mèo', bg: '#E6EEF8', img: 'assets/images/pets/cat-orange.jpg' },
@@ -127,12 +125,16 @@ const SHOP_PETS = [
 
 const LIST_FILTERS = [
   // pets: only on these species pages (no age / size / need data for cats yet). Missing = all.
-  { title: 'Độ tuổi', key: 'age', open: true, pets: ['dog'], items: ['Chó con', 'Chó trưởng thành', 'Chó lớn tuổi'] },
-  { title: 'Kích cỡ giống', key: 'size', open: true, pets: ['dog'], items: ['Giống nhỏ', 'Giống vừa', 'Giống lớn'] },
+  { title: 'Độ tuổi', key: 'age', pets: ['dog'], items: ['Chó con', 'Chó trưởng thành', 'Chó lớn tuổi'] },
+  { title: 'Kích cỡ giống', key: 'size', pets: ['dog'], items: ['Giống nhỏ', 'Giống vừa', 'Giống lớn'] },
   { title: 'Nhu cầu đặc biệt', key: 'need', pets: ['dog'], items: ['Da, lông nhạy cảm', 'Kiểm soát cân nặng', 'Tiêu hóa'] },
 
   { title: 'Ưu đãi', key: 'deal', items: ['Freeship', 'Đang giảm giá', 'Từ 4★ trở lên'] }
 ];
+
+/* Product search (Petshop bar on every shop page → petshop-list.html?q=…). BACKEND: docs/api.md#shop-orders-and-payments */
+const SHOP_Q_MAX = 80;
+const listSearchUrl = (q, species) => `petshop-list.html?${new URLSearchParams(species ? { species, q } : { q })}`;
 
 /* Prices, shipping, product lookup (cards, detail, cart, checkout, orders) */
 const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || CAT_SHOP.find((p) => p.id === id) || null;
