@@ -39,8 +39,8 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 |---|---|
 | Home | `index.html` |
 | Pet profile | `pet-profile.html?pet=…`, `add-pet.html`, `pet-transfer.html`, `pet-calendar.html`, `pet-expenses.html`, `my-pets.html` (redirects to pet-profile) |
-| PetID | `petid-lookup.html?code=…`, `pet-declaration-guide.html` |
-| Lost & found | `lost.html?tab=stray\|mine`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
+| PetID | `petid-lookup.html?code=…` (`?scan=camera` opens the camera, `?scan=image` focuses "Tải ảnh"), `pet-declaration-guide.html` |
+| Lost & found | `lost.html?tab=stray\|mine&status=lost\|found\|home\|all`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
 | Vets | `vets.html` (`?online=1` = clinics you can book online), `vet-detail.html`, `vet-booking.html` (a request for one pet: reason, day and part of the day; only MyPet partner clinics, other clinics link to their own booking page or phone; clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
 | Shop | `petshop.html`, `petshop-list.html?species=…&category=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?species=cat` holds the real products from mypet.com.vn) |

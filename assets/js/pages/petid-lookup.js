@@ -442,3 +442,16 @@ if (initialCode !== null) {
   lookupCode.value = initialCode;
   lookupForm.requestSubmit();
 }
+
+// Links from lost.html ("Nhặt được bé có thẻ PetID?"): ?scan=camera opens the camera at once (falls back to the
+// usual error text if it cannot); ?scan=image focuses "Tải ảnh", since a file picker needs the user's own click.
+// The param is dropped so a reload does not reopen the camera.
+const scanParam = new URLSearchParams(location.search).get('scan');
+if (scanParam && initialCode === null) {
+  try { const u = new URL(location.href); u.searchParams.delete('scan'); history.replaceState(null, '', u); } catch (e) { /* file:// may block it */ }
+  if (scanParam === 'camera' && !cameraButton.disabled) cameraButton.click();
+  else if (scanParam === 'camera' || scanParam === 'image') {
+    imageButton.focus();
+    if (scanParam === 'camera') lookupError.textContent = 'Không mở được camera trên trình duyệt này. Hãy tải ảnh có mã QR hoặc nhập mã.';
+  }
+}
