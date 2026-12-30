@@ -47,7 +47,7 @@ test('vets: 15 clinics at first, more on click, a filter starts over, coming bac
   await page.locator('#vres-view [data-layout="grid"]').click();
   await expect(cards).toHaveCount(30);
 
-  await page.locator('#vf-form input[name="online"]').check();
+  await page.locator('#vf-quick [data-flag="online"]').click();
   await expect.poll(() => cards.count()).toBeLessThanOrEqual(15);
   expect(errors).toEqual([]);
 });

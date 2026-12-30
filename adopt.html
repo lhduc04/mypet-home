@@ -29,56 +29,67 @@
   </div>
 
   <div class="container adopt-list">
-    <!-- Species and area always visible; "Bộ lọc" opens age, sex, health, personality and fee -->
-    <div class="panel lfilter">
-      <div class="lfilter__row">
-        <div class="seg" id="f-species" role="group" aria-label="Loài">
-          <button type="button" class="seg__btn" data-species="all" aria-pressed="true">Tất cả</button>
-          <button type="button" class="seg__btn" data-species="dog" aria-pressed="false">Chó</button>
-          <button type="button" class="seg__btn" data-species="cat" aria-pressed="false">Mèo</button>
-          <button type="button" class="seg__btn" data-species="other" aria-pressed="false">Khác</button>
-        </div>
-        <label class="field field--inline">Khu vực<select id="f-area"><option value="">Tất cả</option><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
-        <button type="button" class="chip chip--outline" id="f-more" aria-expanded="false" aria-controls="f-panel"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>Bộ lọc<span class="chip__count" id="f-count" hidden></span></button>
-        <span class="grow"></span>
-        <label class="check"><input type="checkbox" id="f-all-status">Hiện cả bé đang điều trị / đã có chủ</label>
-      </div>
-      <div class="afilter-panel" id="f-panel" hidden>
-        <fieldset class="filter-group"><legend class="filter-group__title">Độ tuổi</legend>
-          <label class="check"><input type="checkbox" name="age" value="young">Dưới 1 tuổi</label>
-          <label class="check"><input type="checkbox" name="age" value="adult">1–7 tuổi</label>
-          <label class="check"><input type="checkbox" name="age" value="senior">Trên 7 tuổi</label>
-        </fieldset>
-        <fieldset class="filter-group"><legend class="filter-group__title">Giới tính</legend>
-          <label class="check"><input type="checkbox" name="sex" value="Đực">Đực</label>
-          <label class="check"><input type="checkbox" name="sex" value="Cái">Cái</label>
-        </fieldset>
-        <fieldset class="filter-group"><legend class="filter-group__title">Sức khỏe</legend>
-          <label class="check"><input type="checkbox" name="health" value="vaccinated">Đã tiêm phòng</label>
-          <label class="check"><input type="checkbox" name="health" value="neutered">Đã triệt sản</label>
-          <label class="check"><input type="checkbox" name="health" value="petid">Có hồ sơ PetID</label>
-        </fieldset>
-        <fieldset class="filter-group"><legend class="filter-group__title">Hợp với</legend>
-          <label class="check"><input type="checkbox" name="fit" value="kids">Trẻ nhỏ</label>
-          <label class="check"><input type="checkbox" name="fit" value="dogs">Chó khác</label>
-          <label class="check"><input type="checkbox" name="fit" value="cats">Mèo khác</label>
-        </fieldset>
-        <fieldset class="filter-group"><legend class="filter-group__title">Phí hỗ trợ</legend>
-          <label class="check"><input type="checkbox" name="fee" value="free">Không có phí hỗ trợ</label>
-        </fieldset>
+  <!-- Filter bar, the same on every list page (core/list-filter.js) -->
+  <div class="lbar">
+    <div class="lbar__row lbar__row--quick">
+      <button type="button" class="chip chip--outline lbar__open" id="lf-open" aria-haspopup="dialog"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>Bộ lọc<span class="chip__count" id="lf-count" hidden></span></button>
+      <label class="lbar__select"><span class="visually-hidden">Khu vực</span><select id="f-area"><option value="">Tất cả khu vực</option><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
+      <div class="lbar__chips" id="f-species" role="group" aria-label="Loài">
+        <button type="button" class="chip" data-species="all" aria-pressed="true">Tất cả</button>
+        <button type="button" class="chip" data-species="dog" aria-pressed="false">Chó</button>
+        <button type="button" class="chip" data-species="cat" aria-pressed="false">Mèo</button>
+        <button type="button" class="chip" data-species="other" aria-pressed="false">Khác</button>
       </div>
     </div>
-
-    <div class="a-row">
-      <p class="muted" id="a-count" aria-live="polite"></p>
-      <button type="button" class="a-link" id="f-clear" hidden>Xóa bộ lọc</button>
+    <div class="lbar__row">
+      <p class="lbar__count" id="a-count" aria-live="polite"></p>
+      <div class="lbar__active" id="lf-active"></div>
       <span class="grow"></span>
-      <!-- Grid / list view, remembered by layoutToggle() in layout.js -->
       <div class="seg seg--view" id="a-view" role="group" aria-label="Kiểu xem">
         <button type="button" class="seg__btn" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
         <button type="button" class="seg__btn" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
       </div>
     </div>
+  </div>
+  <dialog class="filter-sheet" id="lf-dialog" aria-labelledby="lf-title">
+    <div class="filter-sheet__head">
+      <h2 id="lf-title">Bộ lọc</h2>
+      <button type="button" class="filter-sheet__close" data-close aria-label="Đóng bộ lọc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="filter-sheet__body">
+      <div id="f-panel">
+      <fieldset class="lf-group"><legend>Độ tuổi</legend>
+        <label class="check"><input type="checkbox" name="age" value="young">Dưới 1 tuổi</label>
+        <label class="check"><input type="checkbox" name="age" value="adult">1–7 tuổi</label>
+        <label class="check"><input type="checkbox" name="age" value="senior">Trên 7 tuổi</label>
+      </fieldset>
+      <fieldset class="lf-group"><legend>Giới tính</legend>
+        <label class="check"><input type="checkbox" name="sex" value="Đực">Đực</label>
+        <label class="check"><input type="checkbox" name="sex" value="Cái">Cái</label>
+      </fieldset>
+      <fieldset class="lf-group"><legend>Sức khỏe</legend>
+        <label class="check"><input type="checkbox" name="health" value="vaccinated">Đã tiêm phòng</label>
+        <label class="check"><input type="checkbox" name="health" value="neutered">Đã triệt sản</label>
+        <label class="check"><input type="checkbox" name="health" value="petid">Có hồ sơ PetID</label>
+      </fieldset>
+      <fieldset class="lf-group"><legend>Hợp với</legend>
+        <label class="check"><input type="checkbox" name="fit" value="kids">Trẻ nhỏ</label>
+        <label class="check"><input type="checkbox" name="fit" value="dogs">Chó khác</label>
+        <label class="check"><input type="checkbox" name="fit" value="cats">Mèo khác</label>
+      </fieldset>
+      <fieldset class="lf-group"><legend>Phí hỗ trợ</legend>
+        <label class="check"><input type="checkbox" name="fee" value="free">Không có phí hỗ trợ</label>
+      </fieldset>
+        <fieldset class="lf-group"><legend>Trạng thái</legend>
+          <label class="check"><input type="checkbox" id="f-all-status">Hiện cả bé đang điều trị / đã có chủ</label>
+        </fieldset>
+      </div>
+    </div>
+    <div class="filter-sheet__foot">
+      <button type="button" class="btn btn--outline btn--sm" data-lf-clear>Xóa bộ lọc</button>
+      <button type="button" class="btn btn--primary btn--sm" id="lf-done" data-close>Xem kết quả</button>
+    </div>
+  </dialog>
     <div class="agrid" id="a-grid"></div>
     <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Bản demo: các tin trên là tin mẫu để xem thử giao diện. Tin thật chỉ hiện khu vực (phường, tỉnh), địa chỉ chi tiết chỉ chia sẻ khi hai bên đã hẹn bàn giao.</span></p>
   </div>
@@ -89,6 +100,7 @@
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
+<link rel="modulepreload" href="assets/js/core/list-filter.js">
 <link rel="modulepreload" href="assets/js/data/adopt-data.js">
 <script type="module" src="assets/js/pages/adopt.js"></script>
 </body>

@@ -6,38 +6,11 @@
 .field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
 .btn:disabled { background: var(--disabled); border-color: var(--disabled); color: var(--white); cursor: not-allowed; }
 .btn--outline:disabled { background: var(--bg); border-color: var(--line); color: var(--disabled); }
-body.no-scroll { overflow: hidden; }
 .badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .stack-16 { display: flex; flex-direction: column; gap: 16px; }
 
 /* 2. List */
-.vlayout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 20px; align-items: start; }
-
-.vfilter {
-  padding: 18px; display: flex; flex-direction: column; gap: 16px;
-  position: sticky; top: calc(var(--header-h, 130px) + 12px);
-  max-height: calc(100vh - var(--header-h, 130px) - 24px); overflow-y: auto;
-}
-.vfilter__head { display: flex; align-items: center; gap: 8px; }
-.vfilter__head h2 { flex: 1; font-size: calc(18px * var(--fs)); }
-.vfilter__close { display: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--bg); color: var(--navy); }
-.vfilter__body { display: flex; flex-direction: column; gap: 16px; }
-.vf-group { border: 0; margin: 0; padding: 0 0 16px; border-bottom: 1px solid var(--line-soft); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.vf-group:last-child { border-bottom: 0; padding-bottom: 0; }
-.vf-group legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 800; color: var(--navy); }
-.vf-checks { display: flex; flex-direction: column; gap: 4px; }
-.vfilter .check { min-height: 32px; }
-.vf-group .pick span { height: 36px; padding: 0 12px; font-size: calc(13px * var(--fs)); }
-.vf-note { font-size: calc(12.5px * var(--fs)); color: var(--muted); }
-.vfilter__foot { display: none; }
-.vsheet-backdrop { position: fixed; inset: 0; z-index: 65; background: rgba(14, 46, 92, .35); }
-
 .vresults { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.vres-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
-.vres-count { font-weight: 800; color: var(--navy); }
-.vres-q { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--mint); color: var(--green-darker); font-size: calc(13px * var(--fs)); font-weight: 600; }
-.vres-q .icon { width: 14px; height: 14px; }
-.vres-filter { display: none; }
 .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
 /* Narrow cards: tighter buttons, and a second row rather than running out of the card (large font) */
 .vgrid:not(.is-rows) .card__actions { flex-wrap: wrap; }
@@ -177,10 +150,7 @@ body.no-scroll { overflow: hidden; }
 .appt-flow li { display: flex; align-items: center; gap: 8px; }
 .appt-flow li + li::before { content: '→'; color: var(--muted); }
 
-/* 7. Area */
-.vf-area { display: flex; flex-direction: column; gap: 8px; }
-
-/* 8. Responsive */
+/* 7. Responsive */
 @media (max-width: 1279px) {
   .vmapview { grid-template-columns: 1fr; }
   .vmap-list { order: 2; max-height: 320px; }
@@ -189,19 +159,7 @@ body.no-scroll { overflow: hidden; }
   .vdetail-layout { grid-template-columns: 1fr; }
   .vdetail-side { position: static; }
 }
-/* Tablets and phones: the filter becomes a bottom sheet */
 @media (max-width: 1023px) {
-  .vlayout { grid-template-columns: 1fr; }
-  .vres-filter { display: inline-flex; }
-  .vfilter {
-    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 70;
-    max-height: 85vh; padding-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: var(--shadow-lg);
-    transform: translateY(100%); visibility: hidden; transition: transform .25s ease, visibility .25s;
-  }
-  .vfilter.is-open { transform: none; visibility: visible; }
-  .vfilter__close { display: inline-grid; place-items: center; }
-  .vfilter__foot { display: block; position: sticky; bottom: 0; margin: 0 -18px; padding: 12px 18px 16px; background: var(--surface); border-top: 1px solid var(--line); }
-  .vfilter .check { min-height: 44px; }
   .vhead { grid-template-columns: 1fr; }
   .vhead__cover { min-height: 180px; }
 }
@@ -218,6 +176,5 @@ body.no-scroll { overflow: hidden; }
   .vmap { min-height: 340px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .vfilter { transition: none; }
   .skel__img, .skel__line { animation: none; }
 }

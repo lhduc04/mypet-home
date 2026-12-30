@@ -152,27 +152,6 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// Expandable shortcut strip (.quick--expand in style.css). box needs an id; items
-// are html`` markup; label names the items in the arrow hint. Returns setOpen(bool).
-export function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
-  const extra = items.slice(shown);
-  box.innerHTML = html`<div class="quick__row">${items.slice(0, shown)}</div>${extra.length > 0 && html`
-    <div class="quick__more" id="${box.id}-more"><div class="quick__clip"><div class="quick__row">${extra}</div></div></div>
-    <button type="button" class="quick__toggle" aria-controls="${box.id}-more">${icon('i-chev')}</button>`}`;
-  const toggle = $('.quick__toggle', box);
-  function setOpen(open) {
-    if (!toggle) return;
-    const text = open ? `Thu gọn ${label}` : `Xem thêm ${extra.length} ${label}`;
-    toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', text);
-    toggle.title = text;
-    $('.quick__more', box).classList.toggle('is-open', open);
-  }
-  if (toggle) toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  setOpen(false);
-  return setOpen;
-}
-
 // Horizontal rail of round images (.circles in style.css). items: [{ href, label, bg, img
 // }]; img null shows the bg colour. Arrows appear only when items are hidden on that side.
 export function circleRail(box, items, { labelledby = '' } = {}) {

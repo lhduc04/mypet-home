@@ -5,6 +5,7 @@ import { accountPet, ACCOUNT_PETS } from '../data/data.js';
 import {
   $, Account, loginUrl, icon, $$, showToast, layoutToggle, petPic, paintSteps, canNativeShare, shareLink, copyLink
 } from '../core/layout.js';
+import { listFilter } from '../core/list-filter.js';
 import {
   allLostPosts, STRAY_NOTICES, strayStatus, LostMine, loadMyLost, strayDeadline, strayCard, lostCard, LOST_STATUS,
   bindMyLost, LOST_SPECIES, lostAt, lostPost, LOST_POSTS, lostAgo, lostDmy, statusBadge, editLostPost, strayNotice,
@@ -68,11 +69,20 @@ if ($('#lost-page')) {
     counts();
     if (mine) return paintMine();
 
+    $('#lf-open').hidden = state.tab === 'stray';   // the dialog has nothing to set for these notices yet
+    const statusOn = state.tab === 'lost' && state.status !== 'open';
+    const showFilter = (n, what) => {
+      $('#lost-count').textContent = `${n} ${what}`;
+      const items = statusOn ? [{ label: $('#f-status').selectedOptions[0].textContent, drop() { setFilter({ status: 'open' }); } }] : [];
+      paintFilter({ items, done: `Xem ${n} ${what}`, canClear: statusOn || state.species !== 'all' });
+      $$('#f-species .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.species === state.species)));
+    };
     const bySpecies = (x) => state.species === 'all' || x.species === state.species;
     const allSpeciesBtn = state.species !== 'all' && html`<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>`;
     if (state.tab === 'stray') {
       const list = STRAY_NOTICES.filter(bySpecies)
         .sort((a, b) => STRAY_ORDER[strayStatus(a)] - STRAY_ORDER[strayStatus(b)] || strayDeadline(a) - strayDeadline(b));
+      showFilter(list.length, 'thông báo');
       $('#lost-grid').innerHTML = list.length ? html`${list.map(strayCard)}`
         : html`<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p>${allSpeciesBtn}</div>`;
       $('#lost-pins').innerHTML = html`${list.map((n) =>
@@ -80,11 +90,12 @@ if ($('#lost-page')) {
       return;
     }
     const list = allLostPosts().filter((p) => bySpecies(p) && STATUS_FILTER[state.status](p.status));
-    const resetBtn = (state.species !== 'all' || state.status !== 'open')
+    showFilter(list.length, 'tin');
+    const resetBtn = (state.species !== 'all' || statusOn)
       && html`<button type="button" class="btn btn--outline btn--sm" data-all-species>Bỏ lọc loài và trạng thái</button>`;
     $('#lost-grid').innerHTML = list.length
       ? html`${list.map(lostCard)}`
-      : html`<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${resetBtn}</div>`;
+      : html`<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc.</p>${resetBtn}</div>`;
     // Map: pins at approximate positions (the real one uses Google Maps / Leaflet)
     $('#lost-pins').innerHTML = html`${list.map((p) =>
       html`<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${LOST_STATUS[p.status].label}: ${p.desc}">${icon('i-paw', 'icon icon--xs')}</a>`)}`;
@@ -114,22 +125,24 @@ if ($('#lost-page')) {
   });
   bindMyLost($('#my-lost'), (focusSel) => Promise.resolve(paint()).then(() => ($(focusSel) || $('#tab-mine')).focus()));
 
-  $('#f-species').value = state.species;
-  $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; syncUrl(); paint(); });
-  $('#f-status').value = state.status;
-  $('#f-status').addEventListener('change', (e) => { state.status = e.target.value; syncUrl(); paint(); });
-  // Empty list: reset species (and the status, on the "Mất & tìm thấy" tab)
-  $('#lost-grid').addEventListener('click', (e) => {
-    if (!e.target.closest('[data-all-species]')) return;
-    state.species = 'all';
-    $('#f-species').value = 'all';
-    if (state.tab === 'lost') { state.status = 'open'; $('#f-status').value = 'open'; }
+  function setFilter(change) {
+    Object.assign(state, change);
+    $('#f-status').value = state.status;
     syncUrl();
     paint();
-    $('#f-species').focus();
+  }
+  // Species, and the status on the "Mất & tìm thấy" tab (the other tabs keep it for later)
+  const clearFilter = () => setFilter(state.tab === 'lost' ? { species: 'all', status: 'open' } : { species: 'all' });
+  const paintFilter = listFilter({ onClear: clearFilter });
+  $('#f-species').addEventListener('click', (e) => { const b = e.target.closest('[data-species]'); if (b) setFilter({ species: b.dataset.species }); });
+  $('#f-status').value = state.status;
+  $('#f-status').addEventListener('change', (e) => setFilter({ status: e.target.value }));
+  // Empty list: reset button
+  $('#lost-grid').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-all-species]')) return;
+    clearFilter();
+    $('#f-species .chip').focus();
   });
-  $$('#f-area, #f-radius, #f-time').forEach((s) => s.addEventListener('change', () =>
-    showToast('Lọc theo khu vực, bán kính, thời gian cần vị trí thật từ backend.')));
 
   // View: grid / list (layoutToggle() in layout.js) or map
   const paintLayout = layoutToggle($('#view-toggle'), $('#lost-grid'), 'lost');

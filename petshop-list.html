@@ -32,93 +32,58 @@
        (selected category). Title, breadcrumb and category bar are built by petshop.js per species. -->
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a> › <span id="list-crumb"><span aria-current="page">Chó</span></span></nav>
 
-  <div class="list-head">
-    <h1 class="shop-title shop-title--lg" id="h-list">Mua sắm cho chó</h1>
-    <span class="muted" id="list-count" aria-live="polite"></span>
-    <!-- Product search: the Petshop bar above filters this species in place and writes ?q= (petshop.js) -->
+  <h1 class="shop-title shop-title--lg" id="h-list">Mua sắm cho chó</h1>
+
+  <!-- Filter bar, the same on every list page (core/list-filter.js) -->
+  <div class="lbar" id="list-bar">
+    <div class="lbar__row lbar__row--quick">
+      <button type="button" class="chip chip--outline lbar__open" id="lf-open" aria-haspopup="dialog"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>Bộ lọc<span class="chip__count" id="lf-count" hidden></span></button>
+      <!-- Categories of this species (petshop.js). Click the picked one again to clear it -->
+      <div class="lbar__chips" id="list-cats" role="group" aria-label="Danh mục"></div>
+    </div>
+    <div class="lbar__row">
+      <p class="lbar__count" id="list-count" aria-live="polite"></p>
+      <div class="lbar__active" id="lf-active"></div>
+      <span class="grow"></span>
+      <label class="lbar__select"><span class="visually-hidden">Sắp xếp theo</span>
+        <select id="sort-select">
+          <option value="popular">Phổ biến</option><option value="newest">Mới nhất</option><option value="best-selling">Bán chạy</option>
+          <option value="price-asc">Giá thấp → cao</option><option value="price-desc">Giá cao → thấp</option>
+        </select>
+      </label>
+      <div class="seg seg--view" id="list-view" role="group" aria-label="Kiểu xem">
+        <button type="button" class="seg__btn" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
+        <button type="button" class="seg__btn" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
+      </div>
+    </div>
   </div>
-
-  <!-- Categories of this species: a row of small buttons, "Tất cả" plus each category
-       (petshop.js). Phones only (≤ 760): one swipe row. Wide screens put the categories
-       in the filter column (#side-cats). Click the picked category again to clear it. -->
-  <div class="cat-chips" id="list-cats" role="group" aria-label="Danh mục"></div>
-
-  <div class="list-layout" id="shop-list">
-    <!-- Filters (220px column). At ≤760 only the head shows: "Bộ lọc" opens #filter-sheet
-         and #filter-body moves into it (petshop.js) -->
-    <aside class="panel shop-filter" id="shop-filter" aria-label="Bộ lọc">
-      <div class="shop-filter__head">
-        <button type="button" class="shop-filter__toggle" id="filter-toggle" aria-expanded="true" aria-controls="filter-body">
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg> Bộ lọc
-          <span class="shop-filter__count" id="filter-count" hidden></span>
-        </button>
-        <button type="button" class="text-btn" id="filter-clear">Xóa lọc</button>
-      </div>
-      <div class="shop-filter__body" id="filter-body">
-      <!-- Categories in the filter column: wide screens only (> 760).
-           Phones use the #list-cats row above (petshop.js draws both) -->
-      <div class="fgroup fgroup--cats" role="group" aria-labelledby="side-cats-h">
-        <h2 class="fgroup__title" id="side-cats-h">Danh mục</h2>
-        <div class="side-cats" id="side-cats"></div>
-      </div>
+  <dialog class="filter-sheet" id="lf-dialog" aria-labelledby="lf-title">
+    <div class="filter-sheet__head">
+      <h2 id="lf-title">Bộ lọc</h2>
+      <button type="button" class="filter-sheet__close" data-close aria-label="Đóng bộ lọc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="filter-sheet__body">
       <label class="fit-toggle"><input type="checkbox" id="fit-only"><span><strong>Hợp với Milo</strong><em>Theo hồ sơ thú cưng</em></span></label>
       <div id="filter-groups"></div>
-      <details class="fgroup">
-        <summary>Khoảng giá</summary>
-        <div class="fgroup__items">
-          <label class="field field--sm">Từ<input type="text" inputmode="numeric" id="price-min" placeholder="₫ Từ"></label>
-          <label class="field field--sm">Đến<input type="text" inputmode="numeric" id="price-max" placeholder="₫ Đến"></label>
-          <button type="button" class="btn btn--primary btn--sm" id="price-apply">Áp dụng</button>
+      <fieldset class="lf-group"><legend>Khoảng giá</legend>
+        <div class="price-row">
+          <label class="field">Từ<input type="text" inputmode="numeric" id="price-min" placeholder="₫ Từ"></label>
+          <label class="field">Đến<input type="text" inputmode="numeric" id="price-max" placeholder="₫ Đến"></label>
+          <button type="button" class="btn btn--outline btn--sm" id="price-apply">Áp dụng</button>
         </div>
-      </details>
-      </div>
-    </aside>
+        <p class="price-err" id="price-err" role="alert"></p>
+      </fieldset>
+    </div>
+    <div class="filter-sheet__foot">
+      <button type="button" class="btn btn--outline btn--sm" data-lf-clear>Xóa bộ lọc</button>
+      <button type="button" class="btn btn--primary btn--sm" id="lf-done" data-close>Xem kết quả</button>
+    </div>
+  </dialog>
 
-    <!-- Phones: the filter sheet. #filter-sheet-slot receives #filter-body (petshop.js) -->
-    <dialog class="filter-sheet" id="filter-sheet" aria-labelledby="filter-sheet-title">
-      <div class="filter-sheet__head">
-        <h2 class="shop-title" id="filter-sheet-title">Bộ lọc</h2>
-        <button type="button" class="filter-sheet__close" data-close aria-label="Đóng bộ lọc">×</button>
-      </div>
-      <div class="filter-sheet__body" id="filter-sheet-slot"></div>
-      <div class="filter-sheet__foot">
-        <button type="button" class="btn btn--outline" id="filter-sheet-clear">Xóa lọc</button>
-        <button type="button" class="btn btn--primary" id="filter-done">Xem sản phẩm</button>
-      </div>
-    </dialog>
-
-    <section class="list-main" aria-label="Sản phẩm">
-      <div class="sort-bar" id="sort-wrap">
-        <span class="muted sort-bar__label">Sắp xếp theo</span>
-        <!-- Narrow layout (filters on top, phones): a select replaces
-             the 5 buttons. Both always hold the same value (petshop.js) -->
-        <label class="sort-select"><span class="visually-hidden">Sắp xếp theo</span>
-          <select id="sort-select">
-            <option value="popular">Phổ biến</option><option value="newest">Mới nhất</option><option value="best-selling">Bán chạy</option>
-            <option value="price-asc">Giá thấp → cao</option><option value="price-desc">Giá cao → thấp</option>
-          </select>
-        </label>
-        <div class="seg" id="sort-bar">
-          <button type="button" class="seg__btn" data-sort="popular" aria-pressed="true">Phổ biến</button>
-          <button type="button" class="seg__btn" data-sort="newest" aria-pressed="false">Mới nhất</button>
-          <button type="button" class="seg__btn" data-sort="best-selling" aria-pressed="false">Bán chạy</button>
-          <button type="button" class="seg__btn" data-sort="price-asc" aria-pressed="false">Giá thấp → cao</button>
-          <button type="button" class="seg__btn" data-sort="price-desc" aria-pressed="false">Giá cao → thấp</button>
-        </div>
-        <span class="grow"></span>
-        <!-- Grid / list view, remembered (layoutToggle() in layout.js) -->
-        <div class="seg seg--view" id="list-view" role="group" aria-label="Kiểu xem">
-          <button type="button" class="seg__btn" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
-          <button type="button" class="seg__btn" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
-        </div>
-      </div>
-      <div class="active-filters" id="active-filters"></div>
-      <div class="product-grid product-grid--list" id="list-grid"></div>
-      <nav class="pager" id="pager" aria-label="Phân trang">
-
-      </nav>
-    </section>
-  </div>
+  <section class="list-main" id="shop-list" aria-label="Sản phẩm">
+    <div class="product-grid product-grid--list" id="list-grid"></div>
+    <nav class="pager" id="pager" aria-label="Phân trang"></nav>
+  </section>
 </main>
 
 <div id="site-footer"></div>
@@ -126,6 +91,7 @@
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
+<link rel="modulepreload" href="assets/js/core/list-filter.js">
 <link rel="modulepreload" href="assets/js/data/shop-data.js">
 <link rel="modulepreload" href="assets/js/core/shop-bar.js">
 <script type="module" src="assets/js/pages/petshop.js"></script>

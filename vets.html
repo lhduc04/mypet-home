@@ -27,89 +27,73 @@
     <h1 class="page-title" id="page-title">Cơ sở thú y</h1>
   </div>
 
-  <div class="vlayout">
-    <!-- Filters: left column (desktop) · bottom sheet (phones) -->
-    <aside class="panel vfilter" id="vfilter" aria-labelledby="vfilter-title">
-      <div class="vfilter__head">
-        <h2 id="vfilter-title" tabindex="-1">Bộ lọc</h2>
-        <button type="button" class="text-btn" id="vf-clear">Xóa bộ lọc</button>
-        <button type="button" class="vfilter__close" id="vf-close" aria-label="Đóng bộ lọc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+  <!-- Filter bar, the same on every list page (core/list-filter.js) -->
+  <div class="lbar">
+    <div class="lbar__row lbar__row--quick">
+      <button type="button" class="chip chip--outline lbar__open" id="lf-open" aria-haspopup="dialog"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>Bộ lọc<span class="chip__count" id="lf-count" hidden></span></button>
+      <label class="lbar__select"><span class="visually-hidden">Tỉnh / thành</span><select name="province" id="vf-province" form="vf-form"></select></label>
+      <div class="lbar__chips" id="vf-quick" role="group" aria-label="Lọc nhanh"></div>
+    </div>
+    <div class="lbar__row">
+      <p class="lbar__count" id="vres-count" aria-live="polite"></p>
+      <div class="lbar__active" id="lf-active"></div>
+      <span class="grow"></span>
+      <div class="seg seg--view" id="vres-view" role="group" aria-label="Kiểu xem">
+        <button type="button" class="seg__btn" data-view="list" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
+        <button type="button" class="seg__btn" data-view="list" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
+        <button type="button" class="seg__btn" data-view="map" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Bản đồ</button>
       </div>
+    </div>
+  </div>
+  <dialog class="filter-sheet" id="lf-dialog" aria-labelledby="lf-title">
+    <div class="filter-sheet__head">
+      <h2 id="lf-title">Bộ lọc</h2>
+      <button type="button" class="filter-sheet__close" data-close aria-label="Đóng bộ lọc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="filter-sheet__body">
       <!-- Checkboxes built by vets.js from FILTER_OPTIONS (data.js) -->
-      <form class="vfilter__body" id="vf-form">
-        <!-- Area: province and district / ward in one group. Changing
-             the province updates the district list (vets.js) -->
-        <fieldset class="vf-group vf-area"><legend>Khu vực</legend>
-          <label class="field field--sm">Tỉnh / thành<select name="province" id="vf-province"></select></label>
-          <label class="field field--sm">Quận / phường<select name="district" id="vf-district"><option value="">Tất cả khu vực</option></select></label>
+      <form id="vf-form">
+        <fieldset class="lf-group"><legend>Khu vực</legend>
+          <label class="field">Quận / phường<select name="district" id="vf-district"><option value="">Tất cả khu vực</option></select></label>
         </fieldset>
-        <fieldset class="vf-group">
+        <fieldset class="lf-group">
           <legend>Khoảng cách</legend>
           <div class="pick-row" id="vf-km"></div>
-          <p class="vf-note">Chọn khoảng cách thì MyPet mới xin quyền vị trí của bạn.</p>
+          <p class="muted">Chọn khoảng cách thì MyPet mới xin quyền vị trí của bạn.</p>
         </fieldset>
-        <fieldset class="vf-group"><legend>Loại hình</legend><div class="vf-checks" id="vf-types"></div></fieldset>
-        <fieldset class="vf-group"><legend>Dịch vụ</legend><div class="vf-checks" id="vf-services"></div></fieldset>
-        <fieldset class="vf-group"><legend>Loài tiếp nhận</legend><div class="vf-checks" id="vf-species"></div></fieldset>
-        <fieldset class="vf-group">
-          <legend>Đặc tính hoạt động</legend>
-          <div class="vf-checks">
-            <label class="check"><input type="checkbox" name="open"> Đang mở cửa</label>
-            <label class="check"><input type="checkbox" name="online"> Đặt lịch online</label>
-            <label class="check"><input type="checkbox" name="emergency"> Cấp cứu 24/7</label>
-            <label class="check"><input type="checkbox" name="stay"> Có lưu trú</label>
-          </div>
-        </fieldset>
+        <fieldset class="lf-group"><legend>Dịch vụ</legend><div id="vf-services"></div><label class="check"><input type="checkbox" name="stay"> Có lưu trú</label></fieldset>
+        <fieldset class="lf-group"><legend>Loài tiếp nhận</legend><div id="vf-species"></div></fieldset>
         <!-- Only once real rating data exists -->
-        <fieldset class="vf-group" id="vf-rating" hidden>
+        <fieldset class="lf-group" id="vf-rating" hidden>
           <legend>Đánh giá</legend>
           <label class="check"><input type="checkbox" name="rating4"> Từ 4★ trở lên</label>
         </fieldset>
       </form>
-      <div class="vfilter__foot">
-        <button type="button" class="btn btn--primary full" id="vf-done">Xem <span id="vf-done-count">0</span> kết quả</button>
-      </div>
-    </aside>
-    <div class="vsheet-backdrop" id="vsheet-backdrop" hidden></div>
+    </div>
+    <div class="filter-sheet__foot">
+      <button type="button" class="btn btn--outline btn--sm" data-lf-clear>Xóa bộ lọc</button>
+      <button type="button" class="btn btn--primary btn--sm" id="lf-done" data-close>Xem kết quả</button>
+    </div>
+  </dialog>
 
-    <!-- Results -->
-    <section class="vresults" id="vresults" aria-labelledby="page-title">
-      <!-- Thin bar: result count, current keyword, filter button (phones), grid
-           / list / map (grid / list remembered, layoutToggle() in layout.js) -->
-      <div class="vres-head">
-        <p class="vres-count" id="vres-count" aria-live="polite"></p>
+  <section class="vresults" id="vresults" aria-labelledby="page-title">
+    <div class="vgrid" id="vgrid"></div>
+    <!-- 15 clinics at first, 15 more per click (vets.js) -->
+    <div class="vmore" id="vmore" hidden><button type="button" class="btn btn--outline" id="vmore-btn"></button></div>
 
-        <span id="vres-q"></span>
-        <span class="grow"></span>
-        <button type="button" class="btn btn--outline btn--sm vres-filter" id="vres-filter" aria-controls="vfilter" aria-expanded="false">
-          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>
-          Bộ lọc <span class="chip__count" id="vres-filter-count" hidden></span>
-        </button>
-        <div class="seg seg--view" id="vres-view" role="group" aria-label="Kiểu xem">
-          <button type="button" class="seg__btn" data-view="list" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
-          <button type="button" class="seg__btn" data-view="list" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
-          <button type="button" class="seg__btn" data-view="map" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pin"/></svg>Bản đồ</button>
+    <div class="vmapview" id="vmapview" hidden>
+      <ul class="panel vmap-list" id="vmap-list" aria-label="Cơ sở trên bản đồ"></ul>
+      <div class="vmap-main">
+        <div class="lmap vmap">
+          <span class="lmap__label">Bản đồ minh họa</span>
+          <div id="vmap-pins"></div>
+          <div class="vmap-legend" aria-hidden="true"><span><i class="vdot"></i>Cơ sở thú y</span><span><i class="vdot vdot--sos"></i>Có cấp cứu 24/7</span></div>
         </div>
+        <!-- Summary card of the clinic selected on the map -->
+        <div class="panel vsum" id="vsum" aria-live="polite"></div>
       </div>
-
-      <div class="vgrid" id="vgrid"></div>
-      <!-- 15 clinics at first, 15 more per click (vets.js) -->
-      <div class="vmore" id="vmore" hidden><button type="button" class="btn btn--outline" id="vmore-btn"></button></div>
-
-      <div class="vmapview" id="vmapview" hidden>
-        <ul class="panel vmap-list" id="vmap-list" aria-label="Cơ sở trên bản đồ"></ul>
-        <div class="vmap-main">
-          <div class="lmap vmap">
-            <span class="lmap__label">Bản đồ minh họa</span>
-            <div id="vmap-pins"></div>
-            <div class="vmap-legend" aria-hidden="true"><span><i class="vdot"></i>Cơ sở thú y</span><span><i class="vdot vdot--sos"></i>Có cấp cứu 24/7</span></div>
-          </div>
-          <!-- Summary card of the clinic selected on the map -->
-          <div class="panel vsum" id="vsum" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-  </div>
+    </div>
+  </section>
 </main>
 
 
@@ -120,6 +104,7 @@
 <link rel="modulepreload" href="assets/js/core/layout.js">
 <link rel="modulepreload" href="assets/js/data/appointment-data.js">
 <link rel="modulepreload" href="assets/js/core/clinic.js">
+<link rel="modulepreload" href="assets/js/core/list-filter.js">
 <script type="module" src="assets/js/pages/vets.js"></script>
 </body>
 </html>

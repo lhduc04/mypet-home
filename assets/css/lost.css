@@ -11,7 +11,6 @@
 .ptag { font-size: calc(11px * var(--fs)); font-weight: 700; padding: 2px 6px; border-radius: 4px; vertical-align: middle; }
 .ptag--mint { background: var(--mint); color: var(--green-darker); }
 .ptag--orange { background: var(--orange-bg); color: var(--orange-text); display: inline-block; }
-.fchip { font-size: calc(12.5px * var(--fs)); font-weight: 600; background: var(--mint); color: var(--green-darker); border-radius: 999px; padding: 4px 10px; }
 .sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
 
 .st { display: inline-block; font-size: calc(12px * var(--fs)); font-weight: 700; padding: 3px 10px; border-radius: 999px; color: var(--white); }
@@ -36,11 +35,6 @@
 
 .lost-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; padding-top: 24px; }
 .lost-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.lfilter { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
-.lfilter__row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
-.field--inline { font-size: calc(12.5px * var(--fs)); gap: 4px; }
-.field--inline select { height: 40px; padding: 0 10px; min-width: 130px; }
-.lfilter .seg__btn { height: 38px; font-size: calc(13.5px * var(--fs)); }
 .lgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .lcard { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--text); text-decoration: none; }
 .lcard:hover { border-color: var(--orange); box-shadow: 0 6px 18px rgba(14,46,92,.08); }
@@ -55,7 +49,6 @@
 .is-rows .lcard { flex-direction: row; }
 .is-rows .lcard__img { flex: 0 0 200px; aspect-ratio: auto; min-height: 124px; }
 .is-rows .lcard__body { justify-content: center; padding: 14px 20px; }
-.lfilter .seg--view .seg__btn { padding: 0 12px; }
 @media (max-width: 600px) {
   .is-rows .lcard__img { flex-basis: 104px; min-height: 0; }
   .is-rows .lcard__body { padding: 10px 12px; }

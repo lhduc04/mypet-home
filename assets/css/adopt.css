@@ -27,8 +27,6 @@
 .adopt-head { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; }
 
 .adopt-list { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
-.afilter-panel { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
-.a-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
 
 .acard { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; color: var(--text); text-decoration: none !important; transition: box-shadow .15s, border-color .15s; }
