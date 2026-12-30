@@ -485,7 +485,6 @@ if (!Account.loggedIn()) {
     'pending': (a) => `Cơ sở sẽ gọi hoặc nhắn tới ${esc(a.phone)} để chốt giờ khám.`,
     'confirmed': () => 'Đến trước giờ hẹn khoảng 10 phút, mang theo sổ tiêm của bé.'
   };
-  const apptWhen = (a) => `${a.slot}, ${vnDate(a.date)}`;
   function apptCard(a, upcoming) {
     const closed = !upcoming;
     const canCancel = upcoming && APPT_OPEN.includes(a.status);
@@ -496,8 +495,8 @@ if (!Account.loggedIn()) {
           <span class="appt-card__day" aria-hidden="true"><strong>${a.date.slice(8, 10)}</strong>Th${Number(a.date.slice(5, 7))}</span>
           <div class="app-card__info">
             <h2 id="ap-${a.id}"><a href="vet-detail.html?id=${a.clinicId}">${esc(a.clinicName)}</a></h2>
-            <p class="muted">${esc(a.time || apptWhen(a))}${a.pet ? ` · ${esc(a.pet)}` : ''}</p>
-            <p class="muted">${esc(a.services.join(', '))}${a.estimate ? ` · Tạm tính ${esc(a.estimate)}` : ''} · Mã ${a.id}</p>
+            <p class="muted">${esc(apptWhenText(a))}${a.pet ? ` · ${esc(a.pet)}` : ''}</p>
+            <p class="muted">${esc(apptReasonText(a))}${a.estimate ? ` · Tạm tính ${esc(a.estimate)}` : ''} · Mã ${a.id}</p>
           </div>
           ${apptBadge(a.status)}
         </div>
@@ -515,14 +514,13 @@ if (!Account.loggedIn()) {
   function paintAppts() {
     const today = isoDay();
     const all = Appointments.all();
-    const key = (a) => `${a.date} ${a.slot}`;
-    const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => key(x).localeCompare(key(y)));
-    const past = all.filter((a) => !upcoming.includes(a)).sort((x, y) => key(y).localeCompare(key(x)));
+    const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => apptSortKey(x).localeCompare(apptSortKey(y)));
+    const past = all.filter((a) => !upcoming.includes(a)).sort((x, y) => apptSortKey(y).localeCompare(apptSortKey(x)));
     if (!all.length) {
       apptBox.innerHTML = `
         <div class="empty-state">
           <strong>Bạn chưa có lịch hẹn nào</strong>
-          <p class="muted">Chọn cơ sở thú y, dịch vụ và giờ khám. Cơ sở gọi lại để xác nhận.</p>
+          <p class="muted">Chọn cơ sở, bé và buổi muốn khám. Cơ sở gọi lại để chốt giờ.</p>
           <a class="btn btn--primary btn--sm" href="vets.html">Tìm cơ sở thú y</a>
         </div>`;
       return;
@@ -551,7 +549,7 @@ if (!Account.loggedIn()) {
     if (cancel) {
       const a = Appointments.all().find((x) => x.id === cancel.dataset.apCancel);
       if (!a) return;
-      askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhen(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
+      askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhenText(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
         if (!ok) return;
         // BACKEND: docs/api.md#vets-and-appointments
         if (!Appointments.update(a.id, { status: 'cancelled', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
@@ -560,9 +558,11 @@ if (!Account.loggedIn()) {
         showToast('Đã hủy lịch hẹn.');
       });
     }
-    if (demo) {   // demo only: plays the clinic confirming
+    if (demo) {   // demo only: plays the clinic confirming and setting the time (start of the asked part)
       const id = demo.dataset.apConfirm;
-      Appointments.update(id, { status: 'confirmed' });
+      const a = Appointments.all().find((x) => x.id === id);
+      if (!a) return;
+      Appointments.update(id, { status: 'confirmed', slot: a.slot || (APPT_PART[a.part] || {}).from || '' });
       paintAppts();
       $(`#ap-${id} a`).focus();
       showToast('Demo: cơ sở đã xác nhận lịch hẹn.');

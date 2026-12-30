@@ -17,50 +17,37 @@
 <!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- vet-booking.html?id=…: clinic preselected (from the detail page)
-     vet-booking.html: no clinic yet, step 1 has a clinic select (from the banner, shortcuts)
+<!-- vet-booking.html?id=…: clinic preselected (from the detail page). A clinic that takes bookings on its own
+     page or by phone gets a notice with that channel instead of the form.
+     vet-booking.html: no clinic yet, step 1 lists the clinics that take requests through MyPet
      &pet=milo: pet preselected (from the pet profile) -->
 <main id="main" class="container page-main" data-vets="booking">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="vets.html">Cơ sở thú y</a> › <span id="vb-crumb"></span><span aria-current="page">Đặt lịch khám</span></nav>
+
+  <!-- The clinic does not take requests through MyPet -->
+  <section class="panel vb-elsewhere" id="vb-elsewhere" hidden>
+    <h1 class="report__title" tabindex="-1">Đặt lịch với <span id="vb-else-name"></span></h1>
+    <p id="vb-else-text"></p>
+    <div class="btn-row" id="vb-else-actions"></div>
+  </section>
 
   <div class="report-layout" id="booking-layout">
     <form class="panel report" id="booking-form" novalidate>
       <div class="report__head">
         <h1 class="report__title">Gửi yêu cầu đặt lịch</h1>
         <ol class="stepper stepper--green" id="stepper">
-          <li><span>1</span>Dịch vụ</li><li><span>2</span>Thú cưng</li><li><span>3</span>Ngày &amp; giờ</li><li><span>4</span>Liên hệ</li>
+          <li><span>1</span>Bé &amp; lý do</li><li><span>2</span>Thời gian &amp; liên hệ</li>
         </ol>
       </div>
 
       <fieldset class="rstep">
-        <legend>Cơ sở và dịch vụ cần khám</legend>
+        <legend class="visually-hidden">Cơ sở, thú cưng và lý do khám</legend>
         <div id="vb-clinic"></div>
-        <div class="field" role="group" aria-labelledby="vb-svc-label" aria-describedby="err-services">
-          <span id="vb-svc-label">Dịch vụ cần khám <span class="muted">(chọn được nhiều)</span></span>
-          <div class="svc-compare">
-            <div class="svc-compare__head">
-              <div><strong>So sánh nhanh</strong><span>Quyền lợi, đối tượng, chi phí và thời gian</span></div>
-              <span class="svc-compare__legend">Giá hiển thị là khoảng dự kiến</span>
-            </div>
-            <div class="svc-compare__grid" id="vb-service-compare"></div>
-          </div>
-          <div id="vb-services" hidden></div>
-          <p class="f-err" id="err-services" aria-live="polite"></p>
+        <div class="field" role="group" aria-labelledby="vb-pet-label" aria-describedby="err-pet">
+          <span id="vb-pet-label">Thú cưng</span>
+          <div class="choice-grid" id="vb-pets"></div>
+          <p class="f-err" id="err-pet" aria-live="polite"></p>
         </div>
-        <!-- Estimate: shown once at least one service is ticked -->
-        <div class="vb-est" id="vb-est" hidden>
-          <p class="vb-est__head">Tạm tính <span id="vb-est-tag"></span></p>
-          <dl class="vb-est__list" id="vb-est-list"></dl>
-          <p class="vb-est__total" aria-live="polite"><span>Tổng dự kiến</span><strong id="vb-est-total"></strong></p>
-          <p class="vb-est__note" id="vb-est-note"></p>
-        </div>
-        <span class="muted">Cơ sở sẽ xác nhận lại dịch vụ khi liên hệ bạn.</span>
-      </fieldset>
-
-      <fieldset class="rstep" hidden>
-        <legend>Thú cưng cần khám</legend>
-        <div class="choice-grid" id="vb-pets" aria-describedby="err-pet"></div>
-        <p class="f-err" id="err-pet" aria-live="polite"></p>
         <div class="grid-2" id="vb-new-pet" hidden>
           <label class="field">Tên bé
             <input name="petName" autocomplete="off" placeholder="VD: Bông" aria-describedby="err-petName">
@@ -78,26 +65,29 @@
             <div class="pick-row" id="vb-share-list"></div>
           </fieldset>
         </div>
+        <div class="field" role="group" aria-labelledby="vb-reason-label" aria-describedby="err-reason">
+          <span id="vb-reason-label">Lý do khám</span>
+          <div class="pick-row" id="vb-reasons"></div>
+          <p class="f-err" id="err-reason" aria-live="polite"></p>
+        </div>
+        <label class="field">Mô tả thêm <span class="muted">(không bắt buộc)</span>
+          <textarea name="note" rows="3" maxlength="500" placeholder="VD: bé bỏ ăn 2 ngày, nôn 1 lần sáng nay" aria-describedby="vb-note-count"></textarea>
+          <span class="counter" id="vb-note-count">0 / 500</span>
+        </label>
       </fieldset>
 
       <fieldset class="rstep" hidden>
-        <legend>Ngày và khung giờ dự kiến</legend>
-        <label class="field vb-date">Ngày khám
+        <legend class="visually-hidden">Thời gian mong muốn và liên hệ</legend>
+        <label class="field vb-date">Ngày mong muốn
           <input type="date" name="date" aria-describedby="err-date vb-hours">
           <span class="f-err" id="err-date" aria-live="polite"></span>
         </label>
-        <p class="hint" id="vb-hours"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg><span id="vb-hours-text">Chọn ngày để xem khung giờ.</span></p>
-        <div class="field" role="group" aria-labelledby="vb-slot-label" aria-describedby="err-slot">
-          <span id="vb-slot-label">Khung giờ</span>
-          <div class="slots" id="vb-slots"></div>
-          <p class="f-err" id="err-slot" aria-live="polite"></p>
+        <div class="field" role="group" aria-labelledby="vb-part-label" aria-describedby="err-part vb-hours">
+          <span id="vb-part-label">Buổi</span>
+          <div class="pick-row vb-parts" id="vb-parts"></div>
+          <p class="f-err" id="err-part" aria-live="polite"></p>
         </div>
-        <p class="muted">Đây là giờ dự kiến. Cơ sở sẽ gọi lại để chốt giờ chính xác.</p>
-      </fieldset>
-
-      <fieldset class="rstep" hidden>
-        <legend>Thông tin liên hệ và ghi chú</legend>
-        <p class="hint" id="vb-prefill" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg><span>Đã điền sẵn từ hồ sơ người nuôi của bạn. Bạn có thể sửa.</span></p>
+        <p class="hint" id="vb-hours"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"/></svg><span id="vb-hours-text">Chọn ngày để xem buổi còn nhận.</span></p>
         <div class="grid-2">
           <label class="field">Họ và tên
             <input name="fullName" autocomplete="name" placeholder="VD: Nguyễn Văn An" aria-describedby="err-fullName">
@@ -108,12 +98,8 @@
             <span class="f-err" id="err-phone" aria-live="polite"></span>
           </label>
         </div>
-        <label class="field">Ghi chú triệu chứng <span class="muted">(không bắt buộc)</span>
-          <textarea name="note" rows="4" maxlength="500" placeholder="VD: bé bỏ ăn 2 ngày, nôn 1 lần sáng nay" aria-describedby="vb-note-count"></textarea>
-          <span class="counter" id="vb-note-count">0 / 500</span>
-        </label>
+        <p class="muted">Cơ sở gọi lại số này để chốt giờ khám trong buổi bạn chọn.</p>
       </fieldset>
-
       <div class="report__nav">
         <button type="button" class="btn btn--outline" id="btn-back">← Quay lại</button>
         <span class="grow"></span>
@@ -129,7 +115,7 @@
       <p class="done-code">Mã yêu cầu: <strong id="done-code"></strong></p>
       <span class="appt appt--pending"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Chờ xác nhận</span>
       <dl class="info-dl done-summary" id="done-summary"></dl>
-      <p>Bước tiếp theo: cơ sở sẽ gọi hoặc nhắn tới số <strong id="done-phone"></strong> để xác nhận giờ khám. MyPet báo cho bạn mỗi khi trạng thái lịch hẹn thay đổi. <span class="muted demo-only">(Trình diễn: chưa gửi thật.)</span></p>
+      <p>Bước tiếp theo: cơ sở sẽ gọi hoặc nhắn tới số <strong id="done-phone"></strong> để chốt giờ khám. MyPet báo cho bạn mỗi khi trạng thái lịch hẹn thay đổi. <span class="muted demo-only">(Trình diễn: chưa gửi thật.)</span></p>
       <div class="appt-legend">
         <p class="muted">Các trạng thái của lịch hẹn</p>
         <ol class="appt-flow">
@@ -144,6 +130,7 @@
       </div>
       <div class="btn-row">
         <a class="btn btn--primary" id="done-mine" href="account.html?section=appointments">Xem lịch hẹn của tôi</a>
+        <button type="button" class="btn btn--outline" id="done-again">Đặt thêm cho bé khác</button>
         <a class="btn btn--outline" id="done-clinic" href="vets.html">Về trang cơ sở</a>
       </div>
     </section>
@@ -154,9 +141,8 @@
         <span class="muted"><strong>YÊU CẦU CỦA BẠN</strong></span>
         <div class="vb-pv-clinic"><strong id="pv-clinic"></strong><span class="muted" id="pv-address"></span></div>
         <dl>
-          <dt>Dịch vụ</dt><dd id="pv-services"></dd>
-          <dt>Tạm tính</dt><dd id="pv-est"></dd>
           <dt>Thú cưng</dt><dd id="pv-pet"></dd>
+          <dt>Lý do</dt><dd id="pv-reason"></dd>
           <dt>Hồ sơ</dt><dd id="pv-share"></dd>
           <dt>Thời gian</dt><dd id="pv-time"></dd>
           <dt>Liên hệ</dt><dd id="pv-contact"></dd>

@@ -42,7 +42,7 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 | PetID | `petid-lookup.html?code=…`, `pet-declaration-guide.html` |
 | Lost & found | `lost.html?tab=stray\|mine`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
-| Vets | `vets.html`, `vet-detail.html`, `vet-booking.html` (clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
+| Vets | `vets.html` (`?online=1` = clinics you can book online), `vet-detail.html`, `vet-booking.html` (a request for one pet: reason, day and part of the day; only MyPet partner clinics, other clinics link to their own booking page or phone; clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
 | Shop | `petshop.html`, `petshop-list.html?species=…&category=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?species=cat` holds the real products from mypet.com.vn) |
 | Articles | `knowledge.html`, `knowledge-list.html`, `article.html` (the footer "Blog" link goes here too) |
 | Community | `ambassadors.html` (the 10 ambassadors, their portraits and Facebook links are copied from `mypet.com.vn/dai-su`; the sample certificate has one style per ambassador group, set in `AMB_ROLES[].cert`), `ambassador-register.html` (the sign-up form; old `ambassadors.html#signup` links redirect there), `campaign.html` lists the 2 campaigns from `mypet.com.vn/chien-dich`, `campaign.html?id=…` shows one (text, dates and counts copied from the source on 2026-12-29, data in `data/campaigns.js`). Signing needs no login and works once per browser; voting needs login, one vote per account |
@@ -90,7 +90,7 @@ At 900px and below the header has four rows, so layout.js hides the menu row and
 - Every pet on an account has a PetID, created together with the profile.
 - In sample data, government offices are labelled "(đơn vị mẫu)" and fines are never stated as fact. Medical text stays `[placeholder]` until a vet has checked it.
 - Company contact and legal lines (name, address, hotline, email, Zalo, socials, Bộ Công Thương notice) live in `SITE_CONTACT` in `data.js`. A line only shows once its value is set. Don't put sample values there, it's a real company.
-- Clinics are real businesses, so a field we don't have (hours, distance, doctors, website…) is hidden, never filled in. When the source gives hours without naming the days, they go in `hoursText` as written, and the page doesn't say whether the clinic is open now. Shop ratings and sold counts are sample numbers, like the "Giá mẫu" prices.
+- Clinics are real businesses, so a field we don't have (hours, distance, doctors, website…) is hidden, never filled in. `bookingUrl` is set only for clinics whose own booking page we opened and checked by hand (2VET, BV Thú y Mỹ Đình, Pet5H Cầu Giấy, Vetcenter). When the source gives hours without naming the days, they go in `hoursText` as written, and the page doesn't say whether the clinic is open now. Shop ratings and sold counts are sample numbers, like the "Giá mẫu" prices.
 - Other business info we don't have yet is still written as `[ … ]` on the secondary pages (policies, ambassadors).
 
 ## Backend

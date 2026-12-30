@@ -1,5 +1,5 @@
 /* Shared clinic helpers for the home page and the 3 vet pages. Loads after data.js and layout.js.
-   1 Lookup · 2 Opening hours · 3 Clinic card · 4 Sort and search */
+   1 Lookup · 2 Opening hours · 3 Booking channel · 4 Clinic card · 5 Sort and search */
 
 /* 1. Lookup */
 const findClinic = (id) => CLINICS.find((c) => c.id === Number(id)) || null;
@@ -45,7 +45,23 @@ function openBadge(c) {
   return `${openStatus(c)} · ${h === 'Nghỉ' ? 'hôm nay nghỉ' : `hôm nay ${formatHours(h)}`}`;
 }
 
-/* 3. Clinic card */
+/* 3. Booking channel: how this clinic takes appointments
+   'mypet' = MyPet partner, request form on vet-booking.html · 'web' = the clinic's own online booking page (bookingUrl)
+   · 'phone' = call only (every other clinic: MyPet has no booking channel for it) */
+function bookingWeb(c) {
+  try { const u = new URL(c.bookingUrl); return u.protocol === 'https:' ? u.href : ''; } catch (e) { return ''; }
+}
+const bookingMode = (c) => (c.partner ? 'mypet' : bookingWeb(c) ? 'web' : 'phone');
+const BOOKING_TEXT = { mypet: 'Gửi yêu cầu qua MyPet, cơ sở gọi lại chốt giờ', web: 'Trên trang đặt lịch của cơ sở', phone: 'Gọi điện cho cơ sở' };
+// The main booking button for a card or the detail page ('' for a phone-only clinic without a number)
+function bookingAction(c, cls = 'btn btn--primary') {
+  const mode = bookingMode(c);
+  if (mode === 'mypet') return `<a class="${cls}" href="vet-booking.html?id=${c.id}">${icon('i-calendar', 'icon icon--sm')}Đặt lịch</a>`;
+  if (mode === 'web') return `<a class="${cls}" href="${esc(bookingWeb(c))}" target="_blank" rel="noopener">${icon('i-calendar', 'icon icon--sm')}Đặt lịch online<span class="visually-hidden"> (trang của cơ sở, mở tab mới)</span> ↗</a>`;
+  return c.phone ? `<a class="${cls}" href="tel:${esc(c.phone)}">${icon('i-phone', 'icon icon--sm')}Gọi đặt lịch</a>` : '';
+}
+
+/* 4. Clinic card */
 function clinicCard(c) {
   const meta = [openBadge(c) || hoursTextLine(c), c.distanceKm === null ? '' : `${c.distanceKm} km`].filter(Boolean);
   if (c.rating !== null) meta.push(`★ ${c.rating.toFixed(1)}${c.reviewCount ? ` (${c.reviewCount})` : ''}`);
@@ -65,14 +81,14 @@ function clinicCard(c) {
         <div class="card__tags">${tags.join('')}</div>
         <div class="card__addr">${esc(c.address)}</div>
         <div class="card__actions">
-          ${c.phone ? `<a class="btn btn--outline btn--sm" href="tel:${esc(c.phone)}">${icon('i-phone', 'icon icon--sm')}Gọi điện</a>` : ''}
-          <a class="btn btn--primary btn--sm" href="${detail}">Xem chi tiết</a>
+          <a class="btn btn--outline btn--sm" href="${detail}">Xem chi tiết</a>
+          ${bookingAction(c, 'btn btn--primary btn--sm')}
         </div>
       </div>
     </article>`;
 }
 
-/* 4. Sort and search */
+/* 5. Sort and search */
 // 'near' = closest first, 'rating' = highest first, else source order. Clinics missing the value go last.
 function sortClinics(list, sort) {
   const key = sort === 'rating' ? 'rating' : sort === 'near' ? 'distanceKm' : null;
