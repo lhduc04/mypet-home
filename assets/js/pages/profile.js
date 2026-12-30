@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 5 tabs: overview, health book (records + weight), diary, cost of the month, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (one pet at a time; a rail of pet chips and a switcher dialog pick the pet, 5 tabs: overview, health book (records + weight), diary, cost of the month, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    Sample tasks, shots and visits, petRecord() and careEvents() live in data/pet-tasks-data.js (the home page reads them too).
    1 Labels · 2 Browser storage · 3 Upcoming task rows · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
@@ -19,7 +19,8 @@ const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến h
 /* 2. Browser storage (demo, no server).
    mypet_pets_created: pets made on add-pet.html (PetsCreated in data.js appends them to ACCOUNT_PETS)
    mypet_pet_edits: edited pet fields (name, breed, weight…), merged into ACCOUNT_PETS in data.js
-   mypet_pet_records: read by petRecord() (data/pet-tasks-data.js, shape described there), written by savePetRecord() below
+   mypet_pet_records: read by petRecord(), written by savePetRecord() (both data/pet-tasks-data.js, shape described there).
+   The profile page reads and saves records and care through PetData (data/pet-data.js).
    BACKEND: docs/api.md#pet-care */
 // Transfer requests waiting for the new owner (mypet_transfers, written by the transfer page, section 6).
 // Cancelling asks first because the new owner was already told. Resolves true once cancelled.
@@ -33,7 +34,6 @@ function cancelTransfer(t, petName) {
     return ok;
   });
 }
-function savePetRecord(id, rec) { const all = readObj(PET_REC_KEY); all[id] = rec; writeJSON(PET_REC_KEY, all); }
 function savePetEdit(id, fields) { const all = readObj(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeJSON(PET_EDITS_KEY, all); }
 // Photo: centre square crop scaled to size × size (default 520), JPEG so it fits browser
 // storage. Used for pet photos (320), diary photos (520) and the add-pet avatar.
@@ -96,8 +96,10 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   const rememberPet = (id) => { try { localStorage.setItem(LAST_PET_KEY, id); } catch (e) { /* storage blocked: ignore */ } };
   let pet = accountPet(new URLSearchParams(location.search).get('pet')) || accountPet(lastPet()) || ACCOUNT_PETS[0];
   rememberPet(pet.id);
-  let rec = petRecord(pet.id);
-  let care = petCare(pet.id);   // diary, reminders, visit / medicine / test records (pet-care-data.js)
+  // The open pet's data, loaded through PetData by selectPet (4a). null until the first load; the tab panels
+  // stay inert until then. rec = shots, weights, history, ticked tasks · care = diary, reminders, visit / medicine / test records.
+  let rec = null;
+  let care = null;
   const uploads = {};   // documents uploaded during this visit (demo, not saved)
   const sample = () => PET_SAMPLE[pet.id] || { vaccines: [], visits: [], weights: [], docs: [], log: [] };
 
@@ -120,8 +122,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     rec.log.unshift({ at: new Date().toISOString(), text });
     rec.log = rec.log.slice(0, 50);
   }
-  const saveRec = () => savePetRecord(pet.id, rec);
-  const saveCare = () => savePetCare(pet.id, care);   // false = browser refused to store (full…)
+  const saveRec = () => PetData.save(pet.id, 'record', rec);
+  const saveCare = () => PetData.save(pet.id, 'care', care);   // false = browser refused to store (full…)
   // Deleting own entries is immediate, with an Undo toast (no prompt). After
   // switching pets, rec / care belong to the other pet, so Undo is refused.
   function undoToast(msg, restore) {
@@ -149,6 +151,23 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     }).join('');
     $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
     $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
+    paintRail();
+  }
+  // Pet rail above the profile: the name button alone was hard to discover as a switcher (user, 2026-12-30).
+  // Same pets and order as the dialog. Shows PP_RAIL_MAX pets; past that the open pet takes the last slot
+  // when it would be cut, and "Tất cả (N)" links to the full list (account.html?section=pets, account.js 7a).
+  // "+ Thêm bé" goes to add-pet.html.
+  const PP_RAIL_MAX = 5;
+  function paintRail() {
+    $('#pp-rail').hidden = ACCOUNT_PETS.length < 2;
+    let shown = ACCOUNT_PETS.slice(0, PP_RAIL_MAX);
+    if (!shown.includes(pet)) shown = shown.slice(0, -1).concat(pet);
+    const more = ACCOUNT_PETS.length > PP_RAIL_MAX;
+    $('#pp-rail-list').innerHTML = shown.map((p) => `
+      <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
+        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${esc(p.name)}</span></a></li>`).join('')
+      + (more ? `<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : '')
+      + '<li><a class="link-strong pp-rail__add" href="add-pet.html">+ Thêm bé</a></li>';
   }
   function findPets(q) {
     let shown = 0;
@@ -250,19 +269,41 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     showToast('Đã lưu thứ tự các bé.');
   });
 
+  // Loading a pet: record and care come through PetData (cached, so a pet seen before shows at once).
+  // pet, rec and care change together only once both have arrived: a click during the wait still acts on the
+  // pet on screen, and a slow answer for an earlier pick never replaces a later one (loadSeq). Returns a Promise.
+  let loadSeq = 0;
+  const ppMain = $('.pp-main');
+  const panels = $$('#pet-tabs ~ .tab-panel');
+  panels.forEach((p) => { p.inert = true; });   // nothing to act on before the first load
   function selectPet(id) {
-    pet = accountPet(id) || ACCOUNT_PETS[0];
-    rememberPet(pet.id);
-    rec = petRecord(pet.id);
-    care = petCare(pet.id);
-    $$('#pp-pets [data-pet]').forEach((a) => {   // update in place (no redraw) so keyboard focus stays on the clicked pet
-      if (a.dataset.pet === pet.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    const next = accountPet(id) || ACCOUNT_PETS[0];
+    const seq = ++loadSeq;
+    ppMain.setAttribute('aria-busy', 'true');
+    return Promise.all([PetData.get(next.id, 'record'), PetData.get(next.id, 'care')]).then(([r, c]) => {
+      if (seq !== loadSeq) return;
+      pet = next; rec = r; care = c;
+      rememberPet(pet.id);
+      $$('#pp-pets [data-pet]').forEach((a) => {   // update in place (no redraw) so keyboard focus stays on the clicked pet
+        if (a.dataset.pet === pet.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      // The rail is redrawn (past PP_RAIL_MAX its set of pets can change); keep focus on the picked pet
+      const inRail = !!document.activeElement?.closest?.('#pp-rail');
+      paintRail();
+      if (inRail) $(`#pp-rail [data-pet="${pet.id}"]`)?.focus();   // pet.id came through accountPet()
+      setMenu(false);
+      setShare(false);
+      paintPet();
+      panels.forEach((p) => { p.inert = false; });
+      ppMain.removeAttribute('aria-busy');
+    }, () => {
+      if (seq !== loadSeq) return;
+      ppMain.removeAttribute('aria-busy');
+      showToast(`Chưa tải được hồ sơ ${next.name}. Bạn thử lại sau.`);
     });
-    setMenu(false);
-    setShare(false);
-    paintPet();
   }
-  $('#pp-pets').addEventListener('click', (e) => {
+  // Picking a pet in the dialog or on the rail: switch without a reload
+  ['#pp-pets', '#pp-rail'].forEach((s) => $(s).addEventListener('click', (e) => {
     const a = e.target.closest('[data-pet]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // Ctrl + click opens a new tab like a normal link
     e.preventDefault();
@@ -270,8 +311,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       try { history.pushState(null, '', `?pet=${a.dataset.pet}`); } catch (err) { location.href = a.href; return; }   // some browsers block it on file://: reload instead
       selectPet(a.dataset.pet);
     }
-    petsDlg.close();
-  });
+    if (petsDlg.open) petsDlg.close();
+  }));
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
   // 4b. Profile header: photo, name, species · breed · age, PetID. The last update shows on the history box (documents tab).
@@ -323,6 +364,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       t.tabIndex = on ? 0 : -1;
       $('#' + t.getAttribute('aria-controls')).hidden = !on;
     });
+    const open = tab.getAttribute('aria-controls');
+    if (stalePanels.has(open)) refreshPanels(open);   // drawn only now that it shows (4i)
     if (focus) tab.focus();
   }
   tabs.forEach((tab, i) => {
@@ -363,19 +406,21 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   }
   const leftCount = () => todoList().filter((t) => !t.done).length + care.reminders.filter((r) => !r.done).length;
 
-  // "Chi phí tháng này" box for this pet (numbers from pet-expenses.html, same readExpenses source)
+  // "Chi phí" tab: this month for this pet, from the pet's summary (PetData; same expenses as pet-expenses.html).
+  // Loads only when the tab opens. A pet switch during the wait drops the answer.
   function paintCost() {
-    const month = monthKey(today());
-    const mine = readExpenses().all.filter((x) => x.pet === pet.id);
-    const now = mine.filter((x) => monthKey(x.date) === month);
-    const total = sumOf(now);
-    const prev = sumOf(mine.filter((x) => monthKey(x.date) === shiftMonth(month, -1)));
-    $('#h-pp-cost').textContent = `Chi phí ${monthLabel(month, true).toLowerCase()}`;
+    const id = pet.id;
+    $('#h-pp-cost').textContent = `Chi phí ${monthLabel(monthKey(today()), true).toLowerCase()}`;
+    $('#pp-cost').innerHTML = '<p class="pp-empty" role="status">Đang tải…</p>';
+    PetData.get(id, 'summary').then(({ cost }) => { if (pet.id === id) paintCostBox(cost); },
+      () => { if (pet.id === id) $('#pp-cost').innerHTML = '<p class="pp-empty" role="status">Chưa tải được chi phí. <button type="button" class="btn-link" data-cost-retry>Thử lại</button></p>'; });
+  }
+  $('#pp-cost').addEventListener('click', (e) => { if (e.target.closest('[data-cost-retry]')) paintCost(); });
+  function paintCostBox({ total, prev, byCat: cats }) {
     if (!total) {
       $('#pp-cost').innerHTML = `<p class="pp-empty">Chưa ghi khoản chi nào cho ${esc(pet.name)} trong tháng này.</p>`;   // "+ Thêm khoản chi" sits in the card head
       return;
     }
-    const cats = sumByCat(now);
     const diff = prev ? Math.round(((total - prev) / prev) * 100) : null;
     const diffText = diff === null ? 'Tháng trước chưa ghi' : total === prev ? 'Bằng tháng trước' : diff === 0 ? 'Gần bằng tháng trước' : `${diff > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(diff)}% so với tháng trước`;
     $('#pp-cost').innerHTML = `
@@ -418,7 +463,6 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       fact('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : addFact('health', 'dị ứng, bệnh nền, thuốc'), true);
     paintTodos();
     $('#todo-left').textContent = leftCount();
-    paintCost();
   }
   // Tick / untick in place (no list redraw, focus stays on the box)
   $('#todo-list').addEventListener('change', (e) => {
@@ -576,7 +620,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     saveRec();
     syncPetWeight();
     closeWeightForm();
-    paintWeights(); paintOverview(); paintHead(); paintLog();
+    paintWeights(); paintHead(); refreshPanels('p-ov', 'p-docs');
     $('#weight-msg').classList.remove('is-error');
     $('#weight-msg').textContent = text + '.';
     $('#wt-add').focus();
@@ -650,10 +694,29 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $('#pp-log').innerHTML = own.concat(old).join('') || '<li class="pp-empty">Chưa có thay đổi nào.</li>';
   }
 
+  // 4i. Panels draw when they show. refreshPanels(ids) draws the open one now and marks hidden ones stale;
+  // selectTab draws a stale panel as it opens. A pet switch marks every panel; a save marks the panels it touched.
+  // With a server this is also when a tab's data would load (today only the Chi phí tab loads its own: the summary).
+  const PANELS = {
+    'p-ov': () => paintOverview(),
+    'p-health': () => paintHealth(),
+    'p-diary': () => paintDiary(),
+    'p-cost': () => paintCost(),
+    'p-docs': () => { paintDocs(); paintLog(); }
+  };
+  const stalePanels = new Set();
+  function refreshPanels(...ids) {
+    ids.forEach((id) => {
+      if ($('#' + id).hidden) { stalePanels.add(id); return; }
+      stalePanels.delete(id);
+      PANELS[id]();
+    });
+  }
   function paintPet() {
     document.title = `Hồ sơ ${pet.name} – MyPet`;
     $('#pp-crumb').textContent = pet.name;
-    paintHead(); paintOverview(); paintHealth(); paintDiary(); paintDocs(); paintLog();
+    paintHead();
+    refreshPanels(...Object.keys(PANELS));
   }
 
   // 4h. Shared dialogs: ×, Hủy and backdrop click close them (the browser handles Esc)
@@ -897,14 +960,14 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     saveRec();
     recDlg.close();
     if (hbFilter !== 'all' && hbFilter !== t) hbFilter = t;   // filtered to another type: switch to the new one so it shows
-    paintHealth(); paintOverview(); paintHead(); paintLog();
+    paintHead(); refreshPanels('p-health', 'p-ov', 'p-docs');
     $('#hb-add').focus();
     showToast(`Đã ghi "${name}" vào sổ sức khỏe của ${pet.name}.`);
   });
   $('#hb-list').addEventListener('click', (e) => {
     const bv = e.target.closest('[data-del-vac]');
     const bh = e.target.closest('[data-del-hb]');
-    const repaint = () => { saveRec(); paintHealth(); paintOverview(); paintHead(); paintLog(); $('#hb-add').focus(); };
+    const repaint = () => { saveRec(); paintHead(); refreshPanels('p-health', 'p-ov', 'p-docs'); $('#hb-add').focus(); };
     if (bv) {
       const v = rec.vaccines.find((x) => x.id === bv.dataset.delVac);
       if (!v) return;
@@ -994,14 +1057,14 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     addLog(`${remEditing ? 'Sửa' : 'Tạo'} nhắc nhở: ${data.title} (${careStamp(data.at)})`);
     saveRec();
     remDlg.close();
-    paintOverview(); paintLog();
+    refreshPanels('p-ov', 'p-docs');
     showToast(remEditing ? 'Đã lưu nhắc nhở.' : `Đã tạo nhắc nhở lúc ${careStamp(data.at)}.`);
   });
   $('#pm-delete').addEventListener('click', () => {
     if (!remEditing) return;
     const r = remEditing;
     const at = care.reminders.indexOf(r);
-    const repaint = () => { saveCare(); saveRec(); paintOverview(); paintLog(); };
+    const repaint = () => { saveCare(); saveRec(); refreshPanels('p-ov', 'p-docs'); };
     care.reminders = care.reminders.filter((x) => x !== r);
     addLog(`Xóa nhắc nhở: ${r.title}`);
     remDlg.close();
@@ -1098,7 +1161,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     addLog(`${diaryEditing ? 'Sửa' : 'Viết'} nhật ký: ${data.title}`);
     saveRec();
     diaryDlg.close();
-    paintDiary(); paintLog();
+    refreshPanels('p-diary', 'p-docs');
     $('#diary-add').focus();
     showToast(diaryEditing ? 'Đã lưu bài nhật ký.' : 'Đã thêm vào nhật ký.');
   });
@@ -1106,7 +1169,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     if (!diaryEditing) return;
     const d = diaryEditing;
     const at = care.diary.indexOf(d);
-    const repaint = () => { saveCare(); saveRec(); paintDiary(); paintLog(); $('#diary-add').focus(); };
+    const repaint = () => { saveCare(); saveRec(); refreshPanels('p-diary', 'p-docs'); $('#diary-add').focus(); };
     care.diary = care.diary.filter((x) => x !== d);
     addLog(`Xóa nhật ký: ${d.title}`);
     diaryDlg.close();
@@ -1289,18 +1352,20 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       if (!ok) { moreBtn.focus(); return; }
       if (!PetsDeleted.add(p.id)) { showToast('Chưa xóa được: trình duyệt không cho lưu.'); return; }
       wipePetData(p.id);
+      PetData.forget(p.id);
       ACCOUNT_PETS.splice(ACCOUNT_PETS.indexOf(p), 1);
       const next = ACCOUNT_PETS[0];
       try { history.replaceState(null, '', `?pet=${next.id}`); } catch (err) { /* some browsers block it on file:// */ }
-      selectPet(next.id);
-      paintList();
-      $('#pp-switch').focus();
       showToast(`Đã xóa hồ sơ ${p.name}.`);
+      selectPet(next.id).then(() => {   // the list and rail redraw once the next pet is on screen
+        paintList();
+        $('#pp-switch').focus();
+      });
     });
   });
 
   paintList();
-  paintPet();
+  selectPet(pet.id);
 }
 
 /* Breed picker (searchable combobox). An input with role="combobox" and a role="listbox" list (ARIA

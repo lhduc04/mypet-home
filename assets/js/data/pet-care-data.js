@@ -134,3 +134,9 @@ function sumByCat(items) {
   return Object.keys(m).map((cat) => ({ cat, total: m[cat] })).sort((a, b) => b.total - a.total);
 }
 const sumOf = (items) => items.reduce((s, x) => s + x.amount, 0);
+// One pet's spending in a month (default this month) and the month before: what the profile "Chi phí" tab shows.
+// items = that pet's expense items. Shape = cost in GET /pets/{id}/summary (docs/api.md#pets).
+function costMonth(items, month = monthKey(isoDay())) {
+  const now = items.filter((x) => monthKey(x.date) === month);
+  return { month, total: sumOf(now), prev: sumOf(items.filter((x) => monthKey(x.date) === shiftMonth(month, -1))), byCat: sumByCat(now) };
+}

@@ -58,7 +58,8 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
 })();
 
 /* 4. Dashboard (logged in). Every ACCOUNT_PETS entry as a card: photo, name, species · age, PetID and
-   its most pressing open care task (nextCare(), pet-tasks-data.js: overdue first, then the nearest).
+   its most pressing open care task (PetData.nextTasks(), pet-data.js: one request for every pet, overdue
+   first, then the nearest). Cards draw at once; the task line fills in when the tasks arrive.
    The quick actions (#home-tasks) move into the side column; with them turned off the pets take the row. */
 (() => {
   if (!homeDash()) return;
@@ -66,18 +67,22 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   if (first) $('#dash-name').textContent = first;
   $('#dash-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
   $('#mine-count').textContent = `(${ACCOUNT_PETS.length})`;
-  $('#mine-pets').innerHTML = ACCOUNT_PETS.map((p) => {
-    const t = nextCare(p.id);
-    const next = t
-      ? `<span class="pet-tile__next"><span class="pet-tile__label">Việc tiếp theo</span><strong>${esc(t.title)}</strong><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b></span>`
-      : '<span class="pet-tile__next is-empty"><span class="pet-tile__label">Việc tiếp theo</span><strong>Chưa có việc nào</strong></span>';
-    return `
+  const nextHTML = (t) => (t
+    ? `<span class="pet-tile__label">Việc tiếp theo</span><strong>${esc(t.title)}</strong><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b>`
+    : '<span class="pet-tile__label">Việc tiếp theo</span><strong>Chưa có việc nào</strong>');
+  $('#mine-pets').innerHTML = ACCOUNT_PETS.map((p) => `
     <li><a class="pet-tile" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
       <span class="pet-tile__top">${petPic(p, 'pet-tile__img')}<span class="pet-tile__who"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.age)}</span></span></span>
-      ${next}
+      <span class="pet-tile__next is-empty" data-next="${esc(p.id)}"><span class="pet-tile__label">Việc tiếp theo</span><strong>Đang tải…</strong></span>
       <span class="pet-tile__id">PetID <code>${esc(shortPetId(p.petId))}</code></span>
-    </a></li>`;
-  }).join('');
+    </a></li>`).join('');
+  PetData.nextTasks().then((all) => {
+    $$('#mine-pets [data-next]').forEach((box) => {
+      const t = nextTaskView(all[box.dataset.next]);
+      box.classList.toggle('is-empty', !t);
+      box.innerHTML = nextHTML(t);
+    });
+  }, () => $$('#mine-pets [data-next] strong').forEach((s) => { s.textContent = 'Chưa tải được'; }));
   const tasks = $('#home-tasks');
   if (tasks.hidden) $('#dash-grid').classList.add('dash__grid--solo');
   else $('#dash-side').append(tasks);

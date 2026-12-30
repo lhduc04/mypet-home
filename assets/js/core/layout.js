@@ -307,7 +307,7 @@ function accountHeaderHTML() {
           <div class="account-who">${accountWhoHTML(me)}</div>
           <hr>
           <a href="account.html">Hồ sơ của tôi</a>
-          <a href="pet-profile.html">Thú cưng của tôi</a>
+          <a href="account.html?section=pets">Thú cưng của tôi</a>
           <a href="account.html?section=appointments">Lịch hẹn thú y</a>
           <a href="account.html?section=orders">Đơn hàng Petshop</a>
           <a href="account.html?section=settings">Cài đặt chung</a>
@@ -727,13 +727,59 @@ document.addEventListener('keydown', (e) => {
   if (open) { closeDropdowns(); open.btn.focus(); }
 });
 
-// Demo logout: clears the session but keeps the owner details for prefill. On the account
-// page go home; elsewhere reload (dropping ?login=1, which would log in again).
+// Account sidebar, shared by account.html and pet-profile.html (logged in only): owner card + the account
+// sections. Drawn into <aside data-account-nav="…"> here, before the logout buttons below are wired.
+// markAccountNav(section) highlights a link by its ?section= value ('' = Thông tin cá nhân); the aside's
+// own value is the starting one (pet profiles: "pets"). paintAccountMe() redraws the owner card after a save.
+// At 900px and below the list becomes a row of swipeable tabs (style.css "Account shell").
+const ACCOUNT_NAV = [
+  { section: '', label: 'Thông tin cá nhân' },
+  { label: 'Sổ địa chỉ', soon: 'Sổ địa chỉ (nhiều địa chỉ nhận hàng): mục này sẽ làm sau.' },
+  { section: 'pets', label: 'Thú cưng của tôi' },
+  { section: 'members', label: 'Thành viên & quyền' },
+  { section: 'adoptions', label: 'Đơn nhận nuôi' },
+  { section: 'appointments', label: 'Lịch hẹn thú y' },
+  { section: 'orders', label: 'Đơn hàng Petshop' },
+  { section: 'lost-posts', label: 'Tin thất lạc của tôi' },
+  { label: 'Bảo mật', soon: 'Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.' },
+  { label: 'Thông báo', href: 'account.html?section=settings#remind-channels' },
+  { section: 'settings', label: 'Cài đặt chung' }
+];
+function paintAccountMe() {
+  const box = $('#acc-me');
+  if (!box) return;
+  const me = Account.get();
+  box.innerHTML = `${avatarHTML(me, 'avatar-me avatar-me--xl')}
+    <span class="acc-me__text"><strong>${esc(me.ownerName || 'Chưa có tên')}</strong>
+    <span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
+}
+function markAccountNav(section) {
+  $$('[data-section-link]').forEach((a) => {
+    if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
+    a.setAttribute('aria-current', 'page');
+    const nav = a.parentElement;
+    nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // phones: scroll the open tab into view
+  });
+}
+const accountNavBox = $('[data-account-nav]');
+if (accountNavBox && Account.loggedIn()) {
+  accountNavBox.innerHTML = `<div class="acc-me" id="acc-me"></div>
+    <nav class="acc-nav" aria-label="Mục trong tài khoản">${ACCOUNT_NAV.map((l) => (l.soon
+      ? `<a href="#" data-demo="${esc(l.soon)}">${esc(l.label)} <span class="soon">Sắp có</span></a>`
+      : l.href ? `<a href="${l.href}">${esc(l.label)}</a>`
+        : `<a href="account.html${l.section ? `?section=${l.section}` : ''}" data-section-link="${l.section}">${esc(l.label)}</a>`)).join('')}
+      <hr><button type="button" data-logout>Đăng xuất</button></nav>`;
+  paintAccountMe();
+  markAccountNav(accountNavBox.dataset.accountNav || '');
+}
+
+// Demo logout: clears the session but keeps the owner details for prefill. On pages with the account
+// sidebar (account, pet profile) go home; elsewhere reload (dropping ?login=1, which would log in again).
 $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
   Account.logout();   // BACKEND: docs/api.md#account-and-login
   const url = new URL(location.href);
   url.searchParams.delete('login');
-  if (PAGE === 'account') location.assign('index.html');
+  if (PAGE === 'account' || accountNavBox) location.assign('index.html');
   else if (url.href !== location.href) location.replace(url.href);
   else location.reload();
 }));

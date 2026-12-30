@@ -1,6 +1,6 @@
-/* Account page (account.html): profile, members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
-   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
-   1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections · 8 Settings · 9 Members */
+/* Account page (account.html): profile, my pets (?section=pets), members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
+   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
+   1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections (7a My pets) · 8 Settings · 9 Members */
 
 /* 1. Utilities */
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995
@@ -28,9 +28,7 @@ if (!Account.loggedIn()) {
   /* 3. Avatar and name (sidebar, basic card, header) */
   const paintMe = () => {
     const me = Account.get();
-    $('#acc-me').innerHTML = `${avatarHTML(me, 'avatar-me avatar-me--xl')}
-      <span class="acc-me__text"><strong>${esc(me.ownerName || 'Chưa có tên')}</strong>
-      <span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
+    paintAccountMe();   // sidebar owner card (layout.js)
     $('#acc-photo').innerHTML = avatarHTML(me, 'avatar-me avatar-me--photo');
     $('#photo-remove').hidden = !me.ownerAvatar;
     paintAccountHeader();
@@ -307,20 +305,48 @@ if (!Account.loggedIn()) {
 
   /* 7. Sections (?section=). Each is a <div class="acc-main" data-section="…">; to add one, add the block and a SECTIONS entry.
      Applications come from adopt-apply.html (AdoptApps). BACKEND: docs/api.md#adoption */
-  const SECTIONS = { 'members': 'Thành viên & quyền', 'adoptions': 'Đơn nhận nuôi', 'appointments': 'Lịch hẹn thú y', 'orders': 'Đơn hàng Petshop', 'lost-posts': 'Tin thất lạc của tôi', 'settings': 'Cài đặt chung' };
+  const SECTIONS = { 'pets': 'Thú cưng của tôi', 'members': 'Thành viên & quyền', 'adoptions': 'Đơn nhận nuôi', 'appointments': 'Lịch hẹn thú y', 'orders': 'Đơn hàng Petshop', 'lost-posts': 'Tin thất lạc của tôi', 'settings': 'Cài đặt chung' };
   const sectionParam = new URLSearchParams(location.search).get('section');
   const section = SECTIONS[sectionParam] ? sectionParam : '';
   $$('[data-section]').forEach((box) => { box.hidden = box.dataset.section !== section; });
-  $$('[data-section-link]').forEach((a) => {
-    if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
-    a.setAttribute('aria-current', 'page');
-    const nav = a.parentElement;
-    nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // phones: scroll the open tab into view
-  });
+  markAccountNav(section);   // layout.js; runs again here because #acc was hidden when layout.js drew the sidebar
   if (section) {
     document.title = `${SECTIONS[section]} – Tài khoản MyPet`;
     $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${SECTIONS[section]}</span>`;
   }
+
+  /* 7a. My pets (?section=pets): every ACCOUNT_PETS entry in the saved order, with its next care task
+     (PetData.nextTasks(), pet-data.js: one request for every pet; rows draw at once, the task fills in).
+     A row opens that pet's profile. Search from PETS_FIND_MIN pets, accent-insensitive (foldText) on
+     name / species / breed. The pet profile's breadcrumb and its "Tất cả (N)" chip link here. */
+  const PETS_FIND_MIN = 6;
+  const nextHTML = (t) => (t ? `<span class="pet-row__task">${esc(t.title)}</span><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b>` : 'Chưa có việc nào');
+  const petRow = (p) => `
+      <li data-find="${esc(foldText(`${p.name} ${p.speciesLabel} ${p.breed}`))}"><a class="pet-row" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
+        ${petPic(p, 'pet-row__img')}
+        <span class="pet-row__who"><strong>${esc(p.name)}</strong><span>${[p.speciesLabel, p.breed, p.age].filter(Boolean).map(esc).join(' · ')}</span></span>
+        <span class="pet-row__next is-empty" data-next="${esc(p.id)}">Đang tải…</span>
+      </a></li>`;
+  function paintPets() {
+    $('#pets-count').textContent = `(${ACCOUNT_PETS.length})`;
+    $('#acc-pets').innerHTML = ACCOUNT_PETS.map(petRow).join('');
+    $('#acc-pets').hidden = !ACCOUNT_PETS.length;
+    $('#pets-find-wrap').hidden = ACCOUNT_PETS.length < PETS_FIND_MIN;
+    PetData.nextTasks().then((all) => {
+      $$('#acc-pets [data-next]').forEach((box) => {
+        const t = nextTaskView(all[box.dataset.next]);
+        box.classList.toggle('is-empty', !t);
+        box.innerHTML = nextHTML(t);
+      });
+    }, () => $$('#acc-pets [data-next]').forEach((box) => { box.textContent = 'Chưa tải được'; }));
+  }
+  $('#pets-find').addEventListener('input', (e) => {
+    const q = foldText(e.target.value.trim());
+    let shown = 0;
+    $$('#acc-pets li').forEach((li) => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) shown++; });
+    $('#pets-none').hidden = shown > 0;
+  });
+  if (section === 'pets') paintPets();
 
   const STEP_IDS = ADOPT_APP_STEPS.map((s) => s.id);
   const appsBox = $('#adopt-apps');

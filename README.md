@@ -49,7 +49,7 @@ The pet profile, lost reports, adoption applications, adoption posts and transfe
 | About | `about.html` (copy follows mypet.com.vn/gioi-thieu; edit it there first) |
 | Help | `help.html` (`#<question id>` opens one, `?q=…` filters) |
 | Policies | `policies.html` (`#privacy`, `#terms`, `#data-protection`) |
-| Account | `account.html?section=members\|adoptions\|appointments\|orders\|lost-posts\|settings`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
+| Account | `account.html?section=pets\|members\|adoptions\|appointments\|orders\|lost-posts\|settings`, `login.html`, `register.html`, `register-partner.html`, `forgot-password.html` |
 
 ## Code layout
 

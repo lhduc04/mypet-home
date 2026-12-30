@@ -31,25 +31,8 @@
 
   <!-- Sidebar + content. At 900px and below the sidebar becomes a row of swipeable tabs. -->
   <div class="acc" id="acc" hidden>
-    <aside class="panel acc-side" aria-label="Tài khoản của tôi">
-      <div class="acc-me" id="acc-me"></div>
-      <nav class="acc-nav" aria-label="Mục trong tài khoản">
-        <!-- data-section-link holds the section's ?section= value; account.js marks the open one -->
-        <a href="account.html" data-section-link="" aria-current="page">Thông tin cá nhân</a>
-        <a href="#" data-demo="Sổ địa chỉ (nhiều địa chỉ nhận hàng): mục này sẽ làm sau.">Sổ địa chỉ <span class="soon">Sắp có</span></a>
-        <a href="pet-profile.html">Thú cưng của tôi</a>
-        <a href="account.html?section=members" data-section-link="members">Thành viên &amp; quyền</a>
-        <a href="account.html?section=adoptions" data-section-link="adoptions">Đơn nhận nuôi</a>
-        <a href="account.html?section=appointments" data-section-link="appointments">Lịch hẹn thú y</a>
-        <a href="account.html?section=orders" data-section-link="orders">Đơn hàng Petshop</a>
-        <a href="account.html?section=lost-posts" data-section-link="lost-posts">Tin thất lạc của tôi</a>
-        <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
-        <a href="account.html?section=settings#remind-channels">Thông báo</a>
-        <a href="account.html?section=settings" data-section-link="settings">Cài đặt chung</a>
-        <hr>
-        <button type="button" data-logout>Đăng xuất</button>
-      </nav>
-    </aside>
+    <!-- Owner card + section links, drawn by layout.js (ACCOUNT_NAV, shared with pet-profile.html); account.js marks the open section -->
+    <aside class="panel acc-side" aria-label="Tài khoản của tôi" data-account-nav=""></aside>
 
     <div class="acc-main" data-section="">
       <div class="acc-head">
@@ -275,6 +258,19 @@
       <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg> <span>Chủ nuôi (bạn) luôn có toàn quyền. Chuyển chủ / tặng, Báo mất và xóa hồ sơ bé chỉ chủ nuôi làm được.<span class="demo-only"> Bản demo: lời mời không gửi email thật; bấm "Demo: đã nhận lời" để xem trạng thái sau.</span></span></p>
     </div>
 
+    <!-- Every pet of the account (ACCOUNT_PETS) with its next care task (PetData.nextTasks, pet-data.js); a row opens
+         pet-profile.html?pet=…. Search from PETS_FIND_MIN pets (account.js 7a). The pet profile's breadcrumb and its
+         "Tất cả (N)" chip come here. -->
+    <div class="acc-main" data-section="pets" hidden>
+      <div class="acc-head acc-head--row">
+        <h1 class="acc-title" id="pets-title" tabindex="-1">Thú cưng của tôi <span class="acc-title__count" id="pets-count"></span></h1>
+        <a class="btn btn--primary btn--sm" href="add-pet.html">+ Thêm bé</a>
+      </div>
+      <div class="acc-find" id="pets-find-wrap" hidden><input type="search" id="pets-find" placeholder="Tìm theo tên, loài, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off"></div>
+      <ul class="panel pet-rows" id="acc-pets"></ul>
+      <p class="muted" id="pets-none" role="status" hidden>Không có bé nào khớp.</p>
+    </div>
+
     <!-- Adoption applications sent from adopt-apply.html -->
     <div class="acc-main" data-section="adoptions" hidden>
       <div class="acc-head">
@@ -410,6 +406,9 @@
 <script src="assets/js/data/appointment-data.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
 <script src="assets/js/data/order-data.js"></script>
+<script src="assets/js/data/pet-care-data.js"></script>   <!-- "Thú cưng của tôi": next care task per pet -->
+<script src="assets/js/data/pet-tasks-data.js"></script>
+<script src="assets/js/data/pet-data.js"></script>
 <script src="assets/js/pages/account.js"></script>
 </body>
 </html>
