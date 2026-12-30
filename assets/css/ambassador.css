@@ -7,9 +7,9 @@
 
 /* 2. Role and perks: two panels side by side, light (what they do) and navy (what they get) */
 .amb-about { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-.amb-about__col { display: flex; flex-direction: column; padding: 24px 28px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+.amb-about__col { display: flex; flex-direction: column; padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .amb-about__col--dark { border-color: transparent; background: var(--navy-bg); }
-.amb-about .section-title { margin-bottom: 16px; font-size: calc(22px * var(--fs)); }
+.amb-about .section-title { margin-bottom: 16px; }
 .amb-about__col--dark .section-title { color: var(--white); }
 .amb-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .amb-points li { display: flex; align-items: flex-start; gap: 12px; font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text-2); }

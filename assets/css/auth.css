@@ -12,7 +12,7 @@
   padding: 32px; box-shadow: 0 8px 30px rgba(5, 96, 60, .08); display: flex; flex-direction: column; gap: 20px;
 }
 .auth-card--wide { max-width: 760px; }
-.auth-title { font-size: calc(28px * var(--fs)); color: var(--navy); text-align: center; }
+.auth-title { font-size: calc(var(--fs-h1) * var(--fs)); color: var(--navy); text-align: center; }
 .auth-sub { font-size: calc(15px * var(--fs)); line-height: 1.5; color: var(--text-2); }
 .auth-sub strong { color: var(--navy); }
 .auth-foot { text-align: center; font-size: calc(15px * var(--fs)); color: var(--text-2); }
@@ -98,7 +98,7 @@
 
 .done { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
 .done__icon { width: 76px; height: 76px; border-radius: 50%; background: var(--mint); color: var(--green-dark); display: grid; place-items: center; font-size: calc(38px * var(--fs)); font-weight: 800; }
-.done h1 { font-size: calc(28px * var(--fs)); color: var(--navy); }
+.done h1 { font-size: calc(var(--fs-h1) * var(--fs)); color: var(--navy); }
 .done p { max-width: 480px; font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-2); }
 
 .block { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }

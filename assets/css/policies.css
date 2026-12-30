@@ -1,5 +1,4 @@
 /* Policies (policies.html). Shared parts come from style.css. */
-.page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); margin-top: 4px; }
 .pol-intro { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
 .legal-box { padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
 
@@ -23,6 +22,5 @@
   .pol-toc a { border: 1px solid var(--line-2); border-radius: 999px; }
 }
 @media (max-width: 600px) {
-  .page-title { font-size: calc(26px * var(--fs)); }
   .pol-doc { padding: 20px; }
 }

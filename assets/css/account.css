@@ -4,7 +4,7 @@
 /* 1. Layout */
 .acc { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 20px; align-items: start; }
 .acc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.acc-title { font-size: calc(30px * var(--fs)); line-height: 1.15; letter-spacing: -.01em; }
+.acc-title { font-size: calc(var(--fs-h1) * var(--fs)); line-height: 1.2; letter-spacing: -.01em; color: var(--navy); }   /* same as .page-title */
 .acc-head .muted { margin-top: 6px; }
 .req { color: var(--danger); }
 .acc-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
@@ -31,7 +31,7 @@
 /* 3. Cards */
 .acc-card { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
 .acc-card__head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.acc-card__head h2 { font-size: calc(18px * var(--fs)); }
+.acc-card__head h2 { font-size: calc(var(--fs-h3) * var(--fs)); }
 .acc-card__note { font-size: calc(14px * var(--fs)); color: var(--text-2); line-height: 1.5; margin-top: -6px; }
 .btn-edit { flex: none; height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--surface); color: var(--navy); font-size: calc(14px * var(--fs)); font-weight: 700; }
 .btn-edit:hover { border-color: var(--green-dark); color: var(--green-darker); }
@@ -233,7 +233,6 @@
   .fld--half { max-width: none; }
 }
 @media (max-width: 600px) {
-  .acc-title { font-size: calc(26px * var(--fs)); }
   .acc-card { padding: 16px; }
   .acc-dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .acc-dl dd { margin-bottom: 10px; }

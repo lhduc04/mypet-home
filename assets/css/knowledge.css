@@ -5,7 +5,6 @@
 .kt-page { padding-bottom: 56px; }
 /* keeps jump targets clear of the sticky header */
 .kt-page section[id], .kt-art__body h2 { scroll-margin-top: calc(var(--header-h, 130px) + 16px); }
-.page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); margin-top: 4px; }
 
 /* Whole card is clickable via the title link's ::after */
 .kt-card { position: relative; transition: border-color .15s, box-shadow .15s; }
@@ -22,7 +21,7 @@
 /* 2b. Top block: species above, latest posts below */
 .kt-box__latest { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 .kt-box__latest .section-head { align-items: center; margin-bottom: 14px; }
-.kt-box .section-title { margin-top: 0; font-size: calc(22px * var(--fs)); }
+.kt-box .section-title { margin-top: 0; }
 /* Desktop: the top block fills the screen under the header (minus 48px). The 1fr
    row stretches the post cards. min-height lets short screens grow instead of clip. */
 @media (min-width: 1101px) {
@@ -149,7 +148,6 @@
 }
 @media (max-width: 760px) {
   .kt-forpet { padding: 20px; }
-  .page-title { font-size: calc(26px * var(--fs)); }
   .kt-art__title { font-size: calc(28px * var(--fs)); }
   .kt-art__body { font-size: calc(16px * var(--fs)); }
 }

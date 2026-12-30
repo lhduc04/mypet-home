@@ -1,6 +1,5 @@
 /* Pet pages: pet-profile, pet-calendar, pet-expenses, add-pet, pet-transfer, and
    pet-declaration-guide (last section, no lost.css). Used with style.css and lost.css. */
-.page-title { font-size: calc(32px * var(--fs)); line-height: 1.15; color: var(--navy); }
 .stack { display: flex; flex-direction: column; gap: 16px; }
 .stack--sm { gap: 8px; }
 .side-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -415,7 +414,7 @@ html[data-theme="dark"] {
 .ex-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; align-items: start; }
 .ex-card { padding: 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .ex-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; }
-.ex-card__h { font-size: calc(17px * var(--fs)); color: var(--navy); }
+.ex-card__h { font-size: calc(var(--fs-h3) * var(--fs)); color: var(--navy); }
 .ex-card .ex-card__h:not(:first-child) { margin-top: 14px; }
 .ex-total__label { margin: 0; font-size: calc(14px * var(--fs)); color: var(--muted); font-weight: 600; }
 .ex-total { margin: 0; }
@@ -560,7 +559,7 @@ html[data-theme="dark"] {
 .owner-line strong { color: var(--navy); }
 .owner-line a { margin-left: auto; font-weight: 700; }
 .pet-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.pet-gate h1 { font-size: calc(24px * var(--fs)); }
+.pet-gate h1 { font-size: calc(var(--fs-h1) * var(--fs)); }
 #pet-form .choice:has(input:checked), #tr-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 in a row; 5 + 4 smaller cards at 760px and below */
@@ -620,7 +619,6 @@ html[data-theme="dark"] {
   .doc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .page-title { font-size: calc(26px * var(--fs)); }
   .choice-grid--2 { grid-template-columns: 1fr; }
   .sp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
   .sp-card { min-height: 66px; padding: 6px 2px; border-radius: 12px; font-size: calc(12px * var(--fs)); }
