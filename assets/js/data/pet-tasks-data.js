@@ -1,7 +1,7 @@
 /* Pet care tasks: sample tasks, shots and visits per pet, the mypet_pet_records reader and the
-   calendar events built from them. Read by pages/profile.js (profile, calendar) and pages/home.js
+   calendar events built from them. Read by pages/pet-profile.js, pages/pet-calendar.js and pages/home.js
    (next task on each pet card). Needs util.js, data.js and, for careEvents(), pet-care-data.js.
-   Display parts (task labels, rows) stay in profile.js.
+   Display parts (task labels, rows) stay in pages/pet-common.js.
    mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false } } } (old weights ['21/12', 28.2] are converted on read)
    BACKEND: docs/api.md#pet-care */
 

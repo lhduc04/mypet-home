@@ -18,7 +18,7 @@
 <div id="site-header"></div>
 
 <!-- Transfer / gift: 3 steps (pet → new owner → review & send) and a "Xem trước yêu cầu"
-     column on the right. Same layout as add-pet. JS: profile.js section 6 · CSS: profile.css
+     column on the right. Same layout as add-pet. JS: pet-transfer.js · CSS: profile.css
      "Chuyển chủ / tặng". ?pet=milo preselects a pet ("Chuyển nhượng, tặng" on the profile). -->
 <main id="main" class="container page-main" data-profile="transfer">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Chuyển chủ / tặng</span></nav>
@@ -53,7 +53,7 @@
       <fieldset class="rstep" hidden>
         <legend>Thông tin chủ mới</legend>
         <!-- No "does the new owner have an account?" question: MyPet looks
-             up the phone number (profile.js 6a', result in #tr-lookup) -->
+             up the phone number (pet-transfer.js 6a', result in #tr-lookup) -->
         <div class="grid-2">
           <div class="field">
             <label for="tr-name">Họ và tên chủ mới <span class="req">*</span></label>
@@ -137,6 +137,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/pet-tasks-data.js"></script>
-<script src="assets/js/pages/profile.js"></script>
+<script src="assets/js/pages/pet-common.js"></script>
+<script src="assets/js/pages/pet-transfer.js"></script>
 </body>
 </html>

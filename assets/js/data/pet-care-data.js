@@ -21,7 +21,7 @@ function careWrite(key, v) {
 }
 
 /* 2. Diary, reminders, health book (per pet)
-   diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'visit' | 'medicine' | 'lab-test', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (profile.js section 2).
+   diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'visit' | 'medicine' | 'lab-test', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (petRecord / savePetRecord in pet-tasks-data.js).
    BACKEND: docs/api.md#pet-care */
 const HEALTH_TYPES = {
   vaccination: { label: 'Tiêm chủng', kind: 'vaccine' },

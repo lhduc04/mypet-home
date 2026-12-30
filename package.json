@@ -1,0 +1,15 @@
+{
+  "name": "mypet-web",
+  "private": true,
+  "description": "Dev tools only (lint, format check). The site itself has no build step and no runtime dependencies.",
+  "scripts": {
+    "lint": "eslint .",
+    "format:check": "prettier --check \"assets/**/*.{js,css}\" eslint.config.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3"
+  }
+}

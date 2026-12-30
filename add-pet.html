@@ -37,7 +37,7 @@
         </ol>
       </div>
 
-      <!-- Step 1. Optional fields sit in "Thêm thông tin"; profile.js opens it when one of them is invalid. -->
+      <!-- Step 1. Optional fields sit in "Thêm thông tin"; add-pet.js opens it when one of them is invalid. -->
       <fieldset class="rstep">
         <legend class="visually-hidden">Thông tin bé</legend>
         <span class="visually-hidden" id="sp-label">Loài</span>
@@ -93,7 +93,7 @@
       <fieldset class="rstep" hidden>
         <legend class="visually-hidden">Sức khỏe và PetID</legend>
         <!-- Owner-declared health info. Neutered options come from PetRules.NEUTERED (data.js);
-             the vaccination date becomes one vaccine record on create (profile.js). -->
+             the vaccination date becomes one vaccine record on create (add-pet.js). -->
         <details class="hcard" id="health-card" open>
           <summary>
             <span class="hcard__icon" aria-hidden="true"><svg class="icon"><use href="#i-heart"/></svg></span>
@@ -161,6 +161,7 @@
 <script src="assets/js/data/breed-data.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
 <script src="assets/js/data/pet-tasks-data.js"></script>
-<script src="assets/js/pages/profile.js"></script>
+<script src="assets/js/pages/pet-common.js"></script>
+<script src="assets/js/pages/add-pet.js"></script>
 </body>
 </html>

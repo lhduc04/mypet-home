@@ -250,7 +250,7 @@ const Account = {
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
   initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); },
   // How MyPet sends care reminders, one setting for every pet (Tài khoản › Cài đặt chung, account.js;
-  // read by the reminder dialog in profile.js). Owner fields; defaults: SMS on, email off, app on.
+  // read by the reminder dialog in pet-profile.js). Owner fields; defaults: SMS on, email off, app on.
   REMIND_DEFAULT: { remindSms: true, remindEmail: false, remindApp: true },
   remindChannels() {
     const d = this.get();
@@ -317,7 +317,7 @@ function accountHeaderHTML() {
       </div>`;
 }
 
-/* 1b. Notifications (logged in only). Sample list with dates relative to today. The 3 care items match TODOS in profile.js; change both together. Read ids are saved in mypet_notif_read.
+/* 1b. Notifications (logged in only). Sample list with dates relative to today. The 3 care items match TODOS in data/pet-tasks-data.js; change both together. Read ids are saved in mypet_notif_read.
    BACKEND: docs/api.md#notifications */
 const NOTIF_KEY = 'mypet_notif_read';
 const notifDue = (n) => `hạn ${isoDayIn(n).slice(8, 10)}/${isoDayIn(n).slice(5, 7)} · còn ${n} ngày`;

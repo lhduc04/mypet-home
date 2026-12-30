@@ -108,7 +108,7 @@ Delete is refused while the pet has an open adoption post, an open lost post, a 
 
 ## Pet Care
 
-Adapters: `data/pet-care-data.js`, section 2 of `pages/profile.js`
+Adapters: `data/pet-care-data.js`, `data/pet-tasks-data.js` (petRecord, savePetRecord)
 Pages: `pet-profile.html`, `pet-calendar.html`
 
 | Method | Path | Body |
@@ -138,7 +138,7 @@ Adapter: `data/pet-care-data.js` section 3. Page: `pet-expenses.html`
 
 ## Transfers
 
-Page: `pet-transfer.html` (section 6 of `pages/profile.js`)
+Page: `pet-transfer.html` (`pages/pet-transfer.js`)
 
 | Method | Path | Body |
 |---|---|---|

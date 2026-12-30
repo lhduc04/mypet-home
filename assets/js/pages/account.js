@@ -291,7 +291,7 @@ if (!Account.loggedIn()) {
       showToast('Đã lưu cài đặt quét QR.');
     });
   });
-  // Care reminder channels (settings section), one setting for every pet; the reminder dialog in profile.js reads them
+  // Care reminder channels (settings section), one setting for every pet; the reminder dialog in pet-profile.js reads them
   $$('#remind-opts input').forEach((box) => {
     box.checked = Account.remindChannels()[box.name];
     box.addEventListener('change', () => {

@@ -39,7 +39,7 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   const p = ACCOUNT_PETS.find((x) => x.petId);
   if (!p) { $('#pid-card').hidden = true; return; }
   $('#pid-try').href = `petid-lookup.html?code=${encodeURIComponent(p.petId)}`;
-  // Same fields as the real card front (profile.js openCard): sex, birth date (else estimated age), breed · species, full PetID
+  // Same fields as the real card front (pet-profile.js openCard): sex, birth date (else estimated age), breed · species, full PetID
   const born = p.birth ? dmy(p.birth) : p.ageMonths == null ? 'Chưa rõ' : `${p.age} (ước tính)`;
   $('#pid-card').innerHTML = `
     <div class="pidcard__top"><span class="pidcard__brand">${icon('i-paw', 'icon icon--sm')}MyPet</span><span class="pidcard__kind">Thẻ định danh</span></div>

@@ -62,7 +62,7 @@ assets/
   js/
     core/           util.js, prefs.js, layout.js, clinic.js
     data/           fake data + mock API adapters
-    pages/          one script per area
+    pages/          one script per area; the pet pages share pet-common.js and each has its own script
   images/           ambassadors/, banners/, campaigns/, pets/, shop/, vets/
 ```
 
@@ -119,6 +119,16 @@ Privacy is enforced on the backend. Only send what the owner made public: the ph
 ## Contributing
 
 Branch off `main` (`feature/…`, `fix/…`, `docs/…`) and open a PR back into `main`. Commit messages use Conventional Commits and are written in English; UI text stays Vietnamese. Files use CRLF line endings. If you add or rename a page, update the table above.
+
+Lint before a PR. Node is only needed for this, the site itself has no build:
+
+```
+npm install
+npm run lint            # ESLint
+npm run format:check    # Prettier, report only
+```
+
+The scripts share one global scope, so `eslint.config.mjs` reads every file's top-level names and gives each file the names of the files that load on the same pages. A name declared in two files that load together shows up as `no-redeclare`; on the page it would be a SyntaxError. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
 
 ## Photo credits
 
