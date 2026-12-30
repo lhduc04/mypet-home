@@ -37,47 +37,39 @@
 
     <div class="vdetail-layout">
       <div class="vdetail-main">
+        <!-- About: intro text, then only the facts the clinic or its source gave -->
         <section class="panel detail-sec" aria-labelledby="h-intro">
-          <h2 id="h-intro">Giới thiệu &amp; cơ sở vật chất</h2>
+          <h2 id="h-intro">Giới thiệu</h2>
           <p id="vd-intro"></p>
-          <div class="vfacts">
+          <dl class="vfacts-dl" id="vd-facts"></dl>
+          <div class="vfacts" id="vd-team">
             <div><h3>Đội ngũ bác sĩ</h3><ul class="vlist" id="vd-doctors"></ul></div>
             <div><h3>Trang thiết bị</h3><ul class="vlist" id="vd-equipment"></ul></div>
           </div>
+          <p class="vsource muted" id="vd-source" hidden></p>
         </section>
 
         <section class="panel detail-sec" aria-labelledby="h-services">
           <h2 id="h-services">Dịch vụ cung cấp</h2>
           <table class="vtable"><tbody id="vd-services"></tbody></table>
         </section>
-
-        <section class="panel detail-sec" aria-labelledby="h-hours">
-          <h2 id="h-hours">Lịch hoạt động</h2>
-          <table class="vtable"><tbody id="vd-hours"></tbody></table>
-<p id="vd-hours-text" hidden></p>
-          <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span><strong>Cấp cứu ngoài giờ:</strong> <span id="vd-emergency"></span></span></p>
-        </section>
-
-        <!-- Reviews: only with real, moderated reviews -->
-        <section class="panel detail-sec" id="vd-reviews" aria-labelledby="h-reviews" hidden>
-          <h2 id="h-reviews">Đánh giá từ khách hàng</h2>
-          <p id="vd-rating"></p>
-        </section>
       </div>
 
       <aside class="vdetail-side">
         <section class="panel detail-sec" aria-labelledby="h-contact">
-          <h2 id="h-contact">Bản đồ &amp; liên hệ</h2>
-          <div class="map-box vmap-box">
-            <span>Bản đồ vị trí</span>
-            <a class="btn btn--outline btn--sm" id="vd-map-link" target="_blank" rel="noopener">Mở Google Maps</a>
-          </div>
-          <dl class="info-dl" id="vd-contact"></dl>
+          <h2 id="h-contact">Liên hệ</h2>
+          <dl class="info-dl vcontact" id="vd-contact"></dl>
+        </section>
+
+        <section class="panel detail-sec" aria-labelledby="h-hours">
+          <h2 id="h-hours">Lịch hoạt động</h2>
+          <table class="vtable vtable--hours"><tbody id="vd-hours"></tbody></table>
+          <p id="vd-hours-text" hidden></p>
+          <p class="hint"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg><span><strong>Cấp cứu ngoài giờ:</strong> <span id="vd-emergency"></span></span></p>
         </section>
       </aside>
     </div>
   </div>
-
   <!-- Unknown clinic id -->
   <div class="empty-state" id="vd-missing" hidden>
     <strong>Không tìm thấy cơ sở thú y này</strong>

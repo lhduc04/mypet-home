@@ -104,6 +104,10 @@
 .app-track li[aria-current] span { background: var(--btn); color: var(--white); }
 .app-next { padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: calc(14.5px * var(--fs)); color: var(--text-2); }
 .app-next strong { color: var(--navy); }
+/* Profile shared with the clinic: what it sees + stop sharing */
+.appt-share { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: calc(13.5px * var(--fs)); color: var(--text-2); }
+.appt-share .icon { flex: none; color: var(--green-dark); }
+.appt-share.muted .icon { color: var(--muted); }
 .app-card__btns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
 /* Vet appointments reuse the cards above; the date box
    replaces the photo. Status badges (.appt) live in style.css. */

@@ -351,24 +351,40 @@ if ($('[data-vets="detail"]')) {
         ? `<a class="btn btn--outline" href="tel:${esc(c.phone)}">${icon('i-phone', 'icon icon--sm')}Gọi điện</a>`
         : `<button type="button" class="btn btn--outline" disabled title="Cơ sở chưa cập nhật số điện thoại">${icon('i-phone', 'icon icon--sm')}Gọi điện</button>`}
       <a class="btn btn--outline" href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
-      <a class="btn btn--outline" href="${esc(back)}">← Quay lại danh sách</a>`;
+      <a class="btn btn--outline" href="${esc(back)}">← Danh sách</a>`;
 
-    // About, vets, equipment: hide whatever the clinic did
-    // not provide; with all three missing, hide the section
+    // About: intro, then only facts the record holds (null = source silent, so the row is left out)
     const has = (arr) => !!(arr && arr.length);
     $('#vd-intro').textContent = c.intro || '';
     $('#vd-intro').hidden = !c.intro;
+    const facts = [['Loại hình', typeLabel(c)]];
+    if (has(c.species)) facts.push(['Nhận khám', c.species.join(', ')]);
+    if (c.emergency247 === true) facts.push(['Cấp cứu', 'Trực 24/7']);
+    if (c.inpatient === true) facts.push(['Lưu trú', 'Có lưu chuồng, theo dõi nội trú']);
+    if (c.rating !== null) facts.push(['Đánh giá', `★ ${c.rating.toFixed(1)}${c.reviewCount ? ` · ${c.reviewCount} đánh giá trên Google Maps` : ''}`]);
+    $('#vd-facts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
     $('#vd-doctors').innerHTML = has(c.doctors) ? c.doctors.map((x) => `<li>${esc(x)}</li>`).join('') : '';
     $('#vd-equipment').innerHTML = has(c.equipment) ? c.equipment.map((x) => `<li>${esc(x)}</li>`).join('') : '';
     $('#vd-doctors').parentElement.hidden = !has(c.doctors);
     $('#vd-equipment').parentElement.hidden = !has(c.equipment);
-    $('#vd-doctors').closest('.detail-sec').hidden = !c.intro && !has(c.doctors) && !has(c.equipment);
+    $('#vd-team').hidden = !has(c.doctors) && !has(c.equipment);
+    // Where the record comes from (https only)
+    let src = null;
+    try { src = c.sourceUrl ? new URL(c.sourceUrl) : null; } catch (e) { src = null; }
+    $('#vd-source').hidden = !(src && src.protocol === 'https:');
+    if (!$('#vd-source').hidden) $('#vd-source').innerHTML = `Thông tin lấy từ <a href="${esc(src.href)}" target="_blank" rel="noopener">${esc(src.hostname.replace(/^www\./, ''))}</a>${c.sample ? ', chưa được cơ sở xác nhận' : ''}.`;
 
     // Services by group (without groups, the known services as one list)
     const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);
     $('#vd-services').innerHTML = groups.map((g) => `
       <tr><th scope="row">${esc(g.group)}</th><td><ul class="vsvc">${g.items.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></td></tr>`).join('');
     $('#vd-services').closest('.detail-sec').hidden = !groups.length;
+
+    // Contact: only rows the clinic provided; the address carries the directions link
+    $('#vd-contact').innerHTML = `<dt>Địa chỉ</dt><dd>${esc(c.address)}<br><a href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">Mở Google Maps</a></dd>`
+      + (c.phone ? `<dt>Điện thoại</dt><dd><a href="tel:${esc(c.phone)}">${esc(formatPhone(c.phone))}</a></dd>` : '')
+      + (c.website ? `<dt>Website</dt><dd><a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a></dd>` : '')
+      + (c.social ? `<dt>Mạng xã hội</dt><dd>${esc(c.social)}</dd>` : '');
 
     // Hours Monday → Sunday, today in bold. Missing hours / emergency
     // note hides that part (both missing hides the section)
@@ -384,23 +400,8 @@ if ($('[data-vets="detail"]')) {
     $('#vd-emergency').textContent = c.emergencyNote || '';
     $('#vd-emergency').closest('.hint').hidden = !c.emergencyNote;
     $('#vd-hours').closest('.detail-sec').hidden = !c.hours && !c.hoursText && !c.emergencyNote;
-
-    // Map and contact
-    $('#vd-map-link').href = directionsUrl(c);
-    // Only contact rows the clinic provided
-    $('#vd-contact').innerHTML = `<dt>Địa chỉ</dt><dd>${esc(c.address)}</dd>`
-      + (c.phone ? `<dt>Điện thoại</dt><dd><a href="tel:${esc(c.phone)}">${esc(formatPhone(c.phone))}</a></dd>` : '')
-      + (c.website ? `<dt>Website</dt><dd><a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a></dd>` : '')
-      + (c.social ? `<dt>Mạng xã hội</dt><dd>${esc(c.social)}</dd>` : '');
-
-    // Reviews: only with real reviews (the demo has none)
-    if (c.rating !== null) {
-      $('#vd-reviews').hidden = false;
-      $('#vd-rating').textContent = `★ ${c.rating.toFixed(1)}${c.reviewCount ? ` · ${c.reviewCount} đánh giá đã kiểm duyệt` : ''}`;
-    }
   }
 }
-
 /* 4. Booking form (vet-booking.html) */
 if ($('[data-vets="booking"]')) {
   const form = $('#booking-form');
@@ -553,6 +554,16 @@ if ($('[data-vets="booking"]')) {
       <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
   if (accountPet(QS.get('pet'))) f.pet.value = QS.get('pet');
 
+  // Profile sharing (pets with a profile only): switch on by default, every part ticked
+  $('#vb-share-list').innerHTML = Object.entries(APPT_SHARE).map(([k, label]) =>
+    `<label class="pick"><input type="checkbox" name="shareItems" value="${k}" checked><span>${label}</span></label>`).join('');
+  const shareKeys = () => (accountPet(f.pet.value) && f.share.checked ? $$('input[name="shareItems"]:checked', form).map((i) => i.value) : []);
+  function paintShare() {
+    $('#vb-share').hidden = !accountPet(f.pet.value);
+    $('#vb-share-items').disabled = !f.share.checked;
+  }
+  paintShare();
+
   /* 4c. Step 3: date and time slot */
   $('#vb-slots').innerHTML = SLOTS.map(([label, times]) => `
     <div class="slot-group"><span class="slot-group__label">${label}</span>
@@ -659,6 +670,7 @@ if ($('[data-vets="booking"]')) {
       services: $$('input[name="services"]:checked', form).map((i) => i.value),
       estimate: estimateText(),
       pet: pet ? `${pet.name} · ${petInfo(pet)}` : (f.pet.value === 'new' && newName ? `${newName} · ${f.petSpecies.value} (chưa có hồ sơ)` : ''),
+      share: !pet ? '' : (shareKeys().map((k) => APPT_SHARE[k]).join(' · ') || 'Không chia sẻ'),
       time: [f.slot.value, iso ? `${WEEKDAYS[weekdayIndex(dayOf(iso))]} ${viDate(iso)}` : ''].filter(Boolean).join(', '),
       contact: [f.fullName.value.trim(), prettyPhone(f.phone.value)].filter(Boolean).join(' · '),
       note: f.note.value.trim()
@@ -671,6 +683,7 @@ if ($('[data-vets="booking"]')) {
     $('#pv-services').textContent = s.services.join(', ') || 'Chưa chọn (bước 1)';
     $('#pv-est').textContent = s.estimate || 'Tính khi chọn dịch vụ';
     $('#pv-pet').textContent = s.pet || 'Chưa chọn (bước 2)';
+    $('#pv-share').textContent = s.share || (f.pet.value === 'new' ? 'Bé chưa có hồ sơ' : 'Chọn bé ở bước 2');
     $('#pv-time').textContent = s.time || 'Chưa chọn (bước 3)';
     $('#pv-contact').textContent = s.contact || 'Chưa nhập (bước 4)';
     $('#vb-note-count').textContent = `${f.note.value.length} / 500`;
@@ -684,6 +697,7 @@ if ($('[data-vets="booking"]')) {
     if (name === 'clinic') { clinic = findClinic(e.target.value); paintSlots(); paintServices(); }
     if (name === 'services') paintServices();   // tick opens the details, untick closes them; update the estimate
     if (name === 'pet') { $('#vb-new-pet').hidden = f.pet.value !== 'new'; setError('petName', ''); }
+    if (name === 'pet' || name === 'share') paintShare();
     if (name === 'date') { setError('slot', ''); paintSlots(); }
     preview();
   });
@@ -703,6 +717,7 @@ if ($('[data-vets="booking"]')) {
         clinicId: s.clinic.id, clinicName: s.clinic.name, clinicAddress: s.clinic.address || '',
         services: s.services, estimate: s.estimate, pet: s.pet,
         petId: accountPet(f.pet.value) ? f.pet.value : '',   // pet-profile blocks deleting a pet with appointments
+        share: shareKeys(),
         date: f.date.value, slot: f.slot.value, time: s.time,
         fullName: f.fullName.value.trim(), phone: prettyPhone(f.phone.value), note: s.note
       });
@@ -719,7 +734,7 @@ if ($('[data-vets="booking"]')) {
     $('#done-code').textContent = rec.id;
     // Logged out: the link goes through login and back to the appointments section
     $('#done-mine').href = Account.loggedIn() ? 'account.html?section=appointments' : loginUrl('account.html?section=appointments');
-    $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
+    $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Dịch vụ', s.services.join(', ')], ['Tạm tính', s.estimate || 'Cơ sở báo giá khi liên hệ'], ['Thú cưng', s.pet], ...(s.share ? [['Chia sẻ hồ sơ', s.share]] : []), ['Thời gian', s.time], ['Liên hệ', s.contact], ['Ghi chú', s.note || 'Không có']]
       .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
     $('#done-phone').textContent = prettyPhone(f.phone.value);
     $('#done-clinic').href = `vet-detail.html?id=${s.clinic.id}`;

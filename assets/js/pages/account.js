@@ -489,6 +489,7 @@ if (!Account.loggedIn()) {
   function apptCard(a, upcoming) {
     const closed = !upcoming;
     const canCancel = upcoming && APPT_OPEN.includes(a.status);
+    const shared = apptShareLabels(a);
     return `
       <article class="panel app-card appt-card${closed ? ' is-closed' : ''}" aria-labelledby="ap-${a.id}">
         <div class="app-card__top">
@@ -500,6 +501,9 @@ if (!Account.loggedIn()) {
           </div>
           ${apptBadge(a.status)}
         </div>
+        ${shared.length ? `<p class="appt-share">${icon('i-shield')}<span>Cơ sở xem được hồ sơ của bé: ${esc(shared.join(' · '))}</span>
+          <button type="button" class="acc-link acc-link--muted" data-ap-unshare="${a.id}">Ngừng chia sẻ</button></p>`
+          : a.shareRevokedAt ? `<p class="appt-share muted">${icon('i-shield')}<span>Đã ngừng chia sẻ hồ sơ với cơ sở.</span></p>` : ''}
         ${upcoming && APPT_NEXT[a.status] ? `<p class="app-next"><strong>Tiếp theo:</strong> ${APPT_NEXT[a.status](a)}</p>` : ''}
         <div class="app-card__btns">
           <a class="btn btn--outline btn--sm" href="vet-booking.html?id=${a.clinicId}">${closed ? 'Đặt lịch lại' : 'Đặt thêm lịch'}</a>
@@ -531,6 +535,19 @@ if (!Account.loggedIn()) {
   apptBox.addEventListener('click', (e) => {
     const cancel = e.target.closest('[data-ap-cancel]');
     const demo = e.target.closest('[data-ap-confirm]');
+    const unshare = e.target.closest('[data-ap-unshare]');
+    if (unshare) {
+      const a = Appointments.all().find((x) => x.id === unshare.dataset.apUnshare);
+      if (!a) return;
+      askConfirm(`Ngừng chia sẻ hồ sơ của bé với ${a.clinicName}? Cơ sở sẽ không xem được ${apptShareLabels(a).join(' · ').toLowerCase()} nữa.`, { ok: 'Ngừng chia sẻ', cancel: 'Giữ chia sẻ', danger: true }).then((ok) => {
+        if (!ok) return;
+        // BACKEND: docs/api.md#vets-and-appointments
+        if (!Appointments.update(a.id, { share: [], shareRevokedAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
+        paintAppts();
+        $(`#ap-${a.id} a`).focus();
+        showToast('Đã ngừng chia sẻ hồ sơ với cơ sở.');
+      });
+    }
     if (cancel) {
       const a = Appointments.all().find((x) => x.id === cancel.dataset.apCancel);
       if (!a) return;

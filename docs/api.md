@@ -95,6 +95,7 @@ Pages: `pet-profile.html`, `add-pet.html`, and every pet picker (booking, adopti
 | birth | `yyyy-mm-dd` or `''` |
 | weightKg | number or `null` (not entered yet) |
 | microchip, health | owner only, never in a lookup |
+| neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
 | photo | URL, or absent |
 
@@ -190,6 +191,7 @@ Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section
 | POST | /appointments | Appointment without `id`, `status`, `createdAt` | Appointment with `status: 'pending'` |
 | GET | /me/appointments | | Appointment[] |
 | POST | /appointments/{id}/cancel | | Appointment with `status: 'cancelled'` |
+| POST | /appointments/{id}/unshare | | Appointment with `share: []` and `shareRevokedAt` |
 
 **Clinic**: `id, name, type ('hospital' | 'clinic'), province, district, address, phone, services, species, hours, hoursText, emergency247, inpatient, partner, photo, prices`. `hours` is 7 entries Mon–Sun (`'08:00-20:00'` or `'Nghỉ'`), or `null` with the source text in `hoursText`. `prices` is `{ serviceId: [min, max] }` or `null`. A field the clinic hasn't confirmed is `null`, and the page hides it.
 
@@ -202,12 +204,14 @@ Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section
 | services | labels of the chosen services |
 | estimate | price range shown at booking |
 | pet, petId | `pet` is the summary line; `petId` is `''` for a pet without a profile |
+| share | parts of the pet profile the clinic may see: `vaccines` · `visits` · `weight` · `allergies` · `docs`; `[]` = none. Always `[]` when `petId` is `''` |
+| shareRevokedAt | set when the owner stops sharing |
 | date, slot | `yyyy-mm-dd`, `hh:mm` |
 | fullName, phone, note | |
 | status | `pending` · `confirmed` · `completed` · `cancelled` · `rejected` |
 | createdAt, cancelledAt | |
 
-Only `pending` and `confirmed` can be cancelled. The clinic is told when the user cancels.
+Only `pending` and `confirmed` can be cancelled. The clinic is told when the user cancels. The owner can stop sharing at any status; after that the clinic loses access to the shared parts.
 
 ## Shop, Orders and Payments
 

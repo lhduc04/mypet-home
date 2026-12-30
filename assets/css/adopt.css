@@ -175,11 +175,6 @@
 .a-gate { padding: 28px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; max-width: 720px; }
 .a-gate p { color: var(--text-2); }
 
-.stepper--green li[aria-current] { border-color: var(--green-dark); }
-.stepper--green li[aria-current] span { background: var(--btn); }
-.stepper--green li.is-done { border-color: var(--green-line-2); }
-.stepper--green li.is-done span { background: var(--mint-2); color: var(--green-darker); font-size: 0; }
-.stepper--green li.is-done span::after { content: "✓"; font-size: calc(14px * var(--fs)); font-weight: 800; }
 
 .q { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .q > legend.lbl { margin-bottom: 8px; }   /* legend ignores flex gap */

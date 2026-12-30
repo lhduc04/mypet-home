@@ -33,20 +33,31 @@
 }
 .amb-more { display: flex; justify-content: center; margin-top: 20px; }
 
-/* 4. Perks */
-.amb-perks { background: var(--navy-bg); border-radius: 24px; padding: 40px; display: flex; flex-direction: column; gap: 28px; }
+/* 4. Perks: a <details>, closed by default */
+.amb-perks { background: var(--navy-bg); border-radius: 20px; padding: 20px 28px; }
+.amb-perks > summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; cursor: pointer; }
+.amb-perks > summary::-webkit-details-marker { display: none; }
+.amb-perks > summary:focus-visible { outline: 3px solid var(--white); outline-offset: 4px; border-radius: 12px; }
+.amb-perks__head { display: flex; flex-direction: column; gap: 2px; }
+.amb-perks__head .section-title { font-size: calc(22px * var(--fs)); }
+.amb-perks__sum { font-size: calc(14px * var(--fs)); color: #D6E2F0; }
+.amb-perks[open] .amb-perks__sum { display: none; }
+.amb-perks__toggle { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .5); position: relative; }
+.amb-perks__toggle::before { content: ""; position: absolute; inset: 0; margin: auto; width: 9px; height: 9px; border-right: 2px solid var(--white); border-bottom: 2px solid var(--white); transform: translateY(-2px) rotate(45deg); }
+.amb-perks[open] .amb-perks__toggle::before { transform: translateY(2px) rotate(-135deg); }
+.amb-perks[open] > .amb-perks__list { margin-top: 20px; }
 .amb-perks .section-title { color: var(--white); }
 .amb-perks__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .amb-perks__list li { display: flex; flex-direction: column; gap: 8px; font-size: calc(14px * var(--fs)); color: #D6E2F0; }
 .amb-perks__list strong { font-size: calc(16px * var(--fs)); color: var(--white); }
 
 /* 5. Certificate */
-.amb-cert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; align-items: center; }
+.amb-cert { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 32px; align-items: center; }   /* sample kept small; click opens it large */
 .amb-cert__figure { margin: 0; display: flex; flex-direction: column; gap: 10px; }
 .amb-cert__figure figcaption { text-align: center; }
 .amb-cert__sample { cursor: zoom-in; }
 .amb-cert__sample .cert { box-shadow: var(--shadow); }
-.amb-cert__info { display: flex; flex-direction: column; gap: 16px; }
+.amb-cert__info { display: flex; flex-direction: column; gap: 12px; }
 .amb-cert__info > p { color: var(--text-2); }
 .amb-cert__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .amb-cert__list li { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; }
@@ -175,9 +186,9 @@
 /* As large as possible without being taller than the screen (height = width × 210/297) */
 .cert-dialog .cert-frame { width: min(100%, calc((100svh - 160px) * 297 / 210)); min-width: 640px; margin: 0 auto; }
 
-/* 6. Sign-up */
+/* 7. Sign-up (ambassador-register.html) */
 .amb-form, .amb-done { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
-.amb-photo { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.amb-photo { display: flex; align-items: center; gap: 16px; }
 .amb-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .amb-form__group { border: 0; margin: 0; padding: 0; min-width: 0; }
 .amb-form__group legend { padding: 0; margin-bottom: 10px; font-size: calc(14px * var(--fs)); font-weight: 700; }
@@ -193,26 +204,35 @@
 .amb-group:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
 @media (max-width: 600px) { .amb-groups { grid-template-columns: 1fr; } }
 .amb-form .btn { align-self: flex-start; }
-.amb-done h3 { font-size: calc(22px * var(--fs)); }
+.amb-done h2 { font-size: calc(22px * var(--fs)); }
+.amb-done .btn { align-self: flex-start; }
 
 .amb-steps { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-.amb-steps h3 { font-size: calc(18px * var(--fs)); }
+.amb-steps h2 { font-size: calc(18px * var(--fs)); color: var(--navy); }
 .amb-steps__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .amb-steps__list li { display: flex; gap: 12px; align-items: flex-start; }
 .amb-steps__list strong { display: block; color: var(--navy); }
 .amb-steps__num { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--mint); color: var(--green-darker); font-weight: 800; display: grid; place-items: center; }
+.amb-reg-head { margin-bottom: 16px; }
+.amb-reg-head .muted { margin-top: 4px; }
+
+/* 6. Join strip on ambassadors.html */
+.amb-join { padding: 20px 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.amb-join .section-title { font-size: calc(22px * var(--fs)); }
+.amb-join p { margin-top: 4px; }
 
 @media (max-width: 1100px) {
   .amb-perks__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .amb-cert { grid-template-columns: 1fr; gap: 24px; }
-  .amb-cert__figure { max-width: 720px; }
+  .amb-cert__figure { max-width: 480px; }
 }
 @media (max-width: 760px) {
   .amb-form__grid { grid-template-columns: 1fr; }
   .cert-dialog__hint { display: block; }                    /* phones keep the sheet at 640px minimum and scroll sideways */
 }
 @media (max-width: 560px) {
-  .amb-perks { padding: 24px; }
+  .amb-perks { padding: 18px; }
+  .amb-join { padding: 18px; }
   .amb-perks__list { grid-template-columns: 1fr; }
   .cert-dialog__body { padding: 16px; }
 }

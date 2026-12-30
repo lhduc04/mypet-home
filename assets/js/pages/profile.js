@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 5 tabs), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 5 tabs: overview, health book, weight, diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    1 Sample data per pet · 2 Browser storage · 3 Upcoming tasks · 3b Calendar events · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
 /* 1. Sample data (keyed by ACCOUNT_PETS id) */
@@ -27,6 +27,8 @@ const TODOS = [
   { id: 6, pet: 'milo', kind: 'visit', title: 'Khám sức khỏe định kỳ', dueIn: 245, action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
   { id: 7, pet: 'bong', kind: 'visit', title: 'Khám sức khỏe lần đầu', dueIn: 14, action: 'Đặt lịch', href: 'vet-booking.html?pet=bong' }
 ];
+// <option>s for the neutered select (add-pet + edit dialog); the HTML holds "Chưa rõ" (value '')
+const neuteredOptions = () => Object.entries(PetRules.NEUTERED).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
 const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
 // Per pet: sample shots (date / next as 'yyyy-mm-dd', empty next = no repeat), visits, weights
 // for the last 6 months, documents, sample history ([date, text]), default reminder channels
@@ -108,6 +110,18 @@ function petRecord(id) {
     done: ok && r.done && typeof r.done === 'object' ? r.done : {},
     remind: ok && r.remind && typeof r.remind === 'object' ? r.remind : null
   };
+}
+// Transfer requests waiting for the new owner (mypet_transfers, written by the transfer page, section 6).
+// Cancelling asks first because the new owner was already told. Resolves true once cancelled.
+// BACKEND: docs/api.md#transfers
+const TRANSFER_KEY = 'mypet_transfers';
+const pendingTransfers = () => readList(TRANSFER_KEY).filter((t) => t && typeof t.code === 'string' && typeof t.pet === 'string');
+function cancelTransfer(t, petName) {
+  return askConfirm(`Hủy yêu cầu chuyển ${petName} cho ${t.name || 'chủ mới'} (${t.code})? ${petName} vẫn ở trong hồ sơ của bạn.`,
+    { ok: 'Hủy yêu cầu', cancel: 'Giữ yêu cầu', danger: true }).then((ok) => {
+    if (ok) writeJSON(TRANSFER_KEY, readList(TRANSFER_KEY).filter((x) => !x || x.code !== t.code));
+    return ok;
+  });
 }
 function savePetRecord(id, rec) { const all = readObj(PET_REC_KEY); all[id] = rec; writeJSON(PET_REC_KEY, all); }
 function savePetEdit(id, fields) { const all = readObj(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeJSON(PET_EDITS_KEY, all); }
@@ -402,9 +416,7 @@ if ($('[data-profile="detail"]')) {
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
   // 4b. Profile header: photo, name, tags, PetID
-  function pendingTransfer() {
-    return readList('mypet_transfers').find((t) => t && t.pet === pet.id);
-  }
+  const pendingTransfer = () => pendingTransfers().find((t) => t.pet === pet.id);
   function paintHead() {
     const photo = $('#pp-photo');
     photo.innerHTML = petPic(pet, 'pp-head__pic') + `<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
@@ -417,8 +429,12 @@ if ($('[data-profile="detail"]')) {
     const tr = pendingTransfer();
     $('#pp-badges').innerHTML =
       '<span class="tag tag--mint">✓ PetID đã kích hoạt</span>' +   // every pet has a PetID (issued on create)
-      (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '') +
-      (tr ? `<span class="tag tag--orange">Đang chờ chủ mới xác nhận · ${esc(String(tr.code))}</span>` : '');
+      (lastDay ? `<span class="tag tag--grey">Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}</span>` : '');
+    // Pending transfer: one line with the new owner and a cancel button
+    const bar = $('#pp-transfer-bar');
+    bar.hidden = !tr;
+    bar.innerHTML = tr ? `<span>Đang chuyển ${esc(pet.name)} cho <strong>${esc(tr.name || 'chủ mới')}</strong>, chờ xác nhận</span>
+      <button type="button" class="btn-link" data-tr-cancel>Hủy yêu cầu</button>` : '';
     $('#pp-id').innerHTML = `<span>Mã PetID</span><span class="pp-code" title="${esc(pet.petId)}">${esc(shortPetId(pet.petId))}</span><button type="button" class="btn-link" data-copy-id aria-label="Sao chép mã PetID đầy đủ">Sao chép</button>`;
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
@@ -428,6 +444,16 @@ if ($('[data-profile="detail"]')) {
   }
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copy-id]')) copyText(pet.petId, 'Đã sao chép mã PetID.');
+  });
+  $('#pp-transfer-bar').addEventListener('click', (e) => {
+    const tr = e.target.closest('[data-tr-cancel]') && pendingTransfer();
+    if (!tr) return;
+    cancelTransfer(tr, pet.name).then((ok) => {
+      if (!ok) return;
+      paintHead();
+      $('#pp-name').focus();
+      showToast(`Đã hủy yêu cầu chuyển. ${pet.name} vẫn ở trong hồ sơ của bạn.`);
+    });
   });
 
   // 4c. Tabs (arrow keys, Home, End)
@@ -451,7 +477,7 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4d. Overview tab: 4 stat boxes, pet info, upcoming tasks, quick actions.
+  // 4d. Overview tab: pet info, upcoming tasks, quick actions, cost of the month.
   // Shots and upcoming tasks come from section 3 (shared with the care calendar).
   const vacList = () => petVaccines(pet.id, rec);
   const todoList = () => petTodos(pet.id, rec);
@@ -522,12 +548,6 @@ if ($('[data-profile="detail"]')) {
   });
 
   function paintOverview() {
-    const vacs = vacList();
-    const late = vacs.filter((v) => v.status === 'late').length;
-    const soon = vacs.filter((v) => v.status === 'soon').length;
-    const vacText = !vacs.length ? 'Chưa ghi' : late ? `${late} quá hạn` : soon ? `${soon} sắp đến hạn` : 'Còn hiệu lực';
-    $('#pp-stats').innerHTML = [['Giới tính', pet.sex], ['Tuổi', pet.age], ['Cân nặng', pet.weight], ['Tiêm phòng', vacText]]
-      .map(([k, v]) => `<div><span>${k}</span><strong>${esc(v)}</strong></div>`).join('');
     $('#pp-info').innerHTML =
       row('Loài', esc(pet.speciesLabel)) +
       row('Giống', esc(pet.breed)) +
@@ -536,6 +556,7 @@ if ($('[data-profile="detail"]')) {
       row('Cân nặng', esc(pet.weight)) +
       row('Màu lông', pet.color ? esc(pet.color) : NONE) +
       row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
+      row('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : NONE) +
       row('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : NONE);
     paintTodos();
     $('#todo-left').textContent = leftCount();
@@ -559,7 +580,6 @@ if ($('[data-profile="detail"]')) {
       const [text, level] = r.done ? ['Đã xong', 'later'] : remindDue(r.at);
       due.textContent = text;
       due.style.color = DUE[level][1];
-      paintUpcoming();
     } else {
       const id = Number(e.target.dataset.id);
       if (!id) return;
@@ -635,24 +655,7 @@ if ($('[data-profile="detail"]')) {
     $(`#hb-filter [data-hb="${hbFilter}"]`).focus();
   });
 
-  // Upcoming care: open reminders + due / overdue shots + current medicine
-  function paintUpcoming() {
-    const rows = remindersSorted().filter((r) => !r.done).map((r) => {
-      const [due, level] = remindDue(r.at);
-      return { kind: 'remind', title: r.title, meta: careStamp(r.at), due, level, act: `<button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>` };
-    }).concat(vacList().filter((v) => v.status === 'late' || v.status === 'soon').map((v) => {
-      const [due, level] = dueText(Math.round((new Date(v.nextIso) - new Date(today())) / 864e5));
-      return { kind: 'vaccine', title: v.name, meta: `Hạn ${ddmm(v.nextIso)}`, due, level, act: `<a class="todo-item__act" href="vet-booking.html?pet=${pet.id}">Đặt lịch</a>` };
-    }), care.health.concat(careSample(pet.id).health).filter((h) => h.type === 'medicine' && medOn(h)).map((h) => ({
-      kind: 'medicine', title: h.title, meta: [h.dose, h.end ? `đến ${ddmm(h.end)}` : ''].filter(Boolean).join(' · '), due: 'Đang dùng', level: 'ok'
-    })));
-    $('#hb-next').innerHTML = rows.length ? rows.map(todoRow).join('') : '<li class="pp-empty">Chưa có lịch nhắc sắp tới. <button type="button" class="btn-link" data-proxy="[data-remind-new]">+ Tạo nhắc nhở</button></li>';
-  }
-  $('#hb-next').addEventListener('click', (e) => {
-    const r = e.target.closest('[data-remind-edit]');
-    if (r) openRemind(r.dataset.remindEdit);
-  });
-  /* Weight (right column of the health book): latest value and change, chart of the last 6,
+  /* Weight tab: latest value and change, chart of the last 6,
      dated weight log. Sample weights (PET_SAMPLE: one per month on the 15th, never after
      today) can be edited / deleted: edit = hide the sample and add your own; delete = hide
      (rec.weightHidden). The profile weight always follows the newest dated weighing. */
@@ -727,7 +730,7 @@ if ($('[data-profile="detail"]')) {
     $('#weight-msg').textContent = text + '.';
     $('#wt-add').focus();
   }
-  function paintHealth() { closeWeightForm(); wtAll = false; $('#weight-msg').textContent = ''; paintUpcoming(); paintHealthBook(); paintWeights(); }
+  function paintHealth() { closeWeightForm(); wtAll = false; $('#weight-msg').textContent = ''; paintHealthBook(); paintWeights(); }
 
   $('#wt-add').addEventListener('click', () => openWeightForm(null));
   $('#wt-cancel').addEventListener('click', () => { closeWeightForm(); paintWeights(); $('#wt-add').focus(); });
@@ -767,13 +770,11 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4f. Documents tab: identity, reminders, documents
+  // 4f. Documents tab: identity (colour and marks are on the overview), reminders, documents
   function paintDocs() {
     $('#pp-ident').innerHTML =
       row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
       row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : NONE) +
-      row('Màu lông', pet.color ? esc(pet.color) : NONE) +
-      row('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : NONE) +
       row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : NONE);
     const remind = rec.remind || sample().remind;
     $$('[data-remind]').forEach((cb) => { cb.checked = !!remind[cb.dataset.remind]; });
@@ -799,7 +800,7 @@ if ($('[data-profile="detail"]')) {
     e.target.value = '';
   });
 
-  // 4g. History tab: your changes (newest on top) + sample history
+  // 4g. Profile history (collapsed box at the end of the documents tab): your changes (newest on top) + sample history
   function paintLog() {
     const own = rec.log.map((l) => `<li><time datetime="${esc(l.at)}">${stamp(l.at)}</time><span>${esc(l.text)}</span></li>`);
     const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)}</span></li>`);
@@ -856,10 +857,11 @@ if ($('[data-profile="detail"]')) {
     placeWard: EF.placeWard, placeAddress: EF.placeAddress });
   EF.placeProvince.insertAdjacentHTML('beforeend', VN_PROVINCES.map((v) => `<option>${esc(v)}</option>`).join(''));
   EF.placeKind.insertAdjacentHTML('beforeend', PetRules.PLACE_KINDS.map((v) => `<option>${esc(v)}</option>`).join(''));
+  EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
   // Breed field: list by the pet's fine species code (pet.animal, same
   // keys as BREEDS). Species without a list (reptiles…) get a plain input.
   if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
-  const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc' };
+  const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc', neutered: 'triệt sản' };
   PetRules.PLACE.forEach((k) => { FIELD_LABEL[k] = 'nơi đang nuôi'; });   // the 4 place fields share one label and one history entry
   $('#pp-edit-open').addEventListener('click', () => {
     if (!editDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp sửa nhanh.'); return; }
@@ -876,6 +878,7 @@ if ($('[data-profile="detail"]')) {
     EF.microchip.value = pet.microchip || '';
     EF.marks.value = pet.marks || '';
     EF.health.value = pet.health || '';
+    EF.neutered.value = pet.neutered || '';
     PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
     EDIT.clear();
     editDlg.showModal();
@@ -888,7 +891,7 @@ if ($('[data-profile="detail"]')) {
       name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
       weightKg: parseKg(EF.weightKg.value) || null,   // null = still no weight (only when the pet had none)
       color: EF.color.value.trim(), microchip: PetRules.chip(EF.microchip.value),
-      marks: EF.marks.value.trim(), health: EF.health.value.trim(),
+      marks: EF.marks.value.trim(), health: EF.health.value.trim(), neutered: EF.neutered.value,
       placeProvince: EF.placeProvince.value, placeWard: EF.placeWard.value.trim(),
       placeAddress: EF.placeAddress.value.trim(), placeKind: EF.placeKind.value
     };
@@ -1147,14 +1150,14 @@ if ($('[data-profile="detail"]')) {
     addLog(`${remEditing ? 'Sửa' : 'Tạo'} nhắc nhở: ${data.title} (${careStamp(data.at)})`);
     saveRec();
     remDlg.close();
-    paintOverview(); paintUpcoming(); paintLog();
+    paintOverview(); paintLog();
     showToast(remEditing ? 'Đã lưu nhắc nhở.' : `Đã tạo nhắc nhở lúc ${careStamp(data.at)}.`);
   });
   $('#pm-delete').addEventListener('click', () => {
     if (!remEditing) return;
     const r = remEditing;
     const at = care.reminders.indexOf(r);
-    const repaint = () => { saveCare(); saveRec(); paintOverview(); paintUpcoming(); paintLog(); };
+    const repaint = () => { saveCare(); saveRec(); paintOverview(); paintLog(); };
     care.reminders = care.reminders.filter((x) => x !== r);
     addLog(`Xóa nhắc nhở: ${r.title}`);
     remDlg.close();
@@ -1397,7 +1400,7 @@ if ($('[data-profile="detail"]')) {
     if (Array.isArray(lost) && lost.some((x) => x && x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
       out.push('Tin báo mất chưa đóng: bấm "Đã tìm thấy bé" hoặc "Gỡ tin" ở trang tin (mục Thất lạc).');
     }
-    if (readList('mypet_transfers').some((t) => t && t.pet === p.id)) {
+    if (pendingTransfers().some((t) => t.pet === p.id)) {
       out.push('Yêu cầu chuyển chủ đang chờ: bấm "Hủy yêu cầu" ở trang Chuyển chủ.');
     }
     // Old appointments without petId: match the "Name · …" prefix
@@ -1604,6 +1607,7 @@ if ($('[data-profile="add"]')) {
   const optionsHTML = (list) => list.map((v) => `<option>${esc(v)}</option>`).join('');
   form.placeProvince.insertAdjacentHTML('beforeend', optionsHTML(VN_PROVINCES));
   form.placeKind.insertAdjacentHTML('beforeend', optionsHTML(PetRules.PLACE_KINDS));
+  form.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
   // "Dùng địa chỉ chủ nuôi" copies province / ward / address from the account
   // (mypet_owner). The account province is free text ("Thành phố Hà Nội", "ha noi"…), so
   // match it against VN_PROVINCES without diacritics; no match leaves the province empty.
@@ -1619,10 +1623,8 @@ if ($('[data-profile="add"]')) {
   });
   form.birth.min = PetRules.BIRTH_MIN;
   form.birth.max = isoDay();
-  const vacDates = $$('.vac-row input[type="date"]');
-  vacDates.forEach((d) => { d.max = isoDay(); });
-  const CHECKS = [[form.weight, (v) => PetRules.msg.weight(v, false)], [form.chip, PetRules.msg.microchip], [form.birth, PetRules.msg.birth]]
-    .concat(vacDates.map((d) => [d, PetRules.msg.vacDate]));
+  form.vacDate.max = isoDay();
+  const CHECKS = [[form.weight, (v) => PetRules.msg.weight(v, false)], [form.chip, PetRules.msg.microchip], [form.birth, PetRules.msg.birth], [form.vacDate, PetRules.msg.vacDate]];
   const runChecks = () => CHECKS.forEach(([el, msg]) => el.setCustomValidity(msg(el.value)));
 
   function stepValid() {
@@ -1658,13 +1660,6 @@ if ($('[data-profile="add"]')) {
       .catch(() => { if (turn !== avatarTurn) return; e.target.value = ''; setAvatar(''); showToast('Không đọc được ảnh này, bạn thử ảnh khác.'); });
   });
 
-  // Vaccine log: ticking a row shows its date field
-  $$('[data-vac]').forEach((cb) => cb.addEventListener('change', () => {
-    const date = cb.closest('.vac-row').querySelector('input[type="date"]');
-    date.hidden = !cb.checked;
-    if (cb.checked) date.focus();
-  }));
-
   // QR tag price = shop product id 5 (shop-data.js, sample price). Without shop data, no price shows.
   const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
   if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
@@ -1690,19 +1685,6 @@ if ($('[data-profile="add"]')) {
     $('#pv-img').style.backgroundImage = avatarData ? `url("${avatarData}")` : '';
     $('#pv-img').textContent = avatarData ? '' : 'Ảnh';
     $('#pv-id').textContent = 'Mã được cấp khi tạo hồ sơ';
-    // Profile completeness: 8 fields that help find a lost pet or inform a vet
-    const items = [
-      ['tên', !!name], ['ảnh', !!avatarData],
-      [wild ? 'tên loài' : 'giống', !!(wild ? form.wildName.value.trim() : breed)],
-      ['giới tính', !!form.gender.value], ['ngày sinh', !!form.birth.value], ['cân nặng', !!PetRules.kg(form.weight.value)],
-      ['màu lông hoặc đặc điểm', !!(form.color.value.trim() || form.marks.value.trim())],
-      ['tiêm phòng hoặc dị ứng', $$('[data-vac]:checked').length > 0 || !!form.allergy.value.trim()]
-    ];
-    const miss = items.filter((it) => !it[1]).map((it) => it[0]);
-    const pct = Math.round(((items.length - miss.length) / items.length) * 100);
-    $('#pv-progress').textContent = `${pct}%`;
-    $('#pv-bar').style.width = `${pct}%`;
-    $('#pv-miss').textContent = miss.length ? `Còn thiếu: ${miss.join(', ')}.` : 'Đủ thông tin để người khác giúp tìm lại bé.';
   }
   form.addEventListener('input', paint);
   form.addEventListener('change', paint);
@@ -1710,7 +1692,6 @@ if ($('[data-profile="add"]')) {
   // Create: save the pet (PetsCreated in data.js, so it shows on pet-profile.html and every
   // page using ACCOUNT_PETS, and can be looked up by PetID) plus shots and the first weight
   // in mypet_pet_records. If saving fails (storage full), show an error and keep the form.
-  const VAC_NAME = { rabies: 'Vắc xin dại', multi: 'Vắc xin phòng nhiều bệnh', worm: 'Tẩy giun', flea: 'Phòng ve, rận' };
   const made = [];   // pets created during this visit (listed on the done screen)
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1731,6 +1712,7 @@ if ($('[data-profile="add"]')) {
       marks: form.marks.value.trim(),
       microchip: PetRules.chip(form.chip.value),
       health: form.allergy.value.trim(),
+      neutered: form.neutered.value,
       placeProvince: form.placeProvince.value,
       placeWard: form.placeWard.value.trim(),
       placeAddress: form.placeAddress.value.trim(),
@@ -1743,10 +1725,8 @@ if ($('[data-profile="add"]')) {
       showToast(avatarData ? 'Chưa tạo được hồ sơ: bộ nhớ trình duyệt đã đầy. Thử bỏ ảnh đại diện rồi tạo lại.' : 'Chưa tạo được hồ sơ: bộ nhớ trình duyệt đã đầy.');
       return;
     }
-    const vaccines = $$('[data-vac]:checked').map((cb, i) => {
-      const date = cb.closest('.vac-row').querySelector('input[type="date"]').value;
-      return date ? { id: `v${Date.now().toString(36)}${i}`, name: VAC_NAME[cb.dataset.vac], date, next: '', place: '' } : null;
-    }).filter(Boolean);
+    // "Ngày tiêm phòng gần nhất": one record without a vaccine type; the owner adds the type later on the profile
+    const vaccines = form.vacDate.value ? [{ id: `v${Date.now().toString(36)}0`, name: 'Tiêm phòng (chủ nuôi khai)', date: form.vacDate.value, next: '', place: '' }] : [];
     const weights = pet.weightKg ? [{ id: `w-${Date.now().toString(36)}`, date: isoDayIn(0), kg: pet.weightKg }] : [];
     savePetRecord(pet.id, { vaccines, weights, weightHidden: [], log: [{ at: pet.createdAt, text: 'Tạo hồ sơ, cấp mã PetID' }], done: {}, remind: null });
     if (form.tag.checked) Cart.add(5, 1);   // PetID QR tag (shop product id 5) into the cart
@@ -1773,7 +1753,7 @@ if ($('[data-profile="add"]')) {
     runChecks();   // empty form: clear old messages
     avatarTurn++;
     setAvatar('');
-    $$('.vac-row input[type="date"]').forEach((d) => { d.hidden = true; });
+    $('#health-card').open = true;
     $('#more-fields').open = false;
     $('#place-fields').open = false;
     form.hidden = false;
@@ -1794,7 +1774,6 @@ if ($('[data-profile="transfer"]')) {
   const form = $('#tr-form');
   const F = form.elements;   // use F.name, F.date… (form.name is the form's own name, not the "name" field)
   const steps = $$('.rstep', form);
-  const KEY = 'mypet_transfers';
   const me = Account.get();
   let current = 0;
   let sentCode = '';
@@ -1805,23 +1784,43 @@ if ($('[data-profile="transfer"]')) {
     $('a', $('#tr-gate')).href = loginUrl('pet-transfer.html' + location.search);   // come back to the same pet after login
   }
 
-  const loadTransfers = () => readList(KEY);
-  const saveTransfers = (list) => writeJSON(KEY, list);
+  const loadTransfers = pendingTransfers;
+  const saveTransfers = (list) => writeJSON(TRANSFER_KEY, list);
   const today = isoDay();
   const maxDay = isoDay(new Date(Date.now() + 365 * 864e5));   // handover within one year
   const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 
-  // 6a. Pet cards. A pet with a pending request is marked.
-  const waiting = {};
-  loadTransfers().forEach((t) => { waiting[t.pet] = t; });
-  $('#tr-pets').innerHTML = ACCOUNT_PETS.map((p) => `
-    <label class="choice choice--text tr-pet">
-      <input type="radio" name="pet" value="${p.id}">
-      ${petPic(p, 'tr-pet__img')}
-      <span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)}</em>
-        ${waiting[p.id] ? `<em class="tr-pet__wait">Đang chờ chủ mới xác nhận (${esc(waiting[p.id].code)}). Gửi lại sẽ thay yêu cầu cũ.</em>` : ''}</span>
-    </label>`).join('');
+  // 6a. Pending requests (each with "Hủy yêu cầu") above the pet cards; a pet with a pending request is marked.
+  function paintPets() {
+    const picked = ($('#tr-pets input:checked') || {}).value;   // F.pet is undefined until the cards exist
+    const pending = loadTransfers().filter((t) => accountPet(t.pet));
+    const waiting = {};
+    pending.forEach((t) => { waiting[t.pet] = t; });
+    $('#tr-pending').hidden = !pending.length;
+    $('#tr-pending').innerHTML = pending.length ? `<h2>Yêu cầu đang chờ chủ mới xác nhận</h2><ul>${pending.map((t) => `
+      <li><span><strong>${esc(accountPet(t.pet).name)}</strong> → ${esc(t.name || 'chủ mới')} · ${esc(t.code)}${/^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? ` · bàn giao ${vnDate(t.date)}` : ''}</span>
+        <button type="button" class="btn-link" data-tr-cancel="${esc(t.code)}">Hủy yêu cầu</button></li>`).join('')}</ul>` : '';
+    $('#tr-pets').innerHTML = ACCOUNT_PETS.map((p) => `
+      <label class="choice choice--text tr-pet">
+        <input type="radio" name="pet" value="${p.id}"${p.id === picked ? ' checked' : ''}>
+        ${petPic(p, 'tr-pet__img')}
+        <span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)}</em>
+          ${waiting[p.id] ? '<em class="tr-pet__wait">Đang chờ chủ mới xác nhận. Gửi lại sẽ thay yêu cầu cũ.</em>' : ''}</span>
+      </label>`).join('');
+  }
+  $('#tr-pending').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-tr-cancel]');
+    const t = b && loadTransfers().find((x) => x.code === b.dataset.trCancel);
+    if (!t) return;
+    cancelTransfer(t, accountPet(t.pet).name).then((ok) => {
+      if (!ok) return;
+      paintPets();
+      ($('#tr-pending button') || $('#tr-pets input:checked') || $('#tr-pets input')).focus();
+      showToast(`Đã hủy yêu cầu ${t.code}. ${accountPet(t.pet).name} vẫn ở trong hồ sơ của bạn.`);
+    });
+  });
   const want = accountPet(new URLSearchParams(location.search).get('pet'));
+  paintPets();
   if (want) $(`#tr-pets input[value="${want.id}"]`).checked = true;
 
   F.date.min = today;
@@ -1991,9 +1990,10 @@ if ($('[data-profile="transfer"]')) {
     (navigator.clipboard ? navigator.clipboard.writeText(sentCode) : Promise.reject()).then(ok).catch(() => showToast(`Mã yêu cầu: ${sentCode}`));
   });
   $('#tr-cancel').addEventListener('click', () => {
-    askConfirm('Hủy yêu cầu chuyển này? Bé vẫn ở trong hồ sơ của bạn.', { ok: 'Hủy yêu cầu', cancel: 'Giữ yêu cầu', danger: true }).then((ok) => {
+    const t = loadTransfers().find((x) => x.code === sentCode);
+    if (!t) return;
+    cancelTransfer(t, accountPet(t.pet).name).then((ok) => {
       if (!ok) return;
-      saveTransfers(loadTransfers().filter((t) => t.code !== sentCode));
       $('#tr-done-title').textContent = 'Đã hủy yêu cầu chuyển';
       $('#tr-done-text').textContent = `Yêu cầu ${sentCode} đã hủy. Hồ sơ của bé vẫn thuộc tài khoản của bạn.`;
       $('#tr-cancel').hidden = true;

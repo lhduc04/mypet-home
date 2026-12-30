@@ -148,7 +148,7 @@ const CAMPAIGN_VOTE_OPTIONS = [
 // Same FAQ for both campaigns. The ambassador link points to this site; fixed the source typo "hưởng ướng".
 const CAMPAIGN_FAQ = [
   { q: 'Tôi muốn trở thành Đại sứ của MyPet thì làm thế nào?',
-    a: 'Để trở thành đại sứ của MyPet bạn khai báo thông tin tại <a href="ambassadors.html#signup">trang Đại sứ MyPet</a> và được phê duyệt.' },
+    a: 'Để trở thành đại sứ của MyPet bạn khai báo thông tin tại <a href="ambassador-register.html">trang Đại sứ MyPet</a> và được phê duyệt.' },
   { q: 'Nhiệm vụ của Đại sứ và Tình nguyện viên là gì?',
     a: 'Khi đăng ký làm Đại sứ hoặc Tình nguyện viên của MyPet bạn được cấp giấy chứng nhận và ghi nhận sự đóng góp bằng các công việc cụ thể như vận động tuyên truyền các thành viên hưởng ứng các chiến dịch do MyPet và Đối tác tổ chức.' }
 ];
