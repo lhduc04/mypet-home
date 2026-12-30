@@ -307,7 +307,7 @@ if ($('#lost-detail')) {
   // Thumbnails
   const SHADES = [post.bg, '#E6EEF8', '#EEF3E6', '#FBE7E1'];
   $('#d-thumbs').innerHTML = html`${SHADES.map((bg, i) =>
-    html`<button type="button" class="thumb" style="background:${bg}" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-pressed="${i === 0}"></button>`)}`;
+    html`<button type="button" class="thumb" style="background:${bg}" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-pressed="${String(i === 0)}"></button>`)}`;
   $('#d-thumbs').addEventListener('click', (e) => {
     const t = e.target.closest('.thumb');
     if (!t) return;

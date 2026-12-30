@@ -62,7 +62,7 @@ if ($('[data-kt="hub"]')) {
     const moreHref = `knowledge-list.html?species=${pet.species}${pet.group ? `&group=${pet.group}` : ''}`;
     forPet.innerHTML = html`
       <div class="chips" role="group" aria-label="Chọn bé">
-        ${KT_MY_PETS.map((p) => html`<button type="button" class="chip" data-pet="${p.id}" aria-pressed="${p.id === petId}"><span class="kt-pet-dot" style="background:${p.bg}"></span>${p.name}<span class="kt-forpet__info">· ${p.info}</span></button>`)}
+        ${KT_MY_PETS.map((p) => html`<button type="button" class="chip" data-pet="${p.id}" aria-pressed="${String(p.id === petId)}"><span class="kt-pet-dot" style="background:${p.bg}"></span>${p.name}<span class="kt-forpet__info">· ${p.info}</span></button>`)}
       </div>
       <p class="muted">Gợi ý theo loài và độ tuổi trong hồ sơ của ${pet.name}.</p>
       <div class="card-grid">

@@ -129,10 +129,10 @@ if ($('[data-vets="list"]')) {
     if (!result.some((c) => c.id === selectedId)) selectedId = result.length ? result[0].id : null;
     $('#vmap-pins').innerHTML = html`${result.filter((c) => c.x !== null && c.y !== null).map((c) => html`
       <button type="button" class="vpin ${c.emergency247 === true ? 'vpin--sos' : ''}" style="left:${c.x}%;top:${c.y}%"
-        data-id="${c.id}" aria-pressed="${c.id === selectedId}" aria-label="${c.name}">${icon('i-paw', 'icon icon--xs')}</button>`)}`;
+        data-id="${c.id}" aria-pressed="${String(c.id === selectedId)}" aria-label="${c.name}">${icon('i-paw', 'icon icon--xs')}</button>`)}`;
     $('#vmap-list').innerHTML = result.length
       ? html`${result.map((c) => html`
-        <li><button type="button" class="vmap-item" data-id="${c.id}" aria-pressed="${c.id === selectedId}">
+        <li><button type="button" class="vmap-item" data-id="${c.id}" aria-pressed="${String(c.id === selectedId)}">
           <strong>${c.name}</strong><span>${typeLabel(c)} · ${c.district || ''}</span>
         </button></li>`)}`
       : html`<li class="muted vmap-list__empty">Không có cơ sở phù hợp.</li>`;

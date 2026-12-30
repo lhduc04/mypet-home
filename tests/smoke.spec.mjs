@@ -30,6 +30,10 @@ for (const login of [false, true]) {
             return bad;
           });
           expect(shown, 'markup shown as text').toEqual([]);
+          // html`` prints false as nothing, so aria-pressed="${a === b}" comes out empty: pass String(a === b)
+          const blank = await page.evaluate(() => [...document.querySelectorAll('[aria-pressed=""], [aria-expanded=""], [aria-selected=""], [aria-checked=""], [aria-current=""], [aria-hidden=""]')]
+            .map((el) => el.outerHTML.slice(0, 80)));
+          expect(blank, 'empty ARIA state').toEqual([]);
         });
       }
     });

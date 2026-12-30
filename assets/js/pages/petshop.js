@@ -487,7 +487,7 @@ if (pdProduct) {
   if (p.img) { $('#main-img').innerHTML = shopImg(p); $('#thumbs').hidden = true; }
   const IMGS = p.img ? [] : [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
   $('#thumbs').innerHTML = html`${IMGS.map(([bg, label], i) =>
-    html`<button type="button" class="thumb" data-i="${i}" style="background:${bg}" aria-label="Xem ${label.toLowerCase()}" aria-pressed="${i === 0}"></button>`)}`;
+    html`<button type="button" class="thumb" data-i="${i}" style="background:${bg}" aria-label="Xem ${label.toLowerCase()}" aria-pressed="${String(i === 0)}"></button>`)}`;
   const showImg = (i) => {
     const [bg, label] = IMGS[i];
     $('#main-img').style.background = bg;
