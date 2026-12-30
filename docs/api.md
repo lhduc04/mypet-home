@@ -55,9 +55,9 @@ A Google sign-in whose email matches an existing account is merged into it. A Go
 
 **Preferences**
 
-`{ theme: 'light' | 'dark' | 'system', font: 'small' | 'medium' | 'large', motion: boolean (true = reduced), accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder: string[], homeHidden: string[], quickOff: boolean, shortcuts: string[] (3–5), views: { [page]: 'grid' | 'list' } }`
+`{ theme: 'light' | 'dark' | 'system', font: 'small' | 'medium' | 'large', motion: boolean (true = reduced), accent: 'green' | 'blue' | 'purple' | 'pink', quickOff: boolean (true = home shortcuts hidden), shortcuts: string[] (3–5), views: { [page]: 'grid' | 'list' } }`
 
-Home block ids: `vets`, `lost`, `community`, `articles`. Shortcut ids: `booking`, `vets`, `lost`, `shop`, `knowledge`, `adopt`, `my-pets`, `found`, `ambassadors`.
+Shortcut ids: `booking`, `emergency`, `vets`, `lost`, `shop`, `knowledge`, `adopt`, `my-pets`, `found`, `ambassadors`.
 
 ## Notifications
 

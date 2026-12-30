@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, loadLost, loadPets, shortPetId -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, UIPrefs, loadLost, loadPets, shortPetId -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-tasks', '#home-owner', '#mine'];   // owner sections, hidden for guests
@@ -118,7 +118,7 @@ test.describe('home', () => {
   // Sample record book and PetID card (home-landing.js): the landing's own sample pet (LANDING_PET, data.js),
   // never one of the account's pets, so it looks the same in every demo browser
   const CAT_ID = 'MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63';
-  const CAT = 'Raphaël Ambrosius Costeau';
+  const CAT = 'Tequila Sunset';
   const store = (page, items) => page.addInitScript((kv) => {
     for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(v));
   }, items);
@@ -332,5 +332,36 @@ test.describe('home', () => {
     await page.evaluate(() => { LostNear.list = () => Promise.resolve({ posts: [], near: true }); return loadLost(); });
     await expect(page.locator('#home-lost')).toContainText('Chưa có tin nào quanh bạn.');
     await expect(page.locator('#lost-near li')).toHaveCount(0);
+  });
+
+  test('settings: only shortcuts; old saved home blocks are ignored', async ({ page }) => {
+    await fresh(page, { login: true });
+    await store(page, { mypet_ui: { homeOrder: ['articles', 'lost'], homeHidden: ['lost'], theme: 'dark' } });
+    errors = watchErrors(page);
+    await page.goto('account.html?section=settings#home-settings');
+    await expect(page.locator('#home-settings')).toBeVisible();
+    await expect(page.locator('#home-blocks')).toHaveCount(0);
+    await expect(page.locator('#sc-list input:checked')).toHaveCount(4);
+    const p = await page.evaluate(() => UIPrefs.get());
+    expect(p.homeOrder).toBeUndefined();
+    expect(p.homeHidden).toBeUndefined();
+    expect(p.theme).toBe('dark');
+    await page.goto('index.html');
+    await expect(page.locator('#home-lost')).toBeVisible();
+  });
+
+  test('settings: the switch hides the shortcuts and nothing else', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('account.html?section=settings#home-settings');
+    const box = page.getByRole('checkbox', { name: 'Hiện lối tắt trên trang chủ' });
+    await expect(box).toBeChecked();
+    await box.uncheck();
+    await page.goto('index.html');
+    await expect(page.locator('#home-tasks')).toBeHidden();
+    await expect(page.locator('#mine li.owner-pet')).toHaveCount(3);
+    await expect(page.locator('#home-lost')).toBeVisible();
+    await page.goto('account.html?section=settings#home-settings');
+    await expect(box).not.toBeChecked();   // the choice survives a reload
   });
 });

@@ -367,13 +367,11 @@
         <label class="switch-row"><input type="checkbox" name="uiMotion"><span>Giảm chuyển động<em>Tắt hiệu ứng trượt và mờ dần. Máy đã bật "giảm chuyển động" trong cài đặt hệ thống thì web luôn giảm.</em></span></label>
       </section>
 
-      <!-- Home blocks (show/hide, drag to reorder) and 3–5 shortcuts. Lists are UIPrefs.HOME_BLOCKS
-           / SHORTCUTS; home.js reads them. The home page links here via #home-settings. -->
+      <!-- Home shortcuts: on/off and which 3–5. The list is UIPrefs.SHORTCUTS; home.js reads it.
+           The home page links here via #home-settings. -->
       <section class="panel acc-card" id="home-settings" aria-labelledby="h-home">
         <div class="acc-card__head"><h2 id="h-home">Trang chủ</h2><a class="link-strong" href="index.html">Xem trang chủ →</a></div>
-        <p class="acc-card__note">Bấm giữ một khối rồi kéo lên / xuống để đổi thứ tự. Bật / tắt công tắc để hiện / ẩn khối.</p>
-        <ul class="hblocks" id="home-blocks" aria-label="Các khối trên trang chủ, từ trên xuống"></ul>
-        <p class="visually-hidden" id="home-live" aria-live="polite"></p>
+        <label class="switch-row"><input type="checkbox" name="homeQuick"><span>Hiện lối tắt trên trang chủ</span></label>
         <fieldset class="hsc">
           <legend><span>Lối tắt trên trang chủ <span class="muted">(chọn 3–5)</span></span><span class="hsc__count" id="sc-count"></span></legend>
           <div class="hsc__list" id="sc-list"></div>

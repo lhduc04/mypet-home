@@ -146,26 +146,8 @@
 .ui-swatch[aria-pressed="true"] .ui-swatch__dot { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--sw); }
 .ui-swatch[aria-pressed="true"] .ui-swatch__dot::after { content: ""; width: 14px; height: 8px; border: solid var(--white); border-width: 0 0 3px 3px; transform: translateY(-2px) rotate(-45deg); }
 
-/* Home blocks list. Drag and drop: account.js section 8b. */
+/* Home shortcuts: account.js section 8b. */
 #home-settings, #remind-channels { scroll-margin-top: calc(var(--header-h, 130px) + 16px); }   /* keeps the target clear of the sticky header */
-.hblocks { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; }
-.hblock { position: relative; display: flex; align-items: center; gap: 10px 12px; min-height: 58px; padding: 8px 16px 8px 8px; border-top: 1px solid var(--line-soft); background: var(--surface); }
-.hblock:first-child { border-top: 0; border-radius: 13px 13px 0 0; }
-.hblock:last-child { border-radius: 0 0 13px 13px; }
-.hblock--fixed { background: var(--surface-2); }
-.hblock[data-id] { cursor: grab; user-select: none; }
-.hblock__name { flex: 1; min-width: 0; font-size: calc(15px * var(--fs)); font-weight: 700; color: var(--text); }
-.hblock.is-off .hblock__name { color: var(--muted); font-weight: 600; }
-.hblock__note { font-size: calc(13px * var(--fs)); color: var(--muted); }
-.hblock__grip { flex: none; width: 36px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: grab; touch-action: none; }
-.hblock__grip:hover { background: var(--surface-2); color: var(--text); }
-.hblock__grip--none { visibility: hidden; }
-.hblocks.is-sorting, .hblocks.is-sorting * { cursor: grabbing; }
-.hblock.is-dragging { z-index: 2; border-radius: 12px; box-shadow: 0 0 0 2px var(--green), var(--shadow); }
-.hblock.is-dragging .hblock__grip { color: var(--green-dark); }
-.hblock__show { align-items: center; min-width: 100px; }   /* same width for "Ẩn" and "Hiện" rows */
-.hblock__show span { font-weight: 600; }
-
 .hsc { margin: 4px 0 0; padding: 0; border: 0; min-width: 0; }
 .hsc legend { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: 12px; padding: 0; margin-bottom: 10px; font-size: calc(15px * var(--fs)); font-weight: 700; color: var(--text); }
 .hsc legend .muted { font-weight: 500; }
@@ -236,8 +218,6 @@
   .ui-seg { display: flex; width: 100%; }
   .ui-seg button { flex: 1; padding: 0 8px; }
   .ui-swatch { min-width: 0; flex: 1; }
-  .hblock { padding: 8px 12px 8px 6px; gap: 8px; }
-  .hblock__show { min-width: 0; }
   .hsc__chip span { white-space: normal; height: auto; min-height: 40px; padding: 6px 12px; }
   .mb-row__text { flex-basis: calc(100% - 58px); }   /* photo 44 + gap 14 */
   .mb-pill { margin-left: 58px; }
