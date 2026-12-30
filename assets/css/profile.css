@@ -171,7 +171,7 @@
 
 .pp-main { min-width: 0; }   /* overflow: hidden would clip the "Thêm" menu */
 .pp-back { align-self: flex-start; }   /* "← Danh sách thú cưng" above the profile, inside the account shell */
-/* Loading a pet (profile.js selectPet): panels fade only if the wait passes 0.2s, so a fast load never flickers */
+/* Loading a pet (pet-profile.js selectPet): panels fade only if the wait passes 0.2s, so a fast load never flickers */
 .pp-main[aria-busy="true"] .tab-panel { opacity: .55; transition: opacity .2s .2s; }
 @media (prefers-reduced-motion: reduce) { .pp-main[aria-busy="true"] .tab-panel { transition: none; } }
 /* ≤1100px: buttons go under the name · ≤600px: one full-width row */
@@ -206,7 +206,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-head h1 { font-size: calc(var(--fs-h1) * var(--fs)); line-height: 1.15; color: var(--navy); }   /* = .page-title */
 .pp-head h1:focus { outline: none; }
 .pp-head__kind { font-size: calc(15px * var(--fs)); color: var(--text-2); }
-.pp-head__kind span { white-space: nowrap; }   /* the age (profile.js paintHead) never breaks mid-phrase */
+.pp-head__kind span { white-space: nowrap; }   /* the age (pet-profile.js paintHead) never breaks mid-phrase */
 .pp-head__id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .pp-head__id a { font-weight: 700; }
 .pp-head__id .btn-link { padding: 0; font-size: calc(13px * var(--fs)); }
@@ -513,7 +513,7 @@ html[data-theme="dark"] {
 }
 
 /* Care calendar (pet-calendar.html). Reuses .ex-bar / .ex-pets. Narrow screens show .cal-key dots instead of chips.
-   Status: to do = kind colour (KIND in profile.js) · overdue = orange bar · done = grey */
+   Status: to do = kind colour (KIND in pet-common.js) · overdue = orange bar · done = grey */
 .cal-view { display: flex; gap: 6px; }
 .cal-nav { display: flex; align-items: center; gap: 6px; }
 .cal-nav__label { min-width: 150px; text-align: center; font-size: calc(17px * var(--fs)); color: var(--navy); }

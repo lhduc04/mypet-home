@@ -596,7 +596,7 @@ PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(Pets
 
 /* Deleted pets: mypet_pets_deleted = ['milo', 'p-…']. Created pets are also removed from
    mypet_pets_created; sample pets can only be hidden here. Filtered out of ACCOUNT_PETS
-   on load. profile.js clears the pet's own data on delete. BACKEND: docs/api.md#pets */
+   on load. pet-profile.js clears the pet's own data on delete. BACKEND: docs/api.md#pets */
 const PetsDeleted = {
   KEY: 'mypet_pets_deleted',
   ids() {

@@ -19,7 +19,7 @@
 
 <!-- Pet profile: one pet at a time (?pet=milo | mochi | bong). The name in the header opens
      the pet switcher (#pp-pets-dlg) to pick another pet. Pets come from ACCOUNT_PETS; each
-     pet's content is drawn by pages/profile.js section 4. CSS: profile.css "Hồ sơ thú cưng". -->
+     pet's content is drawn by pages/pet-profile.js. CSS: profile.css "Hồ sơ thú cưng". -->
 <main id="main" class="container page-main" data-profile="detail">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
 
@@ -30,12 +30,12 @@
     <div class="acc-main">
     <a class="btn btn--outline btn--compact pp-back" href="account.html?section=pets"><span aria-hidden="true">←</span> Danh sách thú cưng</a>
     <section class="panel pp-main" aria-labelledby="pp-name">
-      <!-- Pet rail: one small chip per pet (photo + name), the open one filled; one click switches (profile.js 4a, paintRail).
+      <!-- Pet rail: one small chip per pet (photo + name), the open one filled; one click switches (pet-profile.js 4a, paintRail).
            Hidden with one pet. Past PP_RAIL_MAX pets a "Tất cả (N)" chip links to the full list in account.html?section=pets. -->
       <nav class="pp-rail" id="pp-rail" aria-label="Các bé của bạn" hidden><ul class="pp-rail__list" id="pp-rail-list"></ul></nav>
       <div class="pp-head">
         <!-- Click the photo to change it: #pp-pic dialog (upload or
-             pick a built-in image). Drawn by profile.js (petPic). -->
+             pick a built-in image). Drawn by pet-profile.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
           <!-- The name is the switcher button: "Milo ▾" opens #pp-pets-dlg (also with 1 pet, for "Thêm thú cưng") -->
@@ -82,7 +82,7 @@
             <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
           </section>
           <!-- Species, breed and age are in the header; the rest sits in a 2-column grid.
-               An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (profile.js paintOverview). -->
+               An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (pet-profile.js paintOverview). -->
           <section class="pp-card" aria-labelledby="h-pp-info">
             <h2 id="h-pp-info">Thông tin của bé</h2>
             <dl class="pp-facts" id="pp-info"></dl>
@@ -127,7 +127,7 @@
         </section>
       </div>
 
-      <!-- Tab 4: this month's spending for the pet (profile.js paintCost); the full log is pet-expenses.html -->
+      <!-- Tab 4: this month's spending for the pet (pet-profile.js paintCost); the full log is pet-expenses.html -->
       <div class="tab-panel" role="tabpanel" id="p-cost" aria-labelledby="t-cost" hidden>
         <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
           <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="btn btn--primary btn--sm" href="pet-expenses.html?add=1" id="pp-cost-add">+ Thêm khoản chi</a></div>
@@ -168,7 +168,7 @@
     <div class="pp-dialog__head"><h2 id="pp-edit-title">Sửa hồ sơ</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
     <div class="pp-dialog__body">
       <div><label class="field"><span>Tên bé <span class="req" aria-hidden="true">*</span></span><input name="name" autocomplete="off" aria-describedby="pe-err-name"></label><p class="f-err" id="pe-err-name"></p></div>
-      <!-- Breed field: same picker as the create page (breedPicker in profile.js, BREEDS in breed-data.js) -->
+      <!-- Breed field: same picker as the create page (breedPicker in pet-common.js, BREEDS in breed-data.js) -->
       <div><div class="field"><label for="pe-breed">Giống <span class="req" aria-hidden="true">*</span></label>
         <div class="bp">
           <input name="breed" id="pe-breed" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pe-breed-list" autocomplete="off" aria-describedby="pe-err-breed">
@@ -184,7 +184,7 @@
       <div class="pp-f--wide"><label class="field"><span>Đặc điểm nhận dạng <span class="muted">(không bắt buộc)</span></span><textarea name="marks" rows="2" placeholder="VD: đốm trắng ở ngực, tai cụp"></textarea></label></div>
       <div class="pp-f--wide"><label class="field"><span>Dị ứng, bệnh nền, thuốc đang dùng <span class="muted">(không bắt buộc)</span></span><textarea name="health" rows="2"></textarea></label></div>
       <!-- "Nơi đang nuôi" (optional): province and place-kind options
-           filled by profile.js from VN_PROVINCES / PetRules.PLACE_KINDS -->
+           filled by pet-profile.js from VN_PROVINCES / PetRules.PLACE_KINDS -->
       <div><label class="field"><span>Nơi đang nuôi: tỉnh / thành phố <span class="muted">(không bắt buộc)</span></span><select name="placeProvince"><option value="">Chưa chọn</option></select></label></div>
       <div><label class="field"><span>Phường / Xã <span class="muted">(không bắt buộc)</span></span><input name="placeWard" autocomplete="off" placeholder="VD: Phường Giảng Võ"></label></div>
       <div><label class="field"><span>Địa chỉ chi tiết <span class="muted">(không bắt buộc)</span></span><input name="placeAddress" autocomplete="off" placeholder="VD: Số 12 Kim Mã"></label></div>
@@ -198,7 +198,7 @@
 </dialog>
 
 <!-- "Thêm vào sổ sức khỏe" dialog: 4 types share one form, labels / fields change by
-     type (profile.js 4j, REC_FORM). Vaccination saves to mypet_pet_records.vaccines;
+     type (pet-profile.js 4j, REC_FORM). Vaccination saves to mypet_pet_records.vaccines;
      the other 3 go to mypet_pet_care (pet-care-data.js). -->
 <dialog class="pp-dialog pp-dialog--sm" id="pp-rec" aria-labelledby="pp-rec-title">
   <form id="pp-rec-form" novalidate>
@@ -297,7 +297,7 @@
 </dialog>
 
 <!-- Pet switcher, opened by the name button (#pp-switch). Every ACCOUNT_PETS entry, the open pet
-     marked aria-current; search from 6 pets (PP_FIND_MIN in profile.js section 4a). -->
+     marked aria-current; search from 6 pets (PP_FIND_MIN in pet-profile.js 4a). -->
 <dialog class="pp-dialog pp-dialog--sm pp-pick" id="pp-pets-dlg" aria-labelledby="pp-pets-title">
   <div class="pp-dialog__head">
     <h2 id="pp-pets-title">Chọn thú cưng <span class="muted pp-pick__count" id="pp-count"></span></h2>
@@ -363,6 +363,7 @@
 <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script src="assets/js/data/pet-tasks-data.js"></script>
 <script src="assets/js/data/pet-data.js"></script>   <!-- PetData: per-pet reads (cached) and saves -->
-<script src="assets/js/pages/profile.js"></script>
+<script src="assets/js/pages/pet-common.js"></script>
+<script src="assets/js/pages/pet-profile.js"></script>
 </body>
 </html>
