@@ -4,7 +4,7 @@
 .about-lead { max-width: 760px; margin-top: 8px; color: var(--text-2); line-height: 1.65; }
 
 .about-hero { max-width: 860px; display: flex; flex-direction: column; gap: 12px; }
-.about-hero h1 { font-size: calc(40px * var(--fs)); line-height: 1.12; letter-spacing: -0.02em; color: var(--navy); }
+.about-hero h1 { font-size: calc(40px * var(--fs)); line-height: 1.12; letter-spacing: -0.02em; color: var(--navy); text-wrap: balance; }
 .about-hero p { font-size: calc(17px * var(--fs)); color: var(--text-2); line-height: 1.65; }
 
 .about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 20px; }
@@ -18,7 +18,7 @@
 .about-steps li { padding: 22px; display: flex; flex-direction: column; gap: 8px; }
 .about-steps__num { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--btn); color: #fff; font-weight: 800; }
 
-.about-promise { margin-top: 20px; padding: 22px 22px 22px 44px; display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
+.about-promise { margin-top: 20px; padding: 22px 22px 22px 44px; display: flex; flex-direction: column; gap: 10px; }
 .about-promise li { color: var(--text-2); line-height: 1.6; }
 .about-promise li::marker { color: var(--green); }
 
