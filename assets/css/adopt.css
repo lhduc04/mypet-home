@@ -22,20 +22,13 @@
 
 /* 2. List (adopt.html) */
 .adopt-page[data-adopt="list"] { padding-top: 0; }
-.ahero, .adopt-list { width: 100%; }
-.ahero { background: linear-gradient(180deg, var(--mint) 0%, var(--mint-soft) 100%); border-bottom: 1px solid var(--mint-2); }
-.ahero__inner { display: flex; flex-direction: column; gap: 18px; padding-top: 20px; padding-bottom: 28px; }
-.ahero__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; }
-.ahero__text { display: flex; flex-direction: column; gap: 8px; max-width: 680px; }
-.ahero h1 { font-size: calc(38px * var(--fs)); letter-spacing: -0.02em; }
-.ahero p { color: var(--text-2); font-size: calc(16px * var(--fs)); line-height: 1.6; }
+.adopt-head, .adopt-list { width: 100%; }
+/* Page head (no banner): breadcrumb, then title left and "Đăng tin cho nuôi" right */
+.adopt-head { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; }
+.adopt-head__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 20px; }
+.adopt-head h1 { font-size: calc(30px * var(--fs)); line-height: 1.2; color: var(--navy); }
 
-.aflow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; }
-.aflow li { display: flex; align-items: center; gap: 8px; font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--navy); }
-.aflow li:not(:last-child)::after { content: "→"; color: var(--muted); margin-left: 2px; }
-.aflow span { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1.5px solid var(--green-dark); color: var(--green-darker); font-size: calc(13px * var(--fs)); font-weight: 800; }
-
-.adopt-list { display: flex; flex-direction: column; gap: 16px; padding-top: 22px; }
+.adopt-list { display: flex; flex-direction: column; gap: 16px; padding-top: 16px; }
 .afilter-panel { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--line); padding-top: 14px; }
 .a-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .agrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
@@ -234,7 +227,8 @@
   .adetail { grid-template-columns: 1fr; padding: 18px; gap: 20px; }
 }
 @media (max-width: 760px) {
-  .ahero h1 { font-size: calc(30px * var(--fs)); }
+  .adopt-head { padding-top: 14px; }
+  .adopt-head h1 { font-size: calc(24px * var(--fs)); }
   .ainfo__name { font-size: calc(26px * var(--fs)); }
   .flow { grid-template-columns: 1fr; }
   .flow li { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 10px; }
@@ -250,5 +244,4 @@
 }
 @media (max-width: 480px) {
   .agallery__thumbs { gap: 6px; }
-  .aflow li:not(:last-child)::after { display: none; }
 }
