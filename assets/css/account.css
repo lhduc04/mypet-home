@@ -2,7 +2,7 @@
    1 Layout · 2 Sidebar · 3 Cards · 4 Forms · 5 QR scan · 7 Adoption applications · 8 Settings · 9 Members · 6 Small screens (last) */
 
 /* 1. Layout */
-.acc { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+.acc { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 20px; align-items: start; }
 .acc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .acc-title { font-size: calc(30px * var(--fs)); line-height: 1.15; letter-spacing: -.01em; }
 .acc-head .muted { margin-top: 6px; }
@@ -10,18 +10,18 @@
 .acc-gate { padding: 32px; max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .acc-gate code { padding: 1px 6px; border-radius: 6px; background: var(--surface-2); font-size: calc(13px * var(--fs)); }
 
-/* 2. Sidebar (sticky) */
-.acc-side { position: sticky; top: calc(var(--header-h, 126px) + 16px); padding: 20px 12px 12px; display: flex; flex-direction: column; gap: 12px; }
-.acc-me { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0 8px 14px; border-bottom: 1px solid var(--line); text-align: center; }
-.acc-me__text { display: flex; flex-direction: column; min-width: 0; font-size: calc(13px * var(--fs)); color: var(--muted); }
-.acc-me__text strong { font-size: calc(17px * var(--fs)); color: var(--navy); overflow-wrap: anywhere; }
-.avatar-me--xl { width: 88px; height: 88px; font-size: calc(34px * var(--fs)); }
+/* 2. Sidebar (sticky, compact: avatar beside the name, 36px rows) */
+.acc-side { position: sticky; top: calc(var(--header-h, 126px) + 16px); padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.acc-me { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; border-bottom: 1px solid var(--line); }
+.acc-me__text { display: flex; flex-direction: column; min-width: 0; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
+.acc-me__text strong { font-size: calc(15px * var(--fs)); color: var(--navy); overflow-wrap: anywhere; }
+.avatar-me--xl { flex: none; width: 44px; height: 44px; font-size: calc(18px * var(--fs)); }
 .avatar-me--xl .icon, .avatar-me--photo .icon { width: 45%; height: 45%; }
-.acc-nav { display: flex; flex-direction: column; gap: 2px; }
+.acc-nav { display: flex; flex-direction: column; gap: 1px; }
 .acc-nav a, .acc-nav button {
-  display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 12px;
-  border: 0; border-radius: 10px; background: none; color: var(--text);
-  font: inherit; font-size: calc(15px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none;
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: none; color: var(--text);
+  font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none;
 }
 .acc-nav a:hover, .acc-nav button:hover { background: var(--bg); }
 .acc-nav [aria-current="page"] { background: var(--mint); color: var(--green-darker); font-weight: 800; }
@@ -221,9 +221,8 @@
 /* 6. Small screens */
 @media (max-width: 900px) {
   .acc { grid-template-columns: minmax(0, 1fr); }
-  .acc-side { position: static; padding: 14px; }
-  .acc-me { flex-direction: row; text-align: left; padding: 0 0 12px; }
-  .avatar-me--xl { width: 56px; height: 56px; font-size: calc(22px * var(--fs)); }
+  .acc-side { position: static; padding: 12px; }
+  .acc-me { padding: 0 0 10px; }
   .acc-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .acc-nav::-webkit-scrollbar { display: none; }
   .acc-nav a, .acc-nav button { flex: none; white-space: nowrap; }
