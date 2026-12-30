@@ -12,3 +12,7 @@ desktop.ini
 
 # Dev tools (npm install)
 node_modules/
+
+# Playwright output (npm test)
+test-results/
+playwright-report/
