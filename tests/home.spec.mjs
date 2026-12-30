@@ -100,7 +100,7 @@ test.describe('home', () => {
     await page.goto('index.html');
     const card = page.locator('#landing-card');
     await expect(card).toContainText(CAT);
-    await expect(card).toContainText(CAT_ID);
+    await expect(card).toContainText('MP-3C7A…5A63');
     await expect(page.locator('#landing-qr svg[role=img]')).toHaveAttribute('aria-label', `Mã QR tra cứu PetID của ${CAT}`);
     const want = await page.evaluate((id) => new URL(`petid-lookup.html?code=${id}`, location.href).href, CAT_ID);
     await expect(card).toHaveAttribute('data-url', want);
@@ -152,6 +152,21 @@ test.describe('home', () => {
     release();
     await expect(page.locator('#landing-qr svg[role=img]')).toBeVisible();
   });
+
+  // The card shows the short PetID (shortPetId, util.js) on one line; the full code stays in the title
+  for (const width of [390, 1440]) {
+    test(`at ${width}px the card shows the short PetID on one line`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await fresh(page);
+      errors = watchErrors(page);
+      await page.goto('index.html');
+      const code = page.locator('.landing-card__code');
+      await expect(code).toHaveText('MP-3C7A…5A63');
+      await expect(code).toHaveAttribute('title', CAT_ID);
+      const lineH = await code.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || el.getClientRects()[0].height);
+      expect((await code.boundingBox()).height).toBeLessThan(lineH * 1.5);
+    });
+  }
 
   for (const width of [390, 1888]) {
     test(`no horizontal scroll at ${width}px, content capped at 1240px`, async ({ page }) => {

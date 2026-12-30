@@ -44,7 +44,7 @@
     <div class="landing-card__who">${petPic(pet, 'landing-book__photo')}<div>
       <p class="landing-card__name">${pet.name}</p>
       <p class="landing-card__sub">${[pet.speciesLabel, pet.breed].filter(Boolean).join(' · ')}</p></div></div>
-    <p class="landing-card__code">${pet.petId}</p>
+    <p class="landing-card__code" title="${pet.petId}">${shortPetId(pet.petId)}</p>
     <p class="landing-card__foot">Nhặt được bé? Quét mã để liên lạc với chủ.</p>`;
   // The QR library loads async (index.html #qr-lib) so a slow CDN never holds up the page; the QR comes when it does.
   // Blocked or failed: the card stays without a QR.
