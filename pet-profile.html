@@ -19,7 +19,7 @@
 
 <!-- Pet profile: one pet at a time (?pet=milo | mochi | bong). The chips on top
      (#pp-rail) switch pets. Pets come from ACCOUNT_PETS; each
-     pet's content is drawn by pages/pet-profile.js. CSS: profile.css "Hồ sơ thú cưng". -->
+     pet's content is drawn by pages/pet-profile.js and the files in pages/pet-profile/. CSS: profile.css "Hồ sơ thú cưng". -->
 <main id="main" class="container page-main" data-profile="detail">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
 
@@ -29,12 +29,12 @@
     <aside class="panel acc-side" aria-label="Tài khoản của tôi" data-account-nav="pets"></aside>
     <div class="acc-main">
     <section class="pp-main" aria-labelledby="pp-name">
-      <!-- One small chip per pet (photo + name), the open one filled; one click switches (pet-profile.js 4a, paintRail).
+      <!-- One small chip per pet (photo + name), the open one filled; one click switches (pet-profile/switcher.js paintRail).
            Past PP_RAIL_MAX pets a "Tất cả (N)" chip links to the full list in account.html?section=pets. -->
       <nav class="pp-rail" id="pp-rail" aria-label="Các bé của bạn"><ul class="pp-rail__list" id="pp-rail-list"></ul></nav>
       <div class="pp-head">
         <!-- Click the photo to change it: #pp-pic dialog (upload or
-             pick a built-in image). Drawn by pet-profile.js (petPic). -->
+             pick a built-in image). Drawn by pet-profile/header.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
           <h1 id="pp-name" tabindex="-1">Milo</h1>
@@ -63,7 +63,7 @@
           <span>Tạo link xem hồ sơ sức khỏe <strong>trong 24 giờ</strong>. Bác sĩ chỉ xem, không sửa được.</span>
           <button type="button" class="btn btn--primary btn--sm" id="share-copy">Tạo và sao chép link</button>
         </div>
-        <!-- Most urgent task, due within 7 days or overdue (pet-profile.js paintNext) -->
+        <!-- Most urgent task, due within 7 days or overdue (pet-profile/header.js paintNext) -->
         <div class="pp-next" id="pp-next" hidden></div>
       </div>
 
@@ -88,7 +88,7 @@
               <button type="button" class="btn-link pp-small ov-weight__all" data-wt-log>Xem các lần cân →</button>
             </section>
             <!-- Species, breed and age are in the header; the rest sits in a 2-column grid.
-                 An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (pet-profile.js paintOverview). -->
+                 An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (pet-profile/overview.js paintOverview). -->
             <section class="pp-card" aria-labelledby="h-pp-info">
               <h2 id="h-pp-info">Thông tin của bé</h2>
               <dl class="pp-facts" id="pp-info"></dl>
@@ -141,7 +141,7 @@
         </section>
       </div>
 
-      <!-- Tab 4: this month's spending for the pet (pet-profile.js paintCost); the full log is pet-expenses.html -->
+      <!-- Tab 4: this month's spending for the pet (pet-profile/cost.js paintCost); the full log is pet-expenses.html -->
       <div class="tab-panel" role="tabpanel" id="p-cost" aria-labelledby="t-cost" hidden>
         <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
           <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="btn btn--primary btn--sm" href="pet-expenses.html?add=1" id="pp-cost-add">+ Thêm khoản chi</a></div>
@@ -198,7 +198,7 @@
       <div class="pp-f--wide"><label class="field"><span>Đặc điểm nhận dạng <span class="muted">(không bắt buộc)</span></span><textarea name="marks" rows="2" placeholder="VD: đốm trắng ở ngực, tai cụp"></textarea></label></div>
       <div class="pp-f--wide"><label class="field"><span>Dị ứng, bệnh nền, thuốc đang dùng <span class="muted">(không bắt buộc)</span></span><textarea name="health" rows="2"></textarea></label></div>
       <!-- "Nơi đang nuôi" (optional): province and place-kind options
-           filled by pet-profile.js from VN_PROVINCES / PetRules.PLACE_KINDS -->
+           filled by pet-profile/edit.js from VN_PROVINCES / PetRules.PLACE_KINDS -->
       <div><label class="field"><span>Nơi đang nuôi: tỉnh / thành phố <span class="muted">(không bắt buộc)</span></span><select name="placeProvince"><option value="">Chưa chọn</option></select></label></div>
       <div><label class="field"><span>Phường / Xã <span class="muted">(không bắt buộc)</span></span><input name="placeWard" autocomplete="off" placeholder="VD: Phường Giảng Võ"></label></div>
       <div><label class="field"><span>Địa chỉ chi tiết <span class="muted">(không bắt buộc)</span></span><input name="placeAddress" autocomplete="off" placeholder="VD: Số 12 Kim Mã"></label></div>
@@ -212,7 +212,7 @@
 </dialog>
 
 <!-- "Thêm vào sổ sức khỏe" dialog: 6 types share one form, labels / fields change by
-     type (pet-profile.js 4j, REC_FORM). The first 3 save to mypet_pet_records.vaccines;
+     type (pet-profile/health.js REC_FORM). The first 3 save to mypet_pet_records.vaccines;
      the other 3 go to mypet_pet_care (pet-care-data.js). -->
 <dialog class="pp-dialog pp-dialog--sm" id="pp-rec" aria-labelledby="pp-rec-title">
   <form id="pp-rec-form" novalidate>
@@ -337,15 +337,31 @@
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
+<link rel="modulepreload" href="assets/js/data/pet-care-data.js">
+<link rel="modulepreload" href="assets/js/data/pet-tasks-data.js">
+<link rel="modulepreload" href="assets/js/data/pet-data.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/current-pet.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/tabs.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/dialogs.js">
+<link rel="modulepreload" href="assets/js/data/breed-data.js">
+<link rel="modulepreload" href="assets/js/pages/pet-common.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/header.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/switcher.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/weight.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/health.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/cost.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/reminders.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/edit.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/overview.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/documents.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/photo.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/diary.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/petcard.js">
 <link rel="modulepreload" href="assets/js/data/adopt-data.js">
 <link rel="modulepreload" href="assets/js/data/lost-data.js">
 <link rel="modulepreload" href="assets/js/data/appointment-data.js">
 <link rel="modulepreload" href="assets/js/data/member-data.js">
-<link rel="modulepreload" href="assets/js/data/pet-care-data.js">
-<link rel="modulepreload" href="assets/js/data/pet-tasks-data.js">
-<link rel="modulepreload" href="assets/js/data/pet-data.js">
-<link rel="modulepreload" href="assets/js/data/breed-data.js">
-<link rel="modulepreload" href="assets/js/pages/pet-common.js">
+<link rel="modulepreload" href="assets/js/pages/pet-profile/delete.js">
 <script type="module" src="assets/js/pages/pet-profile.js"></script>
 </body>
 </html>

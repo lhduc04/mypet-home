@@ -117,7 +117,7 @@
 .pp-rail__add { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 6px; white-space: nowrap; font-size: calc(14px * var(--fs)); }
 
 .pp-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-/* Loading a pet (pet-profile.js selectPet): panels fade only if the wait passes 0.2s, so a fast load never flickers */
+/* Loading a pet (pet-profile/switcher.js selectPet): panels fade only if the wait passes 0.2s, so a fast load never flickers */
 .pp-main[aria-busy="true"] .tab-panel { opacity: .55; transition: opacity .2s .2s; }
 @media (prefers-reduced-motion: reduce) { .pp-main[aria-busy="true"] .tab-panel { transition: none; } }
 /* ≤1100px: buttons go under the name · ≤600px: one full-width row */
@@ -130,7 +130,7 @@
 .pp-head__info { grid-area: info; }
 .pp-head .pp-actions { grid-area: actions; }
 .pp-head .share-box { grid-area: share; }
-/* Most urgent task under the name (pet-profile.js paintNext) */
+/* Most urgent task under the name (pet-profile/header.js paintNext) */
 .pp-next { grid-area: next; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--amber-line); border-radius: 14px; background: var(--amber-bg); color: var(--amber-text); }
 .pp-next > .icon { flex: none; }
 .pp-next p { flex: 1; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0 10px; font-size: calc(14px * var(--fs)); line-height: 1.45; overflow-wrap: anywhere; }
@@ -162,7 +162,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-head h1 { overflow-wrap: anywhere; }
 .pp-head h1:focus, .pp-card h2:focus { outline: none; }   /* focus moved there by script */
 .pp-head__kind { font-size: calc(15px * var(--fs)); color: var(--text-2); }
-.pp-head__kind span { white-space: nowrap; }   /* the age (pet-profile.js paintHead) never breaks mid-phrase */
+.pp-head__kind span { white-space: nowrap; }   /* the age (pet-profile/header.js paintHead) never breaks mid-phrase */
 .pp-head__id { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: calc(13px * var(--fs)); color: var(--text-2); }
 .pp-head__id a { font-weight: 700; }
 .pp-head__id .btn-link { padding: 0; font-size: calc(13px * var(--fs)); }
