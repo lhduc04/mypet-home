@@ -487,7 +487,7 @@ const HEADER_HTML = `
     <div class="container main-nav__inner">
       <div class="main-nav__list" id="nav-list"></div>
       <div class="main-nav__quick">
-        <a class="pill pill--green" href="pet-profile.html" data-nav="profile">
+        <a class="pill pill--green" href="${Account.loggedIn() ? 'pet-profile.html' : loginUrl('pet-profile.html')}" data-nav="profile">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>
           Hồ sơ thú cưng
         </a>

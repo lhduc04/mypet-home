@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 4 tabs: overview, health book (records + weight), diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 5 tabs: overview, health book (records + weight), diary, cost of the month, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    Sample tasks, shots and visits, petRecord() and careEvents() live in data/pet-tasks-data.js (the home page reads them too).
    1 Labels · 2 Browser storage · 3 Upcoming task rows · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
@@ -83,8 +83,13 @@ function todoHTML(t) {
 
 
 
-/* 4. Profile page (pet-profile.html?pet=…) */
-if ($('[data-profile="detail"]')) {
+/* 4. Profile page (pet-profile.html?pet=…). Needs login: every way in (header button, breadcrumbs, old
+   my-pets.html links, a typed URL) goes to login.html, which comes back here with the same ?pet=…. */
+if ($('[data-profile="detail"]') && !Account.loggedIn()) {
+  $('main').hidden = true;   // nothing of the sample pets shows while the browser leaves
+  location.replace(loginUrl(`pet-profile.html${location.search}`));
+}
+if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // Selected pet: ?pet=… in the URL, else the last viewed pet (mypet_last_pet), else the first one
   const LAST_PET_KEY = 'mypet_last_pet';
   const lastPet = () => { try { return localStorage.getItem(LAST_PET_KEY); } catch (e) { return null; } };
@@ -291,6 +296,7 @@ if ($('[data-profile="detail"]')) {
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
     $('#pp-cost-link').href = `pet-expenses.html?pet=${pet.id}`;
+    $('#pp-cost-add').href = `pet-expenses.html?pet=${pet.id}&add=1`;
     $('#pp-cal-link').href = `pet-calendar.html?pet=${pet.id}`;
   }
   document.addEventListener('click', (e) => {
@@ -328,7 +334,7 @@ if ($('[data-profile="detail"]')) {
     });
   });
 
-  // 4d. Overview tab: pet facts, upcoming tasks, cost of the month.
+  // 4d. Overview tab: pet facts, upcoming tasks. Chi phí tab: cost of the month (paintCost).
   // Shots and upcoming tasks come from section 3 (shared with the care calendar).
   const vacList = () => petVaccines(pet.id, rec);
   const todoList = () => petTodos(pet.id, rec);
@@ -365,7 +371,7 @@ if ($('[data-profile="detail"]')) {
     const prev = sumOf(mine.filter((x) => monthKey(x.date) === shiftMonth(month, -1)));
     $('#h-pp-cost').textContent = `Chi phí ${monthLabel(month, true).toLowerCase()}`;
     if (!total) {
-      $('#pp-cost').innerHTML = `<p class="pp-empty">Chưa ghi khoản chi nào cho ${esc(pet.name)} trong tháng này. <a href="pet-expenses.html?pet=${pet.id}&amp;add=1">Thêm khoản chi</a></p>`;
+      $('#pp-cost').innerHTML = `<p class="pp-empty">Chưa ghi khoản chi nào cho ${esc(pet.name)} trong tháng này.</p>`;   // "+ Thêm khoản chi" sits in the card head
       return;
     }
     const cats = sumByCat(now);
@@ -473,14 +479,13 @@ if ($('[data-profile="detail"]')) {
     $('#hb-filter').innerHTML = [['all', 'Tất cả']].concat(Object.keys(HEALTH_TYPES).map((t) => [t, HEALTH_TYPES[t].label]))
       .map(([t, label]) => `<button type="button" class="chip" data-hb="${t}" aria-pressed="${hbFilter === t}">${label} <span class="hb-filter__n">${count(t)}</span></button>`).join('');
     const list = all.filter((x) => hbFilter === 'all' || x.type === hbFilter);
-    $('#hb-count').textContent = `${list.length} bản ghi${hbFilter === 'all' ? '' : ` · ${HEALTH_TYPES[hbFilter].label}`}`;
     $('#hb-list').innerHTML = list.length ? list.map((x) => {
       const k = KIND[HEALTH_TYPES[x.type].kind] || KIND.visit;
       return `
       <li class="hb-item">
         <span class="todo-item__kind" style="background:${k.bg};color:${k.fg}" aria-hidden="true">${k.label}</span>
         <div class="hb-item__text">
-          <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận">✓</span>' : ''}</strong>
+          <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận" aria-hidden="true">✓</span><span class="visually-hidden">(cơ sở thú y xác nhận)</span>' : ''}</strong>
           <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
           ${x.lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}
         </div>
@@ -1494,7 +1499,7 @@ if ($('[data-profile="add"]')) {
 
   // QR tag price = shop product id 5 (shop-data.js, sample price). Without shop data, no price shows.
   const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
-  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
+  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))}`;
 
   // Breed list for the selected species
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);

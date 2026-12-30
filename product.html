@@ -17,6 +17,17 @@
 <div id="site-header"></div>
 
 <main id="main" class="container page-main shop">
+  <!-- Petshop bar: the shop's own product search, same place on every shop page (core/shop-bar.js).
+       Separate from the header search, which stays site-wide. -->
+  <div class="shop-bar">
+    <a class="shop-bar__name" href="petshop.html">MyPet Petshop</a>
+    <form class="shop-search shop-bar__search" id="shop-search" role="search" aria-label="Tìm trong Petshop">
+      <label for="shop-q" class="visually-hidden">Tìm sản phẩm trong Petshop</label>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="shop-q" type="search" placeholder="Tìm trong Petshop…" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="btn btn--primary btn--sm">Tìm</button>
+    </form>
+  </div>
   <nav class="breadcrumb" aria-label="Đường dẫn" id="pd-crumb"><a href="index.html">Trang chủ</a> › <a href="petshop.html">Petshop</a></nav>
 
   <!-- ?id= not in shop-data.js: petshop.js shows this block and hides the detail -->
@@ -47,7 +58,8 @@
         <p class="f-err" id="pd-opt-err" role="alert"></p>
 
         <p class="fit-note" id="pd-fit" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg> <span><strong>Phù hợp với Milo</strong>, theo hồ sơ của bé (loài, tuổi, cỡ giống).</span></p>
-        <div class="btn-row">
+        <!-- Phones: a bar fixed to the bottom of the screen (petshop.css .pd-buy) -->
+        <div class="btn-row pd-buy">
           <button type="button" class="btn btn--outline btn--lg" id="add-cart"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-cart"/></svg> Thêm vào giỏ</button>
           <button type="button" class="btn btn--primary btn--lg" id="buy-now">Mua ngay</button>
         </div>
@@ -64,7 +76,7 @@
           <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Nguồn gốc</strong>Hóa đơn, hạn dùng rõ ràng</span></li>
         </ul>
         <a class="btn btn--outline btn--sm full" id="pd-zalo" href="#" target="_blank" rel="noopener" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chat"/></svg> Tư vấn qua Zalo</a>
-        <a class="btn btn--primary btn--sm full" href="vet-booking.html?pet=milo"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-steth"/></svg> Đặt lịch hỏi bác sĩ thú y</a>
+        <a class="link-strong pd-vet" href="vet-booking.html?pet=milo"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-steth"/></svg> Hỏi bác sĩ thú y trước khi mua</a>
       </div>
     </aside>
   </div>
@@ -76,8 +88,10 @@
       <button type="button" class="seg__btn" role="tab" id="t-rev" aria-controls="p-rev" aria-selected="false" tabindex="-1">Đánh giá</button>
       <button type="button" class="seg__btn" role="tab" id="t-qa" aria-controls="p-qa" aria-selected="false" tabindex="-1">Hỏi đáp</button>
     </div>
-    <div class="pd-tab" role="tabpanel" id="p-desc" aria-labelledby="t-desc"><p>[Mô tả sản phẩm do MyPet cung cấp: công dụng, đối tượng phù hợp, cách bảo quản.]</p></div>
-    <div class="pd-tab" role="tabpanel" id="p-ing" aria-labelledby="t-ing" hidden><p>[Thông số do MyPet cung cấp: thành phần và chỉ số dinh dưỡng (thức ăn), chất liệu và kích thước (phụ kiện).]</p><p class="muted">Thức ăn: khẩu phần theo cân nặng xem bảng của nhà sản xuất. Hỏi bác sĩ thú y nếu bé có bệnh lý.</p></div>
+    <!-- Both panels are filled by petshop.js: real products from their source page, samples from the data they have
+         (samples have no specs: "Thông số" is removed for them) -->
+    <div class="pd-tab" role="tabpanel" id="p-desc" aria-labelledby="t-desc"></div>
+    <div class="pd-tab" role="tabpanel" id="p-ing" aria-labelledby="t-ing" hidden></div>
     <div class="pd-tab" role="tabpanel" id="p-rev" aria-labelledby="t-rev" hidden><div class="empty-state"><strong>Chưa có đánh giá</strong><p class="muted">Đánh giá chỉ hiện từ người đã mua.</p></div></div>
     <div class="pd-tab" role="tabpanel" id="p-qa" aria-labelledby="t-qa" hidden><div class="empty-state"><strong>Chưa có câu hỏi</strong><a class="btn btn--outline btn--sm" href="#" data-demo="Tính năng hỏi đáp sản phẩm sắp ra mắt.">Đặt câu hỏi</a></div></div>
   </section>
@@ -94,6 +108,7 @@
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/data/shop-data.js"></script>
+<script src="assets/js/core/shop-bar.js"></script>
 <script src="assets/js/pages/petshop.js"></script>
 </body>
 </html>

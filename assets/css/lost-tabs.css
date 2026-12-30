@@ -32,7 +32,6 @@
 
 .stray-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .stray-list { margin: 0 0 14px; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: calc(14.5px * var(--fs)); color: var(--text-2); line-height: 1.5; }
-.stray-demo { font-size: calc(13px * var(--fs)); }
 .claim-form { gap: 14px; }
 .claim-set { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .claim-set legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--navy); }

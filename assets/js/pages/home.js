@@ -1,7 +1,12 @@
 /* Home page (index.html). Header, footer, cart and search live in layout.js.
-   Logged out: banner, how PetID works, then the blocks. Logged in: a dashboard instead of the banner
+   Logged out: banner, a sample PetID card, then the blocks. Logged in: a dashboard instead of the banner
    (greeting, one card per pet with its next care task, quick actions on the side), then the blocks.
    3 Layout from settings · 4 Dashboard (logged in) · 5 Vet clinics · 6 Lost pets, articles */
+
+/* Dashboard switched off for now (user, 2026-12-30): logged-in users get the logged-out landing
+   (banner + sample card) until the dashboard is redesigned. Set true to bring section 4 back. */
+const HOME_DASH = false;
+const homeDash = () => HOME_DASH && Account.loggedIn();
 
 /* 3. Layout from Settings › Home. The block and task lists live in prefs.js
    (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); users pick them on account.html. The banner / dashboard
@@ -21,17 +26,42 @@
   $('#home-tasks').hidden = p.quickOff;
   $('#home-quick').innerHTML = p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
     .map((s) => `<a class="task" href="${s.href}"><span class="task__icon">${icon(s.icon)}</span>${esc(s.label)}</a>`).join('');
-  $('#home-hero').hidden = owner;   // owners already have PetIDs: no sign-up pitch
-  $('#home-how').hidden = owner;
+  $('#home-hero').hidden = homeDash();   // the dashboard takes the banner's place
+  $('#home-how').hidden = homeDash();
   tune.hidden = !owner;   // the settings page needs login
-  $('#home-join').hidden = owner;
+  $('#home-join').hidden = owner;   // sign-up pitch
+})();
+
+/* 3b. Sample PetID card (logged out). Same sample pet as "Thử mã mẫu" on petid-lookup.html: the first
+   ACCOUNT_PETS entry with a PetID. With none left the card hides and the link opens the empty lookup page. */
+(() => {
+  if (homeDash()) return;
+  const p = ACCOUNT_PETS.find((x) => x.petId);
+  if (!p) { $('#pid-card').hidden = true; return; }
+  $('#pid-try').href = `petid-lookup.html?code=${encodeURIComponent(p.petId)}`;
+  // Same fields as the real card front (profile.js openCard): sex, birth date (else estimated age), breed · species, full PetID
+  const born = p.birth ? dmy(p.birth) : p.ageMonths == null ? 'Chưa rõ' : `${p.age} (ước tính)`;
+  $('#pid-card').innerHTML = `
+    <div class="pidcard__top"><span class="pidcard__brand">${icon('i-paw', 'icon icon--sm')}MyPet</span><span class="pidcard__kind">Thẻ định danh</span></div>
+    <div class="pidcard__main">
+      ${petPic(p, 'pidcard__photo')}
+      <div class="pidcard__info">
+        <strong class="pidcard__name">${esc(p.name)}</strong>
+        <dl>
+          <div><dt>Giới tính</dt><dd>${esc(p.sex || 'Chưa rõ')}</dd></div>
+          <div><dt>Ngày sinh</dt><dd>${esc(born)}</dd></div>
+          <div class="pidcard__wide"><dt>Giống / loài</dt><dd>${esc([p.breed, p.speciesLabel].filter(Boolean).join(' · '))}</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="pidcard__foot"><span><span class="pidcard__label">Mã PetID</span><code>${esc(p.petId)}</code></span><span class="pidcard__status">✓ Đã kích hoạt</span></div>`;
 })();
 
 /* 4. Dashboard (logged in). Every ACCOUNT_PETS entry as a card: photo, name, species · age, PetID and
    its most pressing open care task (nextCare(), pet-tasks-data.js: overdue first, then the nearest).
    The quick actions (#home-tasks) move into the side column; with them turned off the pets take the row. */
 (() => {
-  if (!Account.loggedIn()) return;
+  if (!homeDash()) return;
   const first = Account.firstName(Account.get().ownerName);
   if (first) $('#dash-name').textContent = first;
   $('#dash-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });

@@ -52,7 +52,7 @@
 /* Weight tab: chart left, dated log right on wide screens; one column below 900px */
 @media (min-width: 901px) {
   .pp-card.wt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  .pp-card.wt > .pp-card__head, .pp-card.wt > .note { grid-column: 1 / -1; }
+  .pp-card.wt > .pp-card__head { grid-column: 1 / -1; }
   .pp-card.wt > .wt-now, .pp-card.wt > .weight__chart, .pp-card.wt > .wt-form, .wt > #weight-msg { grid-column: 1; }
   .pp-card.wt > .wt-log { grid-column: 2; grid-row: 2 / span 4; }
   .pp-card.wt > .wt-more { grid-column: 2; justify-self: start; }
@@ -225,7 +225,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-stack { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 .pp-card.todo { gap: 6px; }
 .pp-card.todo .todo__head h2 { font-size: calc(17px * var(--fs)); }
-.todo__cal { align-self: flex-start; margin-top: 4px; font-weight: 700; }
+.todo__cal, .pp-cost__all { align-self: flex-start; margin-top: 4px; font-weight: 700; }
 /* Container query on the card itself: narrow card hides the kind label */
 .pp-todo { container-type: inline-size; }
 @container (max-width: 400px) {
@@ -267,7 +267,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
   .pp-more { position: static; }
   .pp-more__menu { left: 0; right: 0; }
   .pp-tabs { padding: 0 8px; gap: 0; }
-  .pp-tabs button { flex: 1 0 auto; padding: 0 8px; font-size: calc(14px * var(--fs)); }   /* the 4 tabs fit a 390px phone without scrolling */
+  .pp-tabs button { flex: 1 0 auto; padding: 0 5px; font-size: calc(13px * var(--fs)); }   /* the 5 tabs fit a 390px phone; narrower phones scroll the row */
   .pp-main > .tab-panel { padding: 14px; }
   .pp-card { padding: 14px; }
   .pp-card .info-dl { grid-template-columns: 110px minmax(0, 1fr); }

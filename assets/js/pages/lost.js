@@ -1,17 +1,19 @@
 /* Lost & found pages: lost.html (3 tabs), lost-report.html (lost report, 4 steps), lost-detail.html, found-report.html (finder), stray-detail.html (stray notice and claim). Cards, the "Tin của tôi" list and the LostMine store live in lost-data.js (also used by account.html).
    2 List · 3 Lost report · 4 Detail · 5 Finder form · 6 Stray notice and claim */
 const LOST_COLORS = ['#F4E9D8', '#E6EEF8', '#EEF3E6', '#FBE7E1', '#EDE6F5'];
-const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // form date + time → ISO
 
 /* 2. List (3 tabs: lost · stray · mine) */
 if ($('#lost-page')) {
   const TABS = ['lost', 'stray', 'mine'];
-  // Tab, species and map view go into the URL
-  // (?tab=stray&species=cat&view=map) so sharing and going back keep them
+  // Status filter of the "Mất & tìm thấy" tab: open = lost + found (still searching), the default and the tab count
+  const STATUS_FILTER = { open: (s) => s !== 'home', lost: (s) => s === 'lost', found: (s) => s === 'found', home: (s) => s === 'home', all: () => true };
+  // Tab, species, status and map view go into the URL
+  // (?tab=stray&species=cat&status=home&view=map) so sharing and going back keep them
   const qs = new URLSearchParams(location.search);
   const state = {
     tab: TABS.includes(qs.get('tab')) ? qs.get('tab') : 'lost',
     species: ['dog', 'cat', 'other'].includes(qs.get('species')) ? qs.get('species') : 'all',
+    status: Object.hasOwn(STATUS_FILTER, qs.get('status')) ? qs.get('status') : 'open',
     view: qs.get('view') === 'map' ? 'map' : 'list',
   };
   function syncUrl() {
@@ -19,13 +21,14 @@ if ($('#lost-page')) {
     const set = (k, v) => (v ? url.searchParams.set(k, v) : url.searchParams.delete(k));
     set('tab', state.tab === 'lost' ? '' : state.tab);
     set('species', state.species === 'all' ? '' : state.species);
+    set('status', state.tab !== 'lost' || state.status === 'open' ? '' : state.status);
     set('view', state.view === 'map' ? 'map' : '');
     try { history.replaceState(null, '', url); } catch (e) { /* file:// may block it */ }
   }
   const STRAY_ORDER = { 'awaiting-owner': 0, 'collected': 1, 'expired': 2 };
 
   function counts() {
-    $('#n-lost').textContent = allLostPosts().filter((p) => p.status !== 'home').length;
+    $('#n-lost').textContent = allLostPosts().filter((p) => STATUS_FILTER.open(p.status)).length;
     $('#n-stray').textContent = STRAY_NOTICES.filter((n) => strayStatus(n) === 'awaiting-owner').length;
     const mine = LostMine.read();
     $('#n-mine').textContent = Account.loggedIn() && (mine.posts.length + mine.claims.length) ? mine.posts.length + mine.claims.length : '';
@@ -44,6 +47,7 @@ if ($('#lost-page')) {
     const mine = state.tab === 'mine';
     $('#lost-filter').hidden = mine;
     $('#stray-intro').hidden = state.tab !== 'stray';
+    $('#f-status-field').hidden = state.tab !== 'lost';   // stray notices have their own statuses
     $('#my-lost').hidden = !mine;
     $('#lost-grid').hidden = mine || state.view !== 'list';
     $('#lost-map').hidden = mine || state.view !== 'map';
@@ -61,10 +65,12 @@ if ($('#lost-page')) {
         `<a class="pin pin--stray" href="stray-detail.html?id=${n.id}" style="left:${n.x}%;top:${n.y}%" aria-label="Thông báo thả rông: ${esc(n.title)}">${icon('i-shield', 'icon icon--xs')}</a>`).join('');
       return;
     }
-    const list = allLostPosts().filter(bySpecies);
+    const list = allLostPosts().filter((p) => bySpecies(p) && STATUS_FILTER[state.status](p.status));
+    const resetBtn = state.species === 'all' && state.status === 'open' ? ''
+      : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Bỏ lọc loài và trạng thái</button>';
     $('#lost-grid').innerHTML = list.length
       ? list.map(lostCard).join('')
-      : `<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${allSpeciesBtn}</div>`;
+      : `<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${resetBtn}</div>`;
     // Map: pins at approximate positions (the real one uses Google Maps / Leaflet)
     $('#lost-pins').innerHTML = list.map((p) =>
       `<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(LOST_STATUS[p.status].label)}: ${esc(p.desc)}">${icon('i-paw', 'icon icon--xs')}</a>`).join('');
@@ -100,10 +106,14 @@ if ($('#lost-page')) {
 
   $('#f-species').value = state.species;
   $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; syncUrl(); paint(); });
+  $('#f-status').value = state.status;
+  $('#f-status').addEventListener('change', (e) => { state.status = e.target.value; syncUrl(); paint(); });
+  // Empty list: reset species (and the status, on the "Mất & tìm thấy" tab)
   $('#lost-grid').addEventListener('click', (e) => {
     if (!e.target.closest('[data-all-species]')) return;
     state.species = 'all';
     $('#f-species').value = 'all';
+    if (state.tab === 'lost') { state.status = 'open'; $('#f-status').value = 'open'; }
     syncUrl();
     paint();
     $('#f-species').focus();
@@ -260,18 +270,22 @@ if ($('#report-form') && Account.loggedIn()) {
 /* 4. Detail */
 if ($('#lost-detail')) {
   // Numeric id = sample post, 'm-…' string = own post (LostMine). Missing or bad id shows the first sample.
-  const post = lostPost(new URLSearchParams(location.search).get('id')) || LOST_POSTS[0];
+  let post = lostPost(new URLSearchParams(location.search).get('id')) || LOST_POSTS[0];
   const found = (post.kind || post.status) === 'found';
-  document.title = `${post.name} – Tin thất lạc – MyPet`;
+  // Text fields; run again after "Sửa tin" (editLostPost in lost-data.js)
+  function fill() {
+    document.title = `${post.name} – Tin thất lạc – MyPet`;
+    $('#d-name').textContent = post.name;
+    $('#d-desc').textContent = post.desc;
+    $('#d-area').textContent = post.area;
+    $('#d-time').textContent = `${lostAgo(post.at)} (${new Date(post.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ${lostDmy(post.at)})`;
+    $('#d-breed').textContent = [post.breed, post.color].filter(Boolean).join(' · ');
+    $('#d-marks').textContent = post.marks;
+    $('#d-wear').textContent = post.wear;
+    $('#d-map').textContent = `Bản đồ khu vực gần đúng · ${post.area}`;
+  }
+  fill();
   $('#d-status').innerHTML = statusBadge(post.status);
-  $('#d-name').textContent = post.name;
-  $('#d-desc').textContent = post.desc;
-  $('#d-area').textContent = post.area;
-  $('#d-time').textContent = `${lostAgo(post.at)} (${new Date(post.at).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} ${lostDmy(post.at)})`;
-  $('#d-breed').textContent = [post.breed, post.color].filter(Boolean).join(' · ');
-  $('#d-marks').textContent = post.marks;
-  $('#d-wear').textContent = post.wear;
-  $('#d-map').textContent = `Bản đồ khu vực gần đúng · ${post.area}`;
   $('#d-main').style.background = post.bg;
   if (post.petid) $('#d-petid').hidden = false;
   if (found) {   // finder post: wording for that case
@@ -283,6 +297,13 @@ if ($('#lost-detail')) {
   $('#d-owner').hidden = !post.mine;
   if (post.mine && found) $('#btn-found').lastChild.textContent = ' Đã trả bé cho chủ';
   if (post.status === 'home') { $('#btn-found').disabled = true; $('#btn-found').lastChild.textContent = ' Đã đánh dấu đoàn tụ'; }
+  $('#btn-edit').hidden = !post.mine || post.status === 'home';
+  $('#btn-edit').addEventListener('click', () => {
+    editLostPost(post.id).then((saved) => {
+      if (saved) { post = lostPost(post.id); fill(); showToast('Đã cập nhật tin.'); }
+      $('#btn-edit').focus();
+    });
+  });
 
   // Thumbnails
   const SHADES = [post.bg, '#E6EEF8', '#EEF3E6', '#FBE7E1'];
@@ -337,6 +358,7 @@ if ($('#lost-detail')) {
   $('#btn-found').addEventListener('click', () => {
     LostMine.updatePost(post.id, { status: 'home' });   // BACKEND: docs/api.md#lost-and-found
     $('#d-status').innerHTML = statusBadge('home');
+    $('#btn-edit').hidden = true;   // reunited posts are not edited
     $('#btn-found').disabled = true;
     $('#btn-found').lastChild.textContent = ' Đã đánh dấu đoàn tụ';
     showToast('Chúc mừng bé đã về nhà! Tin chuyển sang "Đã đoàn tụ".');

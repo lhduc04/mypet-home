@@ -5,6 +5,7 @@
 
 /* 1. Lost posts */
 const lostHoursAgo = (h) => new Date(Date.now() - h * 3600e3).toISOString();
+const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // form date + time → ISO (report forms and "Sửa tin")
 
 // Relative time; after 30 days a date
 function lostAgo(iso) {
@@ -189,6 +190,7 @@ function myPostRow(p) {
         <p class="muted">${esc(p.desc)} · ${esc(p.area)}</p>
         <div class="mlc__btns">
           <a class="btn btn--outline btn--sm" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Xem tin</a>
+          ${open ? `<button type="button" class="btn btn--outline btn--sm" data-ml-edit="${p.id}">Sửa tin</button>` : ''}
           ${open ? `<button type="button" class="btn btn--primary btn--sm" data-ml-home="${p.id}">${p.status === 'found' ? 'Đã trả bé cho chủ' : 'Đã tìm thấy bé'}</button>` : ''}
           <button type="button" class="mlc__link" data-ml-remove="${p.id}">Gỡ tin</button>
         </div>
@@ -241,9 +243,85 @@ function myLostHTML() {
     ${claims.length ? `<section class="ml-group" aria-labelledby="ml-claims"><h2 id="ml-claims" tabindex="-1">Đơn nhận lại vật nuôi <span class="muted">(${claims.length})</span></h2>${sortedClaims.map(myClaimRow).join('')}</section>` : ''}
     ${posts.length ? `<section class="ml-group" aria-labelledby="ml-posts"><h2 id="ml-posts" tabindex="-1">Tin tôi đã đăng <span class="muted">(${posts.length})</span></h2>${sortedPosts.map(myPostRow).join('')}</section>` : ''}`;
 }
+/* "Sửa tin": a dialog for an open post of the user's (lost.html Tin của tôi, account.html, lost-detail.html).
+   Edits what changes while searching: short description, area, time, marks, what the pet wears; breed and colour
+   (and the name of a lost pet) only when the post is not tied to a profile pet, whose details come from the profile.
+   Reunited posts are not edited. Resolves true when saved. BACKEND: docs/api.md#lost-and-found */
+const LOST_EDIT_MAX = { name: 40, desc: 80, area: 120, breed: 40, color: 40, marks: 500, wear: 120 };
+function editLostPost(id) {
+  const post = LostMine.posts().find((p) => p.id === id);
+  if (!post || post.status === 'home') return Promise.resolve(false);
+  const found = (post.kind || post.status) === 'found';
+  // Filler written when a field was left empty: show it as an empty field, write it back if still empty
+  const blank = { breed: 'Chưa rõ', color: 'Chưa rõ', marks: found ? 'Người nhặt chưa nhập thêm' : 'Chủ nuôi chưa nhập thêm' };
+  const val = (k) => (post[k] && post[k] !== blank[k] ? post[k] : '');
+  const free = !post.fromPet;   // not a profile pet: breed / colour (and a lost pet's name) can change
+  const at = new Date(post.at);
+  const field = (k, label, extra = '') => `<label class="field">${label}<input name="${k}" maxlength="${LOST_EDIT_MAX[k]}" value="${esc(val(k))}"${extra}></label>`;
+
+  let dlg = document.getElementById('lost-edit-dlg');
+  if (!dlg) {
+    dlg = document.createElement('dialog');
+    dlg.id = 'lost-edit-dlg';
+    dlg.className = 'ask-dlg lost-edit';
+    dlg.setAttribute('aria-labelledby', 'lost-edit-title');
+    document.body.append(dlg);
+  }
+  if (!dlg.showModal) { showToast('Trình duyệt này chưa hỗ trợ sửa tin.'); return Promise.resolve(false); }
+  dlg.innerHTML = `
+    <form method="dialog" class="lost-edit__form" novalidate>
+      <h2 class="lost-edit__title" id="lost-edit-title">Sửa tin: ${esc(post.name)}</h2>
+      ${free && !found ? field('name', 'Tên bé', ' required') : ''}
+      ${field('desc', 'Mô tả ngắn (hiện trên thẻ tin)', ' required')}
+      ${field('area', found ? 'Nơi nhặt được' : 'Nơi thấy bé lần cuối', ' required')}
+      <div class="lost-edit__row">
+        <label class="field">Ngày<input type="date" name="date" required max="${isoDay()}" value="${isoDay(at)}"></label>
+        <label class="field">Giờ (gần đúng)<input type="time" name="time" value="${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}"></label>
+      </div>
+      ${free ? `<div class="lost-edit__row">${field('breed', 'Giống')}${field('color', 'Màu lông')}</div>` : ''}
+      <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="3" maxlength="${LOST_EDIT_MAX.marks}">${esc(val('marks'))}</textarea></label>
+      ${field('wear', found ? 'Đồ bé đang đeo' : 'Lúc mất đang đeo')}
+      ${free ? '' : '<p class="muted">Tên, giống và màu lông lấy từ hồ sơ của bé. Sửa ở trang hồ sơ.</p>'}
+      <div class="ask-dlg__acts">
+        <button type="button" class="btn btn--outline btn--sm" data-edit="cancel">Hủy</button>
+        <button type="submit" class="btn btn--primary btn--sm">Lưu thay đổi</button>
+      </div>
+    </form>`;
+  const form = dlg.querySelector('form');
+  return new Promise((resolve) => {
+    let saved = false;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const bad = [...form.elements].find((f) => f.willValidate && !f.checkValidity());
+      if (bad) { bad.reportValidity(); return; }
+      const v = (k) => (form.elements[k] ? form.elements[k].value.trim() : undefined);
+      const patch = { desc: v('desc'), area: v('area'), at: lostAt(v('date'), v('time')), marks: v('marks') || blank.marks,
+        wear: v('wear') || 'Không đeo gì', updatedAt: new Date().toISOString() };
+      if (free) { patch.breed = v('breed') || blank.breed; patch.color = v('color') || blank.color; }
+      if (free && !found) patch.name = v('name');
+      LostMine.updatePost(id, patch);   // BACKEND: docs/api.md#lost-and-found
+      saved = true;
+      dlg.close();
+    });
+    form.querySelector('[data-edit="cancel"]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => resolve(saved), { once: true });   // Esc closes too; no backdrop close (typed edits would be lost)
+    dlg.showModal();
+    form.querySelector('input').focus();
+  });
+}
+
 // afterChange(focusSel) re-renders and puts focus back somewhere sensible
 function bindMyLost(box, afterChange) {
   box.addEventListener('click', (e) => {
+    const edit = e.target.closest('[data-ml-edit]');
+    if (edit) {
+      const id = edit.dataset.mlEdit;
+      editLostPost(id).then((saved) => {
+        if (!saved) { edit.focus(); return; }
+        afterChange(`#mlp-${id} a`);
+        showToast('Đã cập nhật tin.');
+      });
+    }
     const home = e.target.closest('[data-ml-home]');
     const remove = e.target.closest('[data-ml-remove]');
     const withdraw = e.target.closest('[data-ml-withdraw]');

@@ -18,33 +18,21 @@
 <div id="site-header"></div>
 
 <main id="main" class="page-main lost-page">
-  <section class="lhero">
-    <div class="container lhero__inner">
-      <div class="lhero__text">
-        <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
-        <h1>Cùng nhau đưa các bé về nhà</h1>
-        <p>Mất bé hay nhặt được bé đi lạc? Đăng tin trên MyPet để những người yêu thú cưng quanh bạn cùng chung tay tìm kiếm.</p>
-        <div class="btn-row">
-          <a class="btn btn--danger btn--lg" href="lost-report.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg> Báo mất thú cưng</a>
-          <a class="btn btn--outline btn--lg" href="found-report.html">Tôi nhặt được thú cưng</a>
-        </div>
-      </div>
-      <form class="panel petid-card" action="petid-lookup.html" method="get" aria-labelledby="h-petid">
-        <span id="petid-lookup"></span>
-        <h2 id="h-petid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Nhặt được bé có thẻ PetID?</h2>
-        <p class="muted">Nhập mã trên thẻ để tra cứu thông tin công khai.</p>
-        <label class="field">Mã PetID<input name="code" placeholder="Nhập mã trên thẻ" autocomplete="off" required></label>
-        <button class="btn btn--primary" type="submit">Tra cứu</button>
-      </form>
+  <!-- No banner: title and the two report buttons on one row; the PetID lookup sits in the side column -->
+  <div class="container lost-head">
+    <h1>Thất lạc &amp; tìm thấy</h1>
+    <div class="btn-row">
+      <a class="btn btn--danger" href="lost-report.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-alert"/></svg> Báo mất thú cưng</a>
+      <a class="btn btn--outline" href="found-report.html">Tôi nhặt được thú cưng</a>
     </div>
-  </section>
+  </div>
 
   <div class="container lost-layout" id="lost-page">
     <section class="lost-main" aria-labelledby="h-posts">
       <h2 class="visually-hidden" id="h-posts">Danh sách tin</h2>
-      <!-- 3 tabs; ?tab=stray | mine opens one directly (default: lost). JS: lost.js section 2 -->
+      <!-- 3 tabs; ?tab=stray | mine opens one directly (default: lost = "Mất & tìm thấy": lost, found and reunited posts). JS: lost.js section 2 -->
       <div class="ltabs" role="tablist" aria-label="Loại tin" id="lost-tabs">
-        <button type="button" role="tab" class="ltab" id="tab-lost" data-tab="lost" aria-controls="lost-panel" aria-selected="true">Thất lạc <span class="ltab__n" id="n-lost"></span></button>
+        <button type="button" role="tab" class="ltab" id="tab-lost" data-tab="lost" aria-controls="lost-panel" aria-selected="true">Mất &amp; tìm thấy <span class="ltab__n" id="n-lost"></span></button>
         <button type="button" role="tab" class="ltab" id="tab-stray" data-tab="stray" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Thả rông <span class="ltab__n" id="n-stray"></span></button>
         <button type="button" role="tab" class="ltab" id="tab-mine" data-tab="mine" aria-controls="lost-panel" aria-selected="false" tabindex="-1">Tin của tôi <span class="ltab__n" id="n-mine"></span></button>
       </div>
@@ -52,11 +40,12 @@
       <div class="stray-intro" id="stray-intro" hidden>
         <span class="gov-tag"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-shield"/></svg> Thông báo chính quyền</span>
         <p>Thú nuôi bị thả rông nơi công cộng được đơn vị tiếp nhận (UBND phường, xã) bắt giữ và lưu giữ có thời hạn. Nếu thấy bé của bạn, hãy <strong>gửi đơn nhận lại trước hạn</strong> và mang giấy tờ chứng minh khi đến nhận.</p>
-        <p class="muted">Bản demo: các thông báo dưới đây là dữ liệu mẫu, không phải thông báo thật của cơ quan nhà nước. Phí lưu giữ và thủ tục theo quy định của từng địa phương.</p>
       </div>
       <div class="panel lfilter" id="lost-filter">
         <div class="lfilter__row">
           <label class="field field--inline">Loài<select id="f-species"><option value="all">Tất cả</option><option value="dog">Chó</option><option value="cat">Mèo</option><option value="other">Khác</option></select></label>
+          <!-- Status: only on the "Mất & tìm thấy" tab. Default "Đang tìm" (lost + found) matches the tab count; ?status= keeps another choice -->
+          <label class="field field--inline" id="f-status-field">Trạng thái<select id="f-status"><option value="open">Đang tìm</option><option value="lost">Bé bị mất</option><option value="found">Được tìm thấy</option><option value="home">Đã đoàn tụ</option><option value="all">Tất cả</option></select></label>
           <label class="field field--inline">Khu vực<select id="f-area"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
           <label class="field field--inline">Bán kính<select id="f-radius"><option>2 km</option><option selected>5 km</option><option>10 km</option></select></label>
           <label class="field field--inline">Thời gian<select id="f-time"><option>7 ngày qua</option><option>30 ngày qua</option><option>Tất cả</option></select></label>
@@ -79,6 +68,19 @@
     </section>
 
     <aside class="lost-side">
+      <form class="panel petid-card" action="petid-lookup.html" method="get" aria-labelledby="h-petid">
+        <span id="petid-lookup"></span>
+        <h2 id="h-petid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Nhặt được bé có thẻ PetID?</h2>
+        <p class="muted">Quét mã QR trên thẻ, tải ảnh chụp mã, hoặc nhập mã để xem thông tin công khai.</p>
+        <!-- Scanning happens on petid-lookup.html (one copy of the scanner): ?scan=camera opens the camera there,
+             ?scan=image puts focus on its "Tải ảnh" button (browsers do not open a file picker without a click) -->
+        <div class="petid-card__scan">
+          <a class="btn btn--primary btn--sm" href="petid-lookup.html?scan=camera"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Quét QR</a>
+          <a class="btn btn--outline btn--sm" href="petid-lookup.html?scan=image">Tải ảnh QR</a>
+        </div>
+        <label class="field">Hoặc nhập mã PetID<input name="code" placeholder="Nhập mã trên thẻ" autocomplete="off" required></label>
+        <button class="btn btn--outline" type="submit">Tra cứu mã</button>
+      </form>
       <div class="panel promo-box">
         <h2><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg> Phòng hơn chữa</h2>
         <p>Bé có thẻ PetID được tìm lại nhanh hơn: người nhặt quét QR là liên hệ được bạn.</p>

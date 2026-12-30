@@ -31,7 +31,7 @@ html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still 
 - `vets.html?demo=error` shows the error state
 - To wipe the demo data, clear localStorage in DevTools. "Khôi phục mặc định" in settings only resets display options.
 
-Lost reports, adoption applications, adoption posts and transfers need login. Found reports don't, so someone who just found a pet can post right away.
+The pet profile, lost reports, adoption applications, adoption posts and transfers need login. Found reports don't, so someone who just found a pet can post right away.
 
 ## Pages
 
@@ -39,8 +39,8 @@ Lost reports, adoption applications, adoption posts and transfers need login. Fo
 |---|---|
 | Home | `index.html` |
 | Pet profile | `pet-profile.html?pet=…`, `add-pet.html`, `pet-transfer.html`, `pet-calendar.html`, `pet-expenses.html`, `my-pets.html` (redirects to pet-profile) |
-| PetID | `petid-lookup.html?code=…`, `pet-declaration-guide.html` |
-| Lost & found | `lost.html?tab=stray\|mine`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
+| PetID | `petid-lookup.html?code=…` (`?scan=camera` opens the camera, `?scan=image` focuses "Tải ảnh"), `pet-declaration-guide.html` |
+| Lost & found | `lost.html?tab=stray\|mine&status=lost\|found\|home\|all`, `lost-report.html`, `found-report.html`, `lost-detail.html`, `stray-detail.html` |
 | Adoption | `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html` |
 | Vets | `vets.html` (`?online=1` = clinics you can book online), `vet-detail.html`, `vet-booking.html` (a request for one pet: reason, day and part of the day; only MyPet partner clinics, other clinics link to their own booking page or phone; clinics with a `mypet.com.vn/co-so-thu-y` sourceUrl, all in Hà Nội, are copied from that directory with their photos; the ones marked `sample: true` are demo data from petnhaminh.vn) |
 | Shop | `petshop.html`, `petshop-list.html?species=…&category=…&q=…` (`q` searches product names), `product.html?id=…`, `cart.html`, `checkout.html` (sample prices, fake payment; the cat list `?species=cat` holds the real products from mypet.com.vn) |
@@ -78,7 +78,7 @@ util.js has the plain helpers every page can use, auth pages included: `foldText
 
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
-The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js and the shop list do to filter their lists.
+The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js does to filter its list. The shop pages do not: they have their own product search box, and the header search stays site-wide there.
 
 At 900px and below the header has four rows, so layout.js hides the menu row and the two pills while you scroll down and brings them back when you scroll up. The header keeps its height in the page (the lower part just goes transparent), so content doesn't jump and `--header-h` stays the same. It stays open while a menu, dropdown or the search panel is open.
 
