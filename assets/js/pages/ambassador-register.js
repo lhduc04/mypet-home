@@ -4,9 +4,8 @@ const ambForm = $('#amb-form');
 const fields = ambForm.elements;
 
 // Group cards built from AMB_ROLES, so the chips, card labels and form share one list
-$('#f-role').innerHTML = AMB_ROLES
-  .map((r) => `<label class="amb-group"><input type="radio" name="role" value="${r.id}" required><span><strong>${esc(r.label)}</strong><em>${esc(r.desc)}</em></span></label>`)
-  .join('');
+$('#f-role').innerHTML = html`${AMB_ROLES
+  .map((r) => html`<label class="amb-group"><input type="radio" name="role" value="${r.id}" required><span><strong>${r.label}</strong><em>${r.desc}</em></span></label>`)}`;
 // Groups with askJob show the required job field
 function syncJob() {
   const role = AMB_ROLES.find((r) => r.id === ($('input[name="role"]:checked', ambForm) || {}).value);

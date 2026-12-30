@@ -14,9 +14,8 @@ const ambList = $('#amb-list');
 const ambMore = $('#amb-more');
 const roleLabel = (id) => (AMB_ROLES.find((r) => r.id === id) || {}).label || '';
 
-ambChips.innerHTML = [{ id: 'all', label: 'Tất cả' }, ...AMB_ROLES]
-  .map((r) => `<button type="button" class="chip" data-role="${r.id}" aria-pressed="${r.id === ambRole}">${esc(r.label)}</button>`)
-  .join('');
+ambChips.innerHTML = html`${[{ id: 'all', label: 'Tất cả' }, ...AMB_ROLES]
+  .map((r) => html`<button type="button" class="chip" data-role="${r.id}" aria-pressed="${String(r.id === ambRole)}">${r.label}</button>`)}`;
 
 // Header stats counted from AMBASSADORS ("Thành phố Hà Nội" and "Hà Nội" count as one province)
 const provinceKey = (s) => String(s || '').replace(/^(Thành phố|Tỉnh|TP\.)\s*/i, '').trim();
@@ -28,18 +27,18 @@ const fbUrl = (u) => (/^https:\/\/(www\.)?facebook\.com\//.test(u || '') ? u : '
 
 function ambCard(a) {
   const fb = fbUrl(a.facebook);
-  return `
+  return html`
     <article class="card amb-card">
-      <div class="card__img"><img src="${esc(a.photo)}" alt="Ảnh chân dung ${esc(a.name)}" loading="lazy" onerror="this.remove()"></div>
+      <div class="card__img"><img src="${a.photo}" alt="Ảnh chân dung ${a.name}" loading="lazy" onerror="this.remove()"></div>
       <div class="card__body">
-        <span class="badge badge--green amb-card__role">${esc(roleLabel(a.role))}</span>
-        <h3 class="card__title">${esc(a.name)}</h3>
-        <p class="amb-card__headline">${esc(a.headline)}</p>
-        <div class="card__meta amb-card__area">${icon('i-pin', 'icon icon--xs')} ${esc(a.area)}</div>
-        <p class="amb-card__bio" id="amb-bio-${esc(a.id)}">${esc(a.bio)}</p>
+        <span class="badge badge--green amb-card__role">${roleLabel(a.role)}</span>
+        <h3 class="card__title">${a.name}</h3>
+        <p class="amb-card__headline">${a.headline}</p>
+        <div class="card__meta amb-card__area">${icon('i-pin', 'icon icon--xs')} ${a.area}</div>
+        <p class="amb-card__bio" id="amb-bio-${a.id}">${a.bio}</p>
         <div class="amb-card__foot">
-          <button type="button" class="amb-card__more" aria-expanded="false" aria-controls="amb-bio-${esc(a.id)}">Đọc thêm</button>
-          ${fb ? `<a class="amb-card__fb" href="${esc(fb)}" target="_blank" rel="noopener">Facebook ↗</a>` : ''}
+          <button type="button" class="amb-card__more" aria-expanded="false" aria-controls="amb-bio-${a.id}">Đọc thêm</button>
+          ${fb ? html`<a class="amb-card__fb" href="${fb}" target="_blank" rel="noopener">Facebook ↗</a>` : ''}
         </div>
       </div>
     </article>`;
@@ -48,8 +47,8 @@ function ambCard(a) {
 function renderAmbassadors() {
   const list = ambRole === 'all' ? AMBASSADORS : AMBASSADORS.filter((a) => a.role === ambRole);
   ambList.innerHTML = list.length
-    ? list.slice(0, ambShown).map(ambCard).join('')
-    : `<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="ambassador-register.html">Đăng ký làm đại sứ →</a></div>`;
+    ? html`${list.slice(0, ambShown).map((a) => ambCard(a))}`
+    : html`<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="ambassador-register.html">Đăng ký làm đại sứ →</a></div>`;
   ambMore.hidden = ambShown >= list.length;
 }
 
@@ -77,12 +76,10 @@ renderAmbassadors();
    or by ambassadors.html#certificate (linked from ambassador-register.html). */
 const certDialog = $('#cert-dialog');
 const certTabs = $('#cert-tabs');
-const CERT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 let certRole = AMB_ROLES[0].id;   // group shown on the sample certificate
 
-certTabs.innerHTML = AMB_ROLES
-  .map((r) => `<button type="button" class="chip" data-cert-role="${r.id}" aria-pressed="${r.id === certRole}">${esc(r.cert.short)}</button>`)
-  .join('');
+certTabs.innerHTML = html`${AMB_ROLES
+  .map((r) => html`<button type="button" class="chip" data-cert-role="${r.id}" aria-pressed="${String(r.id === certRole)}">${r.cert.short}</button>`)}`;
 
 // Fills one .cert with a group's content. Text goes through
 // textContent; the emblem is a constant in ambassador-data.js.
@@ -96,7 +93,7 @@ function fillCert(el, r) {
   put('.cert__tag-name', c.tag);
   put('.cert__desc', c.desc);
   put('.cert__seal-name', c.seal);
-  $('.cert__emblem', el).innerHTML = CERT_SVG + c.emblem + '</svg>';
+  $('.cert__emblem', el).innerHTML = html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${html.raw(c.emblem)}</svg>`;
   el.setAttribute('aria-label', `Mẫu giấy chứng nhận ${c.title}, danh hiệu “${c.tag}”, số hiệu ${c.code}: MyPet chứng nhận ông/bà (để trống), khu vực (để trống) ${c.desc}`);
 }
 
