@@ -1,12 +1,13 @@
 // Home page (index.html): guests get the landing (pitch, sample record book and PetID card, lost strip,
-// "MyPet còn giúp bạn"); logged-in users keep the older page. Each test starts from empty storage.
+// "MyPet còn giúp bạn"); logged-in users get the owner home (greeting, pet cards, shortcuts, lost near them). Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, loadPets, shortPetId -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
-const OLD = ['#home-hero', '#home-tasks', '#home-how'];
+const OLD = ['#home-tasks', '#home-owner', '#mine'];   // owner sections, hidden for guests
+const GONE = ['#home-hero', '#home-how', '#home-dash', '#vets', '#blog', '#home-tune', '[data-home-block]'];   // removed with the owner home
 
 test.describe('home', () => {
   let errors;
@@ -18,20 +19,77 @@ test.describe('home', () => {
     await page.goto('index.html');
     for (const s of NEW) await expect(page.locator(s)).toBeVisible();
     for (const s of OLD) await expect(page.locator(s)).toBeHidden();
-    for (const block of await page.locator('[data-home-block]').all()) await expect(block).toBeHidden();
     // The logged-in sections keep their own h1 in the markup, hidden: only one heading may show
     await expect(page.locator('h1:visible')).toHaveCount(1);
     await expect(page.locator('h1:visible')).toHaveText('Sổ hồ sơ và thẻ định danh cho thú cưng');
   });
 
-  test('logged in: the older page, new sections hidden', async ({ page }) => {
+  test('logged in: greeting, one card per pet with its next task', async ({ page }) => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
+    for (const s of GONE) await expect(page.locator(s)).toHaveCount(0);
     for (const s of NEW) await expect(page.locator(s)).toBeHidden();
-    await expect(page.locator('#home-hero')).toBeVisible();
-    await expect(page.locator('#home-tasks')).toBeVisible();
-    await expect(page.locator('#home-tune')).toBeVisible();
+    await expect(page.locator('h1:visible')).toHaveCount(1);
+    await expect(page.locator('h1:visible')).toHaveText(/^Chào /);
+    const cards = page.locator('#mine li.owner-pet');
+    await expect(cards).toHaveCount(3);
+    const milo = page.locator('#mine [data-pet="milo"]');
+    await expect(milo.locator('.owner-pet__task')).toHaveClass(/is-urgent/);
+    await expect(milo.locator('.owner-pet__task')).toContainText('Tiêm nhắc lại vắc xin dại');
+    await expect(milo.getByRole('link', { name: 'Đặt lịch →' })).toHaveAttribute('href', 'vet-booking.html?pet=milo');
+    await expect(page.locator('#mine [data-pet="mochi"]').getByRole('link', { name: 'Xem →' })).toHaveAttribute('href', 'pet-profile.html?pet=mochi');
+    await expect(milo.getByRole('link', { name: 'Thẻ PetID' })).toHaveAttribute('href', 'pet-profile.html?pet=milo&card=1');
+    await expect(milo.getByRole('link', { name: 'Mở sổ' })).toHaveAttribute('href', 'pet-profile.html?pet=milo');
+    const short = await page.evaluate(() => shortPetId(ACCOUNT_PETS.find((p) => p.id === 'milo').petId));
+    await expect(milo).toContainText(short);
+    await expect(page.locator('#mine')).toHaveAttribute('aria-busy', 'false');
+  });
+
+  test('pets: no task, markup in names, more than 6 pets', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.evaluate(() => {
+      for (let i = 0; i < 4; i++) ACCOUNT_PETS.push({ ...ACCOUNT_PETS[0], id: `t${i}`, name: i ? `Bé ${i}` : '<b>Bơ & Na</b>', petId: `MP-${'A'.repeat(31)}${i}` });
+      return loadPets();
+    });
+    await expect(page.locator('#mine li.owner-pet')).toHaveCount(6);   // the 7th pet (t3) is behind "Xem tất cả"
+    await expect(page.locator('#mine [data-pet="t3"]')).toHaveCount(0);
+    const t0 = page.locator('#mine [data-pet="t0"]');
+    await expect(t0.locator('h3')).toHaveText('<b>Bơ & Na</b>');
+    await expect(t0).toContainText('Chưa có lịch nhắc');
+    await expect(t0.getByRole('link', { name: 'Thêm →' })).toHaveAttribute('href', 'pet-profile.html?pet=t0');
+    await expect(page.getByRole('link', { name: 'Xem tất cả (7) →' })).toHaveAttribute('href', 'account.html?section=pets');
+  });
+
+  test('pets: no pets → first-profile panel', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.evaluate(() => { ACCOUNT_PETS.length = 0; return loadPets(); });
+    await expect(page.locator('#mine').getByRole('link', { name: 'Tạo hồ sơ đầu tiên cho bé' })).toHaveAttribute('href', 'add-pet.html');
+    await expect(page.locator('#mine li.owner-pet')).toHaveCount(0);
+  });
+
+  test('pets: adapter fails → panel error, Thử lại recovers', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    await page.evaluate(() => { window.__next = PetData.nextTasks; PetData.nextTasks = () => Promise.reject(new Error('x')); return loadPets(); });
+    await expect(page.locator('#mine')).toContainText('Chưa tải được thú cưng.');
+    await page.evaluate(() => { PetData.nextTasks = window.__next; });
+    await page.locator('#mine').getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.locator('#mine li.owner-pet')).toHaveCount(3);
+  });
+
+  test('profile ?card=1 opens the PetID card', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('pet-profile.html?pet=milo&card=1');
+    await expect(page.locator('#pp-petcard')).toBeVisible();
+    await expect(page.locator('#pp-petcard-title')).toHaveText('Thẻ PetID · Milo');
+    expect(new URL(page.url()).searchParams.has('card')).toBe(false);
   });
 
   test('guest links go to the right pages', async ({ page }) => {
@@ -147,7 +205,7 @@ test.describe('home', () => {
     await page.route('**/qrcode-generator@*/**', async (r) => { await held; await r.continue(); });
     errors = watchErrors(page);
     await page.goto('index.html', { waitUntil: 'commit' });
-    await expect(page.locator('#home-hero')).toBeHidden({ timeout: 3000 });
+    await expect(page.locator('#home-owner')).toBeHidden({ timeout: 3000 });
     await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`, { timeout: 3000 });
     release();
     await expect(page.locator('#landing-qr svg[role=img]')).toBeVisible();

@@ -110,3 +110,54 @@
   .landing-lost__box { padding: 20px; }
   .landing-lost__actions { flex: 1 1 100%; }
 }
+
+/* Owner home (logged in; index.html #home-owner, #home-pets, #home-tasks, #home-lost; home.js draws the cards) */
+.owner-hi { padding: 36px 0 20px; }
+.owner-hi__row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.owner-hi__date { font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--ok-darker); }
+.owner-hi__title { font-size: calc(46px * var(--fs)); margin-top: 6px; }
+.owner-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 12px; margin-bottom: 14px; }
+.owner-head__link { font-size: calc(14px * var(--fs)); font-weight: 600; color: var(--ok-darker); text-decoration: none; }
+.owner-head__link:hover { text-decoration: underline; }
+.owner-head__link--quiet { color: var(--text-2); }
+
+.owner-pets__panel { position: relative; background: var(--ok-bg); border-radius: 28px; padding: 24px; overflow: hidden; isolation: isolate; }
+.owner-pets__panel::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .07;
+  background-image: radial-gradient(var(--navy) 1.2px, transparent 1.3px); background-size: 14px 14px; }
+.owner-pets__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.owner-pets__all { display: inline-block; margin-top: 14px; }
+.owner-pet { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.owner-pet__who { display: flex; gap: 12px; align-items: center; }
+.owner-pet__pic { width: 56px; height: 56px; border-radius: 50%; flex: none; font-size: calc(22px * var(--fs)); }
+.owner-pet__pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.owner-pet__id { min-width: 0; flex: 1; }
+.owner-pet__name { font-family: var(--display); font-size: calc(20px * var(--fs)); font-weight: 700; color: var(--navy); margin: 0; overflow-wrap: anywhere; }
+.owner-pet__sub { font-size: calc(13px * var(--fs)); color: var(--muted); margin-top: 2px !important; }
+.owner-pet__task { display: flex; gap: 10px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+  padding: 10px 12px; color: var(--text-2); font-size: calc(14px * var(--fs)); }
+.owner-pet__task.is-urgent { background: var(--amber-bg); border-color: var(--amber-line); color: var(--amber-text); }
+.owner-pet__task > .icon { flex: none; }
+.owner-pet__task p { flex: 1; min-width: 0; }
+.owner-pet__task b { display: block; font-weight: 700; color: var(--text); }
+.owner-pet__task.is-urgent b { color: inherit; }
+.owner-pet__act { flex: none; font-weight: 700; color: var(--ok-darker); text-decoration: none; padding: 10px 0; white-space: nowrap; }
+.owner-pet__task.is-urgent .owner-pet__act { color: var(--amber-text); }
+.owner-pet__act:hover { text-decoration: underline; }
+.owner-pet__foot { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+.owner-pet__code { flex: 1; min-width: 0; font-family: ui-monospace, Consolas, monospace; font-size: calc(12px * var(--fs)); color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.owner-pet__foot .btn { min-height: 44px; }
+.owner-skel { height: 210px; border-radius: 18px; background: var(--surface); opacity: .6; }
+.owner-empty { background: var(--surface); border-radius: 18px; padding: 24px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; }
+.owner-empty p { font-size: calc(16px * var(--fs)); color: var(--text-2); }
+
+.owner-quick { padding: 36px 0 0; }
+.owner-quick .tasks__grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+
+@media (max-width: 760px) {
+  .owner-hi { padding: 24px 0 16px; }
+  .owner-hi__title { font-size: calc(34px * var(--fs)); }
+  .owner-pets__panel { padding: 16px; border-radius: 20px; }
+  .owner-pets__list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .owner-quick .tasks__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

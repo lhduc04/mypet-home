@@ -85,162 +85,47 @@
     </div>
   </section>
 
-  <!-- Banner: one message (PetID), no slider. Logged in only (home.js; guests get #home-landing). With HOME_DASH on, the dashboard replaces it -->
-  <section class="hero hero--compact" id="home-hero" aria-labelledby="hero-title">
-    <div class="container">
-      <div class="hero__frame">
-        <div class="hero__slide is-active">
-          <img src="assets/images/banners/banner-petid.jpg" alt="Mèo ngủ ôm thẻ MyPetID có mã QR">
-          <div class="hero__content">
-            <span class="eyebrow eyebrow--light">PETID · ĐỊNH DANH THÚ CƯNG</span>
-            <h1 id="hero-title">Tạo thẻ định danh PetID cho thú cưng</h1>
-            <p>Thú cưng cũng cần một mã định danh và hồ sơ điện tử để theo dõi sức khỏe.</p>
-            <div class="btn-row">
-              <a class="btn btn--primary" href="add-pet.html">Đăng ký PetID</a>
-              <a class="btn btn--ghost-light" href="petid-lookup.html">Tra cứu mã PetID</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Logged in only (home.js): dashboard. One card per pet with its next care task (PetData.nextTasks() in
-       pet-data.js, same events as the care calendar); home.js moves #home-tasks into the side column. -->
-  <section class="container dash" id="home-dash" aria-labelledby="h-dash" hidden>
-    <div class="dash__head">
+  <!-- Logged in only (home.js shows these; guests get the landing above). Same fonts and width as the landing.
+       Greeting: name from the session, no call. Pets: one card per pet with its next care task, drawn by
+       loadPets() in home.js from PetData.nextTasks() (GET /me/pets, nextTask). -->
+  <section class="landing owner-hi" id="home-owner" aria-labelledby="owner-title" hidden>
+    <div class="landing__wrap owner-hi__row">
       <div>
-        <h1 class="dash__title" id="h-dash">Chào <span id="dash-name">bạn</span></h1>
-        <p class="dash__date" id="dash-date"></p>
+        <p class="owner-hi__date" id="owner-date"></p>
+        <h1 class="landing__h1 owner-hi__title" id="owner-title">Chào bạn</h1>
       </div>
-      <a class="btn btn--outline btn--sm" href="add-pet.html"><span aria-hidden="true">+</span> Thêm thú cưng</a>
-    </div>
-    <div class="dash__grid" id="dash-grid">
-      <section class="dash__panel" aria-labelledby="h-mine">
-        <div class="dash__sub">
-          <h2 id="h-mine">Thú cưng của bạn <span class="dash__count" id="mine-count"></span></h2>
-          <a class="link-strong" href="pet-calendar.html">Lịch chăm sóc →</a>
-        </div>
-        <ul class="pet-tiles" id="mine-pets"></ul>
-      </section>
-      <div class="dash__side" id="dash-side"></div>
+      <a class="btn btn--outline landing__btn" href="add-pet.html"><span aria-hidden="true">+</span> Thêm thú cưng</a>
     </div>
   </section>
 
-  <!-- Tasks: home.js redraws them from settings (3–5 picks from UIPrefs.SHORTCUTS in prefs.js).
+  <section class="landing owner-pets" id="home-pets" aria-labelledby="h-mine" hidden>
+    <div class="landing__wrap">
+      <div class="owner-pets__panel">
+        <div class="owner-head">
+          <h2 class="landing__h2" id="h-mine">Thú cưng của bạn</h2>
+          <a class="owner-head__link" href="pet-calendar.html">Lịch chăm sóc →</a>
+        </div>
+        <div class="owner-pets__body" id="mine" aria-busy="true" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Shortcuts: home.js redraws them from settings (3–5 picks from UIPrefs.SHORTCUTS in prefs.js), no call.
        The links below are the default, used only with JavaScript off. -->
-  <section class="container tasks" id="home-tasks" aria-labelledby="h-tasks">
-    <h2 class="tasks__title" id="h-tasks">Bạn cần gì hôm nay?</h2>
-    <div class="tasks__grid" id="home-quick">
-      <a class="task" href="vet-booking.html"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
-      <a class="task" href="vets.html?emergency=1"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>Cấp cứu 24/7</a>
-      <a class="task" href="found-report.html"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span>Tôi nhặt được thú cưng</a>
-      <a class="task" href="adopt.html"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>Nhận nuôi thú cưng</a>
-    </div>
-  </section>
-
-  <!-- Rest of the page. The data-home-block blocks can be hidden / reordered in Settings › Home (home.js).
-       To make a new block configurable, add data-home-block="…" and a row in HOME_BLOCKS in prefs.js. -->
-  <div class="home-rest" id="home-rest">
-
-  <!-- Sample PetID card: logged in only (home.js; guests see the one in #home-landing), fixed place (not in Settings › Home, whose page needs login).
-       A simple front-only copy for the home page (the real card with its QR is drawn in pet-profile.js); home.js fills it
-       with the first sample pet that has a PetID and links to that pet's lookup result, the page a finder sees.
-       Same fields as the real card front. The "sẽ thấy" list follows publicPet() in data/petid-lookup.js. No sign-up button: the hero has it. -->
-  <section class="container section home-pid" id="home-how" aria-labelledby="h-how">
-    <h2 class="section-title" id="h-how">Thẻ PetID trông như thế nào?</h2>
-    <div class="home-pid__grid">
-      <div class="pidcard" id="pid-card" role="group" aria-label="Thẻ PetID"></div>
-      <div class="home-pid__text">
-        <h3>Người nhặt được bé quét mã trên thẻ sẽ thấy</h3>
-        <ul class="home-pid__list">
-          <li>Ảnh, tên, loài, giống, màu lông và đặc điểm nhận dạng của bé</li>
-          <li>Tên gọi của chủ và khu vực đang nuôi</li>
-          <li>Số điện thoại của bạn, chỉ khi bạn bật trong Tài khoản</li>
-        </ul>
-        <div class="btn-row">
-          <a class="btn btn--outline" id="pid-try" href="petid-lookup.html">Xem trang người nhặt thấy →</a>
-          <a class="link-strong" href="pet-declaration-guide.html">Hướng dẫn khai báo</a>
-        </div>
+  <section class="landing owner-quick" id="home-tasks" aria-labelledby="h-tasks" hidden>
+    <div class="landing__wrap">
+      <div class="owner-head">
+        <h2 class="landing__h2" id="h-tasks">Bạn cần gì hôm nay?</h2>
+        <a class="owner-head__link owner-head__link--quiet" href="account.html?section=settings#home-settings">Đổi lối tắt</a>
+      </div>
+      <div class="tasks__grid" id="home-quick">
+        <a class="task" href="vet-booking.html"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span>Đặt lịch khám thú y</a>
+        <a class="task" href="vets.html?emergency=1"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>Cấp cứu 24/7</a>
+        <a class="task" href="found-report.html"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></span>Tôi nhặt được thú cưng</a>
+        <a class="task" href="adopt.html"><span class="task__icon"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span>Nhận nuôi thú cưng</a>
       </div>
     </div>
   </section>
-
-  <!-- Vet clinics: one row of cards (4, 3 or 2 by width, style.css), the full list and filters are on vets.html -->
-  <section class="container section" id="vets" data-home-block="vets">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">THÚ Y</span>
-        <h2 class="section-title">Cơ sở thú y</h2>
-      </div>
-      <a class="link-strong" href="vets.html?view=map">Xem bản đồ tất cả cơ sở →</a>
-    </div>
-    <div class="card-grid" id="vet-list"></div>
-  </section>
-  <!-- Lost pets: the 3 latest posts as text rows (posts have no photos yet) -->
-  <section class="container section" id="lost" data-home-block="lost">
-    <div class="lost">
-      <div class="lost__intro">
-        <span class="eyebrow eyebrow--orange">THẤT LẠC &amp; TÌM THẤY</span>
-        <h2 class="section-title">Thú cưng thất lạc gần bạn</h2>
-        <p>Tin báo mất trong bán kính 5 km. Bé có PetID sẽ được kết nối với chủ mà không lộ số điện thoại.</p>
-        <a class="btn btn--danger" href="lost-report.html">Báo mất thú cưng</a>
-        <a class="link-strong link-strong--orange" href="found-report.html">Tôi nhặt được thú cưng →</a>
-      </div>
-      <div class="lost__side">
-        <ul class="lost__list" id="lost-list"></ul>
-        <a class="link-strong" href="lost.html">Xem tất cả tin thất lạc →</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Community: hidden by default (UIPrefs DEFAULTS.homeHidden), can be turned on in Settings › Home -->
-  <section class="container section" data-home-block="community">
-    <span class="eyebrow">CỘNG ĐỒNG</span>
-    <h2 class="section-title">Cùng nhau vì thú cưng</h2>
-    <div class="card-grid card-grid--3">
-      <article class="card card--padded">
-        <h3>Nhận nuôi</h3>
-        <p class="grow">Những bé đang cần chủ mới quanh bạn. Hồ sơ sức khỏe đi theo bé khi chuyển chủ.</p>
-        <a class="link-strong" href="adopt.html">Xem các bé →</a>
-      </article>
-      <article class="card card--padded">
-        <span class="eyebrow">CHIẾN DỊCH</span>
-        <h3>Chống nạn buôn bán thịt chó mèo ở Việt Nam</h3>
-        <p class="grow">Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch.</p>
-        <a class="btn btn--primary btn--sm" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ</a>
-      </article>
-      <article class="card card--padded">
-        <h3>Đại sứ MyPet</h3>
-        <p>Những người bạn lan tỏa yêu thương và đồng hành cùng cộng đồng thú cưng.</p>
-        <div class="avatars grow">
-          <span class="avatar">TV</span><span class="avatar">AD</span><span class="avatar">PN</span><span class="avatar">HN</span>
-          <span class="muted avatars__more">và các đại sứ khác</span>
-        </div>
-        <div class="link-row link-row--split"><a class="link-strong" href="ambassadors.html">Gặp đại sứ →</a><a class="btn btn--outline btn--sm" href="ambassador-register.html">Đăng ký làm đại sứ</a></div>
-      </article>
-    </div>
-  </section>
-
-  <!-- Articles -->
-  <section class="container section" id="blog" data-home-block="articles">
-    <div class="section-head">
-      <div>
-        <span class="eyebrow">KIẾN THỨC</span>
-        <h2 class="section-title">Bài viết cho người nuôi thú cưng</h2>
-      </div>
-      <a class="link-strong" href="knowledge.html">Xem tất cả bài viết →</a>
-    </div>
-    <div class="card-grid" id="post-list"></div>
-  </section>
-
-  <!-- Link to Settings › Home, shown only when logged in (home.js).
-       data-home-block blocks are always placed BEFORE this link. -->
-  <div class="container home-tune" id="home-tune" hidden>
-    <a href="account.html?section=settings#home-settings"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Tùy chỉnh trang chủ</a>
-  </div>
-
-  </div><!-- /.home-rest -->
 </main>
 
 <!-- Footer is injected by layout.js -->
@@ -249,8 +134,7 @@
 <script src="assets/js/core/util.js"></script>
 <script src="assets/js/data/data.js"></script>
 <script src="assets/js/core/layout.js"></script>
-<script src="assets/js/core/clinic.js"></script>
-<script src="assets/js/data/lost-data.js"></script>   <!-- the lost block reads LOST_POSTS -->
+<script src="assets/js/data/lost-data.js"></script>   <!-- lost band: LostNear -->
 <script src="assets/js/data/pet-care-data.js"></script>   <!-- pet cards: next care task -->
 <script src="assets/js/data/pet-tasks-data.js"></script>
 <script src="assets/js/data/pet-data.js"></script>
