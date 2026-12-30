@@ -60,7 +60,10 @@ function scannerOptions() {
 
 function scannerAvailable() {
   if (typeof Html5Qrcode === 'undefined' || typeof Html5QrcodeSupportedFormats === 'undefined') {
-    lookupError.textContent = 'Không tải được công cụ quét. Vui lòng kiểm tra kết nối hoặc nhập mã thủ công.';
+    // The library loads async; once the page has finished loading it is either here or failed
+    lookupError.textContent = document.readyState === 'complete'
+      ? 'Không tải được công cụ quét. Vui lòng kiểm tra kết nối hoặc nhập mã thủ công.'
+      : 'Công cụ quét đang tải. Bạn thử lại sau vài giây hoặc nhập mã thủ công.';
     return false;
   }
   return true;
@@ -453,7 +456,12 @@ if (initialCode !== null) {
 const scanParam = new URLSearchParams(location.search).get('scan');
 if (scanParam && initialCode === null) {
   try { const u = new URL(location.href); u.searchParams.delete('scan'); history.replaceState(null, '', u); } catch (e) { /* file:// may block it */ }
-  if (scanParam === 'camera' && !cameraButton.disabled) cameraButton.click();
+  if (scanParam === 'camera' && !cameraButton.disabled) {
+    // Wait for the scan library (async). Skip if the user opened the camera or typed a code meanwhile.
+    const open = () => { if (!cameraSession && !lookupCode.value) cameraButton.click(); };
+    if (typeof Html5Qrcode !== 'undefined' || document.readyState === 'complete') open();
+    else window.addEventListener('load', open, { once: true });
+  }
   else if (scanParam === 'camera' || scanParam === 'image') {
     imageButton.focus();
     if (scanParam === 'camera') lookupError.textContent = 'Không mở được camera trên trình duyệt này. Hãy tải ảnh có mã QR hoặc nhập mã.';
