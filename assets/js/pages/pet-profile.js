@@ -1222,7 +1222,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // message says what to finish first), or when it is the only pet (calendar, expenses,
   // booking… need at least one). Sample pets are only hidden (PetsDeleted in data.js).
   // Resolves to the list of messages ([] = nothing blocks).
-  const petBlockers = (p) => Transfers.list().then((transfers) => {
+  const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list()]).then(([transfers, appts]) => {
     const out = [];
     if (readList('mypet_adopt_my_posts').some((x) => x && x.fromPet === p.id)) {
       out.push('Tin cho nuôi đang đăng: bấm "Gỡ tin" ở trang tin (mục Nhận nuôi).');
@@ -1237,7 +1237,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     }
     // Old appointments without petId: match the "Name · …" prefix
     const d = today();
-    if (readList('mypet_appointments').some((a) => a && ['pending', 'confirmed'].includes(a.status) && a.date >= d
+    if (appts.some((a) => APPT_OPEN.includes(a.status) && a.date >= d
       && (a.petId ? a.petId === p.id : typeof a.pet === 'string' && a.pet.startsWith(`${p.name} · `)))) {
       out.push('Lịch hẹn thú y sắp tới: bấm "Hủy lịch" ở Tài khoản › Lịch hẹn thú y.');
     }

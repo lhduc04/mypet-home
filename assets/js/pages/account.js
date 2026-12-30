@@ -545,9 +545,23 @@ if (!Account.loggedIn()) {
         </div>
       </article>`;
   }
+  let appts = [];   // loaded by reloadAppts()
+  let apSeq = 0;
+  function reloadAppts() {
+    const seq = ++apSeq;
+    apptBox.setAttribute('aria-busy', 'true');
+    return Appointments.list().then((all) => {
+      if (seq !== apSeq) return false;
+      appts = all;
+      paintAppts();
+      return true;
+    }, () => { if (seq === apSeq) showToast('Chưa tải được lịch hẹn. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === apSeq) apptBox.removeAttribute('aria-busy'); });
+  }
+  const apptById = (id) => appts.find((x) => x.id === id);
   function paintAppts() {
     const today = isoDay();
-    const all = Appointments.all();
+    const all = appts;
     const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => apptSortKey(x).localeCompare(apptSortKey(y)));
     const past = all.filter((a) => !upcoming.includes(a)).sort((x, y) => apptSortKey(y).localeCompare(apptSortKey(x)));
     if (!all.length) {
@@ -569,40 +583,40 @@ if (!Account.loggedIn()) {
     const demo = e.target.closest('[data-ap-confirm]');
     const unshare = e.target.closest('[data-ap-unshare]');
     if (unshare) {
-      const a = Appointments.all().find((x) => x.id === unshare.dataset.apUnshare);
+      const a = apptById(unshare.dataset.apUnshare);
       if (!a) return;
       askConfirm(`Ngừng chia sẻ hồ sơ của bé với ${a.clinicName}? Cơ sở sẽ không xem được ${apptShareLabels(a).join(' · ').toLowerCase()} nữa.`, { ok: 'Ngừng chia sẻ', cancel: 'Giữ chia sẻ', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: docs/api.md#vets-and-appointments
-        if (!Appointments.update(a.id, { share: [], shareRevokedAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
-        paintAppts();
-        $(`#ap-${a.id} a`).focus();
-        showToast('Đã ngừng chia sẻ hồ sơ với cơ sở.');
+        if (!Appointments.unshare(a.id)) { showToast('Không lưu được, thử lại sau.'); return; }
+        return reloadAppts().then(() => {
+          $(`#ap-${a.id} a`).focus();
+          showToast('Đã ngừng chia sẻ hồ sơ với cơ sở.');
+        });
       });
     }
     if (cancel) {
-      const a = Appointments.all().find((x) => x.id === cancel.dataset.apCancel);
+      const a = apptById(cancel.dataset.apCancel);
       if (!a) return;
       askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhenText(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: docs/api.md#vets-and-appointments
-        if (!Appointments.update(a.id, { status: 'cancelled', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
-        paintAppts();
-        $('#ap-title').focus();   // the clicked button is gone, focus the heading
-        showToast('Đã hủy lịch hẹn.');
+        if (!Appointments.cancel(a.id)) { showToast('Không lưu được, thử lại sau.'); return; }
+        return reloadAppts().then(() => {
+          $('#ap-title').focus();   // the clicked button is gone, focus the heading
+          showToast('Đã hủy lịch hẹn.');
+        });
       });
     }
     if (demo) {   // demo only: plays the clinic confirming and setting the time (start of the asked part)
       const id = demo.dataset.apConfirm;
-      const a = Appointments.all().find((x) => x.id === id);
-      if (!a) return;
-      Appointments.update(id, { status: 'confirmed', slot: a.slot || (APPT_PART[a.part] || {}).from || '' });
-      paintAppts();
-      $(`#ap-${id} a`).focus();
-      showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
+      if (!apptById(id)) return;
+      if (!Appointments.confirmDemo(id)) { showToast('Không lưu được, thử lại sau.'); return; }
+      reloadAppts().then(() => {
+        $(`#ap-${id} a`).focus();
+        showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
+      });
     }
   });
-  if (section === 'appointments') paintAppts();
+  if (section === 'appointments') reloadAppts();
 
   /* 8. Settings: theme, accent, font size, reduced motion (8a); home blocks and shortcuts (8b); reset (8c). Saved with UIPrefs and applied to every page and open tab.
      BACKEND: docs/api.md#account-and-login */

@@ -176,8 +176,32 @@ test.describe('flows', () => {
     expect(list).toHaveLength(1);
     expect(list[0]).toMatchObject({ clinicId: '130', petId: 'milo', reason: 'sick', part: 'morning', slot: '' });
 
-    await page.goto('account.html?section=appointments');
+    expect(list[0].share.length).toBeGreaterThan(0);
+    const id = list[0].id;
+    const rec = () => page.evaluate((x) => JSON.parse(localStorage.getItem('mypet_appointments')).find((a) => a.id === x), id);
+
+    // An upcoming appointment blocks deleting Milo
+    await page.goto('pet-profile.html?pet=milo');
+    await page.locator('#pp-more-btn').click();
+    await page.locator('#pp-delete').click();
+    await expect(page.locator('#ask-msg')).toContainText('Lịch hẹn thú y sắp tới');
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+
+    await page.goto('account.html?section=appointments&demo=1');
     await expect(page.locator('.appt-card')).toHaveCount(1);
+    await page.locator(`[data-ap-confirm="${id}"]`).click();
+    await expect(page.locator(`#ap-${id} a`)).toBeFocused();
+    expect(await rec()).toMatchObject({ status: 'confirmed', slot: '08:00' });
+
+    await page.locator(`[data-ap-unshare="${id}"]`).click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('.appt-card')).toContainText('Đã ngừng chia sẻ hồ sơ với cơ sở.');
+    expect((await rec()).share).toEqual([]);
+
+    await page.locator(`[data-ap-cancel="${id}"]`).click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('#ap-title')).toBeFocused();
+    expect((await rec()).status).toBe('cancelled');
   });
 
   test('vet booking at a clinic that is not a partner shows its own channel, not the form', async ({ page }) => {

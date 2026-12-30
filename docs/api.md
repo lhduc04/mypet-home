@@ -189,7 +189,7 @@ Owner fields follow the owner's QR settings; an empty field means the owner hid 
 ## Vets and Appointments
 
 Adapters: `CLINICS` in `data/data.js`, `Appointments` in `data/appointment-data.js`
-Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section=appointments`
+Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section=appointments`; `pet-profile.html` reads the list to block deleting a pet with an upcoming appointment
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
