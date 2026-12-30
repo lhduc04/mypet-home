@@ -120,6 +120,16 @@ Privacy is enforced on the backend. Only send what the owner made public: the ph
 
 Branch off `main` (`feature/…`, `fix/…`, `docs/…`) and open a PR back into `main`. Commit messages use Conventional Commits and are written in English; UI text stays Vietnamese. Files use CRLF line endings. If you add or rename a page, update the table above.
 
+Lint before a PR. Node is only needed for this, the site itself has no build:
+
+```
+npm install
+npm run lint            # ESLint
+npm run format:check    # Prettier, report only
+```
+
+The scripts share one global scope, so `eslint.config.mjs` reads every file's top-level names and gives each file the names of the files that load on the same pages. A name declared in two files that load together shows up as `no-redeclare`; on the page it would be a SyntaxError. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
+
 ## Photo credits
 
 Pet and shop photos in `assets/images/pets/` and `assets/images/shop/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license), which allows free commercial use without attribution. They're cropped to 320×320 (pets) or 480×480 (shop). Those sample shop photos show the kind of product, never a real brand. The `pb-*.webp` files are the exception: they are the real PetBite product photos from mypet.com.vn/petshop, used with the real names, prices and descriptions in `CAT_SHOP` (shop-data.js). The PetID tag image is drawn from our own QR card, not a stock photo. The per-file list of photographers and links was dropped from this README; it is in git history (commit 340f65d). When you add a photo, put its Unsplash link in the commit message.

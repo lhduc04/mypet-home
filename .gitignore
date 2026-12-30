@@ -9,3 +9,6 @@ desktop.ini
 
 # File log
 *.log
+
+# Dev tools (npm install)
+node_modules/
