@@ -57,7 +57,6 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   function paintRail() {
     $('#pp-rail').hidden = ACCOUNT_PETS.length < 2;
     $('#pp-add-item').hidden = ACCOUNT_PETS.length > 1;
-    $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
     let shown = ACCOUNT_PETS.slice(0, PP_RAIL_MAX);
     if (!shown.includes(pet)) shown = shown.slice(0, -1).concat(pet);
     const more = ACCOUNT_PETS.length > PP_RAIL_MAX;
@@ -65,85 +64,6 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? html` aria-current="page"` : ''}>
         ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${p.name}</span></a></li>`)}${more ? html`<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : ''}<li><a class="link-strong pp-rail__add" href="add-pet.html" title="Thêm bé"><span aria-hidden="true">+</span><span class="pp-rail__add-text">Thêm bé</span></a></li>`;
   }
-  // 4a'. Reorder pets (a dialog, so it also works when the list is a phone row): drag ⠿ with mouse or
-  // finger, or ↑ ↓ buttons for keyboards. Saved in mypet_pet_order; data.js applies the order on every page.
-  const sortDlg = $('#pp-sort-dlg');
-  const sortList = $('#pp-sort-list');
-  let sortIds = [];
-  let drag = null;
-  function paintSort(focusId, dir) {
-    sortList.innerHTML = html`${sortIds.map((id, i) => {
-      const p = accountPet(id);
-      return html`
-      <li class="sort-item" data-id="${id}">
-        <span class="sort-item__grip" aria-hidden="true" title="Kéo để đổi chỗ">⠿</span>
-        ${petPic(p, 'sort-item__img')}
-        <span class="sort-item__name"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.breed}</span></span>
-        <button type="button" class="sort-item__btn" data-move="-1" aria-label="Đưa ${p.name} lên"${i === 0 ? html` disabled` : ''}>↑</button>
-        <button type="button" class="sort-item__btn" data-move="1" aria-label="Đưa ${p.name} xuống"${i === sortIds.length - 1 ? html` disabled` : ''}>↓</button>
-      </li>`;
-    })}`;
-    if (!focusId) return;
-    const li = sortList.querySelector(`[data-id="${focusId}"]`);   // id came through accountPet(), so it is a real pet id
-    (li.querySelector(`[data-move="${dir}"]:not([disabled])`) || li.querySelector('[data-move]:not([disabled])')).focus();
-  }
-  const sayPlace = (id) => { $('#pp-sort-live').textContent = `${accountPet(id).name}: vị trí ${sortIds.indexOf(id) + 1} / ${sortIds.length}.`; };
-  $$('[data-sort-open]').forEach((b) => b.addEventListener('click', () => {
-    setMenu(false);
-    sortIds = ACCOUNT_PETS.map((p) => p.id);
-    $('#pp-sort-live').textContent = '';
-    paintSort();
-    sortDlg.showModal();
-  }));
-  sortList.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-move]');
-    if (!b) return;
-    const id = b.closest('li').dataset.id;
-    const i = sortIds.indexOf(id);
-    const j = i + Number(b.dataset.move);
-    if (j < 0 || j >= sortIds.length) return;
-    [sortIds[i], sortIds[j]] = [sortIds[j], sortIds[i]];
-    paintSort(id, b.dataset.move);
-    sayPlace(id);
-  });
-  sortList.addEventListener('pointerdown', (e) => {
-    const grip = e.target.closest('.sort-item__grip');
-    if (!grip || e.button > 0) return;
-    e.preventDefault();
-    drag = grip.closest('li');
-    drag.classList.add('is-dragging');
-  });
-  // Listen on document: the dragged row moves in the DOM, and releasing outside the list still ends the drag.
-  document.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const over = [...sortList.children].find((li) => {
-      const r = li.getBoundingClientRect();
-      return li !== drag && e.clientY >= r.top && e.clientY <= r.bottom;
-    });
-    if (!over) return;
-    const r = over.getBoundingClientRect();
-    sortList.insertBefore(drag, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
-  });
-  const endDrag = () => {
-    if (!drag) return;
-    const id = drag.dataset.id;
-    drag = null;
-    sortIds = [...sortList.children].map((li) => li.dataset.id);
-    paintSort();
-    sayPlace(id);
-  };
-  document.addEventListener('pointerup', endDrag);
-  document.addEventListener('pointercancel', endDrag);
-  sortDlg.addEventListener('close', () => moreBtn.focus());   // its opener sits in the closed "⋯" menu
-  $('#pp-sort-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!writeJSON(PET_ORDER_KEY, sortIds)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }   // BACKEND: docs/api.md#pets
-    applyPetOrder(sortIds);
-    paintRail();
-    sortDlg.close();
-    showToast('Đã lưu thứ tự các bé.');
-  });
-
   // Loading a pet: record and care come through PetData (cached, so a pet seen before shows at once).
   // pet, rec and care change together only once both have arrived: a click during the wait still acts on the
   // pet on screen, and a slow answer for an earlier pick never replaces a later one (loadSeq). Returns a Promise.

@@ -102,19 +102,6 @@
 
 /* Pet profile (pet-profile.html). Pet chips, a mint header with the most urgent task, 5 tabs of white cards.
    ≤1100px: cards in one column · ≤600px: tighter spacing */
-/* touch-action: none so dragging the handle does not scroll the page; arrow buttons for keyboards */
-.sort-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.sort-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
-.sort-item.is-dragging { border-color: var(--green-dark); box-shadow: var(--shadow-lg); }
-.sort-item__grip { padding: 6px 4px; color: var(--muted); font-size: 18px; line-height: 1; cursor: grab; touch-action: none; user-select: none; }
-.sort-item.is-dragging .sort-item__grip { cursor: grabbing; }
-.sort-item__img { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(15px * var(--fs)); font-weight: 800; }
-.sort-item__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sort-item__name strong { color: var(--navy); }
-.sort-item__name span { font-size: calc(13px * var(--fs)); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sort-item__btn { width: 32px; height: 32px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
-.sort-item__btn:hover:not(:disabled) { border-color: var(--green-dark); color: var(--green-darker); }
-.sort-item__btn:disabled { opacity: .35; cursor: default; }
 /* Pet rail above the header. One chip per pet (28px photo + name), the open one filled;
    scrolls sideways when the pets do not fit. "+ Thêm bé" is a text link at the end. */
 .pp-rail__list { list-style: none; margin: 0; padding: 2px; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; }

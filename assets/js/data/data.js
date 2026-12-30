@@ -648,7 +648,7 @@ ACCOUNT_PETS.forEach((p) => {
   ACCOUNT_PETS.forEach((p) => { if (saved[p.id] && typeof saved[p.id] === 'object') applyPetEdit(p, saved[p.id]); });
 })();
 
-// Pet order set on the profile page: mypet_pet_order = ['mochi', 'milo', …]. Applied on load so
+// Pet order set on account.html?section=pets: mypet_pet_order = ['mochi', 'milo', …]. Applied on load so
 // every page uses it; unknown pets keep their original order. BACKEND: docs/api.md#pets
 const PET_ORDER_KEY = 'mypet_pet_order';
 function applyPetOrder(ids) {

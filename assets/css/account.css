@@ -119,20 +119,40 @@
 .acc-find input { width: 100%; max-width: 420px; height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; font-size: 16px; }
 .pet-rows { list-style: none; margin: 0; padding: 0; overflow: hidden; }
 .pet-rows > li + li { border-top: 1px solid var(--line); }
-.pet-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 15rem); align-items: center; gap: 14px; min-height: 72px; padding: 12px 18px; color: var(--text); }
+.pet-row { display: grid; grid-template-columns: 48px minmax(0, 20rem) minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 72px; padding: 12px 18px; color: var(--text); }
 .pet-row:hover { background: var(--bg); text-decoration: none; }
 .pet-row__img { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(18px * var(--fs)); font-weight: 800; }
 .pet-row__who, .pet-row__next { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .pet-row__who strong { font-size: calc(16px * var(--fs)); color: var(--navy); }
 .pet-row__who span, .pet-row__task { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pet-row__who span { font-size: calc(13px * var(--fs)); color: var(--muted); }
-.pet-row__next { font-size: calc(14px * var(--fs)); }
+.pet-row__next { justify-self: start; max-width: 100%; padding: 8px 12px; border: 1px solid transparent; border-radius: 12px; font-size: calc(14px * var(--fs)); }
+.pet-row__next.is-urgent { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber-text); }
+.pet-row__next.is-urgent .pet-tile__due { color: inherit; }
+.pet-row__chev { color: var(--muted); transform: rotate(-90deg); }
 .pet-row__next.is-empty { color: var(--muted); }
 @media (max-width: 600px) {
-  .pet-row { grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; padding: 12px 14px; }
+  .pet-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 14px; }
   .pet-row__img { width: 44px; height: 44px; grid-row: span 2; }
-  .pet-row__next { flex-direction: row; flex-wrap: wrap; gap: 0 8px; font-size: calc(13px * var(--fs)); }
+  .pet-row__next { flex-direction: row; flex-wrap: wrap; gap: 0 8px; padding: 0; border: 0; font-size: calc(13px * var(--fs)); }
+  .pet-row__next.is-urgent { padding: 4px 10px; border: 1px solid var(--amber-line); }
+  .pet-row__chev { grid-column: 3; grid-row: 1 / span 2; }
 }
+.pets-acts, .pets-sort__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.pets-sort { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-width: 640px; }
+/* touch-action: none so dragging the handle does not scroll the page; arrow buttons for keyboards */
+.sort-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sort-item { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.sort-item.is-dragging { border-color: var(--green-dark); box-shadow: var(--shadow-lg); }
+.sort-item__grip { padding: 6px 4px; color: var(--muted); font-size: 18px; line-height: 1; cursor: grab; touch-action: none; user-select: none; }
+.sort-item.is-dragging .sort-item__grip { cursor: grabbing; }
+.sort-item__img { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: #6B5A2E; font-size: calc(15px * var(--fs)); font-weight: 800; }
+.sort-item__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sort-item__name strong { color: var(--navy); }
+.sort-item__name span { font-size: calc(13px * var(--fs)); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sort-item__btn { width: 32px; height: 32px; flex: none; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+.sort-item__btn:hover:not(:disabled) { border-color: var(--green-dark); color: var(--green-darker); }
+.sort-item__btn:disabled { opacity: .35; cursor: default; }
 
 .ui-swatches { display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .ui-swatch {

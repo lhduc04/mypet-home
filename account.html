@@ -264,10 +264,17 @@
     <div class="acc-main" data-section="pets" hidden>
       <div class="acc-head acc-head--row">
         <h1 class="acc-title" id="pets-title" tabindex="-1">Thú cưng của tôi <span class="acc-title__count" id="pets-count"></span></h1>
-        <a class="btn btn--primary btn--sm" href="add-pet.html">+ Thêm bé</a>
+        <div class="pets-acts"><button type="button" class="btn btn--outline btn--sm" id="pets-sort-open" hidden>Sắp xếp</button><a class="btn btn--primary btn--sm" href="add-pet.html">+ Thêm bé</a></div>
       </div>
       <div class="acc-find" id="pets-find-wrap" hidden><input type="search" id="pets-find" placeholder="Tìm theo tên, loài, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off"></div>
       <ul class="panel pet-rows" id="acc-pets"></ul>
+      <!-- "Sắp xếp" shows this in place of the list; saved in mypet_pet_order and applied by data.js on every page -->
+      <form class="panel pets-sort" id="pets-sort" aria-label="Sắp xếp thú cưng" hidden>
+        <p class="muted" id="pets-sort-hint">Kéo biểu tượng ⠿ hoặc bấm ↑ ↓ để đổi chỗ. Thứ tự này dùng ở mọi trang.</p>
+        <ol class="sort-list" id="pets-sort-list" aria-describedby="pets-sort-hint"></ol>
+        <p class="visually-hidden" id="pets-sort-live" aria-live="polite"></p>
+        <div class="pets-sort__acts"><button type="submit" class="btn btn--primary btn--sm">Lưu thứ tự</button><button type="button" class="btn btn--outline btn--sm" id="pets-sort-cancel">Hủy</button></div>
+      </form>
       <p class="muted" id="pets-none" role="status" hidden>Không có bé nào khớp.</p>
     </div>
 

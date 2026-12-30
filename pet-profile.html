@@ -54,7 +54,6 @@
               <a href="pet-transfer.html" id="pp-transfer">Chuyển chủ / tặng</a>
               <a href="adopt-post.html" id="pp-adopt">Đăng tin cho nuôi</a>
               <a href="add-pet.html" id="pp-add-item" hidden>Thêm bé</a>
-              <button type="button" id="pp-sort-item" data-sort-open hidden>Sắp xếp thứ tự các bé</button>
               <a href="lost-report.html" class="is-danger" id="pp-lost">Báo mất</a>
               <button type="button" class="is-danger" id="pp-delete">Xóa hồ sơ bé</button>
             </div>
@@ -309,23 +308,6 @@
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
       <button type="submit" class="btn btn--primary btn--sm">Lưu ảnh</button>
-    </div>
-  </form>
-</dialog>
-
-<!-- "Sắp xếp thú cưng" dialog: drag ⠿ (mouse / touch) or press ↑ ↓;
-     saved in mypet_pet_order and applied by data.js on every page -->
-<dialog class="pp-dialog pp-dialog--sm" id="pp-sort-dlg" aria-labelledby="pp-sort-title">
-  <form id="pp-sort-form" novalidate>
-    <div class="pp-dialog__head"><h2 id="pp-sort-title">Sắp xếp thú cưng</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
-    <div class="pp-dialog__body">
-      <p class="muted pp-small pp-f--wide" id="pp-sort-hint">Kéo biểu tượng ⠿ hoặc bấm ↑ ↓ để đổi chỗ. Thứ tự này dùng ở mọi trang: lịch, chi phí, tài khoản…</p>
-      <ol class="sort-list pp-f--wide" id="pp-sort-list" aria-describedby="pp-sort-hint"></ol>
-      <p class="visually-hidden" id="pp-sort-live" aria-live="polite"></p>
-    </div>
-    <div class="pp-dialog__foot">
-      <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
-      <button type="submit" class="btn btn--primary btn--sm">Lưu thứ tự</button>
     </div>
   </form>
 </dialog>
