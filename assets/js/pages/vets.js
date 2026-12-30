@@ -98,44 +98,44 @@ if ($('[data-vets="list"]')) {
   /* 2b. Render results */
   const grid = $('#vgrid');
   const paintLayout = layoutToggle($('#vres-view'), grid, 'vets');   // grid / list buttons (layout.js); the map is handled in 2d
-  const EMPTY_HTML = `
+  const EMPTY_HTML = html`
     <div class="empty-state">
       <strong>Không tìm thấy phòng khám phù hợp</strong>
       <p class="muted">Thử bỏ bớt bộ lọc hoặc đổi khu vực. Nhiều cơ sở chưa có dữ liệu giờ mở cửa, dịch vụ, cấp cứu nên chưa lọc được theo các mục này.</p>
       <button type="button" class="btn btn--outline btn--sm" data-action="clear">Xóa bộ lọc</button>
     </div>`;
-  const ERROR_HTML = `
+  const ERROR_HTML = html`
     <div class="empty-state empty-state--error" role="alert">
       <strong>Không tải được danh sách cơ sở</strong>
       <p class="muted">Kiểm tra kết nối mạng rồi thử lại.</p>
       <button type="button" class="btn btn--primary btn--sm" data-action="retry">Thử lại</button>
     </div>`;
-  const SKELETON_HTML = Array.from({ length: 6 }, () => `
-    <div class="skel" aria-hidden="true"><div class="skel__img"></div><div class="skel__line"></div><div class="skel__line skel__line--short"></div><div class="skel__line"></div></div>`).join('');
+  const SKELETON_HTML = html`${Array.from({ length: 6 }, () => html`
+    <div class="skel" aria-hidden="true"><div class="skel__img"></div><div class="skel__line"></div><div class="skel__line skel__line--short"></div><div class="skel__line"></div></div>`)}`;
 
-  const summaryHtml = (c) => `
+  const summaryHtml = (c) => html`
     <div class="vsum__info">
-      <span class="card__type">${esc(typeLabel(c))}</span>
-      <strong class="vsum__name">${esc(c.name)}</strong>
-      <span class="muted">${esc(c.address)}</span>
-      <span class="card__meta">${[openBadge(c), c.emergency247 === true ? '<span class="tag tag--sos">Cấp cứu 24/7</span>' : ''].filter(Boolean).join(' · ')}</span>
+      <span class="card__type">${typeLabel(c)}</span>
+      <strong class="vsum__name">${c.name}</strong>
+      <span class="muted">${c.address}</span>
+      <span class="card__meta">${html.join([openBadge(c), c.emergency247 === true && html`<span class="tag tag--sos">Cấp cứu 24/7</span>`].filter(Boolean), ' · ')}</span>
     </div>
     <div class="vsum__actions">
-      <a class="btn btn--primary btn--sm" href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
+      <a class="btn btn--primary btn--sm" href="${directionsUrl(c)}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
       <a class="btn btn--outline btn--sm" href="vet-detail.html?id=${c.id}">Xem chi tiết</a>
     </div>`;
 
   function renderMap() {
     if (!result.some((c) => c.id === selectedId)) selectedId = result.length ? result[0].id : null;
-    $('#vmap-pins').innerHTML = result.filter((c) => c.x !== null && c.y !== null).map((c) => `
+    $('#vmap-pins').innerHTML = html`${result.filter((c) => c.x !== null && c.y !== null).map((c) => html`
       <button type="button" class="vpin ${c.emergency247 === true ? 'vpin--sos' : ''}" style="left:${c.x}%;top:${c.y}%"
-        data-id="${c.id}" aria-pressed="${c.id === selectedId}" aria-label="${esc(c.name)}">${icon('i-paw', 'icon icon--xs')}</button>`).join('');
+        data-id="${c.id}" aria-pressed="${c.id === selectedId}" aria-label="${c.name}">${icon('i-paw', 'icon icon--xs')}</button>`)}`;
     $('#vmap-list').innerHTML = result.length
-      ? result.map((c) => `
+      ? html`${result.map((c) => html`
         <li><button type="button" class="vmap-item" data-id="${c.id}" aria-pressed="${c.id === selectedId}">
-          <strong>${esc(c.name)}</strong><span>${esc(typeLabel(c))} · ${esc(c.district || '')}</span>
-        </button></li>`).join('')
-      : '<li class="muted vmap-list__empty">Không có cơ sở phù hợp.</li>';
+          <strong>${c.name}</strong><span>${typeLabel(c)} · ${c.district || ''}</span>
+        </button></li>`)}`
+      : html`<li class="muted vmap-list__empty">Không có cơ sở phù hợp.</li>`;
     const c = findClinic(selectedId);
     $('#vsum').innerHTML = c ? summaryHtml(c) : EMPTY_HTML;
   }
@@ -153,38 +153,38 @@ if ($('[data-vets="list"]')) {
     $('#vres-filter-count').hidden = n === 0;
     $('#vres-filter-count').textContent = n;
     $('#vres-q').innerHTML = state.q
-      ? `<button type="button" class="vres-q" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” ${icon('i-x', 'icon')}</button>`
+      ? html`<button type="button" class="vres-q" data-action="clear-q" aria-label="Xóa từ khóa ${state.q}">Từ khóa: “${state.q}” ${icon('i-x', 'icon')}</button>`
       : '';
     $('#vres-view [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
     paintLayout(state.view === 'list');   // map view: clear the grid / list mark
 
     grid.hidden = state.view !== 'list';
     $('#vmapview').hidden = state.view !== 'map';
-    if (state.view === 'list') grid.innerHTML = result.length ? result.map(clinicCard).join('') : EMPTY_HTML;
+    if (state.view === 'list') grid.innerHTML = result.length ? html`${result.map((c) => clinicCard(c))}` : EMPTY_HTML;
     else renderMap();
     saveToUrl();
   }
 
   /* 2c. Filters */
   const form = $('#vf-form');
-  const checkboxes = (name, list) => list.map((o) =>
-    `<label class="check"><input type="checkbox" name="${name}" value="${o.id}"> ${esc(o.label)}</label>`).join('');
+  const checkboxes = (name, list) => html`${list.map((o) =>
+    html`<label class="check"><input type="checkbox" name="${name}" value="${o.id}"> ${o.label}</label>`)}`;
   $('#vf-types').innerHTML = checkboxes('types', OPT.types);
   $('#vf-services').innerHTML = checkboxes('services', OPT.services);
   $('#vf-species').innerHTML = checkboxes('species', OPT.species);
-  $('#vf-km').innerHTML = [['', 'Mọi khoảng cách']].concat(OPT.distances.map((d) => [String(d), `${d} km`]))
-    .map(([value, label]) => `<label class="pick"><input type="radio" name="km" value="${value}"><span>${label}</span></label>`).join('');
+  $('#vf-km').innerHTML = html`${[['', 'Mọi khoảng cách']].concat(OPT.distances.map((d) => [String(d), `${d} km`]))
+    .map(([value, label]) => html`<label class="pick"><input type="radio" name="km" value="${value}"><span>${label}</span></label>`)}`;
   $('#vf-rating').hidden = !HAS_RATINGS;
   $('#vf-km').closest('fieldset').hidden = !HAS_KM;
 
   // Area: province select (FILTER_OPTIONS.provinces) + district
   // / ward select built from the chosen province's clinics
-  form.elements.province.innerHTML = OPT.provinces.map((p) => `<option>${esc(p)}</option>`).join('');
+  form.elements.province.innerHTML = html`${OPT.provinces.map((p) => html`<option>${p}</option>`)}`;
   function fillDistricts() {
     const list = [...new Set(CLINICS.filter((c) => c.province === state.province).map((c) => c.district).filter(Boolean))]
       .sort((a, b) => a.localeCompare(b, 'vi'));
     if (!list.includes(state.district)) state.district = '';
-    form.elements.district.innerHTML = '<option value="">Tất cả khu vực</option>' + list.map((d) => `<option>${esc(d)}</option>`).join('');
+    form.elements.district.innerHTML = html`<option value="">Tất cả khu vực</option>${list.map((d) => html`<option>${d}</option>`)}`;
   }
   // Copy the state into the filter fields
   function fillForm() {
@@ -330,28 +330,28 @@ if ($('[data-vets="detail"]')) {
     $('.vhead__cover').insertAdjacentHTML('beforeend', clinicPhoto(c));
 
     // Tags: type, verified, 24/7 emergency, sample data
-    const badges = [`<span class="tag">${esc(typeLabel(c))}</span>`];
-    if (c.verified === true) badges.push(`<span class="tag tag--ok">✓ Đã xác minh</span>`);
+    const badges = [html`<span class="tag">${typeLabel(c)}</span>`];
+    if (c.verified === true) badges.push(html`<span class="tag tag--ok">✓ Đã xác minh</span>`);
 
-    if (c.emergency247 === true) badges.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
-    if (c.partner) badges.push('<span class="tag tag--ok">Đối tác MyPet</span>');
-    $('#vd-badges').innerHTML = badges.join('');
+    if (c.emergency247 === true) badges.push(html`<span class="tag tag--sos">Cấp cứu 24/7</span>`);
+    if (c.partner) badges.push(html`<span class="tag tag--ok">Đối tác MyPet</span>`);
+    $('#vd-badges').innerHTML = html`${badges}`;
 
     const today = hoursOn(c);
     // No opening hours: hide the "Hôm nay" row. Text-only hours
     // (hoursText) are shown as written, without claiming open or closed.
     $('#vd-today').hidden = !today && !hoursTextLine(c);
-    if (today) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>Hôm nay (${WEEKDAYS[weekdayIndex()]}): ${esc(formatHours(today))} · ${openStatus(c)}</span>`;
-    else if (hoursTextLine(c)) $('#vd-today').innerHTML = `${icon('i-clock', 'icon icon--sm')}<span>${hoursTextLine(c)}</span>`;
+    if (today) $('#vd-today').innerHTML = html`${icon('i-clock', 'icon icon--sm')}<span>Hôm nay (${WEEKDAYS[weekdayIndex()]}): ${formatHours(today)} · ${openStatus(c)}</span>`;
+    else if (hoursTextLine(c)) $('#vd-today').innerHTML = html`${icon('i-clock', 'icon icon--sm')}<span>${hoursTextLine(c)}</span>`;
 
     // Back to the list: coming from vets.html returns to the same filters
     let back = 'vets.html';
     try { const ref = new URL(document.referrer); if (ref.pathname.endsWith('/vets.html')) back = ref.href; } catch (e) { /* no previous page */ }
-    $('#vd-actions').innerHTML = `
+    $('#vd-actions').innerHTML = html`
       ${bookingAction(c)}
-      ${c.phone && bookingMode(c) !== 'phone' ? `<a class="btn btn--outline" href="tel:${esc(c.phone)}">${icon('i-phone', 'icon icon--sm')}Gọi điện</a>` : ''}
-      <a class="btn btn--outline" href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
-      <a class="btn btn--outline" href="${esc(back)}">← Danh sách</a>`;
+      ${c.phone && bookingMode(c) !== 'phone' && html`<a class="btn btn--outline" href="tel:${c.phone}">${icon('i-phone', 'icon icon--sm')}Gọi điện</a>`}
+      <a class="btn btn--outline" href="${directionsUrl(c)}" target="_blank" rel="noopener">${icon('i-pin', 'icon icon--sm')}Chỉ đường</a>
+      <a class="btn btn--outline" href="${back}">← Danh sách</a>`;
 
     // About: intro, then only facts the record holds (null = source silent, so the row is left out)
     const has = (arr) => !!(arr && arr.length);
@@ -362,9 +362,9 @@ if ($('[data-vets="detail"]')) {
     if (c.emergency247 === true) facts.push(['Cấp cứu', 'Trực 24/7']);
     if (c.inpatient === true) facts.push(['Lưu trú', 'Có lưu chuồng, theo dõi nội trú']);
     if (c.rating !== null) facts.push(['Đánh giá', `★ ${c.rating.toFixed(1)}${c.reviewCount ? ` · ${c.reviewCount} đánh giá trên Google Maps` : ''}`]);
-    $('#vd-facts').innerHTML = facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
-    $('#vd-doctors').innerHTML = has(c.doctors) ? c.doctors.map((x) => `<li>${esc(x)}</li>`).join('') : '';
-    $('#vd-equipment').innerHTML = has(c.equipment) ? c.equipment.map((x) => `<li>${esc(x)}</li>`).join('') : '';
+    $('#vd-facts').innerHTML = html`${facts.map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}`;
+    $('#vd-doctors').innerHTML = has(c.doctors) ? html`${c.doctors.map((x) => html`<li>${x}</li>`)}` : '';
+    $('#vd-equipment').innerHTML = has(c.equipment) ? html`${c.equipment.map((x) => html`<li>${x}</li>`)}` : '';
     $('#vd-doctors').parentElement.hidden = !has(c.doctors);
     $('#vd-equipment').parentElement.hidden = !has(c.equipment);
     $('#vd-team').hidden = !has(c.doctors) && !has(c.equipment);
@@ -372,25 +372,25 @@ if ($('[data-vets="detail"]')) {
 
     // Services by group (without groups, the known services as one list)
     const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);
-    $('#vd-services').innerHTML = groups.map((g) => `
-      <tr><th scope="row">${esc(g.group)}</th><td><ul class="vsvc">${g.items.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></td></tr>`).join('');
+    $('#vd-services').innerHTML = html`${groups.map((g) => html`
+      <tr><th scope="row">${g.group}</th><td><ul class="vsvc">${g.items.map((s) => html`<li>${s}</li>`)}</ul></td></tr>`)}`;
     $('#vd-services').closest('.detail-sec').hidden = !groups.length;
 
     // Contact: only rows the clinic provided; the address carries the directions link
-    $('#vd-contact').innerHTML = `<dt>Địa chỉ</dt><dd>${esc(c.address)}<br><a href="${esc(directionsUrl(c))}" target="_blank" rel="noopener">Mở Google Maps</a></dd>`
-      + (c.phone ? `<dt>Điện thoại</dt><dd><a href="tel:${esc(c.phone)}">${esc(formatPhone(c.phone))}</a></dd>` : '')
-      + `<dt>Đặt lịch</dt><dd>${BOOKING_TEXT[bookingMode(c)]}</dd>`
-      + (c.website ? `<dt>Website</dt><dd><a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website)}</a></dd>` : '')
-      + (c.social ? `<dt>Mạng xã hội</dt><dd>${esc(c.social)}</dd>` : '');
+    $('#vd-contact').innerHTML = html`<dt>Địa chỉ</dt><dd>${c.address}<br><a href="${directionsUrl(c)}" target="_blank" rel="noopener">Mở Google Maps</a></dd>
+      ${c.phone && html`<dt>Điện thoại</dt><dd><a href="tel:${c.phone}">${formatPhone(c.phone)}</a></dd>`}
+      <dt>Đặt lịch</dt><dd>${BOOKING_TEXT[bookingMode(c)]}</dd>
+      ${c.website && html`<dt>Website</dt><dd><a href="${c.website}" target="_blank" rel="noopener">${c.website}</a></dd>`}
+      ${c.social && html`<dt>Mạng xã hội</dt><dd>${c.social}</dd>`}`;
 
     // Hours Monday → Sunday, today in bold. Missing hours / emergency
     // note hides that part (both missing hides the section)
     const todayIdx = weekdayIndex();
-    $('#vd-hours').innerHTML = c.hours ? WEEKDAYS.map((day, i) => `
-      <tr class="${i === todayIdx ? 'is-today' : ''}"${i === todayIdx ? ' aria-current="date"' : ''}>
+    $('#vd-hours').innerHTML = c.hours ? html`${WEEKDAYS.map((day, i) => html`
+      <tr class="${i === todayIdx ? 'is-today' : ''}"${i === todayIdx && html` aria-current="date"`}>
         <th scope="row">${day}${i === todayIdx ? ' (hôm nay)' : ''}</th>
-        <td>${esc(formatHours(c.hours[i]))}</td>
-      </tr>`).join('') : '';
+        <td>${formatHours(c.hours[i])}</td>
+      </tr>`)}` : '';
     $('#vd-hours').closest('table').hidden = !c.hours;
     $('#vd-hours-text').textContent = c.hoursText || '';
     $('#vd-hours-text').hidden = !c.hoursText;
@@ -404,7 +404,7 @@ if ($('[data-vets="detail"]')) {
    ?id= gets a notice with its own channel (clinic.js bookingAction). */
 if ($('[data-vets="booking"]')) {
   const asked = findClinic(QS.get('id'));
-  if (asked) $('#vb-crumb').innerHTML = `<a href="vet-detail.html?id=${asked.id}">${esc(asked.name)}</a> › `;
+  if (asked) $('#vb-crumb').innerHTML = html`<a href="vet-detail.html?id=${asked.id}">${asked.name}</a> › `;
   if (asked && bookingMode(asked) !== 'mypet') showElsewhere(asked);
   else bookingForm(asked);
 
@@ -418,10 +418,10 @@ if ($('[data-vets="booking"]')) {
       ? 'Cơ sở này nhận đặt lịch trên trang riêng của họ, nơi có lịch trống và giờ khám do cơ sở quản lý.'
       : c.phone ? 'Cơ sở này nhận đặt lịch qua điện thoại. Gọi để hỏi giờ trống và chốt lịch.'
         : 'Cơ sở chưa có kênh đặt lịch trên MyPet. Xem trang chi tiết để biết địa chỉ và giờ mở cửa.';
-    $('#vb-else-actions').innerHTML = bookingAction(c)
-      + (mode === 'web' && c.phone ? `<a class="btn btn--outline" href="tel:${esc(c.phone)}">${icon('i-phone', 'icon icon--sm')}Gọi điện</a>` : '')
-      + `<a class="btn btn--outline" href="vet-detail.html?id=${c.id}">Xem chi tiết cơ sở</a>`
-      + '<a class="link-strong" href="vets.html?online=1">Cơ sở khác đặt lịch online →</a>';
+    $('#vb-else-actions').innerHTML = html`${bookingAction(c)}
+      ${mode === 'web' && c.phone && html`<a class="btn btn--outline" href="tel:${c.phone}">${icon('i-phone', 'icon icon--sm')}Gọi điện</a>`}
+      <a class="btn btn--outline" href="vet-detail.html?id=${c.id}">Xem chi tiết cơ sở</a>
+      <a class="link-strong" href="vets.html?online=1">Cơ sở khác đặt lịch online →</a>`;
   }
 
   function bookingForm(fixed) {
@@ -440,20 +440,20 @@ if ($('[data-vets="booking"]')) {
 
     /* 4b. Step 1: clinic, pet, profile sharing, reason.
        "Xem chi tiết" opens vet-detail in a new tab: the form is not saved, leaving the page would lose it. */
-    const detailLink = (c, text) => `<a class="link-strong" href="vet-detail.html?id=${c.id}" target="_blank" rel="noopener">${text}<span class="visually-hidden"> (mở tab mới)</span></a>`;
+    const detailLink = (c, text) => html`<a class="link-strong" href="vet-detail.html?id=${c.id}" target="_blank" rel="noopener">${text}<span class="visually-hidden"> (mở tab mới)</span></a>`;
     if (fixed) {
-      $('#vb-clinic').innerHTML = `
+      $('#vb-clinic').innerHTML = html`
         <div class="vb-clinic">
           <span class="vb-clinic__img ph clinic-cover" aria-hidden="true">${icon('i-steth')}${clinicPhoto(fixed)}</span>
-          <span class="vb-clinic__text"><strong>${esc(fixed.name)}</strong><span class="muted">${esc(fixed.address)}</span></span>
+          <span class="vb-clinic__text"><strong>${fixed.name}</strong><span class="muted">${fixed.address}</span></span>
           <span class="vb-clinic__acts">${detailLink(fixed, 'Xem chi tiết')}<a class="link-strong" href="vet-booking.html">Đổi cơ sở</a></span>
         </div>`;
     } else {
-      $('#vb-clinic').innerHTML = `
+      $('#vb-clinic').innerHTML = html`
         <label class="field">Cơ sở thú y
           <select name="clinic" aria-describedby="err-clinic">
             <option value="">Chọn cơ sở nhận đặt lịch qua MyPet</option>
-            ${PARTNERS.map((c) => `<option value="${c.id}">${esc(c.name)} · ${esc(c.district || '')}</option>`).join('')}
+            ${PARTNERS.map((c) => html`<option value="${c.id}">${c.name} · ${c.district || ''}</option>`)}
           </select>
           <span class="f-err" id="err-clinic" aria-live="polite"></span>
         </label>
@@ -462,16 +462,16 @@ if ($('[data-vets="booking"]')) {
     // Picked from the list: the link follows the choice (empty while none is picked)
     const paintClinicDetail = () => { const d = $('#vb-clinic-detail'); if (d) d.innerHTML = clinic ? detailLink(clinic, 'Xem chi tiết cơ sở đã chọn') : ''; };
 
-    $('#vb-pets').innerHTML = ACCOUNT_PETS.map((p) => `
+    $('#vb-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => html`
       <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph', 'Ảnh')}
-        <span><strong>${esc(p.name)}</strong><em>${esc(petInfo(p))}</em></span></label>`).join('') + `
+        <span><strong>${p.name}</strong><em>${petInfo(p)}</em></span></label>`)}
       <label class="choice"><input type="radio" name="pet" value="new"><span class="choice__img ph">+</span>
         <span><strong>Bé chưa có hồ sơ</strong><em>Nhập nhanh tên và loài</em></span></label>`;
     if (accountPet(QS.get('pet'))) f.pet.value = QS.get('pet');
 
     // Profile sharing (pets with a profile only): switch on by default, every part ticked
-    $('#vb-share-list').innerHTML = Object.entries(APPT_SHARE).map(([k, label]) =>
-      `<label class="pick"><input type="checkbox" name="shareItems" value="${k}" checked><span>${label}</span></label>`).join('');
+    $('#vb-share-list').innerHTML = html`${Object.entries(APPT_SHARE).map(([k, label]) =>
+      html`<label class="pick"><input type="checkbox" name="shareItems" value="${k}" checked><span>${label}</span></label>`)}`;
     const shareKeys = () => (accountPet(f.pet.value) && f.share.checked ? $$('input[name="shareItems"]:checked', form).map((i) => i.value) : []);
     function paintPet() {
       $('#vb-new-pet').hidden = f.pet.value !== 'new';
@@ -479,12 +479,12 @@ if ($('[data-vets="booking"]')) {
       $('#vb-share-items').disabled = !f.share.checked;
     }
 
-    $('#vb-reasons').innerHTML = Object.entries(APPT_REASON).map(([k, label]) =>
-      `<label class="pick"><input type="radio" name="reason" value="${k}"><span>${label}</span></label>`).join('');
+    $('#vb-reasons').innerHTML = html`${Object.entries(APPT_REASON).map(([k, label]) =>
+      html`<label class="pick"><input type="radio" name="reason" value="${k}"><span>${label}</span></label>`)}`;
 
     /* 4c. Step 2: day and part of the day, then contact */
-    $('#vb-parts').innerHTML = Object.entries(APPT_PART).map(([k, p]) =>
-      `<label class="pick"><input type="radio" name="part" value="${k}" disabled><span>${p.label}<small>${p.from}–${p.to}</small></span></label>`).join('');
+    $('#vb-parts').innerHTML = html`${Object.entries(APPT_PART).map(([k, p]) =>
+      html`<label class="pick"><input type="radio" name="part" value="${k}" disabled><span>${p.label}<small>${p.from}–${p.to}</small></span></label>`)}`;
     f.date.min = TODAY;
 
     // Opening hours of one day: 'closed', [open, close] in minutes, or null when unknown.
@@ -648,9 +648,9 @@ if ($('[data-vets="booking"]')) {
       $('#done-code').textContent = rec.id;
       // Logged out: the link goes through login and back to the appointments section
       $('#done-mine').href = Account.loggedIn() ? 'account.html?section=appointments' : loginUrl('account.html?section=appointments');
-      $('#done-summary').innerHTML = [['Cơ sở', s.clinic.name], ['Thú cưng', s.pet], ['Lý do', s.reason], ...(s.share ? [['Chia sẻ hồ sơ', s.share]] : []),
+      $('#done-summary').innerHTML = html`${[['Cơ sở', s.clinic.name], ['Thú cưng', s.pet], ['Lý do', s.reason], ...(s.share ? [['Chia sẻ hồ sơ', s.share]] : []),
         ['Thời gian', `${s.time} · chờ chốt giờ`], ['Liên hệ', s.contact], ...(s.note ? [['Mô tả', s.note]] : [])]
-        .map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
+        .map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}`;
       $('#done-phone').textContent = prettyPhone(f.phone.value);
       $('#done-clinic').href = `vet-detail.html?id=${s.clinic.id}`;
       showScreen(true);
