@@ -58,7 +58,7 @@
         </div>
       </div>
 
-      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
+      <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-cost" aria-controls="p-cost" aria-selected="false" tabindex="-1">Chi phí</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
 
       <!-- Tab 1: overview -->
       <div class="tab-panel" role="tabpanel" id="p-ov" aria-labelledby="t-ov">
@@ -76,10 +76,6 @@
               </div>
               <ul class="todo__list" id="todo-list"></ul>
               <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
-            </section>
-            <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
-              <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="pp-small" href="pet-expenses.html" id="pp-cost-link">Xem chi tiết</a></div>
-              <div id="pp-cost"></div>
             </section>
           </div>
         </div>
@@ -122,7 +118,16 @@
         </section>
       </div>
 
-      <!-- Tab 4: identity, documents, and the profile change history (collapsed).
+      <!-- Tab 4: this month's spending for the pet (profile.js paintCost); the full log is pet-expenses.html -->
+      <div class="tab-panel" role="tabpanel" id="p-cost" aria-labelledby="t-cost" hidden>
+        <section class="pp-card pp-cost" aria-labelledby="h-pp-cost">
+          <div class="pp-card__head"><h2 id="h-pp-cost">Chi phí tháng này</h2><a class="btn btn--primary btn--sm pp-btn-tight" href="pet-expenses.html?add=1" id="pp-cost-add">+ Thêm khoản chi</a></div>
+          <div id="pp-cost"></div>
+          <a class="pp-small pp-cost__all" href="pet-expenses.html" id="pp-cost-link">Xem tất cả khoản chi →</a>
+        </section>
+      </div>
+
+      <!-- Tab 5: identity, documents, and the profile change history (collapsed).
            Reminder channels moved to Tài khoản › Cài đặt chung (account.html?section=settings). -->
       <div class="tab-panel" role="tabpanel" id="p-docs" aria-labelledby="t-docs" hidden>
         <section class="pp-card" aria-labelledby="h-pp-ident">

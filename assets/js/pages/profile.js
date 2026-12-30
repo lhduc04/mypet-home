@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 4 tabs: overview, health book (records + weight), diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 5 tabs: overview, health book (records + weight), diary, cost of the month, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    Sample tasks, shots and visits, petRecord() and careEvents() live in data/pet-tasks-data.js (the home page reads them too).
    1 Labels · 2 Browser storage · 3 Upcoming task rows · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
@@ -296,6 +296,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
     $('#pp-cost-link').href = `pet-expenses.html?pet=${pet.id}`;
+    $('#pp-cost-add').href = `pet-expenses.html?pet=${pet.id}&add=1`;
     $('#pp-cal-link').href = `pet-calendar.html?pet=${pet.id}`;
   }
   document.addEventListener('click', (e) => {
@@ -333,7 +334,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     });
   });
 
-  // 4d. Overview tab: pet facts, upcoming tasks, cost of the month.
+  // 4d. Overview tab: pet facts, upcoming tasks. Chi phí tab: cost of the month (paintCost).
   // Shots and upcoming tasks come from section 3 (shared with the care calendar).
   const vacList = () => petVaccines(pet.id, rec);
   const todoList = () => petTodos(pet.id, rec);
@@ -370,7 +371,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const prev = sumOf(mine.filter((x) => monthKey(x.date) === shiftMonth(month, -1)));
     $('#h-pp-cost').textContent = `Chi phí ${monthLabel(month, true).toLowerCase()}`;
     if (!total) {
-      $('#pp-cost').innerHTML = `<p class="pp-empty">Chưa ghi khoản chi nào cho ${esc(pet.name)} trong tháng này. <a href="pet-expenses.html?pet=${pet.id}&amp;add=1">Thêm khoản chi</a></p>`;
+      $('#pp-cost').innerHTML = `<p class="pp-empty">Chưa ghi khoản chi nào cho ${esc(pet.name)} trong tháng này.</p>`;   // "+ Thêm khoản chi" sits in the card head
       return;
     }
     const cats = sumByCat(now);
