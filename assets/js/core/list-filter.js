@@ -46,3 +46,45 @@ export function listFilter({ onClear }) {
     $('#lf-done').textContent = done;
   };
 }
+
+/* foldChips(box): keeps the quick chips on one row; the ones that do not fit go behind a "Thêm" button at the end of
+   the box, which opens the other rows. The picked chip always shows. Phones keep every chip in their swipe row.
+   Returns fit(), to call after the picked chip changes. */
+export function foldChips(box) {
+  const phone = matchMedia('(max-width: 760px)');
+  const chips = $$('.chip', box);
+  box.insertAdjacentHTML('beforeend', html`<button type="button" class="chip lbar__more" aria-expanded="false" hidden></button>`);
+  const more = $('.lbar__more', box);
+  let open = false;
+  let ready = false;   // no layout reads while the page starts, the observer makes the first call
+  function fit() {
+    if (!ready) return;
+    chips.forEach((c) => { c.hidden = false; });
+    const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+    const widths = chips.map((c) => c.getBoundingClientRect().width + gap);
+    const room = box.clientWidth + gap;
+    const folds = !phone.matches && widths.reduce((a, b) => a + b, 0) > room;
+    more.hidden = !folds;
+    if (!folds) return;
+    more.setAttribute('aria-expanded', String(open));
+    if (open) { more.textContent = 'Thu gọn'; return; }
+    more.textContent = `Thêm ${chips.length}`;   // widest label, for measuring
+    // The picked chip, and the focused one so the keyboard position is not lost, get their room first
+    const keep = (c) => c.getAttribute('aria-pressed') === 'true' || c === document.activeElement;
+    let left = room - more.getBoundingClientRect().width - gap - chips.reduce((sum, c, i) => sum + (keep(c) ? widths[i] : 0), 0);
+    let full = false;
+    let folded = 0;
+    chips.forEach((c, i) => {
+      if (keep(c)) return;
+      if (!full && widths[i] <= left) { left -= widths[i]; return; }
+      full = true;   // later, shorter chips do not jump the queue
+      c.hidden = true;
+      folded += 1;
+    });
+    more.textContent = `Thêm ${folded}`;
+  }
+  more.addEventListener('click', () => { open = !open; fit(); });
+  new ResizeObserver(() => { ready = true; fit(); }).observe(box);
+  document.fonts.ready.then(fit);
+  return fit;
+}

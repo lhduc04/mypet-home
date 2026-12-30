@@ -3,7 +3,7 @@
 import { html, money, foldText } from '../core/util.js';
 import { accountPet, ACCOUNT_PETS, SITE_CONTACT } from '../data/data.js';
 import { Account, $, $$, layoutToggle, showToast, Cart, loginUrl } from '../core/layout.js';
-import { listFilter } from '../core/list-filter.js';
+import { listFilter, foldChips } from '../core/list-filter.js';
 import {
   salePct, shopImg, soldText, DOG_FOOD, CAT_SHOP, SHOP_PETS, SHOP_CATEGORIES, PRODUCTS, SHOP_Q_MAX, LIST_FILTERS,
   listSearchUrl, shopProduct, SHOP_SHIPPING, shopOpts
@@ -163,6 +163,7 @@ if ($('#shop-list')) {
   const catBox = $('#list-cats');
   const catItems = [{ id: '', label: 'Tất cả' }, ...cats];
   catBox.innerHTML = html`${catItems.map((c) => html`<button type="button" class="chip" data-cat="${c.id}">${c.label}</button>`)}`;
+  const fitCats = foldChips(catBox);
   // Phones (one swipe row): scroll the picked category into view
   if (state.cat) $('.lbar__row--quick').scrollLeft = Math.max(0, $(`[data-cat="${state.cat}"]`, catBox).offsetLeft - 16);
   const onCatClick = (e) => {
@@ -173,14 +174,13 @@ if ($('#shop-list')) {
     paint();
   };
   catBox.addEventListener('click', onCatClick);
-  // "Bỏ chọn danh mục" (when the picked category is empty): clear it and focus the cleared item
+  // "Bỏ chọn danh mục" (when the picked category is empty): clear it and focus "Tất cả" (the cleared chip may fold away)
   $('#list-grid').addEventListener('click', (e) => {
     if (!e.target.closest('#cat-clear')) return;
-    const prev = state.cat;
     state.cat = '';
     state.page = 1;
     paint();
-    $(`[data-cat="${prev}"]`, catBox).focus();
+    $('[data-cat=""]', catBox).focus();
   });
 
   // Page title and breadcrumb by species / category: "Mua sắm cho chó", "Thức ăn hạt cho chó"
@@ -193,6 +193,7 @@ if ($('#shop-list')) {
       ? html`<a href="petshop-list.html?species=${pet.id}">${pet.label}</a> › <span aria-current="page">${cat.label}</span>`
       : html`<span aria-current="page">${pet.label}</span>`;
     $$('[data-cat]', catBox).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    fitCats();
     // Write species and category to the URL so reload and shared links keep them
     const p = new URLSearchParams({ species: pet.id });
     if (state.cat) p.set('category', state.cat);

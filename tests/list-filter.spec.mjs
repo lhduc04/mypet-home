@@ -132,6 +132,32 @@ test('petshop list: category, price error inside the dialog, sort and paging', a
   expect(errors).toEqual([]);
 });
 
+test('petshop list: categories stay on one row, the rest opens with "Thêm"', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const errors = await open(page, 'petshop-list.html?category=carriers');
+  const cats = page.locator('#list-cats [data-cat]'), more = page.locator('#list-cats .lbar__more');
+  const rows = () => page.evaluate(() => new Set([...document.querySelectorAll('#list-cats .chip:not([hidden])')].map((c) => Math.round(c.getBoundingClientRect().top))).size);
+  await expect(more).toHaveText(/^Thêm \d+$/);
+  expect(await rows()).toBe(1);
+  await expect(page.locator('#list-cats [data-cat="carriers"]')).toBeVisible();   // last one, shown because it is picked
+
+  await more.click();
+  await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(more).toBeFocused();
+  expect(await cats.evaluateAll((l) => l.every((c) => !c.hidden))).toBe(true);
+  await more.click();
+  expect(await rows()).toBe(1);
+
+  await page.locator('#cat-clear').click();
+  await expect(page.locator('#list-cats [data-cat=""]')).toBeFocused();
+  await expect(page.locator('#list-cats [data-cat="carriers"]')).toBeHidden();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(more).toBeHidden();
+  expect(await cats.evaluateAll((l) => l.every((c) => !c.hidden))).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 for (const w of [320, 390, 1888]) {
   test(`the filter bar does not widen the page at ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 844 });

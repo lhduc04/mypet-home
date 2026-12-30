@@ -705,6 +705,7 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .lbar .chip { cursor: pointer; font-family: inherit; }
 .lbar .chip:not([aria-pressed="true"]):hover { border-color: var(--green-dark); }
 .lbar__n { font-weight: 500; }
+.lbar__more { color: var(--green-dark); }
 .lbar__select select { height: 40px; max-width: 100%; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; cursor: pointer; }
 .lbar__count { font-weight: 800; color: var(--navy); }
 .lbar__active { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
