@@ -23,6 +23,15 @@ const PAY_STATUS = {
   'not-charged': 'Không thu tiền'   // cancelled COD / unpaid
 };
 
+/* Orders store. Same pattern as PetData (pet-data.js): reads return a Promise, writes are still synchronous
+   in the demo. Each write returns the saved order, or null when it cannot be stored or the order no longer
+   allows it (re-checked against what is stored, not what the page showed).
+     Orders.list()          → Promise<[order]>   newest first; records that fail ok() are left out
+     Orders.add(data)       → order | null       status 'pending', id DHyyMMdd-xxxx
+     Orders.cancel(id)      → order | null       pending only; payStatus from PayMock.afterCancel
+     Orders.payDemo(id)     → order | null       demo only: plays the gateway webhook (awaiting-payment → paid)
+     Orders.advanceDemo(id) → order | null       demo only: plays the shop moving the order one step on ORDER_FLOW
+   demo-account.js (auth pages, no data.js) writes literal records that must pass ok(). */
 const Orders = {
   KEY: 'mypet_orders',
   // id, status and pay go into attributes and classes, so check their shape on read
@@ -36,29 +45,45 @@ const Orders = {
       && !!o.receiver && ['name', 'phone', 'address'].every((k) => typeof o.receiver[k] === 'string')
       && typeof o.createdAt === 'string' && !Number.isNaN(Date.parse(o.createdAt));
   },
-  all() {
+  read() {
     return readList(this.KEY).filter((o) => this.ok(o));
   },
-  save(list) {
-    return writeJSON(this.KEY, list);
+  list() {
+    return Promise.resolve().then(() => this.read());
   },
-  // DHyyMMdd-xxxx, unique. Returns the saved order, or null on bad data / storage refused.
   add(data) {
-    const list = this.all();
+    const list = this.read();
     const d = new Date();
     const day = isoDay(d).slice(2).replace(/-/g, '');
     let id;
     do { id = `DH${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((o) => o.id === id));
     const rec = { ...data, id, status: 'pending', createdAt: d.toISOString() };
     if (!this.ok(rec)) return null;
-    return this.save([rec, ...list]) ? rec : null;
+    return writeJSON(this.KEY, [rec, ...list]) ? rec : null;
   },
-  update(id, patch) {
-    const list = this.all();
+  cancel(id) {
+    return this.change(id, (o) => (o.status !== 'pending' ? null
+      : { status: 'cancelled', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() }));
+  },
+  payDemo(id) {
+    return this.change(id, (o) => (o.status === 'cancelled' || o.payStatus !== 'awaiting-payment' ? null : { payStatus: 'paid' }));
+  },
+  advanceDemo(id) {
+    return this.change(id, (o) => {
+      const i = ORDER_FLOW.indexOf(o.status);
+      if (i < 0 || i >= ORDER_FLOW.length - 1 || o.payStatus === 'awaiting-payment') return null;
+      const to = ORDER_FLOW[i + 1];
+      return to === 'delivered' && o.payStatus === 'cod' ? { status: to, payStatus: 'paid' } : { status: to };   // a delivered COD order is paid
+    });
+  },
+  // patch(order) → fields to merge, or null when the order does not allow the change
+  change(id, patch) {
+    const list = this.read();
     const i = list.findIndex((o) => o.id === id);
-    if (i < 0) return false;
-    list[i] = { ...list[i], ...patch };
-    return this.save(list);
+    const p = i < 0 ? null : patch(list[i]);
+    if (!p) return null;
+    list[i] = { ...list[i], ...p };
+    return writeJSON(this.KEY, list) ? list[i] : null;
   }
 };
 

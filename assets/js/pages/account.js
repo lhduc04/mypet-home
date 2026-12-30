@@ -454,8 +454,21 @@ if (!Account.loggedIn()) {
         </div>
       </article>`;
   }
+  let orders = [];   // loaded by reloadOrders(), newest first (Orders.add prepends)
+  let ordSeq = 0;
+  function reloadOrders() {
+    const seq = ++ordSeq;
+    ordBox.setAttribute('aria-busy', 'true');
+    return Orders.list().then((all) => {
+      if (seq !== ordSeq) return false;
+      orders = all;
+      paintOrders();
+      return true;
+    }, () => { if (seq === ordSeq) showToast('Chưa tải được đơn hàng. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === ordSeq) ordBox.removeAttribute('aria-busy'); });
+  }
   function paintOrders() {
-    const list = Orders.all();   // newest first (Orders.add prepends)
+    const list = orders;
     ordBox.innerHTML = list.length ? list.map(orderCard).join('') : `
       <div class="empty-state">
         <strong>Bạn chưa có đơn hàng nào</strong>
@@ -463,7 +476,9 @@ if (!Account.loggedIn()) {
         <a class="btn btn--primary btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
       </div>`;
   }
-  const findOrder = (id) => Orders.all().find((o) => o.id === id);
+  const findOrder = (id) => orders.find((o) => o.id === id);
+  // After a write: reload, then focus the order and say what happened
+  const afterOrder = (id, msg) => reloadOrders().then(() => { focusOrder(id); showToast(msg); });
   const focusOrder = (id) => ($(`#ord-${id}`) || $('#ord-title')).focus();
   ordBox.addEventListener('click', (e) => {
     const again = e.target.closest('[data-ord-again]');
@@ -481,36 +496,25 @@ if (!Account.loggedIn()) {
     if (cancel) {
       const id = cancel.dataset.ordCancel;
       askConfirm(`Hủy đơn ${id}? Cửa hàng sẽ không giao đơn này nữa.`, { ok: 'Hủy đơn', cancel: 'Giữ đơn', danger: true }).then((yes) => {
-        const o = findOrder(id);
-        if (!yes || !o || o.status !== ORD_OPEN) return;
-        // BACKEND: docs/api.md#shop-orders-and-payments
-        if (!Orders.update(id, { status: 'cancelled', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
-        paintOrders();
-        focusOrder(id);
-        showToast(o.payStatus === 'paid' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
+        if (!yes) return;
+        const o = Orders.cancel(id);   // null: not stored, or no longer pending (the shop moved it on)
+        if (!o) { showToast('Không hủy được đơn này.'); return reloadOrders(); }
+        return afterOrder(id, o.payStatus === 'refund-pending' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
       });
     }
     if (paid) {   // demo only: plays the gateway confirming payment (real: server webhook)
       const id = paid.dataset.ordPaid;
-      Orders.update(id, { payStatus: 'paid' });
-      paintOrders();
-      focusOrder(id);
-      showToast('Demo: đơn đã thanh toán.');
+      if (!Orders.payDemo(id)) { showToast('Không lưu được.'); return; }
+      afterOrder(id, 'Demo: đơn đã thanh toán.');
     }
     if (next) {   // demo only: plays the shop moving the order on
       const id = next.dataset.ordNext;
-      const o = findOrder(id);
-      const i = o ? ORDER_FLOW.indexOf(o.status) : -1;
-      if (i < 0 || i >= ORDER_FLOW.length - 1) return;
-      const to = ORDER_FLOW[i + 1];
-      // a delivered COD order is paid
-      Orders.update(id, to === 'delivered' && o.payStatus === 'cod' ? { status: to, payStatus: 'paid' } : { status: to });
-      paintOrders();
-      focusOrder(id);
-      showToast(`Demo: đơn chuyển sang "${ORDER_STATUS[to].label}".`);
+      const o = Orders.advanceDemo(id);
+      if (!o) { showToast('Không lưu được.'); return; }
+      afterOrder(id, `Demo: đơn chuyển sang "${ORDER_STATUS[o.status].label}".`);
     }
   });
-  if (section === 'orders') paintOrders();
+  if (section === 'orders') reloadOrders();
 
   /* Appointments from vet-booking.html. Upcoming (open, not past) first, nearest first; the rest below,
      newest first. Cancelling affects the clinic, so it asks first. BACKEND: docs/api.md#vets-and-appointments */

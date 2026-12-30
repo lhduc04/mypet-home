@@ -1,7 +1,7 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { fresh, watchErrors, isoIn } from './helpers.mjs';
-/* global PetData, Expenses, costMonth -- page globals, read inside page.evaluate */
+/* global PetData, Expenses, costMonth, PRODUCTS, Cart -- page globals, read inside page.evaluate */
 
 test.describe('flows', () => {
   let errors;
@@ -156,6 +156,49 @@ test.describe('flows', () => {
     await expect(page.locator('#mb-list')).not.toContainText('Chị Hoa');
     await expect(page.locator('#h-mb-list')).toBeFocused();
     expect((await stored()).map((m) => m.id)).toEqual(['m-mau']);
+  });
+
+  test('orders: checkout by transfer and COD, then demo payment, next step and cancel in the account', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_orders') || '[]'));
+    async function checkout(pay) {
+      await page.goto('petshop.html');
+      await page.evaluate(() => { const p = PRODUCTS.find((x) => !(x.options || []).length); Cart.add(p.id, 1, {}); });
+      await page.goto('checkout.html');
+      const f = page.locator('#co-form');
+      await f.locator('[name=name]').fill('Nguyễn Văn An');
+      await f.locator('[name=phone]').fill('0912 345 678');
+      await f.locator('[name=province]').fill('Hà Nội');
+      await f.locator('[name=ward]').fill('Phường Cầu Giấy');
+      await f.locator('[name=street]').fill('Số 12 Trần Thái Tông');
+      await f.locator(`[name=pay][value=${pay}]`).check();
+      await page.locator('#co-submit').click();
+      await expect(page.locator('#co-done')).toBeVisible();
+      return (await page.locator('#done-id').textContent()).trim();
+    }
+    const bank = await checkout('bank');
+    const cod = await checkout('cod');
+    const byId = async (id) => (await stored()).find((o) => o.id === id);
+    expect(await byId(bank)).toMatchObject({ status: 'pending', pay: 'bank', payStatus: 'awaiting-payment' });
+    expect(await byId(cod)).toMatchObject({ status: 'pending', pay: 'cod', payStatus: 'cod' });
+
+    await page.goto('account.html?section=orders&demo=1');
+    await expect(page.locator('#orders .app-card')).toHaveCount(2);
+    // A transfer order waits for payment before it can move on
+    await expect(page.locator(`[data-ord-next="${bank}"]`)).toHaveCount(0);
+    await page.locator(`[data-ord-paid="${bank}"]`).click();
+    await expect(page.locator(`#ord-${bank}`)).toBeFocused();
+    expect((await byId(bank)).payStatus).toBe('paid');
+    await page.locator(`[data-ord-next="${bank}"]`).click();
+    await expect(page.locator(`#ord-${bank}`)).toBeFocused();
+    expect((await byId(bank)).status).toBe('shipping');
+
+    await page.locator(`[data-ord-cancel="${cod}"]`).click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator(`#ord-${cod}`)).toBeFocused();
+    expect(await byId(cod)).toMatchObject({ status: 'cancelled', payStatus: 'not-charged' });
+    await expect(page.locator(`[data-ord-cancel="${bank}"]`)).toHaveCount(0);   // shipping: no longer cancellable
   });
 
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {
