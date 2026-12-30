@@ -14,7 +14,7 @@ The camera scanner on the PetID page only works over https or localhost, so for 
 python -m http.server 8000
 ```
 
-GSAP, html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still works without that feature.
+html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still works without that feature.
 
 ## Demo shortcuts
 
