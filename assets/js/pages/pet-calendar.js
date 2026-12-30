@@ -69,13 +69,17 @@ if ($('[data-profile="calendar"]')) {
       const late = list.filter((x) => x.state === 'late').length;
       const todo = list.filter((x) => x.state === 'todo').length;
       const dt = parse(d);
-      const say = [`${DOW[dt.getDay()]} ${dmy(d)}`, d === TODAY ? 'hôm nay' : '',
-        list.length ? `${list.length} mục${todo ? `, ${todo} cần làm` : ''}${late ? `, ${late} quá hạn` : ''}` : 'không có việc'].filter(Boolean).join(', ');
+      // The button's name comes from what it shows (day number, task titles) plus hidden context, so voice
+      // control users can say any visible word (WCAG 2.5.3 label in name): "5, tháng 12, Thứ Bảy, Tẩy giun, 1 mục"
+      const when = [`tháng ${dt.getMonth() + 1}`, DOW[dt.getDay()], d === TODAY ? 'hôm nay' : ''].filter(Boolean).join(', ');
+      const sum = list.length ? `${list.length} mục${todo ? `, ${todo} cần làm` : ''}${late ? `, ${late} quá hạn` : ''}` : 'không có việc';
       cells.push(`
         <button type="button" class="cal-day${st.view === 'month' && d.slice(0, 7) !== month ? ' is-out' : ''}${d === TODAY ? ' is-today' : ''}" data-day="${d}"
-          aria-pressed="${d === st.day}" tabindex="${d === st.day ? 0 : -1}" aria-label="${say}">
-          <span class="cal-day__n">${st.view === 'week' ? `<small>${DOW_SHORT[dt.getDay()]}</small>` : ''}${dt.getDate()}</span>
-          <span class="cal-day__chips" aria-hidden="true">${list.slice(0, max).map(chip).join('')}${list.length > max ? `<span class="cal-more">+${list.length - max}</span>` : ''}</span>
+          aria-pressed="${d === st.day}" tabindex="${d === st.day ? 0 : -1}">
+          <span class="cal-day__n">${st.view === 'week' ? `<small aria-hidden="true">${DOW_SHORT[dt.getDay()]}</small>` : ''}${dt.getDate()}</span>
+          <span class="visually-hidden">, ${when},</span>
+          <span class="cal-day__chips">${list.slice(0, max).map(chip).join('')}${list.length > max ? `<span class="cal-more">+${list.length - max}</span>` : ''}</span>
+          <span class="visually-hidden">, ${sum}</span>
           <span class="cal-day__dots" aria-hidden="true">${list.slice(0, 4).map((x) => `<i class="cal-key cal-key--${x.state === 'info' ? 'done' : x.state}"></i>`).join('')}</span>
         </button>`);
     }
