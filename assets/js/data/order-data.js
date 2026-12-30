@@ -1,21 +1,23 @@
 /* Shop orders, stored in the browser for the demo. Written by checkout.html, read by account.html?section=orders.
    mypet_orders = [{ id, items: [{ id, name, price, qty, opts, freeship }], subtotal, ship, total, receiver, note, pay, payStatus, status, createdAt, cancelledAt? }]. Names and prices are copied at order time.
    BACKEND: docs/api.md#shop-orders-and-payments */
+import { readList, isoDay, writeJSON } from '../core/util.js';
+
 // cls = .ord--<cls> in account.css
-const ORDER_STATUS = {
+export const ORDER_STATUS = {
   'pending': { label: 'Chờ xác nhận', cls: 'pending' },
   'shipping': { label: 'Đang giao', cls: 'shipping' },
   'delivered': { label: 'Đã giao', cls: 'done' },
   'cancelled': { label: 'Đã hủy', cls: 'cancel' }
 };
-const ORDER_FLOW = ['pending', 'shipping', 'delivered'];   // order used by "Demo: sang bước tiếp"
+export const ORDER_FLOW = ['pending', 'shipping', 'delivered'];   // order used by "Demo: sang bước tiếp"
 
-const PAY_METHODS = {
+export const PAY_METHODS = {
   cod: { label: 'Thanh toán khi nhận hàng (COD)', hint: 'Trả tiền mặt cho người giao hàng.' },
   bank: { label: 'Chuyển khoản ngân hàng', hint: 'Đặt xong sẽ hiện số tài khoản và nội dung chuyển khoản.' },
   wallet: { label: 'Ví điện tử', hint: 'Đặt xong sẽ chuyển sang trang thanh toán của ví.' }
 };
-const PAY_STATUS = {
+export const PAY_STATUS = {
   cod: 'Trả khi nhận hàng',
   'awaiting-payment': 'Chờ thanh toán',
   'paid': 'Đã thanh toán',
@@ -32,7 +34,7 @@ const PAY_STATUS = {
      Orders.payDemo(id)     → order | null       demo only: plays the gateway webhook (awaiting-payment → paid)
      Orders.advanceDemo(id) → order | null       demo only: plays the shop moving the order one step on ORDER_FLOW
    demo-account.js (auth pages, no data.js) writes literal records that must pass ok(). */
-const Orders = {
+export const Orders = {
   KEY: 'mypet_orders',
   // id, status and pay go into attributes and classes, so check their shape on read
   ok(o) {
@@ -90,7 +92,7 @@ const Orders = {
 // FAKE payment gateway: no money moves and no card details are asked. start() gives
 // the initial payment state (COD: pay on delivery; transfer / wallet: waiting).
 // BACKEND: docs/api.md#shop-orders-and-payments. The gateway webhook sets payStatus; the browser never marks an order paid.
-const PayMock = {
+export const PayMock = {
   start: (method) => (method === 'cod' ? 'cod' : 'awaiting-payment'),
   // Bank details on the order confirmation. null until MyPet
   // has a real receiving account; cart.js hides the row.

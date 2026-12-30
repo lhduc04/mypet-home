@@ -1,9 +1,9 @@
 /* Community campaigns for campaign.html, copied from mypet.com.vn/chien-dich on 2026-12-29. Counts are a snapshot taken at countAt. body and CAMPAIGN_POLICY are trusted HTML. The source policy stops mid Article 8, so the copy stops there with a link. Campaign ambassadors live in AMBASSADORS.
    BACKEND: docs/api.md#community */
 const CAMPAIGN_SOURCE = 'https://mypet.com.vn/chien-dich';
-const CAMPAIGN_COUNT_AT = '2026-12-29';
+export const CAMPAIGN_COUNT_AT = '2026-12-29';
 
-const CAMPAIGNS = [
+export const CAMPAIGNS = [
   {
     id: 'dog-cat-meat',
     type: 'sign',
@@ -139,14 +139,14 @@ const CAMPAIGNS = [
   }
 ];
 
-const CAMPAIGN_VOTE_OPTIONS = [
+export const CAMPAIGN_VOTE_OPTIONS = [
   { v: 'agree', label: 'Tôi đồng ý' },
   { v: 'disagree', label: 'Tôi không đồng ý' },
   { v: 'abstain', label: 'Tôi không bỏ phiếu (biểu quyết)' }
 ];
 
 // Same FAQ for both campaigns. The ambassador link points to this site; fixed the source typo "hưởng ướng".
-const CAMPAIGN_FAQ = [
+export const CAMPAIGN_FAQ = [
   { q: 'Tôi muốn trở thành Đại sứ của MyPet thì làm thế nào?',
     a: 'Để trở thành đại sứ của MyPet bạn khai báo thông tin tại <a href="ambassador-register.html">trang Đại sứ MyPet</a> và được phê duyệt.' },
   { q: 'Nhiệm vụ của Đại sứ và Tình nguyện viên là gì?',
@@ -154,7 +154,7 @@ const CAMPAIGN_FAQ = [
 ];
 
 // Signature policy v1.0. Stops at the last complete item before the source cuts off.
-const CAMPAIGN_POLICY = `
+export const CAMPAIGN_POLICY = `
 <p>Áp dụng trên nền tảng MyPet – mypet.com.vn</p>
 <h4>Điều 1. Mục đích</h4>
 <p>Chính sách này quy định nguyên tắc đăng ký tham gia, xác nhận, ghi nhận, quản lý và sử dụng chữ ký ủng hộ các chiến dịch cộng đồng được tổ chức trên nền tảng MyPet.</p>

@@ -1,6 +1,6 @@
 /* PetData: the one place pages read per-pet data from. Every read returns a Promise, so pages already wait,
    guard and show loading the way they will with a server; today the adapters below read browser storage.
-   Needs util.js, data.js, pet-care-data.js and pet-tasks-data.js. BACKEND: docs/api.md#pets, #pet-care, #expenses
+   BACKEND: docs/api.md#pets, #pet-care, #expenses
 
    Parts (PetData.get(petId, part)):
      record   { vaccines, weights, weightHidden, log, done }   mypet_pet_records, petRecord() in pet-tasks-data.js
@@ -16,7 +16,11 @@
    to store (still synchronous in the demo; a server version returns a Promise). PetData.forget(petId) drops
    everything cached for a deleted pet. Due wording and colours ("Còn 6 ngày", urgent…) are worked out on the
    page from the date (dueText), so the server sends dates only. */
-const PetData = (() => {
+import { ACCOUNT_PETS } from './data.js';
+import { petCare, Expenses, costMonth, savePetCare } from './pet-care-data.js';
+import { petRecord, savePetRecord, nextCare, dueText, daysFromToday } from './pet-tasks-data.js';
+
+export const PetData = (() => {
   const cache = new Map();   // 'milo|record' → Promise
   const ADAPTERS = {
     record: (id) => petRecord(id),
@@ -51,7 +55,7 @@ const PetData = (() => {
 })();
 
 // { title, date } → { title, due, level } for display (same wording and levels as the care calendar)
-function nextTaskView(t) {
+export function nextTaskView(t) {
   if (!t) return null;
   const [due, level] = dueText(daysFromToday(t.date));
   return { title: t.title, due, level };

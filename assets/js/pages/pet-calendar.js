@@ -1,6 +1,13 @@
 /* 7. Care calendar (pet-calendar.html). Week / month view of every pet's tasks (careEvents
    in data/pet-tasks-data.js 3b), filtered by pet; clicking a day shows its details on the right. ?view=week|month ·
    ?day=yyyy-mm-dd · ?pet=milo. View only: tasks are added and edited on each pet's profile. */
+import { isoDay, html } from '../core/util.js';
+import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { $, $$, petPic } from '../core/layout.js';
+import { ISO_DAY } from '../data/pet-care-data.js';
+import { careEvents, dmy, dueText, daysFromToday, ddmm } from '../data/pet-tasks-data.js';
+import { KIND, todoRow } from './pet-common.js';
+
 if ($('[data-profile="calendar"]')) {
   const DOW = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
   const DOW_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];

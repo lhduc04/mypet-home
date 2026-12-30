@@ -1,6 +1,8 @@
 /* PetID / microchip lookup, faked for the demo (petid-lookup.html). Finding where a chip is registered is backend work; this only covers every UI case and keeps the result shape the backend must return.
    Owner details follow the account's QR settings (qrShowPhone off, qrShowArea on, qrShowFullName off by default, as in account.js section 6). NEVER return the chip number, street address or email; a chip registered elsewhere returns nothing about the owner.
    BACKEND: docs/api.md#petid-lookup (result shapes). */
+import { ACCOUNT_PETS, LANDING_PET } from './data.js';
+import { Account } from '../core/layout.js';
 
 // Official, checked websites only; no phone numbers or emails
 const CHIP_REGISTRIES = {
@@ -10,16 +12,16 @@ const CHIP_REGISTRIES = {
   mchip: { name: 'MCHIP', region: 'Mỹ', url: 'https://www.mchip.org/', foundUrl: '' }
 };
 // Cross-registry lookup, suggested when MyPet has no match
-const CHIP_LOOKUP_TOOL = { name: 'AAHA Pet Microchip Lookup', url: 'https://www.aaha.org/for-veterinary-professionals/microchip-registry-lookup-tool-aaha-find-your-pets-microchip-registry/' };
+export const CHIP_LOOKUP_TOOL = { name: 'AAHA Pet Microchip Lookup', url: 'https://www.aaha.org/for-veterinary-professionals/microchip-registry-lookup-tool-aaha-find-your-pets-microchip-registry/' };
 
 // Sample chip numbers for the "Thử" buttons
-const DEMO_CHIPS = {
+export const DEMO_CHIPS = {
   '985141004567891': { pet: 'milo' },                                                       // on MyPet
   '956000012345678': { registries: [['petlink', '2026-08-14']] },                            // elsewhere
   '900164000123456': { registries: [['petlink', '2025-03-02'], ['animalid', ''], ['mchip', '2024-11-20']] },   // 900 series
   '977200009876543': { manufacturer: { name: 'Datamars', url: '' } }                         // unregistered
 };
-const DEMO_CHIP_TRIES = [
+export const DEMO_CHIP_TRIES = [
   ['985141004567891', 'Chip trên MyPet'], ['956000012345678', 'Chip ở nơi khác'],
   ['900164000123456', 'Chip dòng 900'], ['977200009876543', 'Chip chưa đăng ký']
 ];
@@ -32,7 +34,7 @@ function chipFormat(n) {
 }
 
 function publicPet(p) {
-  const me = typeof Account !== 'undefined' ? Account.get() : {};
+  const me = Account.get();
   const pick = (k, def) => (typeof me[k] === 'boolean' ? me[k] : def);
   const showPhone = pick('qrShowPhone', false);
   const showArea = pick('qrShowArea', true);
@@ -52,11 +54,11 @@ function publicPet(p) {
   };
 }
 
-async function lookupPetId(code) {
+export async function lookupPetId(code) {
   const wanted = String(code || '').toUpperCase();   // codes are printed upper case
-  const pets = typeof ACCOUNT_PETS !== 'undefined' ? ACCOUNT_PETS : [];
+  const pets = ACCOUNT_PETS;
   if (wanted.startsWith('MP-')) {
-    if (typeof LANDING_PET !== 'undefined' && LANDING_PET.petId === wanted) return { status: 'found', via: 'petid', pet: publicPet(LANDING_PET) };
+    if (LANDING_PET.petId === wanted) return { status: 'found', via: 'petid', pet: publicPet(LANDING_PET) };
     const p = pets.find((x) => x.petId && x.petId.toUpperCase() === wanted);
     return p ? { status: 'found', via: 'petid', pet: publicPet(p) } : { status: 'not-found' };
   }

@@ -1,8 +1,10 @@
-/* Demo Google account an.nguyen.demo@gmail.com (login and register pages, loaded before auth.js).
+/* Demo Google account an.nguyen.demo@gmail.com (login and register pages).
    DemoAccount.fill() adds a profile, vet appointments and shop orders, only where the browser has
    nothing yet. Records copy names and prices like real ones, so they pass Appointments.ok() /
    Orders.ok(). Dates are relative to today, so there is always an upcoming appointment. */
-const DemoAccount = (() => {
+import { isoDay, readList } from '../core/util.js';
+
+export const DemoAccount = (() => {
   const NAME = 'Nguyễn Văn An';
   const EMAIL = 'an.nguyen.demo@gmail.com';
   const PHONE = '0901 234 567';

@@ -1,5 +1,13 @@
 /* Shop pages: petshop.html (home), petshop-list.html (list), product.html?id=… (detail). Each part runs only when its element exists.
    1 Shared product card · 2 Shop home · 3 List · 4 Detail */
+import { html, money, foldText } from '../core/util.js';
+import { accountPet, ACCOUNT_PETS, SITE_CONTACT } from '../data/data.js';
+import { Account, $, $$, layoutToggle, showToast, Cart, loginUrl } from '../core/layout.js';
+import {
+  salePct, shopImg, soldText, DOG_FOOD, CAT_SHOP, SHOP_PETS, SHOP_CATEGORIES, PRODUCTS, SHOP_Q_MAX, LIST_FILTERS,
+  listSearchUrl, shopProduct, SHOP_SHIPPING, shopOpts
+} from '../data/shop-data.js';
+import '../core/shop-bar.js';
 
 /* 1. Shared product card */
 // The fit flags (shop-data.js) are sample data for Milo (adult Golden). Logged

@@ -1,5 +1,12 @@
-/* Knowledge pages: knowledge.html (hub), knowledge-list.html (list and filters), article.html (one article). Loads after data.js, layout.js, knowledge-data.js (article.html also loads shop-data.js for related products). Each part runs only for its <main data-kt="...">.
+/* Knowledge pages: knowledge.html (hub), knowledge-list.html (list and filters), article.html (one article). Each part runs only for its <main data-kt="...">.
    1 Shared · 2 Hub · 3 List · 4 Article */
+import { html, money } from '../core/util.js';
+import { ACCOUNT_PETS } from '../data/data.js';
+import { orTodo, $, circleRail, Account, icon, quickExpand, layoutToggle, $$ } from '../core/layout.js';
+import { PRODUCTS, shopImg } from '../data/shop-data.js';
+import {
+  KT_TOPICS, KT_GROUPS, KT_SPECIES, KT_ANIMAL_GROUP, ktAgeOf, ARTICLES, KT_FAQ
+} from '../data/knowledge-data.js';
 
 /* 1. Shared */
 const KT_QS = new URLSearchParams(location.search);

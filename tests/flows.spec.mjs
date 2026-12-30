@@ -1,7 +1,6 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { fresh, watchErrors, isoIn } from './helpers.mjs';
-/* global makeQr, qrSvg, PetData, Expenses, costMonth, PRODUCTS, Cart, ADOPT_PETS, AdoptPosts, AdoptApps, LostMine, STRAY_NOTICES, strayStatus -- page globals, read inside page.evaluate */
 
 test.describe('flows', () => {
   let errors;
@@ -57,8 +56,14 @@ test.describe('flows', () => {
 
     // The profile's cost box reads the same store through PetData's summary
     await page.goto('pet-profile.html?pet=milo');
-    const cost = await page.evaluate(() => PetData.get('milo', 'summary').then((s) => s.cost));
-    const listed = await page.evaluate(() => Expenses.list().then(({ all }) => costMonth(all.filter((x) => x.pet === 'milo')).total));
+    const cost = await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      return PetData.get('milo', 'summary').then((s) => s.cost);
+    });
+    const listed = await page.evaluate(async () => {
+      const { Expenses, costMonth } = await import('/assets/js/data/pet-care-data.js');
+      return Expenses.list().then(({ all }) => costMonth(all.filter((x) => x.pet === 'milo')).total);
+    });
     expect(cost.total).toBe(listed);
     expect(cost.byCat.length).toBeGreaterThan(0);
   });
@@ -164,7 +169,11 @@ test.describe('flows', () => {
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_orders') || '[]'));
     async function checkout(pay) {
       await page.goto('petshop.html');
-      await page.evaluate(() => { const p = PRODUCTS.find((x) => !(x.options || []).length); Cart.add(p.id, 1, {}); });
+      await page.evaluate(async () => {
+        const { PRODUCTS } = await import('/assets/js/data/shop-data.js');
+        const { Cart } = await import('/assets/js/core/layout.js');
+        const p = PRODUCTS.find((x) => !(x.options || []).length); Cart.add(p.id, 1, {});
+      });
       await page.goto('checkout.html');
       const f = page.locator('#co-form');
       await f.locator('[name=name]').fill('Nguyễn Văn An');
@@ -206,7 +215,8 @@ test.describe('flows', () => {
     errors = watchErrors(page);
     await page.goto('adopt.html');
     // Seed a post through the store, shaped like a sample ready pet (the 3-step post form has its own checks)
-    expect(await page.evaluate(() => {
+    expect(await page.evaluate(async () => {
+      const { ADOPT_PETS, AdoptPosts } = await import('/assets/js/data/adopt-data.js');
       const s = ADOPT_PETS.find((p) => !p.mine && p.status === 'ready');
       return AdoptPosts.add({ ...s, id: 'mine-milo', name: 'Milo', fromPet: 'milo', createdAt: new Date().toISOString() });
     })).toBe(true);
@@ -231,7 +241,8 @@ test.describe('flows', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('adopt.html');
-    const petId = await page.evaluate(() => {
+    const petId = await page.evaluate(async () => {
+      const { ADOPT_PETS, AdoptApps } = await import('/assets/js/data/adopt-data.js');
       const s = ADOPT_PETS.find((p) => !p.mine && p.status === 'ready');
       AdoptApps.add({ id: 'NN-TEST01', petId: s.id, status: 'in-review', createdAt: new Date().toISOString(), answers: {} });
       return s.id;
@@ -258,11 +269,14 @@ test.describe('flows', () => {
     errors = watchErrors(page);
     await page.goto('lost.html');
     // Seed through the store, the shape lost-report.js writes (the 4-step form has its own checks)
-    expect(await page.evaluate(() => LostMine.addPost({
+    expect(await page.evaluate(async () => {
+      const { LostMine } = await import('/assets/js/data/lost-data.js');
+      return LostMine.addPost({
       id: 'm-test1', kind: 'lost', status: 'lost', species: 'dog', fromPet: 'milo', name: 'Milo', desc: 'Corgi vàng', area: 'Cầu Giấy',
       at: new Date().toISOString(), createdAt: new Date().toISOString(), petid: true, breed: 'Corgi', color: 'Vàng',
       marks: 'Chủ nuôi chưa nhập thêm', wear: 'Không đeo gì', bg: '#F4E9D8', x: 40, y: 40, sightings: []
-    }))).toBe(true);
+    });
+    })).toBe(true);
     const post = () => page.evaluate(() => (JSON.parse(localStorage.getItem('mypet_lost_mine')).posts || [])[0]);
 
     await page.goto('pet-profile.html?pet=milo');
@@ -294,7 +308,10 @@ test.describe('flows', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('lost.html');
-    const id = await page.evaluate(() => STRAY_NOTICES.find((n) => strayStatus(n) === 'awaiting-owner').id);
+    const id = await page.evaluate(async () => {
+      const { STRAY_NOTICES, strayStatus } = await import('/assets/js/data/lost-data.js');
+      return STRAY_NOTICES.find((n) => strayStatus(n) === 'awaiting-owner').id;
+    });
     await page.goto(`stray-detail.html?id=${id}`);
     const form = page.locator('#claim-form');
     await expect(form).toBeVisible();
@@ -384,6 +401,9 @@ test.describe('flows', () => {
     await page.locator('#pp-card-open').click();
     await expect(page.locator('#petcard-back svg[role=img]')).toHaveAttribute('aria-label', 'Mã QR tra cứu PetID của Milo');
     // Shared helpers (util.js): the label is a parameter, so other pages can draw a QR too
-    expect(await page.evaluate(() => String(qrSvg(makeQr('https://example.com/x'), 'Nhãn thử')))).toContain('aria-label="Nhãn thử"');
+    expect(await page.evaluate(async () => {
+      const { makeQr, qrSvg } = await import('/assets/js/core/util.js');
+      return String(qrSvg(makeQr('https://example.com/x'), 'Nhãn thử'));
+    })).toContain('aria-label="Nhãn thử"');
   });
 });

@@ -6,7 +6,7 @@
 // cert: title, short (top right), tag (honour name), code (number prefix), seal (seal
 // text), desc, emblem (trusted SVG paths, inserted as is). Colours: [data-cert] in
 // ambassador.css. Honour names and prefixes are design proposals for MyPet to confirm.
-const AMB_ROLES = [
+export const AMB_ROLES = [
   { id: 'community', label: 'Đại sứ cộng đồng', desc: 'Kết nối người nuôi quanh bạn: tìm bé thất lạc, nhận nuôi, chiến dịch.',
     cert: { title: 'Đại sứ Cộng đồng', short: 'Cộng đồng', tag: 'Người kết nối', code: 'DS-CĐ', seal: 'CỘNG ĐỒNG',
       desc: 'là Đại sứ Cộng đồng MyPet, ghi nhận những đóng góp trong việc kết nối người nuôi: tìm bé thất lạc, kết nối nhận nuôi và lan tỏa các chiến dịch cộng đồng.',
@@ -25,7 +25,7 @@ const AMB_ROLES = [
       emblem: '<path d="M12 3l6 7-6 11-6-11z"/><circle cx="12" cy="11" r="1.6"/><path d="M12 12.6V21"/>' } }
 ];
 // Source groups: COMMUNITY → cong-dong, EXPERT → chuyen-mon, TRAVEL → du-lich, CREATOR → sang-tao
-const AMBASSADORS = [
+export const AMBASSADORS = [
   { id: '05', name: 'Trung Đinh', role: 'travel', area: 'Thành phố Hà Nội',
     headline: 'Trải nghiệm ngoài trời cùng thú cưng',
     bio: 'Trung Đinh đồng hành cùng MyPet với chủ đề trải nghiệm ngoài trời cùng thú cưng. Một chuyến đi vui bắt đầu từ việc chọn cung đường vừa sức, chuẩn bị nước uống và chỗ nghỉ, rồi điều chỉnh lịch trình theo nhịp của bé.',

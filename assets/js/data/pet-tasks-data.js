@@ -1,9 +1,12 @@
 /* Pet care tasks: sample tasks, shots and visits per pet, the mypet_pet_records reader and the
    calendar events built from them. Read by pages/pet-profile.js, pages/pet-calendar.js and pages/home.js
-   (next task on each pet card). Needs util.js, data.js and, for careEvents(), pet-care-data.js.
+   (next task on each pet card).
    Display parts (task labels, rows) stay in pages/pet-common.js.
    mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false } } } (old weights ['21/12', 28.2] are converted on read)
    BACKEND: docs/api.md#pet-care */
+import { isoDayIn, isoDay, readObj, writeJSON } from '../core/util.js';
+import { PetRules } from './data.js';
+import { petCare, careNow, HEALTH_TYPES, careSample } from './pet-care-data.js';
 
 // Sample dates count from today (device time) so "còn N ngày" and "quá hạn" always
 // agree. Clinic and vet names below are MADE UP for the demo and are not real clinics.
@@ -12,7 +15,7 @@ const SAMPLE_VET = 'BS. Trần Minh Khoa';
 // dueIn = days until due (gives "Hạn dd/mm", "Còn N ngày" and urgency) · lastBuy
 // = days since the last purchase. href = button link · vac = "Ghi lại" opens
 // "Thêm vào sổ sức khỏe" (vaccination) prefilled, and saving ticks this task.
-const TODOS = [
+export const TODOS = [
   { id: 1, pet: 'milo', kind: 'vaccine', title: 'Tiêm nhắc lại vắc xin dại', dueIn: 6, action: 'Đặt lịch', href: 'vet-booking.html?pet=milo' },
   { id: 2, pet: 'mochi', kind: 'deworm', title: 'Tẩy giun định kỳ', dueIn: 12, action: 'Ghi lại', vac: 'Tẩy giun' },
   { id: 3, pet: 'milo', kind: 'buy', title: 'Hạt khô sắp hết (túi 8 kg)', lastBuy: 23, due: 'Còn khoảng 1 tuần', level: 'ok', action: 'Mua lại', href: 'product.html?id=22', done: true },
@@ -24,7 +27,7 @@ const TODOS = [
 
 // Per pet: sample shots (date / next as 'yyyy-mm-dd', empty next = no repeat), visits, weights
 // for the last 6 months, documents, sample history ([date, text])
-const PET_SAMPLE = {
+export const PET_SAMPLE = {
   milo: {
     vaccines: [
       { name: 'Vắc xin dại', date: isoDayIn(-359), next: isoDayIn(6), place: SAMPLE_CLINIC, verified: true },
@@ -66,7 +69,7 @@ const PET_SAMPLE = {
   }
 };
 
-const PET_REC_KEY = 'mypet_pet_records';
+export const PET_REC_KEY = 'mypet_pet_records';
 // One weighing → { id, date, kg }. The old ['dd/mm', kg] form has
 // no year: use this year, or last year if that lands in the future.
 function normWeight(w, i) {
@@ -81,7 +84,7 @@ function normWeight(w, i) {
   }
   return null;
 }
-function petRecord(id) {
+export function petRecord(id) {
   const r = readObj(PET_REC_KEY)[id];
   const ok = r && typeof r === 'object';
   const isoDay = /^\d{4}-\d{2}-\d{2}$/;
@@ -94,10 +97,10 @@ function petRecord(id) {
   };
 }
 // false = the browser refused to store. Pages save through PetData.save (pet-data.js); add-pet writes the first record here.
-function savePetRecord(id, rec) { const all = readObj(PET_REC_KEY); all[id] = rec; return writeJSON(PET_REC_KEY, all); }
+export function savePetRecord(id, rec) { const all = readObj(PET_REC_KEY); all[id] = rec; return writeJSON(PET_REC_KEY, all); }
 
-const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
-function dueText(days) {   // days until due → [text, urgency]
+export const ddmm = (iso) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+export function dueText(days) {   // days until due → [text, urgency]
   if (days < 0) return [`Quá hạn ${-days} ngày`, 'urgent'];
   if (days === 0) return ['Hôm nay', 'urgent'];
   const text = days > 60 ? `Còn ${Math.round(days / 30)} tháng` : `Còn ${days} ngày`;
@@ -106,8 +109,8 @@ function dueText(days) {   // days until due → [text, urgency]
 
 // What a shot is: 'vaccination' | 'deworming' | 'flea-tick' (HEALTH_TYPES keys). Records saved before the type
 // existed, and the sample ones, are typed by their name.
-const SHOT_TYPES = ['vaccination', 'deworming', 'flea-tick'];
-function shotType(v) {
+export const SHOT_TYPES = ['vaccination', 'deworming', 'flea-tick'];
+export function shotType(v) {
   if (SHOT_TYPES.includes(v.type)) return v.type;
   return /giun/i.test(v.name) ? 'deworming' : /ve[\s,]+(rận|chó|bọ)|bọ chét/i.test(v.name) ? 'flea-tick' : 'vaccination';
 }
@@ -118,8 +121,8 @@ function shotStatus(next) {
   return days < 0 ? 'late' : days <= 30 ? 'soon' : 'ok';
 }
 // Shot (sample or own, both ISO) → display form: date, next due, urgency
-const dmy = (iso) => iso.split('-').reverse().join('/');
-const daysFromToday = (iso) => Math.round((new Date(iso) - new Date(isoDayIn(0))) / 864e5);
+export const dmy = (iso) => iso.split('-').reverse().join('/');
+export const daysFromToday = (iso) => Math.round((new Date(iso) - new Date(isoDayIn(0))) / 864e5);
 function vacView(v, own) {
   let next = '—';
   if (v.next) {
@@ -141,10 +144,10 @@ function shotKeys(v) {
   return hit.length ? hit : [v.name.trim().toLowerCase()];
 }
 // Every line of `old` is covered by `by`
-const shotCovers = (by, old) => { const k = shotKeys(by); return shotKeys(old).every((x) => k.includes(x)); };
+export const shotCovers = (by, old) => { const k = shotKeys(by); return shotKeys(old).every((x) => k.includes(x)); };
 // Own shots (last added first), then the sample ones. A later shot that covers an earlier one closes its due date
 // (status 'done'); on the same day the one first in the list counts as later.
-function petVaccines(petId, rec) {
+export function petVaccines(petId, rec) {
   const all = rec.vaccines.map((v) => vacView(v, true))
     .concat(((PET_SAMPLE[petId] || {}).vaccines || []).map((v) => vacView(v, false)));
   return all.map((v, i) => (all.some((o, j) => (o.iso > v.iso || (o.iso === v.iso && j < i)) && shotCovers(o, v)) ? { ...v, status: 'done' } : v));
@@ -152,7 +155,7 @@ function petVaccines(petId, rec) {
 /* Status board of the health book: one line per kind of shot, with its newest record by date.
    shotLines(species group, petVaccines()) → [{ label, type, last: shot | null, status: shotStatus() | 'none' }]
    Dogs and cats always get the CARE_LINES; other species only lines they have a record for. */
-function shotLines(species, shots) {
+export function shotLines(species, shots) {
   const lines = CARE_LINES.map(({ label, type }) => ({ key: label, label, type, last: null }));
   shots.forEach((v) => shotKeys(v).forEach((key) => {
     let l = lines.find((x) => x.key === key);
@@ -162,15 +165,15 @@ function shotLines(species, shots) {
   return lines.filter((l) => l.last || species === 'dog' || species === 'cat')
     .map(({ label, type, last }) => ({ label, type, last, status: last ? shotStatus(last.nextIso) : 'none' }));
 }
-const petTodos = (petId, rec) => TODOS.filter((t) => t.pet === petId)
+export const petTodos = (petId, rec) => TODOS.filter((t) => t.pet === petId)
   .map((t) => Object.assign({}, t, { done: typeof rec.done[t.id] === 'boolean' ? rec.done[t.id] : !!t.done }));
 
 /* 3b. Care calendar: every dated task / record of one pet as an event.
    { date: 'yyyy-mm-dd', time: 'hh:mm' | '', pet, kind (KIND key), title, sub, state, sample, href, act }
    state: 'todo' · 'late' (overdue, not done) · 'done' · 'info' (a point inside a course, for example the last pill)
-   Sources: TODOS + mypet_pet_records (shots, ticked tasks) · PET_SAMPLE (sample shots, visits) · pet-care-data.js (reminders, visits / medicine / tests). Needs pet-care-data.js (petCare, careSample). Shopping tasks (MUA) have no date, so they stay off the calendar. */
+   Sources: TODOS + mypet_pet_records (shots, ticked tasks) · PET_SAMPLE (sample shots, visits) · pet-care-data.js (reminders, visits / medicine / tests). Shopping tasks (MUA) have no date, so they stay off the calendar. */
 // rec, care: pass them when the page already holds them (pet-profile.js), else they are read here
-function careEvents(petId, rec = petRecord(petId), care = petCare(petId)) {
+export function careEvents(petId, rec = petRecord(petId), care = petCare(petId)) {
   const today = isoDayIn(0);
   const prof = `pet-profile.html?pet=${petId}`;
   const state = (date, done) => (done ? 'done' : date < today ? 'late' : 'todo');
@@ -213,7 +216,7 @@ function careEvents(petId, rec = petRecord(petId), care = petCare(petId)) {
 
 // The pet's most pressing open task (overdue first, then the nearest date), with dueText() wording; null = nothing open.
 // Same events as the care calendar, so the home card and the calendar never disagree.
-function nextCare(petId, rec, care) {
+export function nextCare(petId, rec, care) {
   const open = careEvents(petId, rec, care).filter((e) => e.state === 'todo' || e.state === 'late')
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
   if (!open.length) return null;

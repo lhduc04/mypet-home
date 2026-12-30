@@ -1,4 +1,7 @@
-/* Ambassador sign-up (ambassador-register.html). Loads after data.js, layout.js, ambassador-data.js (AMB_ROLES). */
+/* Ambassador sign-up (ambassador-register.html). */
+import { html } from '../core/util.js';
+import { $, Account, $$ } from '../core/layout.js';
+import { AMB_ROLES } from '../data/ambassador-data.js';
 
 const ambForm = $('#amb-form');
 const fields = ambForm.elements;

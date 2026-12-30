@@ -1,16 +1,17 @@
-/* Sample knowledge data. Loads after data.js (uses POSTS). Medical text must come from MyPet vets, so it stays null and shows a [placeholder].
+/* Sample knowledge data. Medical text must come from MyPet vets, so it stays null and shows a [placeholder].
    BACKEND: docs/api.md#content */
+import { POSTS } from './data.js';
 
 // Species chips (?species=dog). The hub rail is dog, cat and the 4 KT_GROUPS. img null
 // shows bg + "Ảnh …"; add square images of 320px or more under assets/images/knowledge/.
-const KT_SPECIES = [
+export const KT_SPECIES = [
   { id: 'dog', label: 'Chó', bg: '#F4E3C8', img: null },
   { id: 'cat', label: 'Mèo', bg: '#E6EEF8', img: null },
   { id: 'other', label: 'Vật nuôi khác', bg: '#EAF5E4', img: null }
 ];
 
 // Groups under "other" → ?species=other&group=bird
-const KT_GROUPS = [
+export const KT_GROUPS = [
   { id: 'bird', label: 'Chim', bg: '#FFF3D6', img: null },
   { id: 'reptile', label: 'Bò sát', bg: '#EAF5E4', img: null },
   { id: 'small-pet', label: 'Thú nhỏ', bg: '#FBE7E1', img: null },
@@ -18,7 +19,7 @@ const KT_GROUPS = [
 ];
 
 // Topics (?topic=nutrition)
-const KT_TOPICS = [
+export const KT_TOPICS = [
   { id: 'new-pet', label: 'Mới nuôi', icon: 'i-paw' },
   { id: 'nutrition', label: 'Dinh dưỡng', icon: 'i-bag' },
   { id: 'behavior', label: 'Huấn luyện & hành vi', icon: 'i-chat' },
@@ -38,7 +39,7 @@ const KT_AGES = [
 
 // The 4 real POSTS first, then samples (sample: true) to exercise
 // the filters; delete them once real articles exist. Newest first.
-const ARTICLES = POSTS.concat([
+export const ARTICLES = POSTS.concat([
   { id: 5, sample: true, title: 'Dinh dưỡng cho chó trưởng thành', species: ['dog'], topic: 'nutrition', ages: ['adult'], products: [1] },
   { id: 6, sample: true, title: 'Dạy chó con đi vệ sinh đúng chỗ', species: ['dog'], topic: 'behavior', ages: ['young'] },
   { id: 7, sample: true, title: 'Các giống chó phổ biến ở Việt Nam', species: ['dog'], topic: 'breeds', ages: [] },
@@ -57,13 +58,13 @@ const ARTICLES = POSTS.concat([
 ]);
 
 // Pet species id → KT_GROUPS id. 'other' belongs to no group.
-const KT_ANIMAL_GROUP = { bird: 'bird', reptile: 'reptile', fish: 'fish', rabbit: 'small-pet', hamster: 'small-pet', 'guinea-pig': 'small-pet' };
+export const KT_ANIMAL_GROUP = { bird: 'bird', reptile: 'reptile', fish: 'fish', rabbit: 'small-pet', hamster: 'small-pet', 'guinea-pig': 'small-pet' };
 // Months → KT_AGES with the same thresholds as the adoption
 // age filter. Unknown → '' (matches all-age articles only).
-const ktAgeOf = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'young' : months <= 84 ? 'adult' : 'senior');
+export const ktAgeOf = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'young' : months <= 84 ? 'adult' : 'senior');
 
 // Answers to come from MyPet vets
-const KT_FAQ = [
+export const KT_FAQ = [
   { q: 'Bao lâu nên tẩy giun cho chó mèo một lần?', a: null },
   { q: 'Mèo bao nhiêu tuổi thì triệt sản được?', a: null },
   { q: 'Chó con mấy tháng tuổi thì tắm được?', a: null },

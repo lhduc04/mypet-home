@@ -10,6 +10,9 @@
      Members.remove(id)             → bool
      Members.dropPet(petId)         → bool   a deleted pet's permissions (the server does this itself)
    BACKEND: docs/api.md#members */
+import { readJSON, writeJSON } from '../core/util.js';
+import { ACCOUNT_PETS } from './data.js';
+
 const MEMBERS_KEY = 'mypet_members';
 const MEMBERS_SEED = [{
   id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
@@ -28,7 +31,7 @@ function changeMember(id, fn) {
   fn(m);
   return writeJSON(MEMBERS_KEY, all);
 }
-const Members = {
+export const Members = {
   list: () => Promise.resolve().then(readMembers),
   invite({ name, email }) {
     const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'pending', invitedAt: new Date().toISOString(),

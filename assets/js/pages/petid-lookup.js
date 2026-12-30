@@ -1,3 +1,7 @@
+import { petPhotoOk, ACCOUNT_PETS, accountPet } from '../data/data.js';
+import { showToast } from '../core/layout.js';
+import { lookupPetId, CHIP_LOOKUP_TOOL, DEMO_CHIP_TRIES, DEMO_CHIPS } from '../data/petid-lookup.js';
+
 const lookupForm = document.querySelector('#lookup-form');
 const lookupCode = document.querySelector('#lookup-code');
 const lookupStatus = document.querySelector('#lookup-status');
@@ -237,7 +241,7 @@ function showPet(pet) {
   if (!pet || !txt(pet.name)) throw new Error('Dữ liệu PetID không hợp lệ');
   // Photo: only built-in images or JPEG data URLs (petPhotoOk in data.js), otherwise the initial
   const photo = document.querySelector('#result-photo');
-  const pic = typeof petPhotoOk === 'function' && petPhotoOk(pet.photo) ? pet.photo : '';
+  const pic = petPhotoOk(pet.photo) ? pet.photo : '';
   photo.replaceChildren();
   if (pic) { const img = document.createElement('img'); img.src = pic; img.alt = ''; photo.append(img); } else photo.textContent = Array.from(txt(pet.name))[0];
   photo.classList.toggle('has-photo', !!pic);
@@ -383,7 +387,7 @@ lookupForm.addEventListener('submit', async (event) => {
       lookupStatus.textContent = result.status === 'chip-elsewhere' ? 'Chip không đăng ký trên MyPet. Xem nơi đang giữ hồ sơ bên dưới.' : 'Chưa nơi nào giữ hồ sơ của chip này.';
     } else if (result && result.status === 'not-found') {
       lookupStatus.replaceChildren(isChip ? 'Không tìm thấy chip này trên MyPet và các nơi MyPet kết nối. Bạn có thể thử ' : 'Không tìm thấy mã PetID. Vui lòng kiểm tra và thử lại.');
-      if (isChip && typeof CHIP_LOOKUP_TOOL !== 'undefined') { lookupStatus.append(link(CHIP_LOOKUP_TOOL.name, CHIP_LOOKUP_TOOL.url), '.'); }
+      if (isChip) { lookupStatus.append(link(CHIP_LOOKUP_TOOL.name, CHIP_LOOKUP_TOOL.url), '.'); }
     } else if (result && result.status === 'unavailable') {
       lookupStatus.textContent = 'Chưa thể tra cứu vì hệ thống chưa kết nối dữ liệu PetID.';
     } else {
@@ -405,7 +409,7 @@ lookupForm.addEventListener('submit', async (event) => {
 // and look it up, then focus the result. The label uses that pet's name
 // (another pet if Milo was deleted); with no pet left, the button hides.
 const exampleBtn = document.querySelector('#show-example');
-const examplePet = () => typeof ACCOUNT_PETS !== 'undefined' && ACCOUNT_PETS.find((p) => p.petId);
+const examplePet = () => ACCOUNT_PETS.find((p) => p.petId);
 if (examplePet()) document.querySelector('#example-name').textContent = examplePet().name;
 else exampleBtn.hidden = true;
 exampleBtn.addEventListener('click', () => {
@@ -422,7 +426,7 @@ if (typeof DEMO_CHIP_TRIES !== 'undefined') {
   tries.append(el('span', 'Thử số chip:'));
   DEMO_CHIP_TRIES.forEach(([num, label]) => {
     const own = DEMO_CHIPS[num] && DEMO_CHIPS[num].pet;
-    if (own && !(typeof accountPet === 'function' && accountPet(own))) return;   // chip of a deleted pet: drop the button
+    if (own && !accountPet(own)) return;   // chip of a deleted pet: drop the button
     const b = el('button', label, 'petid-lookup__example');
     b.type = 'button';
     b.dataset.chip = num;

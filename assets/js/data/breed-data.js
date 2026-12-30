@@ -1,6 +1,6 @@
 /* Breed suggestions for the add-pet breed field. Keys match PET_SPECIES ids. Each entry: [name (stored), short note, aliases for search, common in VN?]. Species without a list (reptiles, other) hide the field. Size notes help recognise a breed; they are not weight standards.
    BACKEND: docs/api.md#pets */
-const BREEDS = {
+export const BREEDS = {
   dog: [
     ['Chó ta', 'Cỡ vừa · Việt Nam', 'cho co, cho noi, cho viet', true],
     ['Poodle', 'Cỡ nhỏ · Pháp', 'tiny, toy, teacup', true],
@@ -215,4 +215,4 @@ const BREEDS = {
   ]
 };
 // Appended to every species
-const BREED_EXTRA = [['Lai', 'Lai giữa nhiều giống', 'lai, mix'], ['Chưa rõ', 'Không biết giống', 'khong ro, chua biet']];
+export const BREED_EXTRA = [['Lai', 'Lai giữa nhiều giống', 'lai, mix'], ['Chưa rõ', 'Không biết giống', 'khong ro, chua biet']];

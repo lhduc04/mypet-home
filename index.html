@@ -149,15 +149,15 @@
 <!-- Footer is injected by layout.js -->
 <div id="site-footer"></div>
 
-<script src="assets/js/core/util.js"></script>
-<script src="assets/js/data/data.js"></script>
-<script src="assets/js/core/layout.js"></script>
-<script src="assets/js/data/lost-data.js"></script>   <!-- lost band: LostNear -->
-<script src="assets/js/data/pet-care-data.js"></script>   <!-- pet cards: next care task -->
-<script src="assets/js/data/pet-tasks-data.js"></script>
-<script src="assets/js/data/pet-data.js"></script>
 <script async id="qr-lib" src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>   <!-- sample card QR (makeQr in util.js) -->
-<script src="assets/js/pages/home-landing.js"></script>
-<script src="assets/js/pages/home.js"></script>
+<link rel="modulepreload" href="assets/js/core/util.js">
+<link rel="modulepreload" href="assets/js/data/data.js">
+<link rel="modulepreload" href="assets/js/core/layout.js">
+<link rel="modulepreload" href="assets/js/data/lost-data.js">
+<link rel="modulepreload" href="assets/js/data/pet-care-data.js">
+<link rel="modulepreload" href="assets/js/data/pet-tasks-data.js">
+<link rel="modulepreload" href="assets/js/data/pet-data.js">
+<link rel="modulepreload" href="assets/js/pages/home-landing.js">
+<script type="module" src="assets/js/pages/home.js"></script>
 </body>
 </html>

@@ -1,22 +1,27 @@
 /* Shared by the pet pages (pet-profile, add-pet, pet-transfer, pet-calendar): task and shot labels, transfer requests,
-   pet edits, photo crop, task rows and the breed picker. Each page script loads after this file.
+   pet edits, photo crop, task rows and the breed picker.
    Sample tasks, shots and visits, petRecord() and careEvents() live in data/pet-tasks-data.js (the home page reads them too).
    1 Labels · 2 Browser storage · 3 Upcoming task rows · Breed picker */
+import { html, readList, writeJSON, readObj, isoDayIn, foldText } from '../core/util.js';
+import { PetRules, PET_EDITS_KEY } from '../data/data.js';
+import { askConfirm, showToast, $, $$ } from '../core/layout.js';
+import { dueText, ddmm } from '../data/pet-tasks-data.js';
+import { BREEDS, BREED_EXTRA } from '../data/breed-data.js';
 
 /* 1. Labels for tasks and shots */
 // kind: the label on the left (text + colours) · level: urgency (due label colour).
 // Colours use the style.css variables, so dark mode follows.
-const KIND = {
+export const KIND = {
   vaccine: { label: 'TIÊM', bg: 'var(--orange-bg)', fg: 'var(--orange-text)' }, deworm: { label: 'GIUN', bg: 'var(--warn-bg)', fg: 'var(--warn-text)' },
   flea: { label: 'VE', bg: 'var(--warn-bg)', fg: 'var(--warn-text)' },
   buy: { label: 'MUA', bg: 'var(--mint)', fg: 'var(--green-darker)' }, visit: { label: 'KHÁM', bg: 'var(--tint)', fg: 'var(--navy)' },
   remind: { label: 'NHẮC', bg: 'var(--info-bg)', fg: 'var(--info-text)' }, medicine: { label: 'THUỐC', bg: 'var(--amber-bg)', fg: 'var(--amber-text)' },
   lab: { label: 'XN', bg: 'var(--surface-2)', fg: 'var(--text-2)' }
 };
-const DUE = { urgent: ['var(--orange-bg)', 'var(--orange-text)'], soon: ['var(--warn-bg)', 'var(--warn-text)'], ok: ['var(--ok-bg)', 'var(--ok-darker)'], later: ['var(--surface-2)', 'var(--text-2)'] };
+export const DUE = { urgent: ['var(--orange-bg)', 'var(--orange-text)'], soon: ['var(--warn-bg)', 'var(--warn-text)'], ok: ['var(--ok-bg)', 'var(--ok-darker)'], later: ['var(--surface-2)', 'var(--text-2)'] };
 // <option>s for the neutered select (add-pet + edit dialog); the HTML holds "Chưa rõ" (value '')
-const neuteredOptions = () => html`${Object.entries(PetRules.NEUTERED).map(([v, t]) => html`<option value="${v}">${t}</option>`)}`;
-const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
+export const neuteredOptions = () => html`${Object.entries(PetRules.NEUTERED).map(([v, t]) => html`<option value="${v}">${t}</option>`)}`;
+export const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
 
 /* 2. Browser storage (demo, no server).
    mypet_pets_created: pets made on add-pet.html (PetsCreated in data.js appends them to ACCOUNT_PETS)
@@ -34,12 +39,12 @@ const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến h
    BACKEND: docs/api.md#transfers */
 const TRANSFER_KEY = 'mypet_transfers';
 const readTransfers = () => readList(TRANSFER_KEY).filter((t) => t && typeof t.code === 'string' && typeof t.pet === 'string');
-const Transfers = {
+export const Transfers = {
   list: () => Promise.resolve().then(readTransfers),
   send: (req) => writeJSON(TRANSFER_KEY, readTransfers().filter((t) => t.pet !== req.pet).concat(req)),
   cancel: (code) => writeJSON(TRANSFER_KEY, readList(TRANSFER_KEY).filter((x) => !x || x.code !== code))
 };
-function cancelTransfer(t, petName) {
+export function cancelTransfer(t, petName) {
   return askConfirm(`Hủy yêu cầu chuyển ${petName} cho ${t.name || 'chủ mới'} (${t.code})? ${petName} vẫn ở trong hồ sơ của bạn.`,
     { ok: 'Hủy yêu cầu', cancel: 'Giữ yêu cầu', danger: true }).then((ok) => {
     if (!ok) return false;
@@ -48,10 +53,10 @@ function cancelTransfer(t, petName) {
     return false;
   });
 }
-function savePetEdit(id, fields) { const all = readObj(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeJSON(PET_EDITS_KEY, all); }
+export function savePetEdit(id, fields) { const all = readObj(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeJSON(PET_EDITS_KEY, all); }
 // Photo: centre square crop scaled to size × size (default 520), JPEG so it fits browser
 // storage. Used for pet photos (320), diary photos (520) and the add-pet avatar.
-function squareJpeg(file, size = 520) {
+export function squareJpeg(file, size = 520) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -76,7 +81,7 @@ function todoTiming(t) {
   return { meta: t.lastBuy ? `Mua lần trước ${ddmm(isoDayIn(-t.lastBuy))}` : '', due: t.due || '', level: t.level || 'later' };
 }
 // o.check and o.act are html`` markup (or empty); every other field is text
-function todoRow(o) {
+export function todoRow(o) {
   const k = KIND[o.kind];
   return html`
     <li class="todo-item${o.done ? ' is-done' : ''}">
@@ -86,7 +91,7 @@ function todoRow(o) {
       ${o.act || ''}
     </li>`;
 }
-function todoHTML(t) {
+export function todoHTML(t) {
   const act = t.vac
     ? html`<button type="button" class="todo-item__act" data-todo-vac="${t.id}">${t.action}</button>`
     : html`<a class="todo-item__act" href="${t.href}">${t.action}</a>`;
@@ -101,7 +106,7 @@ function todoHTML(t) {
    soc" → Phốc sóc; other names like "pomeranian" match too); ↓ ↑ move, Enter picks, Esc closes.
    Breeds outside the list can still be typed (the input value is what gets saved). speciesOf()
    returns the current species code ('dog', 'cat'…). Lists: BREEDS + BREED_EXTRA in breed-data.js. */
-function breedPicker(input, speciesOf) {
+export function breedPicker(input, speciesOf) {
   const box = input.closest('.bp');
   const list = $('[role="listbox"]', box);
   let shown = [];   // options in view, in screen order

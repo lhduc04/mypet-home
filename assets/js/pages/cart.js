@@ -1,5 +1,10 @@
-/* Cart and checkout: cart.html (section 2), checkout.html (section 3). Loads after layout.js, shop-data.js, order-data.js. The cart stores id, quantity and options only; price, name and Freeship always come from shop-data.js. BACKEND: cart and prices from the API.
+/* Cart and checkout: cart.html (section 2), checkout.html (section 3). The cart stores id, quantity and options only; price, name and Freeship always come from shop-data.js. BACKEND: cart and prices from the API.
    1 Read cart · 2 Cart page · 3 Checkout page */
+import { html, money, isPhone, PHONE_MSG, phoneDigits } from '../core/util.js';
+import { Cart, showToast, $, Account, loginUrl, $$ } from '../core/layout.js';
+import { shopProduct, shopOpts, shopImg, optsText, shopTotals, SHOP_SHIPPING } from '../data/shop-data.js';
+import { PAY_METHODS, Orders, PayMock } from '../data/order-data.js';
+import '../core/shop-bar.js';
 
 /* 1. Read cart */
 // Cart lines with their products. Items no longer sold or with stale options are removed, with one notice.

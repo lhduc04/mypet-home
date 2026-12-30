@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, UIPrefs, loadLost, loadPets -- page globals, read inside page.evaluate */
+/* global UIPrefs -- prefs.js is a plain script, so its names are global in the page */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-tasks', '#home-owner', '#mine'];   // owner sections, hidden for guests
@@ -66,7 +66,9 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
+      const { ACCOUNT_PETS } = await import('/assets/js/data/data.js');
+      const { loadPets } = await import('/assets/js/pages/home.js');
       for (let i = 0; i < 4; i++) ACCOUNT_PETS.push({ ...ACCOUNT_PETS[0], id: `t${i}`, name: i ? `Bé ${i}` : '<b>Bơ & Na</b>', petId: `MP-${'A'.repeat(31)}${i}` });
       return loadPets();
     });
@@ -84,7 +86,11 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => { ACCOUNT_PETS.length = 0; return loadPets(); });
+    await page.evaluate(async () => {
+      const { ACCOUNT_PETS } = await import('/assets/js/data/data.js');
+      const { loadPets } = await import('/assets/js/pages/home.js');
+      ACCOUNT_PETS.length = 0; return loadPets();
+    });
     await expect(page.locator('#mine').getByRole('link', { name: 'Tạo hồ sơ đầu tiên cho bé' })).toHaveAttribute('href', 'add-pet.html');
     await expect(page.locator('#mine li.owner-pet')).toHaveCount(0);
   });
@@ -93,9 +99,16 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => { window.__next = PetData.nextTasks; PetData.nextTasks = () => Promise.reject(new Error('x')); return loadPets(); });
+    await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      const { loadPets } = await import('/assets/js/pages/home.js');
+      window.__next = PetData.nextTasks; PetData.nextTasks = () => Promise.reject(new Error('x')); return loadPets();
+    });
     await expect(page.locator('#mine')).toContainText('Chưa tải được thú cưng.');
-    await page.evaluate(() => { PetData.nextTasks = window.__next; });
+    await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      PetData.nextTasks = window.__next;
+    });
     await page.locator('#mine').getByRole('button', { name: 'Thử lại' }).click();
     await expect(page.locator('#mine li.owner-pet')).toHaveCount(3);
   });
@@ -131,7 +144,10 @@ test.describe('home', () => {
       await fresh(page, { login });
       errors = watchErrors(page);
       await page.goto('index.html');
-      if (login) await page.evaluate(() => loadLost());
+      if (login) await page.evaluate(async () => {
+        const { loadLost } = await import('/assets/js/pages/home.js');
+        return loadLost();
+      });
       const font = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily);
       const header = await font('#site-header');
       expect(header).toContain('Inter');
@@ -173,7 +189,10 @@ test.describe('home', () => {
     await store(page, { mypet_pets_deleted: ['milo', 'mochi', 'bong'] });
     errors = watchErrors(page);
     await page.goto('index.html');
-    expect(await page.evaluate(() => ACCOUNT_PETS.some((p) => p.id === LANDING_PET.id))).toBe(false);
+    expect(await page.evaluate(async () => {
+      const { ACCOUNT_PETS, LANDING_PET } = await import('/assets/js/data/data.js');
+      return ACCOUNT_PETS.some((p) => p.id === LANDING_PET.id);
+    })).toBe(false);
     await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`);
   });
 
@@ -279,7 +298,10 @@ test.describe('home', () => {
     await fresh(page);
     errors = watchErrors(page);
     await page.goto('index.html');
-    const n = await page.evaluate(() => CLINICS.length);
+    const n = await page.evaluate(async () => {
+      const { CLINICS } = await import('/assets/js/data/data.js');
+      return CLINICS.length;
+    });
     await expect(page.locator('#more-vets-count')).toHaveText(String(n));
   });
 
@@ -288,7 +310,10 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    const all = await page.evaluate(() => PetData.nextTasks());
+    const all = await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      return PetData.nextTasks();
+    });
     expect(all.milo).toMatchObject({ title: 'Tiêm nhắc lại vắc xin dại', kind: 'vaccine' });
     expect(all.mochi.kind).toBe('deworm');
   });
@@ -299,9 +324,15 @@ test.describe('home', () => {
     await store(page, { mypet_owner: { ownerName: 'Nguyễn Văn An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Kim Mã' } });
     errors = watchErrors(page);
     await page.goto('index.html');
-    const posts = await page.evaluate(() => LostNear.list({ limit: 3 }));
+    const posts = await page.evaluate(async () => {
+      const { LostNear } = await import('/assets/js/data/lost-data.js');
+      return LostNear.list({ limit: 3 });
+    });
     expect(posts.map((p) => p.id)).toEqual([3, 1, 2]);
-    const all = await page.evaluate(() => LostNear.list({ limit: 50 }));
+    const all = await page.evaluate(async () => {
+      const { LostNear } = await import('/assets/js/data/lost-data.js');
+      return LostNear.list({ limit: 50 });
+    });
     expect(all.every((p) => p.status === 'lost' || p.status === 'found')).toBe(true);
   });
 
@@ -310,7 +341,10 @@ test.describe('home', () => {
     await store(page, { mypet_owner: { ownerName: 'An', ownerWard: 'Phường Kim Mã' } });
     errors = watchErrors(page);
     await page.goto('index.html');
-    const posts = await page.evaluate(() => LostNear.list({ limit: 3 }));
+    const posts = await page.evaluate(async () => {
+      const { LostNear } = await import('/assets/js/data/lost-data.js');
+      return LostNear.list({ limit: 3 });
+    });
     expect(posts.map((p) => p.id)).toEqual([1, 2, 3]);
   });
   test('lost band: 3 rows near the owner, loads when scrolled to', async ({ page }) => {
@@ -339,9 +373,16 @@ test.describe('home', () => {
     await page.locator('#home-lost').scrollIntoViewIfNeeded();
     await expect(page.locator('#home-lost')).toContainText('Bạn chưa có địa chỉ');
     await expect(page.locator('#home-lost').getByRole('link', { name: 'Tài khoản' })).toHaveAttribute('href', 'account.html#acc-address');
-    await page.evaluate(() => { window.__lost = LostNear.list; LostNear.list = () => Promise.reject(new Error('x')); return loadLost(); });
+    await page.evaluate(async () => {
+      const { LostNear } = await import('/assets/js/data/lost-data.js');
+      const { loadLost } = await import('/assets/js/pages/home.js');
+      window.__lost = LostNear.list; LostNear.list = () => Promise.reject(new Error('x')); return loadLost();
+    });
     await expect(page.locator('#home-lost')).toContainText('Chưa tải được tin.');
-    await page.evaluate(() => { LostNear.list = window.__lost; });
+    await page.evaluate(async () => {
+      const { LostNear } = await import('/assets/js/data/lost-data.js');
+      LostNear.list = window.__lost;
+    });
     await page.locator('#home-lost').getByRole('button', { name: 'Thử lại' }).click();
     await expect(page.locator('#lost-near li')).toHaveCount(3);
   });
@@ -350,7 +391,11 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => { LostNear.list = () => Promise.resolve([]); return loadLost(); });
+    await page.evaluate(async () => {
+      const { LostNear } = await import('/assets/js/data/lost-data.js');
+      const { loadLost } = await import('/assets/js/pages/home.js');
+      LostNear.list = () => Promise.resolve([]); return loadLost();
+    });
     await expect(page.locator('#home-lost')).toContainText('Chưa có tin nào quanh bạn.');
     await expect(page.locator('#lost-near li')).toHaveCount(0);
   });
@@ -436,10 +481,17 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => { PetData.nextTasks = () => Promise.resolve(null); return loadPets().catch(() => {}); });
+    await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      const { loadPets } = await import('/assets/js/pages/home.js');
+      PetData.nextTasks = () => Promise.resolve(null); return loadPets().catch(() => {});
+    });
     await expect(page.locator('#mine')).toContainText('Chưa tải được thú cưng.');
     await expect(page.locator('#mine .owner-skel')).toHaveCount(0);
-    await page.evaluate(() => loadLost());
+    await page.evaluate(async () => {
+      const { loadLost } = await import('/assets/js/pages/home.js');
+      return loadLost();
+    });
     await expect(page.locator('#lost-near li a')).toHaveCount(3);
   });
 
@@ -447,14 +499,24 @@ test.describe('home', () => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await page.evaluate(() => { window.__next = PetData.nextTasks; PetData.nextTasks = () => Promise.reject(new Error('x')); return loadPets(); });
+    await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      const { loadPets } = await import('/assets/js/pages/home.js');
+      window.__next = PetData.nextTasks; PetData.nextTasks = () => Promise.reject(new Error('x')); return loadPets();
+    });
     const retry = page.locator('#mine').getByRole('button', { name: 'Thử lại' });
     await retry.press('Enter');
     await expect(retry).toBeFocused();   // failed again: ready for another try
-    await page.evaluate(() => { PetData.nextTasks = window.__next; });
+    await page.evaluate(async () => {
+      const { PetData } = await import('/assets/js/data/pet-data.js');
+      PetData.nextTasks = window.__next;
+    });
     await retry.press('Enter');
     await expect(page.locator('#h-mine')).toBeFocused();
-    await page.evaluate(() => loadLost());
+    await page.evaluate(async () => {
+      const { loadLost } = await import('/assets/js/pages/home.js');
+      return loadLost();
+    });
     await page.locator('#home-lost').getByRole('link', { name: 'Tôi nhặt được thú cưng' }).focus();
     await page.keyboard.press('Tab');
     const row = page.locator('#lost-near a').first();

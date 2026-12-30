@@ -1,8 +1,15 @@
-/* Community campaigns (campaign.html). Loads after layout.js and data/campaigns.js. No ?id shows the list; ?id=<id> shows the detail; an unknown id shows the list with a toast.
+/* Community campaigns (campaign.html). No ?id shows the list; ?id=<id> shows the detail; an unknown id shows the list with a toast.
    Sign (type 'sign'): no login needed; one signature per campaign per browser. mypet_campaign_signs = { '<id>': { name, email, phone, province, at } } (the old shape { name, contact, province, showName, at } is still read).
    Vote (type 'vote'): needs login; one vote per account (demo: per browser). mypet_campaign_votes = { '<id>': { choice: 'agree'|'disagree'|'abstain', at } }. Voting while logged out keeps the choice in sessionStorage mypet_vote_pending and sends it after login.
    Shown count = snapshot (campaign.count) + 1 if this browser took part.
    BACKEND: docs/api.md#community */
+import { readObj, writeJSON, html, isEmail, isPhone, PHONE_MSG, phoneDigits } from '../core/util.js';
+import { VN_PROVINCES } from '../data/data.js';
+import { $, showToast, $$, Account, loginUrl, shareLink } from '../core/layout.js';
+import {
+  CAMPAIGN_VOTE_OPTIONS, CAMPAIGN_COUNT_AT, CAMPAIGNS, CAMPAIGN_POLICY, CAMPAIGN_FAQ
+} from '../data/campaigns.js';
+
 const CampaignStore = (key) => ({
   KEY: key,
   all() { return readObj(this.KEY); },

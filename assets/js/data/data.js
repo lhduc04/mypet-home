@@ -1,9 +1,10 @@
 /* Sample data. Replace with API calls once a backend exists.
    null = no real data yet; the UI shows a [placeholder]. */
+import { isoDayIn, isoDay, readList, writeJSON, readObj } from '../core/util.js';
 
 /* MyPet contact and legal info. null hides the row (footer, help menu, help.html, shop
    legal line). These are a real company's legal details, so never fill in sample values. */
-const SITE_CONTACT = {
+export const SITE_CONTACT = {
   company: null, address: null, hotline: null, email: null, zalo: null,
   bct: null,   // Ministry of Industry and Trade e-commerce notice number / link
   app: null,   // app download link; null hides "Tải app MyPet"
@@ -11,7 +12,7 @@ const SITE_CONTACT = {
 };
 
 /* Nav items */
-const NAV_ITEMS = [
+export const NAV_ITEMS = [
   { id: 'petid', label: 'PetID', main: true, icon: 'i-qr' },
   { id: 'vets', label: 'Thú y', main: true, icon: 'i-steth' },
   { id: 'knowledge', label: 'Kiến thức', sepBefore: true, href: 'knowledge.html' },   // href = plain link, no mega menu
@@ -20,7 +21,7 @@ const NAV_ITEMS = [
 
 /* Mega menu content. 'cols' = link columns + one featured card; 'cards' = 4 service cards.
    Column links are { label, href }, or { label, soon: true } for pages that do not exist yet. */
-const MEGA_MENUS = {
+export const MEGA_MENUS = {
   petid: {
     type: 'cards',
     cards: [
@@ -61,7 +62,7 @@ const CLINIC_EMPTY = {
   hoursText: null, photo: null, partner: false, bookingUrl: null
 };
 
-const CLINICS = [
+export const CLINICS = [
   // The source says "Khám chữa bệnh", filed under general check-up
   { id: 1, name: 'Bệnh viện thú y PetHealth Cầu Giấy', type: 'hospital', province: 'Hà Nội', district: 'Cầu Giấy',
     address: '455 Nguyễn Khang, Yên Hoà, Cầu Giấy, Hà Nội', phone: '0975639882', services: ['Khám tổng quát'], x: 40, y: 40,
@@ -391,7 +392,7 @@ const CLINICS = [
 ].map((c) => ({ ...CLINIC_EMPTY, ...c }));
 
 /* Filter options. id goes in the URL (vets.html?service=vaccination), label is shown. */
-const FILTER_OPTIONS = {
+export const FILTER_OPTIONS = {
   types: [{ id: 'clinic', label: 'Phòng khám thú y' }, { id: 'hospital', label: 'Bệnh viện thú y' }],
   services: [
     { id: 'checkup', label: 'Khám tổng quát' },
@@ -409,7 +410,7 @@ const FILTER_OPTIONS = {
 
 // All 34 provinces (after the 2025-07-01 merger), for the pet's "Nơi đang
 // nuôi". FILTER_OPTIONS.provinces only lists provinces with a clinic.
-const VN_PROVINCES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Cần Thơ', 'Huế',
+export const VN_PROVINCES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Cần Thơ', 'Huế',
   'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh',
   'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình', 'Phú Thọ', 'Quảng Ngãi',
   'Quảng Ninh', 'Quảng Trị', 'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa', 'Tuyên Quang', 'Vĩnh Long'];
@@ -417,7 +418,7 @@ const VN_PROVINCES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà N
 
 /* Articles from the mypet.com.vn home page, shared with Knowledge (knowledge-data.js adds samples).
    species 'dog' | 'cat' | 'other' · topic (KT_TOPICS) · ages (KT_AGES, [] = all) · sections: headings only, body not available yet · products: related PRODUCTS ids */
-const POSTS = [
+export const POSTS = [
   { id: 1, tag: 'Chó & mèo', title: 'Chải lông cho chó mèo: xây dựng thói quen dễ chịu', desc: 'Bắt đầu nhẹ nhàng, chọn dụng cụ phù hợp và chia buổi chải ngắn.',
     species: ['dog', 'cat'], topic: 'behavior', ages: [], sections: ['Bắt đầu nhẹ nhàng', 'Chọn dụng cụ phù hợp', 'Chia buổi chải ngắn'], products: [8] },
   { id: 2, tag: 'Chó', title: 'Đón chó con về nhà: chuẩn bị gì trong tuần đầu?', desc: 'Góc nghỉ riêng, đồ dùng cơ bản và lịch sinh hoạt cho tuần đầu.',
@@ -430,7 +431,7 @@ const POSTS = [
 
 /* Pet species: the only species table.
    id: specific species, stored on the pet as `animal` (BREEDS uses the same keys) · group: site-wide filter group 'dog' | 'cat' | 'other', stored as `species` · img: picker photo, falls back to dot · bg: placeholder colour · hint: breed field hint · wild: ask for the species name instead of a breed, with a legal note */
-const PET_SPECIES = [
+export const PET_SPECIES = [
   { id: 'dog', group: 'dog', label: 'Chó', img: 'assets/images/pets/dog-corgi.jpg', dot: 'CHÓ', bg: '#F4E3C8', hint: 'VD: Poodle, Phốc sóc, chó ta…' },
   { id: 'cat', group: 'cat', label: 'Mèo', img: 'assets/images/pets/cat-orange.jpg', dot: 'MÈO', bg: '#E6EEF8', hint: 'VD: Anh lông ngắn, mèo ta…' },
   { id: 'bird', group: 'other', label: 'Chim', img: 'assets/images/pets/parrot.jpg', dot: 'CHIM', bg: '#FFF3D6', hint: 'VD: Vẹt, chào mào…' },
@@ -441,12 +442,12 @@ const PET_SPECIES = [
   { id: 'reptile', group: 'other', label: 'Bò sát', img: 'assets/images/shop/reptile.jpg', dot: 'BÒ SÁT', bg: '#EAF5E4', hint: '', wild: true },
   { id: 'other', group: 'other', label: 'Khác', dot: '?', bg: '#EDE6F5', hint: '', wild: true }
 ];
-const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
+export const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);
 
 /* Pets of the demo account. Single source for pet-profile, pet-transfer, adopt-post, account members and PetID lookup. BACKEND: docs/api.md#pets
    petId: always present (issued on create); these are sample codes for trying the lookup · birth: 'yyyy-mm-dd' or '' (then the sample `age` is used) · color, marks: public in PetID lookup · microchip, health, place*: owner only, never in lookup
    Pets created on add-pet.html are appended on load (PetsCreated below). */
-const ACCOUNT_PETS = [
+export const ACCOUNT_PETS = [
   { id: 'milo', name: 'Milo', photo: 'assets/images/pets/dog-golden.jpg', animal: 'dog', species: 'dog', speciesLabel: 'Chó', breed: 'Golden Retriever', sex: 'Đực', age: '2 tuổi 3 tháng', ageMonths: 27,
     weightKg: 28, weight: '28 kg', color: 'Vàng', marks: 'Đốm trắng ở ngực', birth: '2024-09-14', microchip: '', health: '',
     bg: '#F4E3C8', petId: 'MP-6FB9E274928FF98F670CFF6AA342BBB8' },
@@ -457,14 +458,14 @@ const ACCOUNT_PETS = [
     weightKg: 1.6, weight: '1,6 kg', color: 'Trắng nâu', marks: '', birth: '2026-04-12', microchip: '', health: '',
     bg: '#FBE7E1', petId: 'MP-675BB5B75047379FF9113E89394F60C1' }
 ];
-const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
+export const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 
 /* Sample pet of the guest home page (index.html, home-landing.js). Never one of the account's pets: it is
    not in ACCOUNT_PETS, so it shows in no picker, list or count. The PetID lookup knows it (petid-lookup.js),
    so scanning the sample card's QR opens its public page. publicOwner = what that page shows about the owner
    (a made-up sample person; no phone, so the finder gets "Báo cho chủ nuôi"). book = the landing's record
    book, dates counted from today so "còn N ngày" stays right; weights = the last 6 months, one a month. */
-const LANDING_PET = {
+export const LANDING_PET = {
   id: 'landing-cat', name: 'Tequila Sunset', photo: 'assets/images/pets/cat-orange.jpg', animal: 'cat', species: 'cat',
   speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Đực', age: '3 tuổi', ageMonths: 36, weightKg: 5.4, weight: '5,4 kg',
   color: 'Cam', marks: 'Vằn đậm ở đuôi', birth: '', microchip: '', health: '', bg: '#FBE3CC',
@@ -483,14 +484,14 @@ const LANDING_PET = {
 
 /* p.photo is a PET_STOCK image or an uploaded 320 × 320 JPEG data URL; without it petPic() shows p.bg and
    the first letter. Stock photos: assets/images/pets/, Unsplash License. BACKEND: docs/api.md#pets */
-const PET_STOCK = [
+export const PET_STOCK = [
   ['dog-golden', 'dog', 'Chó Golden'], ['dog-corgi', 'dog', 'Chó Corgi'], ['dog-pug', 'dog', 'Chó Pug'], ['dog-fluffy', 'dog', 'Chó nhỏ lông xù'],
   ['cat-white-brown', 'cat', 'Mèo trắng nâu'], ['cat-orange', 'cat', 'Mèo cam'], ['cat-black-white', 'cat', 'Mèo đen trắng'], ['cat-grey', 'cat', 'Mèo xám'],
   ['rabbit-grey', 'other', 'Thỏ xám'], ['rabbit-lop', 'other', 'Thỏ tai cụp'], ['hamster', 'other', 'Hamster'], ['guinea-pig', 'other', 'Bọ ú'], ['parrot', 'other', 'Vẹt']
 ].map(([id, species, label]) => ({ id, species, label, src: `assets/images/pets/${id}.jpg` }));
 const PET_PHOTO_MAX = 150000;   // data URL length (a 320px JPEG is usually 15–40 KB)
 // Goes straight into src, so only stock paths or a well-formed JPEG data URL
-const petPhotoOk = (v) => typeof v === 'string' && (PET_STOCK.some((s) => s.src === v)
+export const petPhotoOk = (v) => typeof v === 'string' && (PET_STOCK.some((s) => s.src === v)
   || (v.length < PET_PHOTO_MAX && /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v)));
 
 // { text: '2 tuổi 3 tháng', months: 27 }, using the local date
@@ -507,7 +508,7 @@ function petAge(birth) {
 
 /* Pet field rules shared by add-pet, the edit dialog, the weight log and the stored-data checks (PetsCreated.ok, applyPetEdit).
    MAX: max lengths, applied by PetRules.limit (not in HTML) · kg(v): typed text → kg, 0 when empty or invalid · chip(v): strips spaces · msg.*: form messages, '' = valid · field(k, v): checks a stored value, since localStorage can be edited by hand */
-const PetRules = {
+export const PetRules = {
   MAX: { name: 30, breed: 40, speciesLabel: 40, color: 40, marks: 160, health: 200, microchip: 19,   // 15 digits + spaces
     placeWard: 60, placeAddress: 120 },
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
@@ -562,9 +563,9 @@ const PetRules = {
 
 // Profile edits stored in the browser: mypet_pet_edits = { milo: { name, breed, …, photo } } (photo ''
 // = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: docs/api.md#pets
-const PET_EDITS_KEY = 'mypet_pet_edits';
-const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
-function applyPetEdit(p, ed) {
+export const PET_EDITS_KEY = 'mypet_pet_edits';
+export const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
+export function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];
     if (v === null || !PetRules.field(k, v)) return;   // invalid values keep the old one; a null weight does not clear an existing one
@@ -580,7 +581,7 @@ function petWeightText(kg) { return kg ? `${String(kg).replace('.', ',')} kg` : 
 /* Pets created on add-pet.html, stored in the browser: mypet_pets_created = [{ id: 'p-…', name, animal, speciesLabel, breed, sex, birth, weightKg (number | null), color, marks, microchip, health, neutered?, place*, petId: 'MP-' + 32 hex, photo?, createdAt }]. species and bg come from PET_SPECIES. Old records (species + bg) are read through legacy(). Appended before edits and order are applied.
    id, petId and photo go into href / src, so only well-formed values are accepted. BACKEND: docs/api.md#pets */
 const PET_CREATED_KEY = 'mypet_pets_created';
-const PetsCreated = {
+export const PetsCreated = {
   ok(x) {
     return !!x && typeof x === 'object' && typeof x.id === 'string' && /^p-[a-z0-9]{6,24}$/.test(x.id)
       && !!petSpecies(x.animal)
@@ -619,7 +620,7 @@ PetsCreated.all().forEach((x) => { if (!accountPet(x.id)) ACCOUNT_PETS.push(Pets
 /* Deleted pets: mypet_pets_deleted = ['milo', 'p-…']. Created pets are also removed from
    mypet_pets_created; sample pets can only be hidden here. Filtered out of ACCOUNT_PETS
    on load. pet-profile.js clears the pet's own data on delete. BACKEND: docs/api.md#pets */
-const PetsDeleted = {
+export const PetsDeleted = {
   KEY: 'mypet_pets_deleted',
   ids() {
     return readList(this.KEY).filter((x) => typeof x === 'string');
@@ -650,8 +651,8 @@ ACCOUNT_PETS.forEach((p) => {
 
 // Pet order set on account.html?section=pets: mypet_pet_order = ['mochi', 'milo', …]. Applied on load so
 // every page uses it; unknown pets keep their original order. BACKEND: docs/api.md#pets
-const PET_ORDER_KEY = 'mypet_pet_order';
-function applyPetOrder(ids) {
+export const PET_ORDER_KEY = 'mypet_pet_order';
+export function applyPetOrder(ids) {
   const rank = new Map(ids.map((id, i) => [id, i]));
   const at = (p) => (rank.has(p.id) ? rank.get(p.id) : ids.length);
   ACCOUNT_PETS.sort((a, b) => at(a) - at(b));   // stable sort

@@ -1,5 +1,9 @@
 /* Help centre (help.html).
    1 Topics and questions (HELP_TOPICS) · 2 Search box: text filter ignoring diacritics (?q= in the URL) · 3 #<question id> opens that question and scrolls to it */
+import { html, foldText } from '../core/util.js';
+import { $, icon, orTodo, $$ } from '../core/layout.js';
+import { HELP_TOPICS } from '../data/help-data.js';
+
 if ($('#help-groups')) {
   const groups = $('#help-groups');
   const input = $('#help-q');
