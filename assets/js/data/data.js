@@ -459,6 +459,28 @@ const ACCOUNT_PETS = [
 ];
 const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 
+/* Sample pet of the guest home page (index.html, home-landing.js). Never one of the account's pets: it is
+   not in ACCOUNT_PETS, so it shows in no picker, list or count. The PetID lookup knows it (petid-lookup.js),
+   so scanning the sample card's QR opens its public page. publicOwner = what that page shows about the owner
+   (a made-up sample person; no phone, so the finder gets "Báo cho chủ nuôi"). book = the landing's record
+   book, dates counted from today so "còn N ngày" stays right; weights = the last 6 months, one a month. */
+const LANDING_PET = {
+  id: 'landing-cat', name: 'Raphaël Ambrosius Costeau', photo: 'assets/images/pets/cat-orange.jpg', animal: 'cat', species: 'cat',
+  speciesLabel: 'Mèo', breed: 'Anh lông ngắn', sex: 'Đực', age: '3 tuổi', ageMonths: 36, weightKg: 5.4, weight: '5,4 kg',
+  color: 'Cam', marks: 'Vằn đậm ở đuôi', birth: '', microchip: '', health: '', bg: '#FBE3CC',
+  petId: 'MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63',
+  publicOwner: { name: 'Hà', phone: '', area: 'Ba Đình, Hà Nội' },
+  book: {
+    shots: [
+      { name: 'Vắc xin dại', date: isoDayIn(-340), verified: true },
+      { name: 'Vắc xin phòng nhiều bệnh', date: isoDayIn(-150), verified: true },
+      { name: 'Tẩy giun', date: isoDayIn(-80), verified: false }
+    ],
+    task: { title: 'Khám sức khỏe định kỳ', dueIn: 5, action: 'Đặt lịch', href: 'vets.html' },
+    weights: [4.6, 4.8, 5.0, 5.1, 5.3, 5.4]
+  }
+};
+
 /* p.photo is a PET_STOCK image or an uploaded 320 × 320 JPEG data URL; without it petPic() shows p.bg and
    the first letter. Stock photos: assets/images/pets/, Unsplash License. BACKEND: docs/api.md#pets */
 const PET_STOCK = [

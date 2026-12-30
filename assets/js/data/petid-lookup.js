@@ -43,7 +43,8 @@ function publicPet(p) {
     color: p.color, marks: p.marks, petId: p.petId || '',
     photo: p.photo || '', bg: p.bg,   // the photo is public, as on the PetID card
     verified: true, lost: false,
-    owner: {
+    // The home page's sample pet (LANDING_PET, data.js) has its own sample owner; account pets follow the QR settings
+    owner: p.publicOwner ? Object.assign({}, p.publicOwner) : {
       name: showFullName ? fullName : fullName.split(/\s+/).pop() || '',
       phone: showPhone ? (me.ownerPhone || '') : '',
       area: showArea ? [me.ownerWard, me.ownerProvince].filter(Boolean).join(', ') : ''
@@ -55,6 +56,7 @@ async function lookupPetId(code) {
   const wanted = String(code || '').toUpperCase();   // codes are printed upper case
   const pets = typeof ACCOUNT_PETS !== 'undefined' ? ACCOUNT_PETS : [];
   if (wanted.startsWith('MP-')) {
+    if (typeof LANDING_PET !== 'undefined' && LANDING_PET.petId === wanted) return { status: 'found', via: 'petid', pet: publicPet(LANDING_PET) };
     const p = pets.find((x) => x.petId && x.petId.toUpperCase() === wanted);
     return p ? { status: 'found', via: 'petid', pet: publicPet(p) } : { status: 'not-found' };
   }

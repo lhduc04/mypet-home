@@ -1,8 +1,9 @@
 // Home page (index.html): guests get the landing (pitch, sample record book and PetID card, lost strip,
 // "MyPet còn giúp bạn"); logged-in users keep the older page. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
+import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-hero', '#home-tasks', '#home-how'];
@@ -56,81 +57,62 @@ test.describe('home', () => {
     expect(await font('#site-header')).toContain('Inter');
   });
 
-  // Sample record book and PetID card (home-landing.js): always the pristine sample, never the owner's records
-  const MILO_ID = 'MP-6FB9E274928FF98F670CFF6AA342BBB8';
+  // Sample record book and PetID card (home-landing.js): the landing's own sample pet (LANDING_PET, data.js),
+  // never one of the account's pets, so it looks the same in every demo browser
+  const CAT_ID = 'MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63';
+  const CAT = 'Raphaël Ambrosius Costeau';
   const store = (page, items) => page.addInitScript((kv) => {
     for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(v));
   }, items);
-  const NEW_PET = {
-    id: 'p-abc123', animal: 'dog', name: 'Na', speciesLabel: 'Chó', breed: 'Corgi', sex: 'Đực', birth: '',
-    weightKg: null, color: '', marks: '', microchip: '', health: '', petId: `MP-${'A'.repeat(32)}`
-  };
 
-  test('sample book on a fresh demo', async ({ page }) => {
+  test('sample book shows the landing cat', async ({ page }) => {
     await fresh(page);
     errors = watchErrors(page);
     await page.goto('index.html');
     const book = page.locator('#landing-book');
-    await expect(book).toContainText('Sổ của Milo');
-    await expect(book).toContainText('Tiêm nhắc lại vắc xin dại');
-    await expect(book).toContainText('còn 6 ngày');
-    await expect(book.getByRole('link', { name: 'Đặt lịch' })).toHaveAttribute('href', 'vet-booking.html?pet=milo');
+    await expect(book.locator('h2')).toHaveText(`Sổ của ${CAT}`);
+    await expect(book).toContainText('Anh lông ngắn · Đực · 3 tuổi');
+    await expect(book).toContainText('Khám sức khỏe định kỳ');
+    await expect(book).toContainText('còn 5 ngày');
+    await expect(book.getByRole('link', { name: 'Đặt lịch' })).toHaveAttribute('href', 'vets.html');
     const shots = book.locator('.landing-book__shots li');
     await expect(shots).toHaveCount(3);
     await expect(shots.first()).toContainText('Vắc xin dại');
     await expect(shots.first()).toContainText('thú y xác nhận');
-    await expect(book).toContainText('28 kg');
-    await expect(book.locator('svg[role=img]')).toHaveAttribute('aria-label', 'Cân nặng tăng từ 24,5 kg lên 28 kg trong 6 tháng');
-    await expect(page.locator('#landing-label')).toHaveText('Ví dụ: hồ sơ của Milo');
+    await expect(book).toContainText('5,4 kg');
+    await expect(book.locator('svg[role=img]')).toHaveAttribute('aria-label', 'Cân nặng tăng từ 4,6 kg lên 5,4 kg trong 6 tháng');
+    await expect(page.locator('#landing-label')).toHaveText(`Ví dụ: hồ sơ của ${CAT}`);
+    await expect(book.locator('.pet-pic img')).toHaveAttribute('src', 'assets/images/pets/cat-orange.jpg');
   });
 
-  test('book ignores the owner\'s saved records', async ({ page }) => {
-    await fresh(page);
-    await store(page, { mypet_pet_records: { milo: { done: { 1: true }, weights: [{ id: 'w1', date: '2026-12-29', kg: 30 }] } } });
-    errors = watchErrors(page);
-    await page.goto('index.html');
-    await expect(page.locator('#landing-book')).toContainText('Tiêm nhắc lại vắc xin dại');
-    await expect(page.locator('#landing-book')).toContainText('28 kg');
-  });
-
-  test('card shows the pet and a QR for its lookup link', async ({ page }) => {
-    await fresh(page);
-    errors = watchErrors(page);
-    await page.goto('index.html');
-    const card = page.locator('#landing-card');
-    await expect(card).toContainText('Milo');
-    await expect(card).toContainText(MILO_ID);
-    await expect(page.locator('#landing-qr svg[role=img]')).toHaveAttribute('aria-label', 'Mã QR tra cứu PetID của Milo');
-    const want = await page.evaluate((id) => new URL(`petid-lookup.html?code=${id}`, location.href).href, MILO_ID);
-    await expect(card).toHaveAttribute('data-url', want);
-  });
-
-  test('Milo deleted: the next sample pet takes its place', async ({ page }) => {
-    await fresh(page);
-    await store(page, { mypet_pets_deleted: ['milo'] });
-    errors = watchErrors(page);
-    await page.goto('index.html');
-    await expect(page.locator('#landing-book')).toContainText('Sổ của Mochi');
-  });
-
-  test('pet without a sample: card only', async ({ page }) => {
-    await fresh(page);
-    await store(page, { mypet_pets_deleted: ['milo', 'mochi', 'bong'], mypet_pets_created: [NEW_PET] });
-    errors = watchErrors(page);
-    await page.goto('index.html');
-    expect(await page.evaluate(() => ACCOUNT_PETS.map((p) => p.id))).toEqual(['p-abc123']);   // setup check
-    await expect(page.locator('#landing-book')).toBeHidden();
-    await expect(page.locator('#landing-card')).toBeVisible();
-    await expect(page.locator('#landing-card')).toContainText('Na');
-  });
-
-  test('no pet at all: the sample panel hides', async ({ page }) => {
+  test('the landing cat is not one of the account\'s pets, and deleting every pet changes nothing', async ({ page }) => {
     await fresh(page);
     await store(page, { mypet_pets_deleted: ['milo', 'mochi', 'bong'] });
     errors = watchErrors(page);
     await page.goto('index.html');
-    await expect(page.locator('#landing-stage')).toBeHidden();
-    await expect(page.locator('h1:visible')).toHaveCount(1);
+    expect(await page.evaluate(() => ACCOUNT_PETS.some((p) => p.id === LANDING_PET.id))).toBe(false);
+    await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`);
+  });
+
+  test('card shows the cat and a QR for its lookup link', async ({ page }) => {
+    await fresh(page);
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const card = page.locator('#landing-card');
+    await expect(card).toContainText(CAT);
+    await expect(card).toContainText(CAT_ID);
+    await expect(page.locator('#landing-qr svg[role=img]')).toHaveAttribute('aria-label', `Mã QR tra cứu PetID của ${CAT}`);
+    const want = await page.evaluate((id) => new URL(`petid-lookup.html?code=${id}`, location.href).href, CAT_ID);
+    await expect(card).toHaveAttribute('data-url', want);
+  });
+
+  test('scanning the sample QR finds the cat on the lookup page', async ({ page }) => {
+    await fresh(page);
+    errors = watchErrors(page);
+    await page.goto(`petid-lookup.html?code=${CAT_ID}`);
+    await expect(page.locator('main')).toContainText(CAT);
+    await expect(page.locator('main')).toContainText('Ba Đình, Hà Nội');
+    await expect(page.locator('main')).not.toContainText('Không tìm thấy');
   });
 
   test('QR library blocked: no QR, the rest still works', async ({ page }) => {
@@ -140,7 +122,30 @@ test.describe('home', () => {
     await page.goto('index.html');
     await expect(page.locator('#landing-qr')).toBeHidden();
     await expect(page.locator('#landing-card')).toBeVisible();
-    await expect(page.locator('#landing-book')).toContainText('Sổ của Milo');
+    await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`);
+  });
+
+  for (const width of [390, 1888]) {
+    test(`no horizontal scroll at ${width}px, content capped at 1240px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await fresh(page);
+      errors = watchErrors(page);
+      await page.goto('index.html');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const w = await page.locator('#home-landing .landing__wrap').evaluate((el) => el.getBoundingClientRect().width);
+      expect(w).toBeLessThanOrEqual(1240);
+    });
+  }
+
+  test('axe clean in dark theme', async ({ page }) => {
+    await fresh(page);
+    await store(page, { mypet_ui: { theme: 'dark' } });
+    errors = watchErrors(page);
+    await page.goto('index.html', { waitUntil: 'load' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.waitForTimeout(150);
+    const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
   });
 
   test('clinic count comes from the data', async ({ page }) => {
