@@ -1,6 +1,7 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { fresh, watchErrors, isoIn } from './helpers.mjs';
+/* global PetData, Expenses, costMonth -- page globals, read inside page.evaluate */
 
 test.describe('flows', () => {
   let errors;
@@ -29,6 +30,37 @@ test.describe('flows', () => {
     await expect(page.locator('#done-view')).toHaveAttribute('href', `pet-profile.html?pet=${saved[0].id}`);
     await page.locator('#done-view').click();
     await expect(page.locator('h1')).toContainText('Na');
+  });
+
+  test('expenses: add an entry, delete it, undo brings it back', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('pet-expenses.html?pet=milo');
+    await expect(page.locator('[data-profile="expenses"]')).not.toHaveAttribute('aria-busy', 'true');
+    const own = () => page.evaluate(() => (JSON.parse(localStorage.getItem('mypet_expenses') || '{}').items || []).map((x) => x.title));
+
+    await page.locator('#ex-add').click();
+    await page.locator('#ex-form [name=amount]').fill('250000');
+    await page.locator('#ex-form [name=title]').fill('Hạt khô thử nghiệm');
+    await page.locator('#ex-form [type=submit]').click();
+    await expect(page.locator('#ex-items')).toContainText('Hạt khô thử nghiệm');
+    expect(await own()).toEqual(['Hạt khô thử nghiệm']);
+
+    await page.getByRole('button', { name: 'Sửa khoản: Hạt khô thử nghiệm' }).click();
+    await page.locator('#ex-delete').click();
+    await expect(page.locator('#ex-items')).not.toContainText('Hạt khô thử nghiệm');
+    expect(await own()).toEqual([]);
+
+    await page.getByRole('button', { name: /Hoàn tác/ }).click();
+    await expect(page.locator('#ex-items')).toContainText('Hạt khô thử nghiệm');
+    expect(await own()).toEqual(['Hạt khô thử nghiệm']);
+
+    // The profile's cost box reads the same store through PetData's summary
+    await page.goto('pet-profile.html?pet=milo');
+    const cost = await page.evaluate(() => PetData.get('milo', 'summary').then((s) => s.cost));
+    const listed = await page.evaluate(() => Expenses.list().then(({ all }) => costMonth(all.filter((x) => x.pet === 'milo')).total));
+    expect(cost.total).toBe(listed);
+    expect(cost.byCat.length).toBeGreaterThan(0);
   });
 
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {

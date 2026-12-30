@@ -1240,8 +1240,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       const all = readObj(key);
       if (id in all) { delete all[id]; writeJSON(key, all); }
     });
-    const ex = readObj(EXPENSE_KEY);
-    if (Array.isArray(ex.items)) { ex.items = ex.items.filter((x) => !x || x.pet !== id); writeJSON(EXPENSE_KEY, ex); }
+    Expenses.dropPet(id);
     writeJSON(PET_ORDER_KEY, readList(PET_ORDER_KEY).filter((x) => x !== id));
     const members = readList('mypet_members');   // per-pet member permissions (account.js section 9)
     if (members.length) {
