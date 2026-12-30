@@ -1,5 +1,5 @@
 /* Overview tab: pet facts, weight card, upcoming tasks. */
-import { isoDay, html } from '../../core/util.js';
+import { isoDay, html, byIso } from '../../core/util.js';
 import { PetRules } from '../../data/data.js';
 import { $ } from '../../core/layout.js';
 import { careStamp } from '../../data/pet-care-data.js';
@@ -23,7 +23,7 @@ function remindDue(at) {
   const days = Math.round((new Date(day) - new Date(today())) / 864e5);
   return [`Còn ${days} ngày`, days <= 7 ? 'soon' : 'ok'];
 }
-const remindersSorted = () => care.reminders.slice().sort((a, b) => (a.done - b.done) || a.at.localeCompare(b.at));
+const remindersSorted = () => care.reminders.slice().sort((a, b) => (a.done - b.done) || byIso(a.at, b.at));
 function remindHTML(r) {
   const [due, level] = r.done ? ['Đã xong', 'later'] : remindDue(r.at);
   return todoRow({
