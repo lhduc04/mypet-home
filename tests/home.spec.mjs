@@ -364,4 +364,26 @@ test.describe('home', () => {
     await page.goto('account.html?section=settings#home-settings');
     await expect(box).not.toBeChecked();   // the choice survives a reload
   });
+
+  for (const theme of ['light', 'dark']) {
+    for (const width of [390, 1888]) {
+      test(`owner page at ${width}px, ${theme}: axe clean, no horizontal scroll`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await fresh(page, { login: true });
+        await store(page, { mypet_ui: { theme } });
+        errors = watchErrors(page);
+        await page.goto('index.html', { waitUntil: 'load' });
+        await expect(page.locator('#mine li.owner-pet')).toHaveCount(3);
+        await page.locator('#home-lost').scrollIntoViewIfNeeded();
+        await expect(page.locator('#lost-near a').first()).toBeVisible();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        const w = await page.locator('#home-pets .landing__wrap').evaluate((el) => el.getBoundingClientRect().width);
+        expect(w).toBeLessThanOrEqual(1240);
+        await page.evaluate(() => scrollTo(0, 0));   // scrolled, the sticky header covers part of a shortcut and axe calls it too small
+        await page.waitForTimeout(150);
+        const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+      });
+    }
+  }
 });
