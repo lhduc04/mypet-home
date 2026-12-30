@@ -648,10 +648,6 @@ function renderMega(menu) {
   return `
     <div class="container mega__cards-wrap">
       <div class="mega__cards">${cards}</div>
-      <div class="mega__links">
-        <span class="mega__links-label">${esc(menu.linksLabel)}</span>
-        ${menu.links.map(megaLink).join('')}
-      </div>
     </div>`;
 }
 

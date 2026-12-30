@@ -448,11 +448,6 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .mega-card__title { font-size: calc(16px * var(--fs)); font-weight: 800; color: var(--navy); }
 .mega-card__desc { font-size: calc(14px * var(--fs)); color: var(--text-2); }
 .mega-card__cta { font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--green-dark); }
-.mega__links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
-.mega__links-label { font-size: calc(13px * var(--fs)); font-weight: 700; color: var(--muted); margin-right: 6px; }
-.mega__links a { padding: 6px 12px; border-radius: 999px; background: var(--surface-2); color: var(--text); font-size: calc(13px * var(--fs)); font-weight: 600; }
-.mega__links a.is-soon { color: var(--muted); }
-.mega__links .soon { margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--surface); color: var(--muted); font-size: calc(11px * var(--fs)); font-weight: 700; }
 
 .backdrop { position: fixed; inset: 0; z-index: 40; background: rgba(14, 46, 92, .35); }
 

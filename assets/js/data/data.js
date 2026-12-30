@@ -18,8 +18,8 @@ const NAV_ITEMS = [
   { id: 'community', label: 'Cộng đồng' }
 ];
 
-/* Mega menu content. 'cols' = link columns + one featured card; 'cards' = 4 service cards + a row
-   of links. Links are { label, href }, or { label, soon: true } for pages that do not exist yet. */
+/* Mega menu content. 'cols' = link columns + one featured card; 'cards' = 4 service cards.
+   Column links are { label, href }, or { label, soon: true } for pages that do not exist yet. */
 const MEGA_MENUS = {
   petid: {
     type: 'cards',
@@ -28,32 +28,15 @@ const MEGA_MENUS = {
       { title: 'Tra cứu PetID', desc: 'Nhập mã trên thẻ để tìm thông tin công khai.', cta: 'Tra cứu', href: 'petid-lookup.html' },
       { title: 'Chuyển chủ / Tặng', desc: 'Chuyển hồ sơ cho chủ mới, giữ nguyên lịch sử sức khỏe.', cta: 'Bắt đầu', href: 'pet-transfer.html' },
       { title: 'Hướng dẫn khai báo', desc: 'Các bước khai báo thú cưng với phường, xã.', cta: 'Xem hướng dẫn', href: 'pet-declaration-guide.html' }
-    ],
-    linksLabel: 'Hỏi nhanh:',
-    links: [
-      { label: 'PetID là gì?', href: 'help.html#what-is-petid' },
-      { label: 'Thẻ QR đeo ở đâu?', href: 'help.html#where-qr-tag' },
-      { label: 'Mất thẻ thì sao?', href: 'help.html#lost-tag' }
     ]
   },
   vets: {
     type: 'cards',
     cards: [
       { title: 'Tìm cơ sở thú y', desc: 'Lọc theo dịch vụ, loài chữa được và đánh giá.', cta: 'Mở bản đồ', href: 'vets.html?view=map' },
-      { title: 'Đặt lịch khám', desc: 'Chọn cơ sở, giờ khám và hồ sơ của bé.', cta: 'Đặt lịch', href: 'vet-booking.html' },
+      { title: 'Đặt lịch khám', desc: 'Gửi yêu cầu, cơ sở gọi lại chốt giờ.', cta: 'Đặt lịch', href: 'vet-booking.html' },
       { title: 'Cấp cứu 24/7', desc: 'Cơ sở đang mở cửa, gần bạn nhất.', cta: 'Tìm ngay', href: 'vets.html?emergency=1' },
       { title: 'Tiêm phòng', desc: 'Lịch tiêm theo tuổi, nhắc trước khi đến hạn.', cta: 'Xem lịch tiêm', href: 'article.html?id=11' }
-    ],
-    linksLabel: 'Theo dịch vụ:',
-    links: [
-      { label: 'Phòng khám', href: 'vets.html?type=clinic' },
-      { label: 'Bệnh viện', href: 'vets.html?type=hospital' },
-      { label: 'Tiêm phòng', href: 'vets.html?service=vaccination' },
-      { label: 'Xét nghiệm', href: 'vets.html?service=lab-test' },
-      { label: 'Pet hotel', href: 'vets.html?stay=1' },
-      { label: 'Spa / Grooming', href: 'vets.html?service=spa' },
-      { label: 'Dinh dưỡng', href: 'knowledge-list.html?topic=nutrition' },
-      { label: 'Huấn luyện', href: 'knowledge-list.html?topic=behavior' }
     ]
   },
   community: {
@@ -63,9 +46,7 @@ const MEGA_MENUS = {
       { title: 'Thất lạc & tìm thấy', desc: 'Báo mất, báo tìm thấy và thông báo thả rông của phường, xã.', cta: 'Xem tin', href: 'lost.html' },
       { title: 'Chiến dịch cộng đồng', desc: 'Cùng chung tay vì quyền lợi động vật.', cta: 'Tham gia', href: 'campaign.html' },
       { title: 'Đại sứ MyPet', desc: 'Những người lan tỏa việc nuôi có trách nhiệm.', cta: 'Gặp đại sứ', href: 'ambassadors.html' }
-    ],
-    linksLabel: 'Khác:',
-    links: [{ label: 'Mua / bán vật nuôi', soon: true }, { label: 'Hỏi đáp', href: 'help.html' }, { label: 'Nhóm theo khu vực', soon: true }]
+    ]
   }
 };
 
