@@ -118,7 +118,7 @@ test.describe('home', () => {
   // Sample record book and PetID card (home-landing.js): the landing's own sample pet (LANDING_PET, data.js),
   // never one of the account's pets, so it looks the same in every demo browser
   const CAT_ID = 'MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63';
-  const CAT = 'Tequila Sunset';
+  const CAT = 'Raphaël Ambrosius Costeau';
   const store = (page, items) => page.addInitScript((kv) => {
     for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(v));
   }, items);
