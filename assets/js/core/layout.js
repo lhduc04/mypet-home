@@ -913,7 +913,7 @@ function renderSearch() {
   let html = '';
   if (!words.length) {
     if (pets.length) {
-      const more = pets.length > 4 ? `<a class="ssearch__link" href="my-pets.html">Xem tất cả ${pets.length} bé</a>` : '';
+      const more = pets.length > 4 ? `<a class="ssearch__link" href="account.html?section=pets">Xem tất cả ${pets.length} bé</a>` : '';
       html += sGroup('Bé của tôi', pets.slice(0, 4).map(petRow).join(''), more);
     } else if (!Account.loggedIn()) {
       html += sGroup('Bé của tôi', sRow(loginUrl(location.pathname.split('/').pop() + location.search), sBadge('i-paw'), 'Đăng nhập để xem nhanh hồ sơ các bé'));
