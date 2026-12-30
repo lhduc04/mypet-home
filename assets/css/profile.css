@@ -52,7 +52,7 @@
 /* Weight tab: chart left, dated log right on wide screens; one column below 900px */
 @media (min-width: 901px) {
   .pp-card.wt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  .pp-card.wt > .pp-card__head, .pp-card.wt > .note { grid-column: 1 / -1; }
+  .pp-card.wt > .pp-card__head { grid-column: 1 / -1; }
   .pp-card.wt > .wt-now, .pp-card.wt > .weight__chart, .pp-card.wt > .wt-form, .wt > #weight-msg { grid-column: 1; }
   .pp-card.wt > .wt-log { grid-column: 2; grid-row: 2 / span 4; }
   .pp-card.wt > .wt-more { grid-column: 2; justify-self: start; }

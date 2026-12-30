@@ -473,14 +473,13 @@ if ($('[data-profile="detail"]')) {
     $('#hb-filter').innerHTML = [['all', 'Tất cả']].concat(Object.keys(HEALTH_TYPES).map((t) => [t, HEALTH_TYPES[t].label]))
       .map(([t, label]) => `<button type="button" class="chip" data-hb="${t}" aria-pressed="${hbFilter === t}">${label} <span class="hb-filter__n">${count(t)}</span></button>`).join('');
     const list = all.filter((x) => hbFilter === 'all' || x.type === hbFilter);
-    $('#hb-count').textContent = `${list.length} bản ghi${hbFilter === 'all' ? '' : ` · ${HEALTH_TYPES[hbFilter].label}`}`;
     $('#hb-list').innerHTML = list.length ? list.map((x) => {
       const k = KIND[HEALTH_TYPES[x.type].kind] || KIND.visit;
       return `
       <li class="hb-item">
         <span class="todo-item__kind" style="background:${k.bg};color:${k.fg}" aria-hidden="true">${k.label}</span>
         <div class="hb-item__text">
-          <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận">✓</span>' : ''}</strong>
+          <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận" aria-hidden="true">✓</span><span class="visually-hidden">(cơ sở thú y xác nhận)</span>' : ''}</strong>
           <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
           ${x.lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}
         </div>
@@ -1494,7 +1493,7 @@ if ($('[data-profile="add"]')) {
 
   // QR tag price = shop product id 5 (shop-data.js, sample price). Without shop data, no price shows.
   const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
-  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))} <span class="tag tag--sample">Giá mẫu</span>`;
+  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))}`;
 
   // Breed list for the selected species
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);
