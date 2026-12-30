@@ -1,12 +1,11 @@
-/* Guest home page (index.html, logged out; home.js shows it, home-landing.js fills the sample).
-   Own fonts on these sections only: Bricolage Grotesque for headings, Be Vietnam Pro for text (both have
-   Vietnamese). Header, footer and every other page stay on Inter (--font).
+/* Home page (index.html). First the guest landing (logged out; home-landing.js fills the sample), then the
+   owner home (logged in; home.js draws the cards). Font: the site's own (--font), nothing set here.
    Colours: tokens only, so dark mode follows; orange only in the lost strip.
    Layout: content capped at 1240px and centred, flex-wrap so the same markup stacks on phones. */
 
-.landing { --display: 'Bricolage Grotesque', var(--font); font-family: 'Be Vietnam Pro', var(--font); color: var(--text); }
+.landing { color: var(--text); }
 .landing__wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
-.landing__h1, .landing__h2 { font-family: var(--display); color: var(--navy); letter-spacing: -.02em; margin: 0; }
+.landing__h1, .landing__h2 { color: var(--navy); letter-spacing: -.02em; margin: 0; }
 .landing__h1 { font-size: calc(58px * var(--fs)); line-height: 1.06; font-weight: 800; }
 .landing__h2 { font-size: calc(26px * var(--fs)); line-height: 1.2; font-weight: 700; }
 .landing p { margin: 0; }
@@ -19,7 +18,6 @@
   background: var(--ok-bg-2); padding: 6px 12px; border-radius: 999px; }
 .landing__lead { font-size: calc(18px * var(--fs)); line-height: 1.6; color: var(--text-2); max-width: 520px; }
 .landing__actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.landing__btn { font-family: inherit; }
 .landing__checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px;
   font-size: calc(14px * var(--fs)); color: var(--text-2); }
 .landing__checks li { display: flex; align-items: center; gap: 8px; }
@@ -37,7 +35,7 @@
   padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .landing-book__who { display: flex; align-items: center; gap: 12px; }
 .landing-book__photo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
-.landing-book__title { font-family: var(--display); font-size: calc(19px * var(--fs)); font-weight: 700; color: var(--navy); margin: 0; }
+.landing-book__title { font-size: calc(19px * var(--fs)); font-weight: 700; color: var(--navy); margin: 0; }
 .landing-book__meta { font-size: calc(13px * var(--fs)); color: var(--muted); margin-top: 2px !important; }
 .landing-book__due { display: flex; align-items: flex-start; gap: 10px; background: var(--amber-bg); border: 1px solid var(--amber-line);
   border-radius: 12px; padding: 10px 12px; color: var(--amber-text); font-size: calc(14px * var(--fs)); }
@@ -55,14 +53,14 @@
 .landing-book__weight { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
   background: var(--surface-2); border-radius: 12px; padding: 12px; }
 .landing-book__weight small { display: block; font-size: calc(12px * var(--fs)); color: var(--muted); }
-.landing-book__weight strong { font-family: var(--display); font-size: calc(24px * var(--fs)); color: var(--navy); }
+.landing-book__weight strong { font-size: calc(24px * var(--fs)); color: var(--navy); }
 .landing-book__weight svg { width: 110px; height: 44px; flex: none; color: var(--ok); }
 
 .landing-card { flex: 0 1 240px; min-width: 0; margin-top: 48px; background: var(--navy-bg); color: var(--white);
   border-radius: 18px; box-shadow: var(--shadow-lg); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .landing-card__top { display: flex; justify-content: space-between; align-items: center; }
 .landing-card__tag { font-size: calc(11px * var(--fs)); font-weight: 600; background: rgba(255, 255, 255, .14); padding: 4px 8px; border-radius: 999px; }
-.landing-card__brand { font-family: var(--display); font-weight: 800; font-size: calc(16px * var(--fs)); }
+.landing-card__brand { font-weight: 800; font-size: calc(16px * var(--fs)); }
 .landing-card__qr { background: #fff; border-radius: 12px; padding: 8px; align-self: center; width: 150px; }
 .landing-card__qr svg { display: block; width: 100%; height: auto; }
 .landing-card__who { display: flex; gap: 10px; align-items: center; }
@@ -82,7 +80,7 @@
 .landing-lost__steps { flex: 2 1 460px; min-width: 0; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; }
 .landing-lost__steps li { flex: 1 1 150px; background: var(--surface); border-radius: 14px; padding: 14px;
   font-size: calc(14px * var(--fs)); line-height: 1.45; }
-.landing-lost__steps b { display: block; font-family: var(--display); font-size: calc(22px * var(--fs)); color: var(--orange-text); }
+.landing-lost__steps b { display: block; font-size: calc(22px * var(--fs)); color: var(--orange-text); }
 .landing-lost__actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 10px; }
 
 /* Other areas */
@@ -131,7 +129,7 @@
 .owner-pet__pic { width: 56px; height: 56px; border-radius: 50%; flex: none; font-size: calc(22px * var(--fs)); }
 .owner-pet__pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .owner-pet__id { min-width: 0; flex: 1; }
-.owner-pet__name { font-family: var(--display); font-size: calc(20px * var(--fs)); font-weight: 700; color: var(--navy); margin: 0; overflow-wrap: anywhere; }
+.owner-pet__name { font-size: calc(20px * var(--fs)); font-weight: 700; color: var(--navy); margin: 0; overflow-wrap: anywhere; }
 .owner-pet__sub { font-size: calc(13px * var(--fs)); color: var(--muted); margin-top: 2px !important; }
 .owner-pet__task { display: flex; gap: 10px; align-items: center; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
   padding: 10px 12px; color: var(--text-2); font-size: calc(14px * var(--fs)); }

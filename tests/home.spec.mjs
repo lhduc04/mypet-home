@@ -105,15 +105,23 @@ test.describe('home', () => {
     expect(more).toEqual(['vets.html', 'adopt.html', 'petshop.html', 'knowledge.html']);
   });
 
-  test('new fonts only on the landing, header keeps Inter', async ({ page }) => {
-    await fresh(page);
-    errors = watchErrors(page);
-    await page.goto('index.html');
-    const font = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(await font('#home-landing h1')).toMatch(/^"?Bricolage Grotesque/);
-    expect(await font('#home-landing p')).toMatch(/^"?Be Vietnam Pro/);
-    expect(await font('#site-header')).toContain('Inter');
-  });
+  // The whole home page uses the site font: no font of its own, no second Google Fonts stylesheet
+  for (const [who, login, sels] of [
+    ['guest', false, ['#home-landing h1', '#home-landing p', '.landing-book__title', '.landing-card__brand', '#home-lost-strip h2', '#home-more a']],
+    ['owner', true, ['#owner-title', '#h-mine', '.owner-pet__name', '.owner-pet__task', '#home-quick .task', '#h-lost', '.owner-lost__what', '#home-lost .btn']],
+  ]) {
+    test(`${who} home uses the same font as the header`, async ({ page }) => {
+      await fresh(page, { login });
+      errors = watchErrors(page);
+      await page.goto('index.html');
+      if (login) await page.evaluate(() => loadLost());
+      const font = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily);
+      const header = await font('#site-header');
+      expect(header).toContain('Inter');
+      for (const sel of sels) expect(await font(sel), sel).toBe(header);
+      await expect(page.locator('link[href*="fonts.googleapis.com/css2"]')).toHaveCount(1);
+    });
+  }
 
   // Sample record book and PetID card (home-landing.js): the landing's own sample pet (LANDING_PET, data.js),
   // never one of the account's pets, so it looks the same in every demo browser
