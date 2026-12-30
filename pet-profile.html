@@ -17,8 +17,8 @@
 <!-- Header and footer are injected by layout.js -->
 <div id="site-header"></div>
 
-<!-- Pet profile: one pet at a time (?pet=milo | mochi | bong). The name in the header opens
-     the pet switcher (#pp-pets-dlg) to pick another pet. Pets come from ACCOUNT_PETS; each
+<!-- Pet profile: one pet at a time (?pet=milo | mochi | bong). The chips on top
+     (#pp-rail) switch pets. Pets come from ACCOUNT_PETS; each
      pet's content is drawn by pages/pet-profile.js. CSS: profile.css "Hồ sơ thú cưng". -->
 <main id="main" class="container page-main" data-profile="detail">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
@@ -28,18 +28,16 @@
   <div class="acc">
     <aside class="panel acc-side" aria-label="Tài khoản của tôi" data-account-nav="pets"></aside>
     <div class="acc-main">
-    <a class="btn btn--outline btn--compact pp-back" href="account.html?section=pets"><span aria-hidden="true">←</span> Danh sách thú cưng</a>
-    <section class="panel pp-main" aria-labelledby="pp-name">
-      <!-- Pet rail: one small chip per pet (photo + name), the open one filled; one click switches (pet-profile.js 4a, paintRail).
-           Hidden with one pet. Past PP_RAIL_MAX pets a "Tất cả (N)" chip links to the full list in account.html?section=pets. -->
-      <nav class="pp-rail" id="pp-rail" aria-label="Các bé của bạn" hidden><ul class="pp-rail__list" id="pp-rail-list"></ul></nav>
+    <section class="pp-main" aria-labelledby="pp-name">
+      <!-- One small chip per pet (photo + name), the open one filled; one click switches (pet-profile.js 4a, paintRail).
+           Past PP_RAIL_MAX pets a "Tất cả (N)" chip links to the full list in account.html?section=pets. -->
+      <nav class="pp-rail" id="pp-rail" aria-label="Các bé của bạn"><ul class="pp-rail__list" id="pp-rail-list"></ul></nav>
       <div class="pp-head">
         <!-- Click the photo to change it: #pp-pic dialog (upload or
              pick a built-in image). Drawn by pet-profile.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
-          <!-- The name is the switcher button: "Milo ▾" opens #pp-pets-dlg (also with 1 pet, for "Thêm thú cưng") -->
-          <h1><button type="button" class="pp-switch" id="pp-switch" aria-haspopup="dialog" aria-expanded="false" aria-controls="pp-pets-dlg"><span id="pp-name">Milo</span><span class="visually-hidden">, chọn bé khác</span><svg class="pp-switch__chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button></h1>
+          <h1 id="pp-name" tabindex="-1">Milo</h1>
           <p class="pp-head__kind" id="pp-kind"></p>
           <p class="pp-head__id" id="pp-id"></p>
           <p class="pp-transfer" id="pp-transfer-bar" hidden></p>
@@ -65,6 +63,8 @@
           <span>Tạo link xem hồ sơ sức khỏe <strong>trong 24 giờ</strong>. Bác sĩ chỉ xem, không sửa được.</span>
           <button type="button" class="btn btn--primary btn--sm" id="share-copy">Tạo và sao chép link</button>
         </div>
+        <!-- Most urgent task, due within 7 days or overdue (pet-profile.js paintNext) -->
+        <div class="pp-next" id="pp-next" hidden></div>
       </div>
 
       <div class="tabs-line pp-tabs" role="tablist" aria-label="Hồ sơ của bé" id="pet-tabs"><button type="button" role="tab" id="t-ov" aria-controls="p-ov" aria-selected="true">Tổng quan</button><button type="button" role="tab" id="t-health" aria-controls="p-health" aria-selected="false" tabindex="-1">Sổ sức khỏe</button><button type="button" role="tab" id="t-diary" aria-controls="p-diary" aria-selected="false" tabindex="-1">Nhật ký</button><button type="button" role="tab" id="t-cost" aria-controls="p-cost" aria-selected="false" tabindex="-1">Chi phí</button><button type="button" role="tab" id="t-docs" aria-controls="p-docs" aria-selected="false" tabindex="-1">Giấy tờ</button></div>
@@ -75,31 +75,44 @@
         <div class="pp-grid">
           <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
             <div class="todo__head">
-              <h2 id="h-todo">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+              <h2 id="h-todo" tabindex="-1">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
               <button type="button" class="btn btn--outline btn--sm" data-remind-new>+ Tạo nhắc nhở</button>
             </div>
             <ul class="todo__list" id="todo-list"></ul>
             <a class="pp-small todo__cal" href="pet-calendar.html" id="pp-cal-link">Xem trên lịch chăm sóc →</a>
           </section>
-          <!-- Species, breed and age are in the header; the rest sits in a 2-column grid.
-               An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (pet-profile.js paintOverview). -->
-          <section class="pp-card" aria-labelledby="h-pp-info">
-            <h2 id="h-pp-info">Thông tin của bé</h2>
-            <dl class="pp-facts" id="pp-info"></dl>
-          </section>
+          <div class="pp-stack">
+            <section class="pp-card" aria-labelledby="h-ov-weight">
+              <div class="pp-card__head"><h2 id="h-ov-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm" data-wt-new>+ Ghi cân</button></div>
+              <div class="ov-weight" id="ov-weight"></div>
+              <button type="button" class="btn-link pp-small ov-weight__all" data-wt-log>Xem các lần cân →</button>
+            </section>
+            <!-- Species, breed and age are in the header; the rest sits in a 2-column grid.
+                 An empty fact shows "+ Thêm", which opens Sửa hồ sơ at that field (pet-profile.js paintOverview). -->
+            <section class="pp-card" aria-labelledby="h-pp-info">
+              <h2 id="h-pp-info">Thông tin của bé</h2>
+              <dl class="pp-facts" id="pp-info"></dl>
+            </section>
+          </div>
         </div>
       </div>
 
-      <!-- Tab 2: health book. History (vaccination · visits · medicine · tests, filterable), then weight
-           (latest value, chart of the last 6, dated log with edit / delete). Upcoming care lives only on the overview. -->
+      <!-- Tab 2: health book. Status board (is each shot up to date?), then the history by month (filterable, one line
+           per record that opens for detail) beside the weight log. -->
       <div class="tab-panel" role="tabpanel" id="p-health" aria-labelledby="t-health" hidden>
+        <section class="pp-card" aria-labelledby="h-hb-board">
+          <h2 id="h-hb-board">Tình trạng phòng bệnh</h2>
+          <ul class="hb-board" id="hb-board"></ul>
+          <p class="pp-empty" id="hb-board-empty" hidden>Chưa ghi mũi tiêm hay lần tẩy giun nào. <button type="button" class="btn-link" data-proxy="#hb-add">+ Thêm bản ghi</button></p>
+        </section>
+        <div class="pp-grid pp-grid--health">
         <section class="pp-card" aria-labelledby="h-hb">
           <div class="pp-card__head"><h2 id="h-hb">Lịch sử sức khỏe</h2><button type="button" class="btn btn--primary btn--sm" id="hb-add">+ Thêm bản ghi</button></div>
           <div class="hb-filter" role="group" aria-label="Lọc theo loại" id="hb-filter"></div>
-          <ol class="hb-list" id="hb-list"></ol>
+          <div class="hb-list" id="hb-list"></div>
         </section>
         <section class="pp-card wt" aria-labelledby="h-pp-weight">
-          <div class="pp-card__head"><h2 id="h-pp-weight">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm" id="wt-add">+ Ghi cân</button></div>
+          <div class="pp-card__head"><h2 id="h-pp-weight" tabindex="-1">Cân nặng</h2><button type="button" class="btn btn--outline btn--sm" id="wt-add">+ Ghi cân</button></div>
           <p class="wt-now" id="wt-now"></p>
           <figure class="weight__chart">
             <figcaption class="visually-hidden">6 lần cân gần nhất (kg)</figcaption>
@@ -117,6 +130,7 @@
           <ol class="wt-log" id="wt-log" aria-label="Nhật ký cân, mới nhất ở trên"></ol>
           <button type="button" class="wt-more" id="wt-more" hidden></button>
         </section>
+        </div>
       </div>
 
       <!-- Tab 3: diary (owner posts: date and time, title, photo, text) -->
@@ -197,8 +211,8 @@
   </form>
 </dialog>
 
-<!-- "Thêm vào sổ sức khỏe" dialog: 4 types share one form, labels / fields change by
-     type (pet-profile.js 4j, REC_FORM). Vaccination saves to mypet_pet_records.vaccines;
+<!-- "Thêm vào sổ sức khỏe" dialog: 6 types share one form, labels / fields change by
+     type (pet-profile.js 4j, REC_FORM). The first 3 save to mypet_pet_records.vaccines;
      the other 3 go to mypet_pet_care (pet-care-data.js). -->
 <dialog class="pp-dialog pp-dialog--sm" id="pp-rec" aria-labelledby="pp-rec-title">
   <form id="pp-rec-form" novalidate>
@@ -206,18 +220,20 @@
     <div class="pp-dialog__body">
       <fieldset class="pp-f--wide pp-seg"><legend>Loại bản ghi</legend>
         <label><input type="radio" name="type" value="vaccination" checked><span>Tiêm chủng</span></label>
+        <label><input type="radio" name="type" value="deworming"><span>Tẩy giun</span></label>
+        <label><input type="radio" name="type" value="flea-tick"><span>Phòng ve, rận</span></label>
         <label><input type="radio" name="type" value="visit"><span>Khám bệnh</span></label>
         <label><input type="radio" name="type" value="medicine"><span>Thuốc</span></label>
         <label><input type="radio" name="type" value="lab-test"><span>Xét nghiệm</span></label>
       </fieldset>
       <div class="pp-f--wide"><label class="field"><span><span data-rec-label="name">Loại mũi</span> <span class="req" aria-hidden="true">*</span></span><input name="name" maxlength="80" autocomplete="off" aria-describedby="pr-err-name"></label><p class="f-err" id="pr-err-name"></p></div>
       <div><label class="field"><span><span data-rec-label="date">Ngày thực hiện</span> <span class="req" aria-hidden="true">*</span></span><input name="date" type="date" aria-describedby="pr-err-date"></label><p class="f-err" id="pr-err-date"></p></div>
-      <div data-rec-for="vaccination medicine"><label class="field"><span><span data-rec-label="next">Hạn nhắc lại</span> <span class="muted">(không bắt buộc)</span></span><input name="next" type="date" aria-describedby="pr-err-next"></label><p class="f-err" id="pr-err-next"></p></div>
+      <div data-rec-for="vaccination deworming flea-tick medicine"><label class="field"><span><span data-rec-label="next">Hạn nhắc lại</span> <span class="muted">(không bắt buộc)</span></span><input name="next" type="date" aria-describedby="pr-err-next"></label><p class="f-err" id="pr-err-next"></p></div>
       <div class="pp-f--wide" data-rec-for="medicine"><label class="field"><span>Liều dùng <span class="muted">(không bắt buộc)</span></span><input name="dose" maxlength="80" placeholder="VD: 1 viên × 2 lần / ngày, sau ăn"></label></div>
-      <div class="pp-f--wide" data-rec-for="vaccination visit lab-test"><label class="field"><span>Nơi thực hiện <span class="muted">(không bắt buộc)</span></span><input name="place" maxlength="60" placeholder="VD: Tự làm tại nhà, tên phòng khám"></label></div>
+      <div class="pp-f--wide" data-rec-for="vaccination deworming flea-tick visit lab-test"><label class="field"><span>Nơi thực hiện <span class="muted">(không bắt buộc)</span></span><input name="place" maxlength="60" placeholder="VD: Tự làm tại nhà, tên phòng khám"></label></div>
       <div class="pp-f--wide" data-rec-for="visit medicine lab-test"><label class="field"><span><span data-rec-label="note">Kết luận, chỉ định</span> <span class="muted">(không bắt buộc)</span></span><textarea name="note" rows="3" maxlength="300"></textarea></label></div>
     </div>
-    <datalist id="vac-kinds"><option value="Vắc xin dại"></option><option value="Vắc xin phòng nhiều bệnh"></option><option value="Tẩy giun"></option><option value="Phòng ve, rận"></option></datalist>
+    <datalist id="vac-kinds"><option value="Vắc xin dại"></option><option value="Vắc xin phòng nhiều bệnh"></option></datalist>
     <div class="pp-dialog__foot">
       <button type="button" class="btn btn--outline btn--sm" data-close>Hủy</button>
       <button type="submit" class="btn btn--primary btn--sm">Lưu vào sổ</button>
@@ -294,27 +310,6 @@
       <button type="submit" class="btn btn--primary btn--sm">Lưu ảnh</button>
     </div>
   </form>
-</dialog>
-
-<!-- Pet switcher, opened by the name button (#pp-switch). Every ACCOUNT_PETS entry, the open pet
-     marked aria-current; search from 6 pets (PP_FIND_MIN in pet-profile.js 4a). -->
-<dialog class="pp-dialog pp-dialog--sm pp-pick" id="pp-pets-dlg" aria-labelledby="pp-pets-title">
-  <div class="pp-dialog__head">
-    <h2 id="pp-pets-title">Chọn thú cưng <span class="muted pp-pick__count" id="pp-count"></span></h2>
-    <span class="pp-pick__tools"><button type="button" class="btn-link pp-sort-btn" id="pp-sort" data-sort-open hidden>Sắp xếp</button><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></span>
-  </div>
-  <div class="pp-pick__body">
-    <div class="pp-find" id="pp-find-wrap" hidden>
-      <input type="search" id="pp-find" placeholder="Tìm theo tên, loài, giống…" aria-label="Tìm bé theo tên, loài hoặc giống" autocomplete="off">
-      <p class="muted" id="pp-find-none" hidden>Không có bé nào khớp.</p>
-    </div>
-    <ul class="pp-pets" id="pp-pets"></ul>
-    <a class="pp-add" href="add-pet.html"><span aria-hidden="true">+</span> Thêm thú cưng</a>
-  </div>
-  <div class="pp-pick__foot">
-    <a href="pet-calendar.html" id="pp-calendar-link"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-calendar"/></svg>Lịch chăm sóc</a>
-    <a href="pet-expenses.html" id="pp-expenses-link"><span aria-hidden="true">₫</span>Chi phí nuôi</a>
-  </div>
 </dialog>
 
 <!-- "Sắp xếp thú cưng" dialog: drag ⠿ (mouse / touch) or press ↑ ↓;

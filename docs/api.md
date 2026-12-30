@@ -102,7 +102,7 @@ Pages: `pet-profile.html`, `add-pet.html`, `index.html` and `account.html?sectio
 | neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
 | photo | URL, or absent |
-| nextTask | `{ title, date: 'yyyy-mm-dd', kind }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date`. `kind` = the care event code (vaccine, deworm, visit, remind, …); the home card picks its action from it |
+| nextTask | `{ title, date: 'yyyy-mm-dd', kind }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date`. `kind` = the care event code (vaccine, deworm, flea, visit, remind, …); the home card picks its action from it |
 
 Delete is refused while the pet has an open adoption post, an open lost post, a pending transfer or an upcoming appointment. The page lists which of these is blocking.
 
@@ -116,7 +116,7 @@ Pages: `pet-profile.html`, `pet-calendar.html`
 | GET · POST · PATCH · DELETE | /pets/{id}/diary | `{ id, at: 'yyyy-mm-ddThh:mm', title, body, photo }`, photo JPEG ≤ 520 px |
 | GET · POST · PATCH · DELETE | /pets/{id}/reminders | `{ id, at, title, note, done }` |
 | GET · POST · PATCH · DELETE | /pets/{id}/health-records | `{ id, type: 'visit' \| 'medicine' \| 'lab-test', title, date, end?, place?, dose?, note? }` |
-| POST | /pets/{id}/vaccines | `{ name, date, next, place }` |
+| POST | /pets/{id}/vaccines | `{ name, type: 'vaccination' \| 'deworming' \| 'flea-tick', date, next, place }`. Without `type` (older records) the page works it out from the name |
 | POST | /pets/{id}/weights | `{ date, kg }` |
 | GET | /pets/{id}/history | change log `[{ at, text }]` |
 | POST | /pets/{id}/documents | file (image or PDF) |

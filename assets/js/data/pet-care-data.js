@@ -24,7 +24,9 @@ function careWrite(key, v) {
    diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'visit' | 'medicine' | 'lab-test', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (petRecord / savePetRecord in pet-tasks-data.js).
    BACKEND: docs/api.md#pet-care */
 const HEALTH_TYPES = {
-  vaccination: { label: 'Tiêm chủng', kind: 'vaccine' },
+  vaccination: { label: 'Tiêm chủng', kind: 'vaccine', shot: true },   // shot: kept in the record's vaccines list
+  deworming: { label: 'Tẩy giun', kind: 'deworm', shot: true },
+  'flea-tick': { label: 'Phòng ve, rận', kind: 'flea', shot: true },
   visit: { label: 'Khám bệnh', kind: 'visit' },
   medicine: { label: 'Thuốc', kind: 'medicine' },
   'lab-test': { label: 'Xét nghiệm', kind: 'lab' }
@@ -37,7 +39,7 @@ function petCare(id) {
   return {   // drop broken parts instead of breaking the page
     diary: list('diary', (x) => ISO_MIN.test(x.at) && typeof x.title === 'string'),
     reminders: list('reminders', (x) => ISO_MIN.test(x.at) && typeof x.title === 'string'),
-    health: list('health', (x) => HEALTH_TYPES[x.type] && x.type !== 'vaccination' && ISO_DAY.test(x.date) && typeof x.title === 'string')
+    health: list('health', (x) => HEALTH_TYPES[x.type] && !HEALTH_TYPES[x.type].shot && ISO_DAY.test(x.date) && typeof x.title === 'string')
   };
 }
 function savePetCare(id, care) {
