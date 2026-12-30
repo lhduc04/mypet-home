@@ -469,6 +469,38 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .page-main { padding-top: 20px; padding-bottom: 56px; display: flex; flex-direction: column; gap: 18px; }
 .breadcrumb { font-size: calc(13px * var(--fs)); color: var(--muted); }
 .breadcrumb [aria-current] { color: var(--text); font-weight: 600; }
+
+/* Account shell: sidebar (owner card + sections, drawn by layout.js ACCOUNT_NAV) beside the content. Used by
+   account.html and pet-profile.html. At 900px and below the sidebar sits on top and its links scroll sideways. */
+.acc { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 20px; align-items: start; }
+.acc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+/* sidebar: sticky, compact (avatar beside the name, 36px rows) */
+.acc-side { position: sticky; top: calc(var(--header-h, 126px) + 16px); padding: 14px 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.acc-me { display: flex; align-items: center; gap: 10px; padding: 0 6px 12px; border-bottom: 1px solid var(--line); }
+.acc-me__text { display: flex; flex-direction: column; min-width: 0; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
+.acc-me__text strong { font-size: calc(15px * var(--fs)); color: var(--navy); overflow-wrap: anywhere; }
+.avatar-me--xl { flex: none; width: 44px; height: 44px; font-size: calc(18px * var(--fs)); }
+.avatar-me--xl .icon, .avatar-me--photo .icon { width: 45%; height: 45%; }
+.acc-nav { display: flex; flex-direction: column; gap: 1px; }
+.acc-nav a, .acc-nav button {
+  display: flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: none; color: var(--text);
+  font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-align: left; text-decoration: none;
+}
+.acc-nav a:hover, .acc-nav button:hover { background: var(--bg); }
+.acc-nav [aria-current="page"] { background: var(--mint); color: var(--green-darker); font-weight: 800; }
+.acc-nav .soon { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--muted); font-size: calc(11px * var(--fs)); font-weight: 700; white-space: nowrap; }
+.acc-nav hr { width: 100%; border: 0; border-top: 1px solid var(--line); margin: 6px 0; }
+@media (max-width: 900px) {
+  .acc { grid-template-columns: minmax(0, 1fr); }
+  .acc-side { position: static; padding: 12px; }
+  .acc-me { padding: 0 0 10px; }
+  .acc-nav { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .acc-nav::-webkit-scrollbar { display: none; }
+  .acc-nav a, .acc-nav button { flex: none; white-space: nowrap; }
+  .acc-nav .soon { margin-left: 0; }
+  .acc-nav hr { display: none; }
+}
 /* Page head: breadcrumb, then .page-head (h1.page-title left, page actions right; wraps on phones) */
 .page-title { font-size: calc(var(--fs-h1) * var(--fs)); line-height: 1.2; letter-spacing: -0.01em; color: var(--navy); }
 .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }

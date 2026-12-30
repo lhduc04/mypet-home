@@ -28,9 +28,7 @@ if (!Account.loggedIn()) {
   /* 3. Avatar and name (sidebar, basic card, header) */
   const paintMe = () => {
     const me = Account.get();
-    $('#acc-me').innerHTML = `${avatarHTML(me, 'avatar-me avatar-me--xl')}
-      <span class="acc-me__text"><strong>${esc(me.ownerName || 'Chưa có tên')}</strong>
-      <span>${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span></span>`;
+    paintAccountMe();   // sidebar owner card (layout.js)
     $('#acc-photo').innerHTML = avatarHTML(me, 'avatar-me avatar-me--photo');
     $('#photo-remove').hidden = !me.ownerAvatar;
     paintAccountHeader();
@@ -311,12 +309,7 @@ if (!Account.loggedIn()) {
   const sectionParam = new URLSearchParams(location.search).get('section');
   const section = SECTIONS[sectionParam] ? sectionParam : '';
   $$('[data-section]').forEach((box) => { box.hidden = box.dataset.section !== section; });
-  $$('[data-section-link]').forEach((a) => {
-    if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
-    a.setAttribute('aria-current', 'page');
-    const nav = a.parentElement;
-    nav.scrollLeft = a.offsetLeft - nav.offsetLeft - 16;   // phones: scroll the open tab into view
-  });
+  markAccountNav(section);   // layout.js; runs again here because #acc was hidden when layout.js drew the sidebar
   if (section) {
     document.title = `${SECTIONS[section]} – Tài khoản MyPet`;
     $('#acc-crumbs').innerHTML = `<a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <span aria-current="page">${SECTIONS[section]}</span>`;

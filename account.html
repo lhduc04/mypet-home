@@ -31,25 +31,8 @@
 
   <!-- Sidebar + content. At 900px and below the sidebar becomes a row of swipeable tabs. -->
   <div class="acc" id="acc" hidden>
-    <aside class="panel acc-side" aria-label="Tài khoản của tôi">
-      <div class="acc-me" id="acc-me"></div>
-      <nav class="acc-nav" aria-label="Mục trong tài khoản">
-        <!-- data-section-link holds the section's ?section= value; account.js marks the open one -->
-        <a href="account.html" data-section-link="" aria-current="page">Thông tin cá nhân</a>
-        <a href="#" data-demo="Sổ địa chỉ (nhiều địa chỉ nhận hàng): mục này sẽ làm sau.">Sổ địa chỉ <span class="soon">Sắp có</span></a>
-        <a href="account.html?section=pets" data-section-link="pets">Thú cưng của tôi</a>
-        <a href="account.html?section=members" data-section-link="members">Thành viên &amp; quyền</a>
-        <a href="account.html?section=adoptions" data-section-link="adoptions">Đơn nhận nuôi</a>
-        <a href="account.html?section=appointments" data-section-link="appointments">Lịch hẹn thú y</a>
-        <a href="account.html?section=orders" data-section-link="orders">Đơn hàng Petshop</a>
-        <a href="account.html?section=lost-posts" data-section-link="lost-posts">Tin thất lạc của tôi</a>
-        <a href="#" data-demo="Bảo mật (đổi mật khẩu, thiết bị đăng nhập): mục này sẽ làm sau.">Bảo mật <span class="soon">Sắp có</span></a>
-        <a href="account.html?section=settings#remind-channels">Thông báo</a>
-        <a href="account.html?section=settings" data-section-link="settings">Cài đặt chung</a>
-        <hr>
-        <button type="button" data-logout>Đăng xuất</button>
-      </nav>
-    </aside>
+    <!-- Owner card + section links, drawn by layout.js (ACCOUNT_NAV, shared with pet-profile.html); account.js marks the open section -->
+    <aside class="panel acc-side" aria-label="Tài khoản của tôi" data-account-nav=""></aside>
 
     <div class="acc-main" data-section="">
       <div class="acc-head">
