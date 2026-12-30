@@ -1153,6 +1153,11 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   }
   $('#pp-card-open').addEventListener('click', openCard);
   $('[data-card-open]').addEventListener('click', openCard);
+  // pet-profile.html?pet=…&card=1 ("Thẻ PetID" on the home pet cards) opens the card, then drops ?card from the URL
+  if (new URLSearchParams(location.search).get('card') === '1') {
+    setTimeout(openCard);
+    try { history.replaceState(null, '', `?pet=${pet.id}`); } catch (e) { /* some browsers block it on file:// */ }
+  }
   $('#petcard-flip').addEventListener('click', () => setFlip(!$('#petcard').classList.contains('is-flipped')));
   $('#petcard-link').addEventListener('click', () => copyText(lookupUrl(), 'Đã sao chép link tra cứu PetID.'));
   $('#petcard-png').addEventListener('click', () => {
