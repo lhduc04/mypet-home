@@ -76,8 +76,8 @@
   --shadow-lg: 0 24px 48px rgba(14, 46, 92, .14);
 
   --gutter: 24px;
-  /* Page widths, on <main>. Lists, shop, calendar and home use the whole screen (.container). Pages with less to show are
-     capped: .container--mid (1600px) for one item and the account, .container--narrow (1320px) for forms and reading. */
+  /* Page widths, on <main>. The home pages (site, shop, articles) and the calendar use the whole screen (.container). The rest are
+     capped: .container--mid (1600px) for lists, one item and the account, .container--narrow (1320px) for forms and reading. */
   --container: none;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }

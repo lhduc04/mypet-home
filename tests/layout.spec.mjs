@@ -10,7 +10,7 @@ const width = (page) => page.evaluate(() => {
 test.describe('wide screen', () => {
   test.use({ viewport: { width: 1888, height: 950 } });
 
-  for (const [name, want] of [['lost-report.html', 1320], ['help.html', 1320], ['vet-detail.html?id=130', 1600], ['account.html', 1600], ['vets.html', 1840]]) {
+  for (const [name, want] of [['lost-report.html', 1320], ['help.html', 1320], ['vet-detail.html?id=130', 1600], ['account.html', 1600], ['vets.html', 1600], ['petshop-list.html', 1600], ['petshop.html', 1840]]) {
     test(`${name} content is ${want}px wide`, async ({ page }) => {
       await fresh(page, { login: true });
       await page.goto(name);
