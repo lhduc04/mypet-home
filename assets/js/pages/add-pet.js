@@ -2,7 +2,7 @@
    pet gets a PetID on create; there is no "Để sau" option. */
 import { html, foldText, isoDay, money, isoDayIn } from '../core/util.js';
 import { PET_SPECIES, petSpecies, PetRules, VN_PROVINCES, PetsCreated } from '../data/data.js';
-import { $, $$, Account, paintSteps, showToast, Cart } from '../core/layout.js';
+import { $, $$, icon, Account, paintSteps, showToast, Cart } from '../core/layout.js';
 import { shopProduct } from '../data/shop-data.js';
 import { savePetRecord } from '../data/pet-tasks-data.js';
 import { neuteredOptions, squareJpeg, breedPicker } from './pet-common.js';
@@ -14,8 +14,9 @@ if ($('[data-profile="add"]')) {
 
   // Species cards from PET_SPECIES (the only species table: label,
   // background, breed hint, species that need a typed name). Cat by default.
+  const zoomStyle = (z) => (z ? `transform:scale(${z[2]});transform-origin:${z[0]}% ${z[1]}%` : '');
   $('#sp-grid').innerHTML = html`${PET_SPECIES.map((s) => html`<label class="sp-card"><input type="radio" name="species" value="${s.id}"${s.id === 'cat' ? html` checked` : ''}>
-    <span class="sp-card__dot" style="background:${s.bg}">${s.img ? html`<img src="${s.img}" alt="" loading="lazy" onerror="this.replaceWith(${JSON.stringify(s.dot)})">` : s.dot}</span>${s.label}</label>`)}`;
+    <span class="sp-card__pic"><span class="sp-card__dot" style="background:${s.bg}">${s.img ? html`<img src="${s.img}" alt="" loading="lazy" style="${zoomStyle(s.zoom)}" onerror="this.replaceWith(${JSON.stringify(s.dot)})">` : icon('i-paw')}</span><span class="sp-card__tick"></span></span>${s.label}</label>`)}`;
   const spOf = () => petSpecies($('input[name="species"]:checked').value);
 
   // The owner is the logged-in account (Account in layout.js), never asked in the form.
