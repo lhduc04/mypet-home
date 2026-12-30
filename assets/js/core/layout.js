@@ -5,8 +5,6 @@
 /* 1. Utilities */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-// Escape text before putting it in HTML
-const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const icon = (id, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 // Pet photo for any page: the chosen photo (or the one of the same id in ACCOUNT_PETS),
 // else a coloured circle with the first letter. cls sizes the frame per page.
