@@ -739,6 +739,9 @@ legend.filter-group__title { margin-bottom: 8px; }
 .post-desc { font-size: calc(14px * var(--fs)); color: var(--muted); flex: 1; }
 
 /* 7. Footer */
+/* Short pages: body fills the screen and the footer sticks to its bottom edge. Long pages are not affected. */
+body { min-height: 100vh; }
+.site-footer { position: sticky; top: 100vh; }
 .site-footer { background: var(--footer-bg); color: #D6E2F0; padding: 36px 0 20px; }
 .site-footer a { color: #D6E2F0; }
 .footer-grid { display: flex; flex-wrap: wrap; gap: 24px 40px; }
