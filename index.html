@@ -8,8 +8,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Guest landing only (home-landing.css); every other page and the header stay on Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/home-landing.css">
 </head>
 <body data-page="home">
 
@@ -17,6 +20,70 @@
 <div id="site-header"></div>
 
 <main id="main">
+
+  <!-- Guests only (home.js; logged-in users get the sections further down). Pitch on the left, the sample pet's
+       record book and PetID card on the right, filled by home-landing.js from the sample data. Own fonts: home-landing.css. -->
+  <section class="landing landing-hero" id="home-landing" aria-labelledby="landing-title">
+    <div class="landing__wrap landing-hero__row">
+      <div class="landing-hero__text">
+        <span class="landing__pill">Sổ hồ sơ · Thẻ PetID</span>
+        <h1 class="landing__h1" id="landing-title">Sổ hồ sơ và thẻ định danh cho thú cưng</h1>
+        <p class="landing__lead">Mũi tiêm, lịch tẩy giun, cân nặng của bé nằm chung một sổ, MyPet nhắc bạn trước hạn. Mỗi bé có một mã PetID và thẻ QR gắn vòng cổ, ai nhặt được bé cũng liên lạc được với bạn.</p>
+        <div class="landing__actions">
+          <a class="btn btn--primary landing__btn" href="add-pet.html">Tạo hồ sơ miễn phí</a>
+          <a class="btn btn--outline landing__btn" href="petid-lookup.html"><svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg>Tra cứu PetID</a>
+        </div>
+        <ul class="landing__checks">
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Nhắc lịch tiêm, tẩy giun</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Thẻ QR in sẵn mã của bé</li>
+          <li><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"/></svg>Không lộ số chip khi tra cứu</li>
+        </ul>
+      </div>
+      <div class="landing-stage" id="landing-stage">
+        <p class="landing-stage__label" id="landing-label">Ví dụ</p>
+        <div class="landing-stage__cards">
+          <article class="landing-book" id="landing-book" aria-labelledby="landing-book-title"></article>
+          <article class="landing-card" id="landing-card" aria-label="Thẻ PetID mẫu">
+            <div class="landing-card__qr" id="landing-qr"></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guests only: what the PetID is for. Orange is allowed here (lost pets). -->
+  <section class="landing landing-lost" id="home-lost-strip" aria-labelledby="landing-lost-title">
+    <div class="landing__wrap">
+      <div class="landing-lost__box">
+        <div class="landing-lost__text">
+          <h2 class="landing__h2" id="landing-lost-title">Bé đi lạc? Người nhặt quét QR là liên lạc được với bạn</h2>
+          <p>Số điện thoại chỉ hiện khi bạn bật trong Tài khoản. Nếu không, người nhặt bấm báo và MyPet nhắn cho bạn.</p>
+        </div>
+        <ol class="landing-lost__steps">
+          <li><b aria-hidden="true">1</b>Người nhặt quét QR trên vòng cổ</li>
+          <li><b aria-hidden="true">2</b>Thấy tên bé, gọi hoặc báo chủ</li>
+          <li><b aria-hidden="true">3</b>Bạn nhận tin, đón bé về</li>
+        </ol>
+        <div class="landing-lost__actions">
+          <a class="btn btn--danger" href="lost-report.html">Báo mất thú cưng</a>
+          <a class="btn btn--outline" href="found-report.html">Tôi nhặt được thú cưng</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guests only: the other areas, one link each. The clinic count comes from CLINICS (home-landing.js). -->
+  <section class="landing landing-more" id="home-more" aria-labelledby="landing-more-title">
+    <div class="landing__wrap">
+      <h2 class="landing__h2" id="landing-more-title">MyPet còn giúp bạn</h2>
+      <div class="landing-more__grid">
+        <a class="landing-more__item" href="vets.html"><span class="landing-more__icon is-blue"><svg class="icon" aria-hidden="true"><use href="#i-steth"/></svg></span><span><b>Phòng khám thú y</b><span><span id="more-vets-count"></span> cơ sở, xem giờ mở cửa</span></span></a>
+        <a class="landing-more__item" href="adopt.html"><span class="landing-more__icon is-green"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></span><span><b>Nhận nuôi</b><span>Bé đang chờ một mái nhà</span></span></a>
+        <a class="landing-more__item" href="petshop.html"><span class="landing-more__icon is-navy"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span><span><b>Cửa hàng</b><span>Thức ăn, phụ kiện, thẻ QR</span></span></a>
+        <a class="landing-more__item" href="knowledge.html"><span class="landing-more__icon is-amber"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><span><b>Kiến thức</b><span>Chăm sóc, dinh dưỡng, sức khỏe</span></span></a>
+      </div>
+    </div>
+  </section>
 
   <!-- Banner: one message (PetID), no slider. Logged out only (home.js): owners see the dashboard below -->
   <section class="hero hero--compact" id="home-hero" aria-labelledby="hero-title">

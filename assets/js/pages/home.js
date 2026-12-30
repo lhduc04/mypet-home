@@ -1,5 +1,6 @@
 /* Home page (index.html). Header, footer, cart and search live in layout.js.
-   Logged out: banner, a sample PetID card, then the blocks. Logged in: a dashboard instead of the banner
+   Logged out: the landing (index.html #home-landing, #home-lost-strip, #home-more; filled by home-landing.js),
+   every other section hidden. Logged in: banner, sample PetID card, then the blocks; or a dashboard instead of the banner
    (greeting, one card per pet with its next care task, quick actions on the side), then the blocks.
    3 Layout from settings · 4 Dashboard (logged in) · 5 Vet clinics · 6 Lost pets, articles */
 
@@ -30,12 +31,18 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   $('#home-how').hidden = homeDash();
   tune.hidden = !owner;   // the settings page needs login
   $('#home-join').hidden = owner;   // sign-up pitch
+  // Guests get the landing (home-landing.js) instead of everything above; owners never see the landing
+  ['#home-landing', '#home-lost-strip', '#home-more'].forEach((s) => { $(s).hidden = owner; });
+  if (!owner) {
+    ['#home-hero', '#home-tasks', '#home-how', '#home-join'].forEach((s) => { $(s).hidden = true; });
+    $$('[data-home-block]', rest).forEach((block) => { block.hidden = true; });
+  }
 })();
 
-/* 3b. Sample PetID card (logged out). Same sample pet as "Thử mã mẫu" on petid-lookup.html: the first
+/* 3b. Sample PetID card (logged in; guests see the one in the landing). Same sample pet as "Thử mã mẫu" on petid-lookup.html: the first
    ACCOUNT_PETS entry with a PetID. With none left the card hides and the link opens the empty lookup page. */
 (() => {
-  if (homeDash()) return;
+  if (homeDash() || !Account.loggedIn()) return;   // guests see the sample card in the landing instead
   const p = ACCOUNT_PETS.find((x) => x.petId);
   if (!p) { $('#pid-card').hidden = true; return; }
   $('#pid-try').href = `petid-lookup.html?code=${encodeURIComponent(p.petId)}`;
