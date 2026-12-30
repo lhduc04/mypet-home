@@ -1252,11 +1252,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     });
     Expenses.dropPet(id);
     writeJSON(PET_ORDER_KEY, readList(PET_ORDER_KEY).filter((x) => x !== id));
-    const members = readList('mypet_members');   // per-pet member permissions (account.js section 9)
-    if (members.length) {
-      members.forEach((m) => { if (m && m.perms && typeof m.perms === 'object') delete m.perms[id]; });
-      writeJSON('mypet_members', members);
-    }
+    Members.dropPet(id);   // per-pet member permissions (data/member-data.js)
     if (lastPet() === id) { try { localStorage.removeItem(LAST_PET_KEY); } catch (e) { } }
   }
   $('#pp-delete').addEventListener('click', () => {

@@ -151,7 +151,7 @@ The owner only changes after the new owner confirms. One pending request per pet
 
 ## Members
 
-Adapter: section 9 of `pages/account.js`. Page: `account.html?section=members`
+Adapter: `Members` in `data/member-data.js`. Page: `account.html?section=members` (section 9 of `pages/account.js`); deleting a pet on `pet-profile.html` drops its permissions.
 
 | Method | Path | Body |
 |---|---|---|

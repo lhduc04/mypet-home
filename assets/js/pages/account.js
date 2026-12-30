@@ -1,5 +1,5 @@
 /* Account page (account.html): profile, my pets (?section=pets), members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
-   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
+   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, member-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
    1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections (7a My pets) · 8 Settings · 9 Members */
 
 /* 1. Utilities */
@@ -757,9 +757,8 @@ if (!Account.loggedIn()) {
   window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // changed in another tab
 
   /* 9. Members & permissions. Invite by email, with permissions per pet: view, add, edit, del. Add / edit / del need view: ticking one turns view on, unticking view clears the rest.
-     mypet_members = [{ id, name, email, status: 'pending' | 'accepted', sample, invitedAt, perms: { milo: { view, add, edit, del } } }]. A sample member is shown on first visit.
-     BACKEND: docs/api.md#members */
-  const MB_KEY = 'mypet_members';
+     Data goes through the Members store (data/member-data.js): the list loads when this section opens, and
+     each change is saved there, then the list reloads. BACKEND: docs/api.md#members */
   const PERMS = [['view', 'Xem'], ['add', 'Thêm'], ['edit', 'Sửa'], ['del', 'Xóa']];
   const PRESETS = {
     view: { view: true, add: false, edit: false, del: false },
@@ -770,17 +769,7 @@ if (!Account.loggedIn()) {
   // Missing pets mean no permissions; no view means nothing else
   const fixPerm = (x) => { const v = { ...PRESETS.none, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
   const savedPerms = (m) => permsFor((p) => fixPerm(m.perms && m.perms[p.id]));
-  const SEED = [{
-    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
-    perms: { milo: { view: true, add: true }, mochi: { view: true } }
-  }];
-  function loadMembers() {
-    const v = readJSON(MB_KEY);
-    if (v === null) return JSON.parse(JSON.stringify(SEED));   // never saved or corrupt: show the sample member
-    return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
-  }
-  const saveMembers = () => { writeJSON(MB_KEY, members); };
-  let members = loadMembers();
+  let members = [];
   let editing = null;
   let draft = null;     // unsaved permissions
   const memberById = (id) => members.find((m) => m.id === id);
@@ -822,6 +811,21 @@ if (!Account.loggedIn()) {
       </li>`).join('')}
       ${members.length ? '' : '<li class="mb-empty">Chưa mời ai. Bấm "+ Mời thành viên" để chia sẻ hồ sơ các bé với người nhà.</li>'}`;
   }
+  // Loads the list and repaints it. A newer call wins; an open permission table closes if its member is gone.
+  let mbSeq = 0;
+  function reloadMembers() {
+    const seq = ++mbSeq;
+    mbList.setAttribute('aria-busy', 'true');
+    return Members.list().then((all) => {
+      if (seq !== mbSeq) return false;
+      members = all;
+      if (editing && !memberById(editing)) { editing = null; permBox.hidden = true; }
+      paintMembers();
+      return true;
+    }, () => { if (seq === mbSeq) showToast('Chưa tải được danh sách thành viên. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === mbSeq) mbList.removeAttribute('aria-busy'); });
+  }
+  const notStored = () => showToast('Chưa lưu được: trình duyệt không cho lưu.');
 
   /* 9b. Permission table, built once on open; ticking only updates cells so focus does not jump */
   const permBox = $('#mb-perm');
@@ -866,11 +870,11 @@ if (!Account.loggedIn()) {
   $('#mb-save').addEventListener('click', () => {
     const m = memberById(editing);
     if (!isDirty()) { showToast('Chưa có thay đổi nào.'); return; }
-    m.perms = JSON.parse(JSON.stringify(draft));   // BACKEND: docs/api.md#members
-    saveMembers();
-    paintMembers();
-    syncPerm();
-    showToast(`Đã lưu quyền của ${label(m)}.`);
+    if (!Members.setPerms(m.id, draft)) { notStored(); return; }
+    reloadMembers().then(() => {
+      syncPerm();
+      showToast(`Đã lưu quyền của ${label(m)}.`);
+    });
   });
   $('#mb-undo').addEventListener('click', () => {
     draft = savedPerms(memberById(editing));
@@ -881,13 +885,13 @@ if (!Account.loggedIn()) {
     const m = memberById(editing);
     askConfirm(`Xóa ${label(m)} khỏi danh sách thành viên? Người này sẽ không xem được hồ sơ các bé nữa.`, { ok: 'Xóa thành viên', danger: true }).then((ok) => {
       if (!ok) return;
-      members = members.filter((x) => x.id !== m.id);   // BACKEND: docs/api.md#members
-      saveMembers();
+      if (!Members.remove(m.id)) { notStored(); return; }
       editing = null;
       permBox.hidden = true;
-      paintMembers();
-      $('#h-mb-list').focus();   // the clicked button hid, focus the list heading
-      showToast(`Đã xóa ${label(m)}.`);
+      reloadMembers().then(() => {
+        $('#h-mb-list').focus();   // the clicked button hid, focus the list heading
+        showToast(`Đã xóa ${label(m)}.`);
+      });
     });
   });
   mbList.addEventListener('click', (e) => {
@@ -896,11 +900,13 @@ if (!Account.loggedIn()) {
     if (edit) openPerm(edit.dataset.mbEdit);
     if (accept) {   // demo only: plays the invitee accepting
       const m = memberById(accept.dataset.mbAccept);
-      m.status = 'accepted';
-      saveMembers();
-      paintMembers();
-      $(`[data-mb-edit="${m.id}"]`).focus();
-      showToast(`Demo: ${label(m)} đã nhận lời mời.`);
+      if (!m) return;
+      if (!Members.accept(m.id)) { notStored(); return; }
+      reloadMembers().then(() => {
+        const b = $(`[data-mb-edit="${m.id}"]`);
+        if (b) b.focus();
+        showToast(`Demo: ${label(m)} đã nhận lời mời.`);
+      });
     }
   });
 
@@ -935,17 +941,17 @@ if (!Account.loggedIn()) {
     setErr(emailIn, msg);
     setErr(nameIn, nameMsg);
     if (msg || nameMsg) { (msg ? emailIn : nameIn).focus(); return; }
-    // BACKEND: docs/api.md#members
-    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'pending', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.view })) };
-    members.push(m);
-    saveMembers();
+    const m = Members.invite({ name, email });
+    if (!m) { notStored(); return; }
     showInvite(false);
-    paintMembers();
-    $(`[data-mb-edit="${m.id}"]`).focus();
-    showToast(`Đã gửi lời mời tới ${email} (demo).`);
+    reloadMembers().then(() => {
+      const b = $(`[data-mb-edit="${m.id}"]`);
+      if (b) b.focus();
+      showToast(`Đã gửi lời mời tới ${email} (demo).`);
+    });
   });
 
   // warn before leaving with unsaved permissions
   window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-  if (section === 'members') paintMembers();
+  if (section === 'members') reloadMembers();
 }

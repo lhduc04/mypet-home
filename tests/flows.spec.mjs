@@ -112,6 +112,52 @@ test.describe('flows', () => {
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('mypet_transfers') || '[]'))).toEqual([]);
   });
 
+  test('members: invite, change permissions, deleting a pet drops its permissions, remove', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_members') || 'null'));
+    await page.goto('account.html?section=members');
+    await expect(page.locator('#mb-list')).toContainText('[Người cùng chăm]');   // sample member on first visit
+    expect(await stored()).toBeNull();
+
+    await page.locator('#mb-invite-open').click();
+    await page.locator('#mb-email').fill('chi.hoa@example.com');
+    await page.locator('#mb-name').fill('Chị Hoa');
+    await page.getByRole('button', { name: 'Gửi lời mời' }).click();
+    await expect(page.locator('#mb-list')).toContainText('Chị Hoa');
+    const invited = (await stored()).find((m) => m.email === 'chi.hoa@example.com');
+    expect(invited).toMatchObject({ status: 'pending', perms: { milo: { view: true, edit: false }, mochi: { view: true } } });
+    await expect(page.locator(`[data-mb-edit="${invited.id}"]`)).toBeFocused();
+
+    await page.locator(`[data-mb-edit="${invited.id}"]`).click();
+    await page.getByRole('checkbox', { name: 'Milo: Sửa' }).check();
+    await page.locator('#mb-save').click();
+    await expect(page.locator('#mb-list')).toContainText('Milo: Xem, Sửa');
+    expect((await stored()).find((m) => m.id === invited.id).perms.milo).toMatchObject({ view: true, edit: true });
+
+    // Deleting Mochi on its profile clears Mochi from every member's permissions
+    await page.goto('pet-profile.html?pet=mochi');
+    await page.locator('#pp-more-btn').click();
+    await page.locator('#pp-delete').click();
+    await expect(page.locator('#ask-msg')).toContainText('Xóa hồ sơ Mochi');
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('#pp-name')).not.toHaveText('Mochi');
+    expect((await stored()).every((m) => !m.perms || !('mochi' in m.perms))).toBe(true);
+
+    // Presenter mode plays the invitee accepting
+    await page.goto('account.html?section=members&demo=1');
+    await page.locator(`[data-mb-accept="${invited.id}"]`).click();
+    await expect(page.locator(`[data-mb-edit="${invited.id}"]`)).toBeFocused();
+    expect((await stored()).find((m) => m.id === invited.id).status).toBe('accepted');
+
+    await page.locator(`[data-mb-edit="${invited.id}"]`).click();
+    await page.locator('#mb-remove').click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('#mb-list')).not.toContainText('Chị Hoa');
+    await expect(page.locator('#h-mb-list')).toBeFocused();
+    expect((await stored()).map((m) => m.id)).toEqual(['m-mau']);
+  });
+
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {
     await fresh(page, { login: true });
     errors = watchErrors(page);
