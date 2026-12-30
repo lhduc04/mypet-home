@@ -18,8 +18,8 @@
 
 <main id="main">
 
-  <!-- Banner: one message (PetID), no slider -->
-  <section class="hero" aria-labelledby="hero-title">
+  <!-- Banner: one message (PetID), no slider. Logged out only (home.js): owners see the dashboard below -->
+  <section class="hero hero--compact" id="home-hero" aria-labelledby="hero-title">
     <div class="container">
       <div class="hero__frame">
         <div class="hero__slide is-active">
@@ -38,11 +38,25 @@
     </div>
   </section>
 
-  <!-- Logged in only (home.js): the user's pets as a row of round photos + "Thêm bé" -->
-  <section class="container mine" id="home-mine" aria-labelledby="h-mine" hidden>
-    <div class="mine__box">
-      <h2 class="mine__title" id="h-mine">Thú cưng của bạn</h2>
-      <ul class="circles__track mine__list" id="mine-pets" aria-labelledby="h-mine"></ul>
+  <!-- Logged in only (home.js): dashboard. One card per pet with its next care task (nextCare() in
+       pet-tasks-data.js, same events as the care calendar); home.js moves #home-tasks into the side column. -->
+  <section class="container dash" id="home-dash" aria-labelledby="h-dash" hidden>
+    <div class="dash__head">
+      <div>
+        <h1 class="dash__title" id="h-dash">Chào <span id="dash-name">bạn</span></h1>
+        <p class="dash__date" id="dash-date"></p>
+      </div>
+      <a class="btn btn--outline btn--sm" href="add-pet.html"><span aria-hidden="true">+</span> Thêm thú cưng</a>
+    </div>
+    <div class="dash__grid" id="dash-grid">
+      <section class="dash__panel" aria-labelledby="h-mine">
+        <div class="dash__sub">
+          <h2 id="h-mine">Thú cưng của bạn <span class="dash__count" id="mine-count"></span></h2>
+          <a class="link-strong" href="pet-calendar.html">Lịch chăm sóc →</a>
+        </div>
+        <ul class="pet-tiles" id="mine-pets"></ul>
+      </section>
+      <div class="dash__side" id="dash-side"></div>
     </div>
   </section>
 
@@ -62,67 +76,18 @@
        To make a new block configurable, add data-home-block="…" and a row in HOME_BLOCKS in prefs.js. -->
   <div class="home-rest" id="home-rest">
 
-  <!-- Pet profile -->
-  <section class="profile-cta" data-home-block="registration">
-    <div class="container profile-cta__inner">
-      <div class="profile-cta__text">
-        <span class="eyebrow">HỒ SƠ THÚ CƯNG</span>
-        <h2 class="section-title section-title--lg">Khai báo thông tin – để yêu thương trọn vẹn hơn</h2>
-        <p>Tạo hồ sơ thú cưng giúp bạn quản lý thông tin, theo dõi sức khỏe, nhắc lịch tiêm phòng và kết nối nhanh khi thú cưng thất lạc.</p>
-        <ul class="benefits">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Quản lý thông tin tập trung</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Theo dõi vắc xin và sức khỏe</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Kết nối PetID, QR định danh</li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Hỗ trợ nhanh khi thất lạc</li>
-        </ul>
-        <div class="btn-row">
-          <a class="btn btn--primary" href="add-pet.html">Đăng ký PetID</a>
-          <a class="btn btn--white" href="pet-declaration-guide.html">Xem hướng dẫn khai báo</a>
-        </div>
-      </div>
-
-      <!-- Sample profile card; tabs work with JS -->
-      <div class="pet-card">
-        <div class="pet-card__top">
-          <span class="pet-card__label">HỒ SƠ MẪU</span>
-          <span class="badge badge--green">Đã định danh</span>
-        </div>
-        <div class="pet-card__id">
-          <div class="pet-card__photo"><img src="assets/images/pets/dog-golden.jpg" alt="" width="64" height="64" loading="lazy"></div>
-          <div>
-            <div class="pet-card__name">Milo</div>
-            <div class="muted">Golden Retriever · Đực · 2 tuổi 3 tháng</div>
-          </div>
-        </div>
-        <div class="tabs" role="tablist" aria-label="Thông tin hồ sơ">
-          <button type="button" role="tab" class="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Tổng quan</button>
-          <button type="button" role="tab" class="tab" id="tab-health" aria-controls="panel-health" aria-selected="false" tabindex="-1">Sức khỏe</button>
-          <button type="button" role="tab" class="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">Lịch sử</button>
-        </div>
-        <div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" class="tabpanel">
-          <div class="due">
-            <strong>Tiêm dại hằng năm</strong>
-            <span>Đến hạn sau 12 ngày</span>
-          </div>
-          <div class="stat-grid">
-            <div class="stat"><span class="muted">Cân nặng</span><strong>28 kg</strong></div>
-            <div class="stat"><span class="muted">PetID</span><strong>MP25000123</strong></div>
-          </div>
-        </div>
-        <div role="tabpanel" id="panel-health" aria-labelledby="tab-health" class="tabpanel" hidden>
-          <ul class="timeline">
-            <li><strong>Tiêm dại</strong><span class="muted">[Ngày tiêm] · [Cơ sở]</span></li>
-            <li><strong>Vắc xin 7 bệnh</strong><span class="muted">[Ngày tiêm] · [Cơ sở]</span></li>
-            <li><strong>Tẩy giun</strong><span class="muted">[Ngày] · [Thuốc]</span></li>
-          </ul>
-        </div>
-        <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" class="tabpanel" hidden>
-          <ul class="timeline">
-            <li><strong>Khám tổng quát</strong><span class="muted">[Ngày khám] · [Cơ sở]</span></li>
-            <li><strong>Đăng ký PetID</strong><span class="muted">[Ngày đăng ký]</span></li>
-          </ul>
-        </div>
-      </div>
+  <!-- How PetID works: logged out only (home.js), fixed place (not in Settings › Home, whose page needs login) -->
+  <section class="container section how" id="home-how" aria-labelledby="h-how">
+    <span class="eyebrow">PETID · HỒ SƠ THÚ CƯNG</span>
+    <h2 class="section-title" id="h-how">Một hồ sơ cho cả đời của bé</h2>
+    <ol class="how__steps">
+      <li class="how__step"><span class="how__n" aria-hidden="true">1</span><h3>Tạo hồ sơ</h3><p>Nhập thông tin cơ bản của bé. Hồ sơ được cấp mã PetID ngay khi tạo.</p></li>
+      <li class="how__step"><span class="how__n" aria-hidden="true">2</span><h3>Đeo thẻ QR</h3><p>Ai nhặt được bé chỉ cần quét mã để báo cho bạn. Số điện thoại của bạn không hiện nếu bạn không cho phép.</p></li>
+      <li class="how__step"><span class="how__n" aria-hidden="true">3</span><h3>Theo dõi sức khỏe</h3><p>Ghi mũi tiêm, lần khám, cân nặng trong sổ sức khỏe và nhận nhắc khi đến hạn.</p></li>
+    </ol>
+    <div class="btn-row">
+      <a class="btn btn--primary" href="add-pet.html">Đăng ký PetID</a>
+      <a class="btn btn--outline" href="pet-declaration-guide.html">Xem hướng dẫn khai báo</a>
     </div>
   </section>
 
@@ -137,7 +102,7 @@
     </div>
     <div class="card-grid" id="vet-list"></div>
   </section>
-  <!-- Lost pets -->
+  <!-- Lost pets: the 3 latest posts as text rows (posts have no photos yet) -->
   <section class="container section" id="lost" data-home-block="lost">
     <div class="lost">
       <div class="lost__intro">
@@ -147,7 +112,10 @@
         <a class="btn btn--danger" href="lost-report.html">Báo mất thú cưng</a>
         <a class="link-strong link-strong--orange" href="found-report.html">Tôi nhặt được thú cưng →</a>
       </div>
-      <div class="lost__list" id="lost-list"></div>
+      <div class="lost__side">
+        <ul class="lost__list" id="lost-list"></ul>
+        <a class="link-strong" href="lost.html">Xem tất cả tin thất lạc →</a>
+      </div>
     </div>
   </section>
 
@@ -161,11 +129,11 @@
         <p class="grow">Những bé đang cần chủ mới quanh bạn. Hồ sơ sức khỏe đi theo bé khi chuyển chủ.</p>
         <a class="link-strong" href="adopt.html">Xem các bé →</a>
       </article>
-      <article class="card card--padded card--dark">
-        <span class="eyebrow eyebrow--light">CHIẾN DỊCH</span>
+      <article class="card card--padded">
+        <span class="eyebrow">CHIẾN DỊCH</span>
         <h3>Chống nạn buôn bán thịt chó mèo ở Việt Nam</h3>
         <p class="grow">Hãy cùng MyPet lên tiếng bằng cách tham gia và chia sẻ chiến dịch.</p>
-        <a class="btn btn--white btn--sm" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ</a>
+        <a class="btn btn--primary btn--sm" href="campaign.html?id=dog-cat-meat#ky-ten">Ký tên ủng hộ</a>
       </article>
       <article class="card card--padded">
         <h3>Đại sứ MyPet</h3>
@@ -218,6 +186,8 @@
 <script src="assets/js/core/layout.js"></script>
 <script src="assets/js/core/clinic.js"></script>
 <script src="assets/js/data/lost-data.js"></script>   <!-- the lost block reads LOST_POSTS -->
+<script src="assets/js/data/pet-care-data.js"></script>   <!-- pet cards: next care task -->
+<script src="assets/js/data/pet-tasks-data.js"></script>
 <script src="assets/js/pages/home.js"></script>
 </body>
 </html>

@@ -170,10 +170,11 @@
 const UIPrefs = (() => {
   const KEY = 'mypet_ui';
   const ACCENTS = ['green', 'blue', 'purple', 'pink'];
-  // Home blocks that can be hidden or reordered. The banner stays first,
-  // "join" and the footer stay last. id = data-home-block in index.html.
+  // Home blocks that can be hidden or reordered. The banner / dashboard stays first,
+  // "join" and the footer stay last. id = data-home-block in index.html. 'registration' was
+  // removed (2026-12-30): its replacement shows only to logged-out visitors, who cannot open settings;
+  // get() drops it from saved prefs.
   const HOME_BLOCKS = [
-    { id: 'registration', label: 'Khai báo thông tin (PetID)' },
     { id: 'vets', label: 'Cơ sở thú y' },
     { id: 'lost', label: 'Thú cưng thất lạc gần bạn' },
     { id: 'community', label: 'Cùng nhau vì thú cưng' },
