@@ -1,5 +1,16 @@
-/* Vet pages: vets.html (list and map), vet-detail.html (one clinic), vet-booking.html (booking request). Loads after data.js (CLINICS, FILTER_OPTIONS), layout.js, clinic.js (cards, hours, booking channel, sorting), appointment-data.js on vet-booking. Each part runs only for its <main data-vets="...">.
+/* Vet pages: vets.html (list and map), vet-detail.html (one clinic), vet-booking.html (booking request). Each part runs only for its <main data-vets="...">.
    1 Shared · 2 List · 3 Detail · 4 Booking request */
+import { foldText, html, isoDay, isPhone, PHONE_MSG, prettyPhone } from '../core/util.js';
+import { FILTER_OPTIONS, CLINICS, ACCOUNT_PETS, accountPet } from '../data/data.js';
+import {
+  showToast, $, layoutToggle, icon, $$, SiteSearch, petPic, Account, paintSteps, loginUrl
+} from '../core/layout.js';
+import { APPT_SHARE, APPT_REASON, APPT_PART, Appointments } from '../data/appointment-data.js';
+import {
+  optionLabel, typeLabel, isOpenNow, bookingMode, openBadge, directionsUrl, findClinic, sortClinics, clinicCard,
+  clinicPhoto, hoursOn, hoursTextLine, WEEKDAYS, weekdayIndex, formatHours, openStatus, bookingAction, formatPhone,
+  BOOKING_TEXT, toMinutes
+} from '../core/clinic.js';
 
 /* 1. Shared */
 const QS = new URLSearchParams(location.search);

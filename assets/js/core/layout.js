@@ -1,28 +1,32 @@
 /* Shared by every page: header, footer, icons and utilities.
-   Each page needs <body data-page="…">, #site-header and #site-footer, then data.js, layout.js and its own script.
+   Each page needs <body data-page="…">, #site-header and #site-footer, and a module script that imports this file.
    1 Utilities, account · 1b Notifications · 2 Header/footer · 3 Nav + mega menu · 4 Dropdowns, Esc · 5 Cart · 6 Search, newsletter, demo links */
+import {
+  html, readObj, writeJSON, isoDayIn, readJSON, phoneDigits, readList, foldText, shortPetId, isEmail
+} from './util.js';
+import { accountPet, petPhotoOk, SITE_CONTACT, NAV_ITEMS, MEGA_MENUS, ACCOUNT_PETS, CLINICS } from '../data/data.js';
 
 /* 1. Utilities */
-const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
-const icon = (id, cls = 'icon') => html`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
+export const $ = (sel, root = document) => root.querySelector(sel);
+export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+export const icon = (id, cls = 'icon') => html`<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 // Pet photo for any page: the chosen photo (or the one of the same id in ACCOUNT_PETS),
 // else a coloured circle with the first letter. cls sizes the frame per page.
-function petPic(p, cls, fallback) {
-  const own = typeof accountPet === 'function' ? accountPet(p.id) : null;
-  const photo = [p.photo, own && own.photo].find((v) => typeof petPhotoOk === 'function' && petPhotoOk(v));
+export function petPic(p, cls, fallback) {
+  const own = accountPet(p.id);
+  const photo = [p.photo, own && own.photo].find((v) => petPhotoOk(v));
   const text = fallback !== undefined ? fallback : Array.from(String(p.name || '?'))[0];
   return html`<span class="${cls} pet-pic${photo ? ' has-photo' : ''}" style="background:${p.bg || p.backgroundColor || ''}" aria-hidden="true">${photo ? html`<img src="${photo}" alt="" decoding="async">` : text}</span>`;
 }
-const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
+export const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
 // auth.js only accepts next values like "page.html?…"
-const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
+export const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
 
 let toastTimer;
 // With undo: adds a "Hoàn tác" button (also Ctrl/⌘ + Z) and pauses on hover /
 // focus. Used when deleting the user's own entries: delete at once, no confirm.
-function showToast(message, { undo } = {}) {
+export function showToast(message, { undo } = {}) {
   const toast = $('#toast');
   const ms = undo ? 7000 : 3200;
   const hide = () => { toast.hidden = true; toast.replaceChildren(); };
@@ -44,7 +48,7 @@ function showToast(message, { undo } = {}) {
 }
 // Multi-step forms: shows step i, updates the stepper and the Back / Next /
 // Submit buttons. Each form handles focus, summaries and validation itself.
-function paintSteps(i, { steps, stepper, back, next, submit }) {
+export function paintSteps(i, { steps, stepper, back, next, submit }) {
   const last = i === steps.length - 1;
   steps.forEach((s, n) => { s.hidden = n !== i; });
   $$(`${stepper} li`).forEach((li, n) => {
@@ -79,7 +83,7 @@ document.addEventListener('keydown', (e) => {
 
 // Replaces window.confirm for actions that affect others. Resolves true only on the confirm
 // button. Cancel is focused so a stray Enter is safe. cancel: null shows a single-button notice.
-function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = false } = {}) {
+export function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = false } = {}) {
   let dlg = document.getElementById('ask-dlg');
   if (!dlg) {
     dlg = document.createElement('dialog');
@@ -121,13 +125,13 @@ function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', danger = fal
 }
 
 // canNativeShare should be checked before rendering a data-share="native" button
-const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-function copyLink(url = location.href, okMsg = 'Đã sao chép link.') {
+export const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+export function copyLink(url = location.href, okMsg = 'Đã sao chép link.') {
   return (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
     .then(() => showToast(okMsg))
     .catch(() => showToast('Không sao chép được, hãy copy link trên thanh địa chỉ.'));
 }
-function shareLink({ title = document.title, text = '', url = location.href } = {}) {
+export function shareLink({ title = document.title, text = '', url = location.href } = {}) {
   if (!canNativeShare) return copyLink(url);
   return navigator.share({ title, text, url }).catch((e) => { if (e && e.name !== 'AbortError') copyLink(url); });
 }
@@ -150,7 +154,7 @@ document.addEventListener('keydown', (e) => {
 
 // Expandable shortcut strip (.quick--expand in style.css). box needs an id; items
 // are html`` markup; label names the items in the arrow hint. Returns setOpen(bool).
-function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
+export function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
   const extra = items.slice(shown);
   box.innerHTML = html`<div class="quick__row">${items.slice(0, shown)}</div>${extra.length > 0 && html`
     <div class="quick__more" id="${box.id}-more"><div class="quick__clip"><div class="quick__row">${extra}</div></div></div>
@@ -171,7 +175,7 @@ function quickExpand(box, items, { shown = 5, label = 'mục' } = {}) {
 
 // Horizontal rail of round images (.circles in style.css). items: [{ href, label, bg, img
 // }]; img null shows the bg colour. Arrows appear only when items are hidden on that side.
-function circleRail(box, items, { labelledby = '' } = {}) {
+export function circleRail(box, items, { labelledby = '' } = {}) {
   box.innerHTML = html`
     <button type="button" class="circles__nav circles__nav--prev" aria-label="Xem phía trước" hidden>${icon('i-chev')}</button>
     <ul class="circles__track" role="list"${labelledby ? html` aria-labelledby="${labelledby}"` : ''}>${items.map((c) => html`
@@ -208,7 +212,7 @@ function circleRail(box, items, { labelledby = '' } = {}) {
 
 // Grid / list toggle for list pages. The choice is saved per page (UIPrefs.views). List view adds .is-rows
 // to the grid. Returns paint(listShown); pages with a map call paint(false) while the map is shown.
-function layoutToggle(seg, grid, key) {
+export function layoutToggle(seg, grid, key) {
   function paint(listShown = true) {
     const v = UIPrefs.view(key);
     grid.classList.toggle('is-rows', v === 'list');
@@ -228,7 +232,7 @@ function layoutToggle(seg, grid, key) {
 // logged in (login.html, or ?login=1 / 0 on any link). mypet_owner holds the
 // owner details shared by account.html, add-pet, the ambassador form and booking.
 // BACKEND: docs/api.md#account-and-login
-const Account = {
+export const Account = {
   SESSION: 'mypet_session',
   OWNER: 'mypet_owner',
   loggedIn() {
@@ -259,7 +263,7 @@ const LOGIN_QS = new URLSearchParams(location.search).get('login');
 if (LOGIN_QS === '1') Account.login();
 if (LOGIN_QS === '0') Account.logout();
 
-function avatarHTML(owner, cls = 'avatar-me') {
+export function avatarHTML(owner, cls = 'avatar-me') {
   if (owner.ownerAvatar) return html`<span class="${cls}"><img src="${owner.ownerAvatar}" alt=""></span>`;
   const letter = Account.initial(owner.ownerName);
   return html`<span class="${cls}" aria-hidden="true">${letter || icon('i-user', 'icon icon--sm')}</span>`;
@@ -269,7 +273,7 @@ const accountWhoHTML = (me) => html`${avatarHTML(me, 'avatar-me avatar-me--lg')}
   <span><strong>${me.ownerName || 'Chưa có tên'}</strong><span>${me.ownerPhone || 'Chưa có số điện thoại'}</span></span>`;
 
 // Called by the account page after saving
-function paintAccountHeader() {
+export function paintAccountHeader() {
   const btn = $('#btn-account');
   if (!btn) return;
   const me = Account.get();
@@ -744,7 +748,7 @@ const ACCOUNT_NAV = [
   { label: 'Thông báo', href: 'account.html?section=settings#remind-channels' },
   { section: 'settings', label: 'Cài đặt chung' }
 ];
-function paintAccountMe() {
+export function paintAccountMe() {
   const box = $('#acc-me');
   if (!box) return;
   const me = Account.get();
@@ -752,7 +756,7 @@ function paintAccountMe() {
     <span class="acc-me__text"><strong>${me.ownerName || 'Chưa có tên'}</strong>
     <span>${me.ownerPhone || 'Chưa có số điện thoại'}</span></span>`;
 }
-function markAccountNav(section) {
+export function markAccountNav(section) {
   $$('[data-section-link]').forEach((a) => {
     if (a.dataset.sectionLink !== section) { a.removeAttribute('aria-current'); return; }
     a.setAttribute('aria-current', 'page');
@@ -784,9 +788,9 @@ $$('[data-logout]').forEach((btn) => btn.addEventListener('click', () => {
 }));
 
 /* 5. Cart. mypet_cart = [{ id, qty, opts }]. Only ids and quantities are stored; prices are always read
-   again from shop-data.js because the browser copy cannot be trusted. This file loads before shop-data.js,
-   so it only checks the shape; cart.js drops items no longer sold. Same product + same options = one line. */
-const Cart = {
+   again from shop-data.js because the browser copy cannot be trusted. shop-data.js is not imported here
+   (most pages do not need it), so this only checks the shape; cart.js drops items no longer sold. Same product + same options = one line. */
+export const Cart = {
   KEY: 'mypet_cart',
   MAX: 99,
   ok(it) {
@@ -851,7 +855,7 @@ window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) Cart.render(
 
 /* 6. Search, newsletter, demo links */
 // Pages that handle Enter in the header search set this (e.g. vets.js filters the list)
-const SiteSearch = { onSearch: null };
+export const SiteSearch = { onSearch: null };
 
 /* Search panel, matching the app's search screen. Empty: my pets, recent, 8 service tiles. Typing: code lookup (PetID / 15-digit chip), pets, clinics, tiles. Accent-insensitive. ↑↓ Enter Esc. Uses data.js only.
    Enter with nothing selected: SiteSearch.onSearch if the page set it, else the first row. */

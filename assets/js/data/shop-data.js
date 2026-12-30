@@ -1,9 +1,10 @@
 /* Sample shop data. MyPet is the only seller. price / was are SAMPLE prices in VND (no on-page label since 2026-12-30, user request). rate, reviews, soldN are sample numbers; sold = flash sale bar %. need: special needs filter. No real brands yet, so none are shown. img: illustrative Unsplash photos (README › Photo credits), not product photos.
    CAT_SHOP below holds REAL MyPet products copied from mypet.com.vn/petshop. options: choices with the same price; the cart stores the exact value text.
    BACKEND: docs/api.md#shop-orders-and-payments */
+import { html } from '../core/util.js';
 
 // kind: 'dog' | 'cat' | 'all' · fit: matches Milo (all fit UI hides when Milo is deleted)
-const PRODUCTS = [
+export const PRODUCTS = [
   { id: 1, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', img: 'assets/images/shop/sp-1.jpg', price: 285000, was: 320000, sale: true, freeship: true, fit: true, kind: 'dog', sold: 72, rate: 4.8, reviews: 326, soldN: 1240 },
   { id: 2, name: 'Pate cho mèo vị cá ngừ, hộp 85 g', bg: '#E6EEF8', img: 'assets/images/shop/sp-2.jpg', price: 22000, was: 25000, sale: true, freeship: true, kind: 'cat', sold: 45, rate: 4.9, reviews: 512, soldN: 3870 },
   { id: 3, name: 'Cát đậu nành cho mèo, khử mùi, túi 6 L', bg: '#EEF3E6', img: 'assets/images/shop/sp-3.jpg', price: 135000, kind: 'cat', sold: 88, rate: 4.7, reviews: 214, soldN: 960 },
@@ -19,7 +20,7 @@ const PRODUCTS = [
 ];
 
 // Sample products for petshop-list.html?species=dog (dogs only so far). cat = SHOP_CATEGORIES id.
-const DOG_FOOD = [
+export const DOG_FOOD = [
   { id: 21, name: 'Hạt khô cho chó trưởng thành vị gà, túi 2 kg', bg: '#F4E9D8', img: 'assets/images/shop/sp-1.jpg', price: 285000, was: 320000, sale: true, freeship: true, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'dry-food', rate: 4.8, reviews: 326, soldN: 1240 },
   { id: 22, name: 'Hạt khô cho chó trưởng thành vị bò, túi 8 kg', bg: '#F6EFD9', img: 'assets/images/shop/sp-22.jpg', price: 890000, fit: true, age: 'Chó trưởng thành', size: 'Giống lớn', cat: 'dry-food', rate: 4.7, reviews: 118, soldN: 420 },
   { id: 23, name: 'Hạt cho chó con giống lớn, túi 3 kg', bg: '#EEF3E6', img: 'assets/images/shop/sp-23.jpg', price: 395000, freeship: true, age: 'Chó con', size: 'Giống lớn', cat: 'dry-food', rate: 4.8, reviews: 156, soldN: 610 },
@@ -39,7 +40,7 @@ const DOG_FOOD = [
 // says "Chưa có đánh giá", so there is no rate / reviews / soldN and the card shows the supplier
 // instead. The source lists them as unavailable; the demo still lets you add them to the cart.
 // sku, desc, specs copied from the detail page (src); images in assets/images/shop/pb-*.webp.
-const CAT_SHOP = [
+export const CAT_SHOP = [
   { id: 41, real: true, brand: 'PetBite', name: 'Bát ăn kết hợp bình nước cho mèo Pet Bite 2 trong 1 tiện lợi', bg: '#E6EEF8', img: 'assets/images/shop/pb-bowl.webp',
     price: 69960, was: 159000, sale: true, kind: 'cat', cat: 'bowls', sku: 'BAKHBN-2IN1',
     desc: 'Bát ăn và bình cấp nước tích hợp trong cùng một đế. Bình trong suốt giúp quan sát mực nước còn lại.',
@@ -98,7 +99,7 @@ const CAT_SHOP = [
 
 // Categories on each species page (petshop-list.html?species=…), filtering by ?category=.
 // pets: species that have it, missing = all. SAMPLE: MyPet decides the real list.
-const SHOP_CATEGORIES = [
+export const SHOP_CATEGORIES = [
   { id: 'dry-food', label: 'Thức ăn hạt', bg: '#F4E9D8' },
   { id: 'wet-food', label: 'Pate & thức ăn ướt', bg: '#E6EEF8', pets: ['dog', 'cat'] },
   { id: 'treats', label: 'Bánh thưởng', bg: '#F6EFD9', pets: ['dog', 'cat', 'small-pet'] },
@@ -114,7 +115,7 @@ const SHOP_CATEGORIES = [
 
 // Species of petshop-list.html?species=<id>. Only those with products (LIST_SOURCE in petshop.js)
 // appear on the shop home; img is no longer drawn there.
-const SHOP_PETS = [
+export const SHOP_PETS = [
   { id: 'dog', label: 'Chó', bg: '#F4E9D8', img: 'assets/images/pets/dog-corgi.jpg' },
   { id: 'cat', label: 'Mèo', bg: '#E6EEF8', img: 'assets/images/pets/cat-orange.jpg' },
   { id: 'bird', label: 'Chim', bg: '#FFF3D6', img: 'assets/images/pets/parrot.jpg' },
@@ -123,7 +124,7 @@ const SHOP_PETS = [
   { id: 'fish', label: 'Cá cảnh', bg: '#E3F0F1', img: 'assets/images/shop/fish.jpg' }
 ];
 
-const LIST_FILTERS = [
+export const LIST_FILTERS = [
   // pets: only on these species pages (no age / size / need data for cats yet). Missing = all.
   { title: 'Độ tuổi', key: 'age', pets: ['dog'], items: ['Chó con', 'Chó trưởng thành', 'Chó lớn tuổi'] },
   { title: 'Kích cỡ giống', key: 'size', pets: ['dog'], items: ['Giống nhỏ', 'Giống vừa', 'Giống lớn'] },
@@ -133,30 +134,30 @@ const LIST_FILTERS = [
 ];
 
 /* Product search (Petshop bar on every shop page → petshop-list.html?q=…). BACKEND: docs/api.md#shop-orders-and-payments */
-const SHOP_Q_MAX = 80;
-const listSearchUrl = (q, species) => `petshop-list.html?${new URLSearchParams(species ? { species, q } : { q })}`;
+export const SHOP_Q_MAX = 80;
+export const listSearchUrl = (q, species) => `petshop-list.html?${new URLSearchParams(species ? { species, q } : { q })}`;
 
 /* Prices, shipping, product lookup (cards, detail, cart, checkout, orders) */
-const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || CAT_SHOP.find((p) => p.id === id) || null;
-const salePct = (p) => (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
+export const shopProduct = (id) => PRODUCTS.find((p) => p.id === id) || DOG_FOOD.find((p) => p.id === id) || CAT_SHOP.find((p) => p.id === id) || null;
+export const salePct = (p) => (p.was > p.price ? Math.round((1 - p.price / p.was) * 100) : 0);
 // SAMPLE shipping: 30.000đ, free from 300.000đ or when every item ships free. BACKEND: real fee by address.
-const SHOP_SHIPPING = { fee: 30000, freeFrom: 300000 };
+export const SHOP_SHIPPING = { fee: 30000, freeFrom: 300000 };
 // [{ price, qty, freeship }] → { count, subtotal, ship, total }
-function shopTotals(lines) {
+export function shopTotals(lines) {
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const free = !lines.length || subtotal >= SHOP_SHIPPING.freeFrom || lines.every((l) => l.freeship);
   const ship = free ? 0 : SHOP_SHIPPING.fee;
   return { count: lines.reduce((s, l) => s + l.qty, 0), subtotal, ship, total: subtotal + ship };
 }
 // Valid only with exactly one listed value per option group, else null
-function shopOpts(p, opts) {
+export function shopOpts(p, opts) {
   const groups = p.options || [];
   const o = opts && typeof opts === 'object' ? opts : {};
   if (Object.keys(o).length !== groups.length) return null;
   return groups.every((g) => g.values.includes(o[g.label])) ? Object.fromEntries(groups.map((g) => [g.label, o[g.label]])) : null;
 }
 // <img> filling a .ph placeholder (.ph-img in style.css); '' without a photo
-const shopImg = (p) => (p && p.img ? html`<img class="ph-img" src="${p.img}" alt="" loading="lazy" decoding="async">` : '');
-const optsText = (opts) => Object.entries(opts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
+export const shopImg = (p) => (p && p.img ? html`<img class="ph-img" src="${p.img}" alt="" loading="lazy" decoding="async">` : '');
+export const optsText = (opts) => Object.entries(opts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
 // 980 → "980", 1240 → "1,2k"
-const soldText = (n) => (n >= 1000 ? `${(Math.round(n / 100) / 10).toLocaleString('vi-VN')}k` : String(n));
+export const soldText = (n) => (n >= 1000 ? `${(Math.round(n / 100) / 10).toLocaleString('vi-VN')}k` : String(n));

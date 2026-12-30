@@ -1,4 +1,9 @@
 /* 6. Transfer / gift page (3 steps: pet → new owner → review & send) */
+import { isoDay, html, isPhone, phoneDigits, isEmail, prettyPhone } from '../core/util.js';
+import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { $, $$, Account, loginUrl, petPic, showToast, paintSteps } from '../core/layout.js';
+import { Transfers, cancelTransfer } from './pet-common.js';
+
 // Pets come from ACCOUNT_PETS. ?pet=milo preselects a pet ("Chuyển nhượng, tặng" on the profile).
 // Sent requests go through the Transfers store (pet-common.js). One pending request per pet: sending
 // again for the same pet replaces the old one. The pet cards draw at once; the pending list follows

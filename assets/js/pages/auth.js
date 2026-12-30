@@ -1,5 +1,7 @@
 /* Auth pages: login, owner and partner sign-up, forgot password. One file for 4 pages; each part runs only for its <body data-auth="...">. The demo sends nothing to a server; see the BACKEND notes.
    1 Shared · 2 Login · 3 OTP boxes · 4 Owner sign-up · 5 Partner sign-up · 6 Forgot password */
+import { readObj, html, isEmail, isPhone, PHONE_MSG, prettyPhone } from '../core/util.js';
+import { DemoAccount } from '../data/demo-account.js';
 
 /* 1. Shared */
 const $ = (sel, root = document) => root.querySelector(sel);

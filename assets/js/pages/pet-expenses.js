@@ -1,6 +1,13 @@
 /* Pet expenses (pet-expenses.html). Data and sums live in pet-care-data.js section 3 (Expenses store, sumByCat…); money() is in util.js. Pets come from ACCOUNT_PETS.
    Expenses.list() is a Promise: the page paints once it resolves, filters repaint from the loaded data, and a save reloads.
    1 State and URL · 2 Month bar, pet filter · 3 Render · 4 Add / edit dialog */
+import { isoDay, html, money } from '../core/util.js';
+import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { $, petPic, showToast } from '../core/layout.js';
+import {
+  monthKey, shiftMonth, monthLabel, sumOf, sumByCat, catSlot, expenseCat, careDate, Expenses, EXPENSE_CATS, careId
+} from '../data/pet-care-data.js';
+
 if ($('[data-profile="expenses"]')) {
   /* 1. State (written to the URL so reload and sharing keep it) */
   const CURRENT = monthKey(isoDay());

@@ -2,6 +2,10 @@
    and the clinic count in #home-more. home.js decides who sees the landing.
    The sample is LANDING_PET (data.js), the landing's own pet: never one of the account's pets and never the
    owner's records, so every demo browser shows the same book. The PetID lookup knows it, so the QR works. */
+import { html, isoDayIn, shortPetId, makeQr, qrSvg } from '../core/util.js';
+import { CLINICS, LANDING_PET } from '../data/data.js';
+import { $, Account, petPic } from '../core/layout.js';
+import { dmy } from '../data/pet-tasks-data.js';
 
 (() => {
   $('#more-vets-count').textContent = String(CLINICS.length);

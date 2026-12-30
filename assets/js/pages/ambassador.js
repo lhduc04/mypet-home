@@ -1,6 +1,9 @@
-/* Ambassadors page (ambassadors.html). Loads after data.js, layout.js, ambassador-data.js.
+/* Ambassadors page (ambassadors.html).
    1 Ambassador list: group filter chips and "Xem thêm" · 2 Sample certificate in a dialog, one style per group.
    The sign-up form lives on ambassador-register.html (ambassador-register.js); old #signup links are sent there. */
+import { html } from '../core/util.js';
+import { $, icon, $$, showToast } from '../core/layout.js';
+import { AMB_ROLES, AMBASSADORS } from '../data/ambassador-data.js';
 
 if (location.hash === '#signup') location.replace('ambassador-register.html');
 

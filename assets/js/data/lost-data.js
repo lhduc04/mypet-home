@@ -1,14 +1,16 @@
-/* Sample lost, stray and "my posts" data for lost.html, lost-detail, stray-detail, lost-report, found-report and account.html?section=lost-posts. Loads after layout.js.
+/* Sample lost, stray and "my posts" data for lost.html, lost-detail, stray-detail, lost-report, found-report and account.html?section=lost-posts.
    1 Lost posts · 2 Stray notices · 3 My posts (LostMine) · 4 Shared rendering
    Locations are approximate (ward / district) to protect owners. Times count back from page load.
    BACKEND: docs/api.md#lost-and-found */
+import { readObj, writeJSON, foldText, html, isoDay } from '../core/util.js';
+import { Account, icon, showToast, askConfirm } from '../core/layout.js';
 
 /* 1. Lost posts */
 const lostHoursAgo = (h) => new Date(Date.now() - h * 3600e3).toISOString();
-const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // form date + time → ISO (report forms and "Sửa tin")
+export const lostAt = (date, time) => new Date(`${date}T${time || '12:00'}`).toISOString();   // form date + time → ISO (report forms and "Sửa tin")
 
 // Relative time; after 30 days a date
-function lostAgo(iso) {
+export function lostAgo(iso) {
   const min = Math.max(0, Math.round((Date.now() - new Date(iso)) / 60e3));
   if (min < 2) return 'Vừa xong';
   if (min < 60) return `${min} phút trước`;
@@ -19,7 +21,7 @@ function lostAgo(iso) {
 
 // status: 'lost' | 'found' | 'home' (reunited). at = when
 // lost / found. x, y: % position on the illustrative map.
-const LOST_POSTS = [
+export const LOST_POSTS = [
   { id: 1, status: 'lost', species: 'dog', name: 'Bơ', desc: 'Chó Poodle nâu, vòng cổ đỏ', area: 'Dịch Vọng Hậu, Cầu Giấy', at: lostHoursAgo(5), petid: true, bg: '#F4E9D8', x: 30, y: 40,
     breed: 'Poodle tiny', color: 'Nâu đỏ', marks: 'Lông xoăn cắt kiểu gấu, đuôi cụt, nghe gọi "Bơ" sẽ quay lại', wear: 'Vòng cổ đỏ, thẻ PetID',
     sightings: [
@@ -43,17 +45,17 @@ const LOST_POSTS = [
     breed: 'Mèo ta', color: 'Tam thể', marks: 'Đuôi ngắn gấp khúc', wear: 'Thẻ PetID', sightings: [] }
 ];
 
-const LOST_STATUS = {
+export const LOST_STATUS = {
   lost: { label: 'Bé bị mất', cls: 'st--lost' },
   found: { label: 'Được tìm thấy', cls: 'st--found' },
   home: { label: 'Đã đoàn tụ', cls: 'st--home' }
 };
-const LOST_SPECIES = { dog: 'Chó', cat: 'Mèo', other: 'Khác' };
+export const LOST_SPECIES = { dog: 'Chó', cat: 'Mèo', other: 'Khác' };
 
 
 /* 2. Stray notices. Strays picked up in public by the ward / commune are held for a limited time and listed so owners can claim them. SAMPLE DATA: authority names say "(đơn vị mẫu)"; real fees and steps depend on the locality.
    caught = pick-up time · keepDays = holding period · claimed = returned to the owner */
-const STRAY_NOTICES = [
+export const STRAY_NOTICES = [
   { id: 'tb-1', code: 'TB-0412', species: 'dog', title: 'Chó ta vàng, đực, khoảng 2 tuổi', marks: 'Lông ngắn vàng, tai dựng, vết sẹo nhỏ ở mũi. Hiền, ăn uống bình thường.',
     wear: 'Vòng cổ da nâu, không có thẻ', chip: 'Đã quét: không có microchip', place: 'Vườn hoa Nghĩa Đô', ward: 'Nghĩa Đô', district: 'Cầu Giấy',
     caught: lostHoursAgo(26), keepDays: 7, bg: '#F6EFD9', x: 26, y: 34 },
@@ -75,25 +77,25 @@ const STRAY_STATUS = {
   'collected': { label: 'Chủ đã nhận lại', cls: 'sst--done' },
   'expired': { label: 'Hết hạn nhận lại', cls: 'sst--over' }
 };
-const STRAY_UNIT = (n) => `UBND phường ${n.ward} (đơn vị mẫu)`;
-const strayNotice = (id) => STRAY_NOTICES.find((n) => n.id === id);
-const strayDeadline = (n) => new Date(new Date(n.caught).getTime() + n.keepDays * 864e5);
+export const STRAY_UNIT = (n) => `UBND phường ${n.ward} (đơn vị mẫu)`;
+export const strayNotice = (id) => STRAY_NOTICES.find((n) => n.id === id);
+export const strayDeadline = (n) => new Date(new Date(n.caught).getTime() + n.keepDays * 864e5);
 const strayDaysLeft = (n) => Math.ceil((strayDeadline(n) - Date.now()) / 864e5);
-function strayStatus(n) {
+export function strayStatus(n) {
   if (n.claimed || LostMine.read().claims.some((c) => c.noticeId === n.id && c.status === 'collected')) return 'collected';
   return strayDaysLeft(n) < 0 ? 'expired' : 'awaiting-owner';
 }
-const lostDmy = (d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+export const lostDmy = (d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
 // Proof of ownership; the real list is set by the authority
-const CLAIM_PROOFS = [
+export const CLAIM_PROOFS = [
   ['petid', 'Thẻ PetID / mã microchip của bé'],
   ['vaccine', 'Sổ tiêm phòng có tên bé'],
   ['photo', 'Ảnh chụp chung với bé'],
   ['paper', 'Giấy mua bán / nhận nuôi']
 ];
 // next = what the claimant should do next
-const CLAIM_STEPS = [
+export const CLAIM_STEPS = [
   { id: 'under-review', label: 'Chờ xác minh', next: 'Đơn vị tiếp nhận đối chiếu giấy tờ và ảnh bạn gửi với bé đang được giữ, rồi gọi lại cho bạn.' },
   { id: 'pickup-set', label: 'Đã hẹn nhận', next: 'Mang CCCD và giấy tờ bản gốc đến điểm lưu giữ đúng giờ hẹn. Phí lưu giữ (nếu có) theo quy định địa phương.' },
   { id: 'collected', label: 'Đã nhận lại bé', next: 'Bé đã về nhà. Gắn thẻ PetID để lần sau bé được tìm lại nhanh hơn.' }
@@ -114,7 +116,7 @@ const CLAIM_CLOSED = { id: 'closed', label: 'Đã đóng' };   // withdrawn or d
    The lost list (allLostPosts, own posts first) and a notice's status (strayStatus, from collected claims) still
    read synchronously through read(), like ACCOUNT_PETS: they move with the other boot data.
    BACKEND: docs/api.md#lost-and-found */
-const LostMine = {
+export const LostMine = {
   KEY: 'mypet_lost_mine',
   // id, colour and pin coordinates go into HTML attributes
   // unescaped, so only accept the shapes lost.js creates
@@ -158,8 +160,8 @@ const LostMine = {
   newId: (prefix) => `${prefix}-${Date.now().toString(36)}`
 };
 // The user's posts come first. Sample ids are numbers, the user's are strings, so compare with String(id).
-const allLostPosts = () => [...LostMine.read().posts.map((p) => ({ ...p, mine: true })), ...LOST_POSTS];
-const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id));
+export const allLostPosts = () => [...LostMine.read().posts.map((p) => ({ ...p, mine: true })), ...LOST_POSTS];
+export const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id));
 
 // Open posts (lost or found) near the owner, for the logged-in home: LostNear.list({ limit }) →
 // Promise<Post[]>. Posts in the owner's ward first, newest first within each group. An owner without a
@@ -167,7 +169,7 @@ const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id))
 // Demo stand-in: every sample post counts as the owner's province; a post is in the ward when its area
 // contains the ward name without "Phường " / "Xã " / "Thị trấn ".
 // BACKEND: docs/api.md#lost-and-found (GET /lost-posts?status=open&near=me&limit=3)
-const LostNear = {
+export const LostNear = {
   list({ limit = 3 } = {}) {
     return Promise.resolve().then(() => {
       const me = Account.get();
@@ -182,8 +184,8 @@ const LostNear = {
 };
 
 /* 4. Shared rendering */
-const statusBadge = (s) => html`<span class="st ${LOST_STATUS[s].cls}">${LOST_STATUS[s].label}</span>`;
-function lostCard(p) {
+export const statusBadge = (s) => html`<span class="st ${LOST_STATUS[s].cls}">${LOST_STATUS[s].label}</span>`;
+export function lostCard(p) {
   return html`
     <a class="lcard" href="lost-detail.html?id=${encodeURIComponent(p.id)}">
       <span class="lcard__img ph" style="background:${p.bg}">Ảnh bé ${statusBadge(p.status)}</span>
@@ -196,9 +198,9 @@ function lostCard(p) {
 }
 
 const govTag = () => html`<span class="gov-tag">${icon('i-shield', 'icon icon--xs')} Thông báo chính quyền</span>`;
-const strayBadge = (n) => { const s = STRAY_STATUS[strayStatus(n)]; return html`<span class="sst ${s.cls}">${s.label}</span>`; };
+export const strayBadge = (n) => { const s = STRAY_STATUS[strayStatus(n)]; return html`<span class="sst ${s.cls}">${s.label}</span>`; };
 // label = false when "Hạn nhận lại" is already shown before it
-function strayWhen(n, label = true) {
+export function strayWhen(n, label = true) {
   const st = strayStatus(n);
   if (st === 'collected') return 'Bé đã về với chủ';
   if (st === 'expired') return `Hết hạn ngày ${lostDmy(strayDeadline(n))}`;
@@ -208,7 +210,7 @@ function strayWhen(n, label = true) {
   const shown = label ? day.slice(0, 5) : day;   // card: 27/12 · detail: 27/12/2026
   return left <= 1 ? html`${pre}<b class="sst-due">${shown} · sắp hết hạn</b>` : html`${pre}<b>${shown}</b> · còn ${left} ngày`;
 }
-function strayCard(n) {
+export function strayCard(n) {
   return html`
     <a class="lcard lcard--stray" href="stray-detail.html?id=${n.id}">
       <span class="lcard__img ph" style="background:${n.bg}">Ảnh bé ${strayBadge(n)}</span>
@@ -291,7 +293,7 @@ function myLostHTML({ posts, claims }) {
 }
 // Loads "Tin của tôi" into box. A newer call for the same box wins. Resolves the data, or null when it failed.
 const myLostSeq = new WeakMap();
-function loadMyLost(box) {
+export function loadMyLost(box) {
   const seq = (myLostSeq.get(box) || 0) + 1;
   myLostSeq.set(box, seq);
   box.setAttribute('aria-busy', 'true');
@@ -307,7 +309,7 @@ function loadMyLost(box) {
    (and the name of a lost pet) only when the post is not tied to a profile pet, whose details come from the profile.
    Reunited posts are not edited. Resolves true when saved. BACKEND: docs/api.md#lost-and-found */
 const LOST_EDIT_MAX = { name: 40, desc: 80, area: 120, breed: 40, color: 40, marks: 500, wear: 120 };
-function editLostPost(id) {
+export function editLostPost(id) {
   return LostMine.list().then(({ posts }) => editLostDialog(posts.find((p) => p.id === id)), () => {
     showToast('Chưa tải được tin. Tải lại trang để thử lại.');
     return false;
@@ -376,7 +378,7 @@ function editLostDialog(post) {
 
 // afterChange(focusSel) reloads the list (a Promise) and puts focus back somewhere sensible; the toast follows.
 // BACKEND: docs/api.md#lost-and-found
-function bindMyLost(box, afterChange) {
+export function bindMyLost(box, afterChange) {
   const done = (sel, msg) => Promise.resolve(afterChange(sel)).then(() => showToast(msg));
   const failed = () => { showToast('Không lưu được.'); return afterChange(); };
   box.addEventListener('click', (e) => {

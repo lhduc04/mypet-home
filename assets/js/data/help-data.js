@@ -1,6 +1,6 @@
 /* Help centre FAQ. a: null shows a [placeholder] for MyPet to fill in. The question id is the URL hash (help.html#what-is-petid); the PetID mega menu links to them. link: optional page that does the task.
    BACKEND: docs/api.md#content */
-const HELP_TOPICS = [
+export const HELP_TOPICS = [
   {
     id: 'petid', label: 'PetID & thẻ QR',
     items: [

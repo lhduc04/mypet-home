@@ -3,6 +3,13 @@
    Logged in: greeting, one card per pet with its next care task, shortcuts, lost posts near the owner.
    Each block that needs data makes one call and has its own loading, empty and error state.
    3 Who sees what · 4 Greeting · 5 Pet cards · 6 Lost posts near the owner */
+import { html } from '../core/util.js';
+import { ACCOUNT_PETS } from '../data/data.js';
+import { Account, $, icon, petPic } from '../core/layout.js';
+import { LostNear, lostAgo } from '../data/lost-data.js';
+import { dmy } from '../data/pet-tasks-data.js';
+import { nextTaskView, PetData } from '../data/pet-data.js';
+import './home-landing.js';
 
 /* 3. Who sees what. Shortcuts come from Settings › Home (UIPrefs.SHORTCUTS / shortcuts / quickOff in prefs.js). */
 (() => {
@@ -63,7 +70,7 @@ function petCard(p, t) {
     </li>`;
 }
 
-function loadPets() {
+export function loadPets() {
   const box = $('#mine');
   const seq = ++petsSeq;
   box.setAttribute('aria-busy', 'true');
@@ -94,7 +101,7 @@ if (Account.loggedIn()) {
 const LOST_NOTE = 'Tin quanh nơi bạn ở, mới nhất trước. Bé có PetID được nối với chủ mà không lộ số điện thoại.';
 let lostSeq = 0;
 
-function loadLost() {
+export function loadLost() {
   const box = $('#lost-near');
   const seq = ++lostSeq;
   box.setAttribute('aria-busy', 'true');

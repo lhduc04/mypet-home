@@ -1,5 +1,12 @@
 /* 5. Create page (2 steps: info → health & PetID). Every
    pet gets a PetID on create; there is no "Để sau" option. */
+import { html, foldText, isoDay, money, isoDayIn } from '../core/util.js';
+import { PET_SPECIES, petSpecies, PetRules, VN_PROVINCES, PetsCreated } from '../data/data.js';
+import { $, $$, Account, paintSteps, showToast, Cart } from '../core/layout.js';
+import { shopProduct } from '../data/shop-data.js';
+import { savePetRecord } from '../data/pet-tasks-data.js';
+import { neuteredOptions, squareJpeg, breedPicker } from './pet-common.js';
+
 if ($('[data-profile="add"]')) {
   const form = $('#pet-form');
   const steps = $$('.rstep', form);
@@ -99,7 +106,7 @@ if ($('[data-profile="add"]')) {
   });
 
   // QR tag price = shop product id 5 (shop-data.js, sample price). Without shop data, no price shows.
-  const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
+  const tagItem = shopProduct(5);
   if (tagItem) $('#tag-price').textContent = ` · ${money(tagItem.price)}`;
 
   // Breed list for the selected species

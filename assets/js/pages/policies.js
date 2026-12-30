@@ -1,5 +1,7 @@
 /* Policies page (policies.html). The table of contents marks
    the section being read (aria-current="true") while scrolling. */
+import { $, $$ } from '../core/layout.js';
+
 if ($('.pol-toc') && 'IntersectionObserver' in window) {
   const links = $$('.pol-toc a');
   const mark = (id) => links.forEach((a) => {

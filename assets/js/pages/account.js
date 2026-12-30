@@ -1,6 +1,23 @@
 /* Account page (account.html): profile, my pets (?section=pets), members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
-   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, member-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
+   Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
    1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections (7a My pets) · 8 Settings · 9 Members */
+import {
+  html, isoDay, isEmail, phoneDigits, isPhone, PHONE_MSG, prettyPhone, foldText, writeJSON, money
+} from '../core/util.js';
+import { ACCOUNT_PETS, accountPet, PET_ORDER_KEY, applyPetOrder } from '../data/data.js';
+import {
+  Account, $, loginUrl, paintAccountMe, avatarHTML, paintAccountHeader, showToast, icon, $$, markAccountNav,
+  petPic, askConfirm, Cart
+} from '../core/layout.js';
+import { ADOPT_APP_STEPS, adoptPet, ADOPT_POSTERS, ADOPT_APP_CLOSED, AdoptApps } from '../data/adopt-data.js';
+import { bindMyLost, loadMyLost } from '../data/lost-data.js';
+import {
+  APPT_OPEN, apptShareLabels, apptWhenText, apptReasonText, apptBadge, Appointments, apptSortKey
+} from '../data/appointment-data.js';
+import { shopProduct, optsText, shopOpts } from '../data/shop-data.js';
+import { ORDER_STATUS, ORDER_FLOW, PAY_METHODS, PAY_STATUS, Orders } from '../data/order-data.js';
+import { Members } from '../data/member-data.js';
+import { PetData, nextTaskView } from '../data/pet-data.js';
 
 /* 1. Utilities */
 const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');                    // 1995-08-20 → 20/08/1995

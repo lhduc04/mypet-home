@@ -3,7 +3,8 @@
   "private": true,
   "description": "Dev tools only (lint, format check). The site itself has no build step and no runtime dependencies.",
   "scripts": {
-    "lint": "eslint .",
+    "lint": "eslint . && node tools/preload.mjs --check",
+    "preload": "node tools/preload.mjs",
     "format:check": "prettier --check \"assets/**/*.{js,css}\" eslint.config.mjs",
     "test": "playwright test"
   },

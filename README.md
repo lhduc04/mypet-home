@@ -6,13 +6,13 @@ Demo: https://lhduc04.github.io/mypet-home/
 
 ## Run it
 
-Open `index.html`. That's it.
-
-The camera scanner on the PetID page only works over https or localhost, so for that one:
+The scripts are ES modules, and browsers refuse to load those from `file://`. Double-clicking `index.html` gives you a page with no header, so serve the folder:
 
 ```
 python -m http.server 8000
 ```
+
+Then open http://localhost:8000. The camera scanner on the PetID page also needs https or localhost.
 
 html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still works without that feature.
 
@@ -66,13 +66,17 @@ assets/
   images/           ambassadors/, banners/, campaigns/, pets/, shop/, vets/
 ```
 
-Scripts load at the bottom of each page in this order: `util.js`, `data.js`, `layout.js`, the data files the page needs, then the page script. `prefs.js` sits in `<head>` before the CSS so dark mode doesn't flash white on load. The login, register, forgot-password and partner pages only load `util.js` and `auth.js`.
+Each page has one `<script type="module">` at the bottom, its script from `pages/`, and that file imports the rest. A page with no script of its own (about.html) loads `layout.js` directly. Every page except the auth ones has to reach `layout.js` through its imports, because that's what draws the header and footer. The login, register, forgot-password and partner pages use `auth.js`, which doesn't import it.
+
+`prefs.js` is the one plain script. It sits in `<head>` before the CSS so dark mode doesn't flash white on load, and a module would run too late for that. `UIPrefs` and `DemoMode` from it are globals. So are the CDN libraries (`qrcode`, `Html5Qrcode`).
+
+The `modulepreload` links above the script tag let the browser fetch all the files at once. Run `npm run preload` after you add or remove an import; `npm run lint` fails when they are out of date.
 
 `<body data-page="…">` tells layout.js which nav item to highlight: `home`, `profile`, `petid`, `lost`, `community`, `vets`, `petshop`, `knowledge` or `account`.
 
 Codes in the data, URLs, ids and localStorage are English (`dog`, `pending`, `?section=`); only the text people read is Vietnamese. Sites saved before that change used Vietnamese slugs (`cho`, `cho-xac-nhan`, `?muc=`). prefs.js converts old stored data once (`mypet_codes_v`) and rewrites old links in the address bar, so bookmarks and printed links keep working. When you rename a code, add the old value to those two tables.
 
-Shared helpers in layout.js: `$`, `$$`, `esc`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Run any text through `esc()` before putting it into HTML.
+Shared helpers to import from layout.js: `$`, `$$`, `icon`, `Account`, `Cart`, `petPic`, `showToast`, `askConfirm`, `shareLink`, `copyLink`, `paintSteps`, `loginUrl`. Build markup with the html`` tag from util.js, which escapes every value you put in it.
 
 util.js has the plain helpers every page can use, auth pages included: `foldText` (strip Vietnamese accents for search), `isPhone`, `phoneDigits`, `prettyPhone`, `PHONE_MSG`, `isEmail`, `isoDay` / `isoDayIn` (dates on the device clock, never `toISOString()`), `money`, `shortPetId` (shows `MP-6FB9…BBB8`; storage, copy, QR and lookup always use the full code), and `readJSON` / `readList` / `readObj` / `writeJSON` for localStorage. A store still checks each item it reads. Add a helper there instead of copying it into a page script.
 
@@ -124,7 +128,8 @@ Lint and test before a PR. Node is only needed for this, the site itself has no 
 
 ```
 npm install
-npm run lint            # ESLint
+npm run lint            # ESLint, and the modulepreload links
+npm run preload         # rewrite those links after changing an import
 npm run format:check    # Prettier, report only
 npx playwright install chromium   # once; or use a browser you have: PW_CHANNEL=msedge npm test
 npm test                # Playwright: tests/
@@ -132,7 +137,7 @@ npm test                # Playwright: tests/
 
 `tests/` has three suites. `smoke` opens every page, logged out and in, at 1280 and 390 px, and fails on a script error or sideways scroll. `a11y` runs axe-core (WCAG 2.2 A/AA rules) on the same pages. `flows` walks the main journeys (add a pet, book a vet). A new page is picked up by smoke and a11y without editing them. Each test starts from empty localStorage. GitHub Actions (`.github/workflows/ci.yml`) runs lint and the tests on every pull request.
 
-The scripts share one global scope, so `eslint.config.mjs` reads every file's top-level names and gives each file the names of the files that load on the same pages. A name declared in two files that load together shows up as `no-redeclare`; on the page it would be a SyntaxError. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
+ESLint reports a name you forgot to import as `no-undef`. It doesn't check that the other file really exports it; the browser throws a SyntaxError for that, and the smoke tests catch it. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
 
 ## Photo credits
 

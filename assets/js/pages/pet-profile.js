@@ -1,5 +1,29 @@
 /* 4. Profile page (pet-profile.html?pet=…). Needs login: every way in (header button, breadcrumbs, old
    my-pets.html links, a typed URL) goes to login.html, which comes back here with the same ?pet=…. */
+import { isoDay, html, shortPetId, money, readObj, makeQr, qrSvg, writeJSON, readList } from '../core/util.js';
+import {
+  accountPet, ACCOUNT_PETS, PetRules, applyPetEdit, VN_PROVINCES, PET_EDIT_FIELDS, PET_STOCK, petPhotoOk,
+  PET_EDITS_KEY, PET_ORDER_KEY, PetsDeleted
+} from '../data/data.js';
+import { $, Account, loginUrl, showToast, petPic, $$, icon, askConfirm } from '../core/layout.js';
+import { AdoptPosts } from '../data/adopt-data.js';
+import { LostMine } from '../data/lost-data.js';
+import { Appointments, APPT_OPEN } from '../data/appointment-data.js';
+import { Members } from '../data/member-data.js';
+import {
+  HEALTH_TYPES, careStamp, monthLabel, monthKey, catSlot, expenseCat, careSample, careId, ISO_MIN, careNow,
+  ISO_DAY, CARE_KEY, Expenses
+} from '../data/pet-care-data.js';
+import {
+  PET_SAMPLE, nextCare, SHOT_TYPES, ddmm, petVaccines, petTodos, TODOS, shotType, shotLines, shotCovers, PET_REC_KEY
+} from '../data/pet-tasks-data.js';
+import { PetData } from '../data/pet-data.js';
+import { BREEDS } from '../data/breed-data.js';
+import {
+  Transfers, cancelTransfer, todoRow, todoHTML, DUE, VAC_STATUS, KIND, savePetEdit, neuteredOptions, breedPicker,
+  squareJpeg
+} from './pet-common.js';
+
 if ($('[data-profile="detail"]') && !Account.loggedIn()) {
   $('main').hidden = true;   // nothing of the sample pets shows while the browser leaves
   location.replace(loginUrl(`pet-profile.html${location.search}`));
@@ -639,7 +663,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
   // Breed field: list by the pet's fine species code (pet.animal, same
   // keys as BREEDS). Species without a list (reptiles…) get a plain input.
-  if (typeof BREEDS !== 'undefined') breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
+  breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
   const FIELD_LABEL = { breed: 'giống', sex: 'giới tính', birth: 'ngày sinh', color: 'màu lông', microchip: 'số microchip', marks: 'đặc điểm nhận dạng', health: 'dị ứng / bệnh nền / thuốc', neutered: 'triệt sản' };
   PetRules.PLACE.forEach((k) => { FIELD_LABEL[k] = 'nơi đang nuôi'; });   // the 4 place fields share one label and one history entry
   // focus = a form field name ("+ Thêm" on an empty fact); default the name field

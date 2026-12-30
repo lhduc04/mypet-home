@@ -1,16 +1,18 @@
-/* Shared pet care data, stored in the browser for the demo. Used by pet-profile (diary, health book, reminders, PetID card, costs) and pet-expenses. Loads after data.js.
+/* Shared pet care data, stored in the browser for the demo. Used by pet-profile (diary, health book, reminders, PetID card, costs) and pet-expenses.
    1 Storage · 2 Diary, reminders, health book (per pet) · 3 Expenses */
+import { isoDay, readObj, writeJSON, isoDayIn } from '../core/util.js';
+import { accountPet } from './data.js';
 
 /* 1. Storage */
-const CARE_KEY = 'mypet_pet_care';      // { milo: { diary, reminders, health } }
+export const CARE_KEY = 'mypet_pet_care';      // { milo: { diary, reminders, health } }
 const EXPENSE_KEY = 'mypet_expenses';   // { items: own entries, hidden: ids of sample entries deleted or edited }
 
-const careNow = (d = new Date()) => `${isoDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-const careId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-const careDate = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
-const careStamp = (iso) => `${careDate(iso)} · ${String(iso).slice(11, 16)}`;
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const ISO_MIN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+export const careNow = (d = new Date()) => `${isoDay(d)}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+export const careId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+export const careDate = (iso) => String(iso).slice(0, 10).split('-').reverse().join('/');
+export const careStamp = (iso) => `${careDate(iso)} · ${String(iso).slice(11, 16)}`;
+export const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+export const ISO_MIN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
 
 function careRead(key) {
   return readObj(key);
@@ -23,7 +25,7 @@ function careWrite(key, v) {
 /* 2. Diary, reminders, health book (per pet)
    diary { id, at: 'yyyy-mm-ddThh:mm', title, body, photo: JPEG data URL ≤ 520px | '' } · reminders { id, at, title, note, done } · health { id, type: 'visit' | 'medicine' | 'lab-test', title, date, end?, place?, dose?, note? }. Vaccines stay in mypet_pet_records.vaccines (petRecord / savePetRecord in pet-tasks-data.js).
    BACKEND: docs/api.md#pet-care */
-const HEALTH_TYPES = {
+export const HEALTH_TYPES = {
   vaccination: { label: 'Tiêm chủng', kind: 'vaccine', shot: true },   // shot: kept in the record's vaccines list
   deworming: { label: 'Tẩy giun', kind: 'deworm', shot: true },
   'flea-tick': { label: 'Phòng ve, rận', kind: 'flea', shot: true },
@@ -32,7 +34,7 @@ const HEALTH_TYPES = {
   'lab-test': { label: 'Xét nghiệm', kind: 'lab' }
 };
 
-function petCare(id) {
+export function petCare(id) {
   const r = careRead(CARE_KEY)[id];
   const ok = r && typeof r === 'object';
   const list = (k, test) => (ok && Array.isArray(r[k]) ? r[k].filter((x) => x && typeof x.id === 'string' && test(x)) : []);
@@ -42,7 +44,7 @@ function petCare(id) {
     health: list('health', (x) => HEALTH_TYPES[x.type] && !HEALTH_TYPES[x.type].shot && ISO_DAY.test(x.date) && typeof x.title === 'string')
   };
 }
-function savePetCare(id, care) {
+export function savePetCare(id, care) {
   const all = careRead(CARE_KEY);
   all[id] = care;
   return careWrite(CARE_KEY, all);
@@ -67,11 +69,11 @@ const CARE_SAMPLE = {
   },
   bong: { diary: [], health: [] }
 };
-const careSample = (id) => CARE_SAMPLE[id] || { diary: [], health: [] };
+export const careSample = (id) => CARE_SAMPLE[id] || { diary: [], health: [] };
 
 /* 3. Expenses (all pets). item { id, pet, date, cat, amount (whole VND), title, note }. Colours follow a fixed category order (--cat-1 … --cat-6 in profile.css).
    BACKEND: docs/api.md#expenses */
-const EXPENSE_CATS = [
+export const EXPENSE_CATS = [
   { id: 'food', label: 'Thức ăn & đồ ăn vặt' },
   { id: 'vet-care', label: 'Thú y & thuốc' },
   { id: 'grooming', label: 'Spa & vệ sinh' },
@@ -79,11 +81,11 @@ const EXPENSE_CATS = [
   { id: 'services', label: 'Lưu trú & huấn luyện' },
   { id: 'other', label: 'Khác' }
 ];
-const expenseCat = (id) => EXPENSE_CATS.find((c) => c.id === id) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
-const catSlot = (id) => Math.max(0, EXPENSE_CATS.findIndex((c) => c.id === id)) + 1;
-const monthKey = (iso) => String(iso).slice(0, 7);
-const monthLabel = (key, long = false) => { const [y, m] = key.split('-'); return long ? `Tháng ${Number(m)}/${y}` : `T${Number(m)}/${y}`; };
-function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+export const expenseCat = (id) => EXPENSE_CATS.find((c) => c.id === id) || EXPENSE_CATS[EXPENSE_CATS.length - 1];
+export const catSlot = (id) => Math.max(0, EXPENSE_CATS.findIndex((c) => c.id === id)) + 1;
+export const monthKey = (iso) => String(iso).slice(0, 7);
+export const monthLabel = (key, long = false) => { const [y, m] = key.split('-'); return long ? `Tháng ${Number(m)}/${y}` : `T${Number(m)}/${y}`; };
+export function shiftMonth(key, n) { const [y, m] = key.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
 
 // Sample entries for the last 6 months; future days in this month are skipped
 const EXPENSE_PLAN = [
@@ -137,7 +139,7 @@ function saveExpenses(own, hidden) {
      Expenses.save(own, hidden) → bool
      Expenses.dropPet(petId)    → bool   deletes a deleted pet's own entries
    BACKEND: docs/api.md#expenses */
-const Expenses = {
+export const Expenses = {
   list: () => Promise.resolve().then(readExpenses),
   save: (own, hidden) => saveExpenses(own, hidden),
   dropPet(petId) {
@@ -147,15 +149,15 @@ const Expenses = {
     return careWrite(EXPENSE_KEY, s);
   }
 };
-function sumByCat(items) {
+export function sumByCat(items) {
   const m = {};
   items.forEach((x) => { m[x.cat] = (m[x.cat] || 0) + x.amount; });
   return Object.keys(m).map((cat) => ({ cat, total: m[cat] })).sort((a, b) => b.total - a.total);
 }
-const sumOf = (items) => items.reduce((s, x) => s + x.amount, 0);
+export const sumOf = (items) => items.reduce((s, x) => s + x.amount, 0);
 // One pet's spending in a month (default this month) and the month before: what the profile "Chi phí" tab shows.
 // items = that pet's expense items. Shape = cost in GET /pets/{id}/summary (docs/api.md#pets).
-function costMonth(items, month = monthKey(isoDay())) {
+export function costMonth(items, month = monthKey(isoDay())) {
   const now = items.filter((x) => monthKey(x.date) === month);
   return { month, total: sumOf(now), prev: sumOf(items.filter((x) => monthKey(x.date) === shiftMonth(month, -1))), byCat: sumByCat(now) };
 }

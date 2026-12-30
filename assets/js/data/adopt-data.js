@@ -1,27 +1,29 @@
 /* Sample adoption data. Poster names are [placeholders]. Posts made by the user live in AdoptPosts at the end.
    BACKEND: docs/api.md#adoption */
+import { readList, writeJSON } from '../core/util.js';
+import { Account } from '../core/layout.js';
 
 // short = text on the photo badge; cls = adopt.css .ast--…
-const ADOPT_PET_STATUS = {
+export const ADOPT_PET_STATUS = {
   'ready': { label: 'Sẵn sàng tìm chủ', short: 'Sẵn sàng', cls: 'ok' },
   'in-treatment': { label: 'Đang điều trị / chưa sẵn sàng', short: 'Đang điều trị', cls: 'wait' },
   'adopted': { label: 'Đã có chủ', short: 'Đã có chủ', cls: 'done' }
 };
 
 // next = what the applicant should do next
-const ADOPT_APP_STEPS = [
+export const ADOPT_APP_STEPS = [
   { id: 'in-review', label: 'Chờ xem xét', next: 'Bên cho nuôi sẽ đọc đơn rồi liên hệ bạn qua SĐT / tin nhắn. Bạn có thể rút đơn nếu đổi ý.' },
   { id: 'in-talks', label: 'Đang trao đổi', next: 'Hai bên trao đổi, gọi video hoặc xem chỗ ở; thống nhất điều kiện và lịch bàn giao.' },
   { id: 'accepted', label: 'Được chấp nhận', next: 'Chuẩn bị đón bé: bàn giao thực tế và nhận hồ sơ PetID (sổ tiêm, lịch sử khám).' },
   { id: 'completed', label: 'Đã hoàn tất', next: 'Cập nhật ảnh và tình hình của bé ở các mốc 7 ngày · 1 tháng · 3 tháng.' }
 ];
-const ADOPT_APP_CLOSED = { id: 'closed', label: 'Đã đóng' };   // rejected, withdrawn, or the pet went to someone else
+export const ADOPT_APP_CLOSED = { id: 'closed', label: 'Đã đóng' };   // rejected, withdrawn, or the pet went to someone else
 
-const ADOPT_TEMPER = { yes: 'Có', no: 'Không', 'unknown': 'Chưa rõ' };
-const ADOPT_SHED = ['', 'Ít', 'Vừa', 'Nhiều'];   // 1–3
+export const ADOPT_TEMPER = { yes: 'Có', no: 'Không', 'unknown': 'Chưa rõ' };
+export const ADOPT_SHED = ['', 'Ít', 'Vừa', 'Nhiều'];   // 1–3
 
 // text = shown on the post; self = what the applicant ticks in step 1 (hard gate)
-const REQ = {
+export const REQ = {
   screens: { text: 'Ban công / cửa sổ có lưới an toàn', self: 'Nhà tôi có lưới an toàn ở ban công / cửa sổ, hoặc sẽ lắp xong trước khi nhận bé' },
   fence: { text: 'Nhà có cổng / sân rào kín, không thả rông', self: 'Nhà tôi có cổng / sân rào kín và tôi không thả rông bé' },
   consent: { text: 'Chủ nhà / gia đình đồng ý cho nuôi', self: 'Chủ nhà (nếu ở thuê) và mọi người ở cùng đã đồng ý cho tôi nuôi bé' },
@@ -32,7 +34,7 @@ const REQ = {
   someoneHome: { text: 'Có người ở nhà phần lớn thời gian trong ngày', self: 'Nhà tôi có người ở nhà phần lớn thời gian trong ngày' }
 };
 
-const ADOPT_POSTERS = {
+export const ADOPT_POSTERS = {
   shelterA: { name: '[Trạm cứu hộ A]', kind: 'Trạm cứu hộ', verified: true, rehomed: '[N]' },
   shelterB: { name: '[Trạm cứu hộ B]', kind: 'Trạm cứu hộ', verified: true, rehomed: '[N]' },
   person1: { name: '[Người cho nuôi C]', kind: 'Cá nhân', verified: true, rehomed: '' },
@@ -41,7 +43,7 @@ const ADOPT_POSTERS = {
 
 /* species: cho | meo | khac · ageMonths drives the age filter · fee: suggested fee (0 =
    none), agreed between the two sides · monthly: running costs · medical · care · temper */
-const ADOPT_PETS = [
+export const ADOPT_PETS = [
   {
     id: 'muop', name: 'Mướp', species: 'cat', kind: 'Mèo ta', sex: 'Cái', age: '6 tháng', ageMonths: 6, weight: '2,8 kg',
     status: 'ready', province: 'Hà Nội', ward: 'Phường Cầu Giấy', bg: '#F4E3C8', poster: 'shelterA', applicants: 4,
@@ -152,7 +154,7 @@ const ADOPT_PETS = [
      AdoptPosts.remove(id)      → bool
    The adoption list itself (ADOPT_PETS plus own posts, merged below at load) stays synchronous, like
    ACCOUNT_PETS: it moves to a Promise together with the other boot data. BACKEND: docs/api.md#adoption */
-const AdoptApps = {
+export const AdoptApps = {
   KEY: 'mypet_adopt_apps',
   read() { return readList(this.KEY).filter((a) => a && typeof a.id === 'string' && typeof a.petId === 'string'); },
   list() { return Promise.resolve().then(() => this.read()); },
@@ -181,8 +183,8 @@ const AdoptApps = {
 
 // Posts made by this account (adopt-post.html), stored in the browser. Same shape as ADOPT_PETS
 // plus fromPet, customReqs, createdAt. Added to the start of the list with mine: true.
-const ADOPT_AREA_REQ = { 'Hà Nội': 'hn', 'TP. Hồ Chí Minh': 'hcm', 'Đà Nẵng': 'dn' };   // province → "only within …" requirement
-const AdoptPosts = {
+export const ADOPT_AREA_REQ = { 'Hà Nội': 'hn', 'TP. Hồ Chí Minh': 'hcm', 'Đà Nẵng': 'dn' };   // province → "only within …" requirement
+export const AdoptPosts = {
   KEY: 'mypet_adopt_my_posts',
   // skip broken or incomplete records so the page keeps working
   valid: (p) => !!p && typeof p.id === 'string' && typeof p.name === 'string' && ['dog', 'cat', 'other'].includes(p.species)
@@ -193,7 +195,7 @@ const AdoptPosts = {
   remove(id) { return writeJSON(this.KEY, this.read().filter((p) => p.id !== id)); }
 };
 (function addMyPosts() {
-  const me = typeof Account !== 'undefined' ? Account.get() : {};
+  const me = Account.get();
   ADOPT_POSTERS.me = { name: me.ownerName || 'Bạn', kind: 'Cá nhân', verified: false, rehomed: '' };
   AdoptPosts.read().reverse().forEach((p) => {
     (p.customReqs || []).forEach((r) => { REQ[r.key] = { text: r.text, self: `Tôi đáp ứng được: ${r.text}` }; });
@@ -201,4 +203,4 @@ const AdoptPosts = {
   });
 }());
 
-const adoptPet = (id) => ADOPT_PETS.find((p) => p.id === id);
+export const adoptPet = (id) => ADOPT_PETS.find((p) => p.id === id);

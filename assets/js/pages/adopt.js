@@ -1,5 +1,14 @@
-/* Adoption: applicant side and rehoming posts. adopt.html (list), adopt-detail.html, adopt-apply.html (3 steps), adopt-post.html (3 steps). Loads after data.js, layout.js, adopt-data.js. Each part runs only for its <main data-adopt="…">.
+/* Adoption: applicant side and rehoming posts. adopt.html (list), adopt-detail.html, adopt-apply.html (3 steps), adopt-post.html (3 steps). Each part runs only for its <main data-adopt="…">.
    1 Shared · 2 List · 3 Detail · 4 Application · 5 Rehoming post */
+import { html, money, isPhone, readList, writeJSON } from '../core/util.js';
+import { ACCOUNT_PETS, accountPet } from '../data/data.js';
+import {
+  $, icon, $$, layoutToggle, showToast, Account, loginUrl, askConfirm, paintSteps, petPic
+} from '../core/layout.js';
+import {
+  ADOPT_PET_STATUS, ADOPT_PETS, adoptPet, AdoptApps, ADOPT_POSTERS, ADOPT_TEMPER, ADOPT_SHED, AdoptPosts, REQ,
+  ADOPT_APP_STEPS, ADOPT_AREA_REQ
+} from '../data/adopt-data.js';
 
 /* 1. Shared */
 const ADOPT_PAGE = $('#main').dataset.adopt;

@@ -1,6 +1,9 @@
 /* Ward registration guide (pet-declaration-guide.html). Ticking a document updates the progress
    bar and is kept in the browser (mypet_declare_checklist = ['owner', 'photo', …]). "In danh sách"
-   prints only the checklist (@media print in profile.css). Loads after data.js, layout.js. */
+   prints only the checklist (@media print in profile.css). */
+import { readList, writeJSON } from '../core/util.js';
+import { $$, $, showToast } from '../core/layout.js';
+
 (function () {
   const KEY = 'mypet_declare_checklist';
   const boxes = $$('#gd-list input[type="checkbox"]');

@@ -1,5 +1,16 @@
 /* Lost & found pages: lost.html (3 tabs), lost-report.html (lost report, 4 steps), lost-detail.html, found-report.html (finder), stray-detail.html (stray notice and claim). Cards, the "Tin của tôi" list and the LostMine store live in lost-data.js (also used by account.html).
    2 List · 3 Lost report · 4 Detail · 5 Finder form · 6 Stray notice and claim */
+import { html, isoDay } from '../core/util.js';
+import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import {
+  $, Account, loginUrl, icon, $$, showToast, layoutToggle, petPic, paintSteps, canNativeShare, shareLink, copyLink
+} from '../core/layout.js';
+import {
+  allLostPosts, STRAY_NOTICES, strayStatus, LostMine, loadMyLost, strayDeadline, strayCard, lostCard, LOST_STATUS,
+  bindMyLost, LOST_SPECIES, lostAt, lostPost, LOST_POSTS, lostAgo, lostDmy, statusBadge, editLostPost, strayNotice,
+  STRAY_UNIT, strayBadge, strayWhen, CLAIM_STEPS, CLAIM_PROOFS
+} from '../data/lost-data.js';
+
 const LOST_COLORS = ['#F4E9D8', '#E6EEF8', '#EEF3E6', '#FBE7E1', '#EDE6F5'];
 
 /* 2. List (3 tabs: lost · stray · mine) */

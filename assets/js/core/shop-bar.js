@@ -1,7 +1,10 @@
 /* Petshop bar: the shop's own product search, in the same place on every shop page (petshop, petshop-list,
-   product, cart, checkout). Loads after shop-data.js (SHOP_Q_MAX, listSearchUrl), before the page script.
+   product, cart, checkout).
    Enter goes to petshop-list.html?q=…; the list page filters in place instead (it sets data-live on the form).
-   The header search is separate and stays site-wide. Wrapped in a block so nothing leaks into the shared scope. */
+   The header search is separate and stays site-wide. */
+import { $ } from './layout.js';
+import { SHOP_Q_MAX, listSearchUrl } from '../data/shop-data.js';
+
 {
   const form = $('#shop-search');
   if (form) {

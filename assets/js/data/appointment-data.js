@@ -3,6 +3,9 @@
    One request = one pet and one reason; the owner picks a day and a part of the day, the clinic calls back to set the time.
    Older records have services (array), estimate, slot (hh:mm) and time instead of reason/part; they are still read and shown.
    BACKEND: docs/api.md#vets-and-appointments */
+import { html, readList, isoDay, writeJSON } from '../core/util.js';
+import { icon } from '../core/layout.js';
+
 // Same 5 states as the legend on the booking confirmation. cls = .appt--<cls> in style.css.
 const APPT_STATUS = {
   'pending': { label: 'Chờ xác nhận', cls: 'pending', icon: 'i-clock' },
@@ -11,28 +14,28 @@ const APPT_STATUS = {
   'cancelled': { label: 'Đã hủy', cls: 'cancel', icon: 'i-x' },
   'rejected': { label: 'Từ chối', cls: 'reject', icon: 'i-x' }
 };
-const APPT_OPEN = ['pending', 'confirmed'];   // can still be cancelled
+export const APPT_OPEN = ['pending', 'confirmed'];   // can still be cancelled
 // Parts of the pet profile the owner lets the clinic see. Stored as keys in `share`; unknown keys are dropped.
-const APPT_SHARE = { vaccines: 'Tiêm chủng', visits: 'Lịch sử khám, thuốc', weight: 'Cân nặng', allergies: 'Dị ứng, bệnh nền', docs: 'Giấy tờ' };
-const apptShareLabels = (a) => (Array.isArray(a.share) ? a.share.filter((k) => Object.hasOwn(APPT_SHARE, k)).map((k) => APPT_SHARE[k]) : []);
+export const APPT_SHARE = { vaccines: 'Tiêm chủng', visits: 'Lịch sử khám, thuốc', weight: 'Cân nặng', allergies: 'Dị ứng, bệnh nền', docs: 'Giấy tờ' };
+export const apptShareLabels = (a) => (Array.isArray(a.share) ? a.share.filter((k) => Object.hasOwn(APPT_SHARE, k)).map((k) => APPT_SHARE[k]) : []);
 // Why the pet comes in: one per request
-const APPT_REASON = { checkup: 'Khám tổng quát', sick: 'Bé có triệu chứng bất thường', vaccine: 'Tiêm phòng, tẩy giun', recheck: 'Tái khám', spa: 'Spa, làm đẹp', other: 'Khác' };
+export const APPT_REASON = { checkup: 'Khám tổng quát', sick: 'Bé có triệu chứng bất thường', vaccine: 'Tiêm phòng, tẩy giun', recheck: 'Tái khám', spa: 'Spa, làm đẹp', other: 'Khác' };
 // Parts of the day the owner can ask for. from/to bound the part; the clinic picks the exact time inside it.
-const APPT_PART = {
+export const APPT_PART = {
   morning: { label: 'Buổi sáng', from: '08:00', to: '12:00' },
   afternoon: { label: 'Buổi chiều', from: '13:00', to: '18:00' },
   evening: { label: 'Buổi tối', from: '18:00', to: '21:00' }
 };
-const apptReasonText = (a) => (Object.hasOwn(APPT_REASON, a.reason || '') ? APPT_REASON[a.reason] : Array.isArray(a.services) ? a.services.join(', ') : '');
+export const apptReasonText = (a) => (Object.hasOwn(APPT_REASON, a.reason || '') ? APPT_REASON[a.reason] : Array.isArray(a.services) ? a.services.join(', ') : '');
 // "09:00, 05/01/2027" once the time is set; "Buổi sáng, 05/01/2027 · chờ chốt giờ" before
-function apptWhenText(a) {
+export function apptWhenText(a) {
   const day = a.date.split('-').reverse().join('/');
   if (a.slot) return `${a.slot}, ${day}`;
   const part = APPT_PART[a.part];
   return part ? `${part.label}, ${day} · chờ chốt giờ` : day;
 }
-const apptSortKey = (a) => `${a.date} ${a.slot || (APPT_PART[a.part] || {}).from || ''}`;
-const apptBadge = (status) => {
+export const apptSortKey = (a) => `${a.date} ${a.slot || (APPT_PART[a.part] || {}).from || ''}`;
+export const apptBadge = (status) => {
   const s = APPT_STATUS[status];
   return html`<span class="appt appt--${s.cls}">${icon(s.icon)}${s.label}</span>`;
 };
@@ -45,7 +48,7 @@ const apptBadge = (status) => {
      Appointments.unshare(id)     → bool   share [] + shareRevokedAt
      Appointments.confirmDemo(id) → bool   demo only: plays the clinic confirming at the start of the asked part
    demo-account.js (auth pages, no data.js) writes literal records that must pass ok(). */
-const Appointments = {
+export const Appointments = {
   KEY: 'mypet_appointments',
   // id, clinicId, date, slot and status go into attributes and links, so check their shape on read.
   // A record is either a request (reason + part) or an older one (services + a set slot).
