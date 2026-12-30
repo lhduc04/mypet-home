@@ -252,7 +252,7 @@ export const Account = {
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
   initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); },
   // How MyPet sends care reminders, one setting for every pet (Tài khoản › Cài đặt chung, account.js;
-  // read by the reminder dialog in pet-profile.js). Owner fields; defaults: SMS on, email off, app on.
+  // read by the reminder dialog in pet-profile/reminders.js). Owner fields; defaults: SMS on, email off, app on.
   REMIND_DEFAULT: { remindSms: true, remindEmail: false, remindApp: true },
   remindChannels() {
     const d = this.get();

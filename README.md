@@ -62,7 +62,8 @@ assets/
   js/
     core/           util.js, prefs.js, layout.js, clinic.js
     data/           fake data + mock API adapters
-    pages/          one script per area; the pet pages share pet-common.js and each has its own script
+    pages/          one script per area; the pet pages share pet-common.js and each has its own script;
+                    pet-profile/ has one file per tab or dialog of the pet profile
   images/           ambassadors/, banners/, campaigns/, pets/, shop/, vets/
 ```
 
