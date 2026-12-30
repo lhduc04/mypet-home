@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET, PetData -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-hero', '#home-tasks', '#home-how'];
@@ -208,5 +208,29 @@ test.describe('home', () => {
     const all = await page.evaluate(() => PetData.nextTasks());
     expect(all.milo).toMatchObject({ title: 'Tiêm nhắc lại vắc xin dại', kind: 'vaccine' });
     expect(all.mochi.kind).toBe('deworm');
+  });
+
+  test('LostNear: the owner\'s ward first, at most 3, open posts only', async ({ page }) => {
+    await fresh(page, { login: true });
+    await store(page, { mypet_owner: { ownerName: 'Nguyễn Văn An', ownerProvince: 'Hà Nội', ownerWard: 'Phường Cầu Giấy' } });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const r = await page.evaluate(() => LostNear.list({ limit: 3 }));
+    expect(r.near).toBe(true);
+    expect(r.posts).toHaveLength(3);
+    expect(r.posts[0].area).toContain('Cầu Giấy');
+    expect(r.posts.every((p) => p.status === 'lost' || p.status === 'found')).toBe(true);
+  });
+
+  test('LostNear: no address = newest open posts, near false', async ({ page }) => {
+    await fresh(page, { login: true });
+    await store(page, { mypet_owner: { ownerName: 'An' } });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const r = await page.evaluate(() => LostNear.list({ limit: 3 }));
+    expect(r.near).toBe(false);
+    expect(r.posts).toHaveLength(3);
+    const at = r.posts.map((p) => new Date(p.at).getTime());
+    expect(at).toEqual([...at].sort((a, b) => b - a));
   });
 });

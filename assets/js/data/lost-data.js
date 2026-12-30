@@ -161,6 +161,28 @@ const LostMine = {
 const allLostPosts = () => [...LostMine.read().posts.map((p) => ({ ...p, mine: true })), ...LOST_POSTS];
 const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id));
 
+// Open posts (lost or found) near the owner, for the logged-in home: LostNear.list({ limit }) →
+// Promise<{ posts, near }>. With an owner ward or province: posts in the owner's ward first, newest first
+// within each group, near = true. Without either: newest open posts anywhere, near = false.
+// Demo stand-in: every sample post counts as the owner's province; a post is in the ward when its area
+// contains the ward name without "Phường " / "Xã " / "Thị trấn ".
+// BACKEND: docs/api.md#lost-and-found (GET /lost-posts?status=open&near=me&limit=3)
+const LostNear = {
+  list({ limit = 3 } = {}) {
+    return Promise.resolve().then(() => {
+      const me = Account.get();
+      const near = !!(me.ownerWard || me.ownerProvince);
+      const ward = foldText((me.ownerWard || '').replace(/^\s*(phường|xã|thị trấn)\s+/i, '')).trim();
+      const inWard = (p) => (ward && foldText(p.area || '').includes(ward) ? 0 : 1);
+      const posts = allLostPosts()
+        .filter((p) => p.status === 'lost' || p.status === 'found')
+        .sort((a, b) => (near ? inWard(a) - inWard(b) : 0) || new Date(b.at) - new Date(a.at))
+        .slice(0, limit);
+      return { posts, near };
+    });
+  }
+};
+
 /* 4. Shared rendering */
 const statusBadge = (s) => html`<span class="st ${LOST_STATUS[s].cls}">${LOST_STATUS[s].label}</span>`;
 function lostCard(p) {

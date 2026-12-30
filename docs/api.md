@@ -259,7 +259,7 @@ Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`,
 
 ## Lost and Found
 
-Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine` in `data/lost-data.js`
+Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine`, `LostNear` in `data/lost-data.js`
 Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`; `pet-profile.html` reads the user's posts to block deleting a pet with an open lost post
 
 | Method | Path | Body |
@@ -270,12 +270,13 @@ Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`,
 | GET | /me/lost-posts | |
 | PATCH | /me/lost-posts/{id} | `{ status: 'home' }` when the pet is back, or an edit ("Sửa tin") of an open post: `{ desc, area, at, marks, wear }`, plus `breed, color` when there is no `fromPet`, plus `name` for a lost post without `fromPet`. Reunited posts are not edited |
 | GET | /lost-posts?status= | list filter: `open` (lost + found, default), `lost`, `found`, `home`, `all` |
+| GET | /lost-posts?status=open&near=me&limit=3 | the logged-in home's lost band. `limit` 1–50. `near=me` (needs login) keeps posts in the owner's province, the owner's ward first, newest first; when the owner has no province, `near` is ignored and the newest posts come back. Response `{ posts, near }`: `near` false when it was ignored |
 | DELETE | /me/lost-posts/{id} | |
 | GET | /stray-notices | |
 | POST | /stray-notices/{id}/claims | `{ petName, proofs, files, phone, pickupDate, pickupTime, note }` with photos. The shelter checks them and sets the pickup time |
 | GET | /me/stray-claims | |
 
-**Lost post**: `id, kind ('lost' | 'found'), status ('lost' | 'found' | 'home'), species, name, desc, area, at, petid, breed, color, marks, wear, sightings: [{ at, where, note }], fromPet?, updatedAt?`. `area` is ward and district, never the street.
+**Lost post**: `id, kind ('lost' | 'found'), status ('lost' | 'found' | 'home'), species, name, desc, area, at, petid, breed, color, marks, wear, sightings: [{ at, where, note }], fromPet?, updatedAt?`. `area` is ward and district, never the street. For `near=me` the server also keeps each post's province and ward codes.
 
 **Stray notice status**: `awaiting-owner` · `collected` · `expired`. **Claim status**: `under-review` · `pickup-set` · `collected` · `closed`. One open claim per notice.
 
