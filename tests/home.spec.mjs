@@ -140,6 +140,19 @@ test.describe('home', () => {
     await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`);
   });
 
+  test('slow QR library: the page splits at once, the QR comes when the library does', async ({ page }) => {
+    await fresh(page);
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route('**/qrcode-generator@*/**', async (r) => { await held; await r.continue(); });
+    errors = watchErrors(page);
+    await page.goto('index.html', { waitUntil: 'commit' });
+    await expect(page.locator('#home-hero')).toBeHidden({ timeout: 3000 });
+    await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`, { timeout: 3000 });
+    release();
+    await expect(page.locator('#landing-qr svg[role=img]')).toBeVisible();
+  });
+
   for (const width of [390, 1888]) {
     test(`no horizontal scroll at ${width}px, content capped at 1240px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });

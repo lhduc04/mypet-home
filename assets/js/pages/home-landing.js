@@ -36,16 +36,25 @@
     </div>`}`;
 
   const url = new URL(`petid-lookup.html?code=${encodeURIComponent(pet.petId)}`, location.href).href;
-  const q = makeQr(url);
   const card = $('#landing-card');
   card.dataset.url = url;
   card.innerHTML = html`
     <div class="landing-card__top"><span class="landing-card__brand">PetID</span><span class="landing-card__tag">MyPet</span></div>
-    <div class="landing-card__qr" id="landing-qr">${q && qrSvg(q, `Mã QR tra cứu PetID của ${pet.name}`)}</div>
+    <div class="landing-card__qr" id="landing-qr" hidden></div>
     <div class="landing-card__who">${petPic(pet, 'landing-book__photo')}<div>
       <p class="landing-card__name">${pet.name}</p>
       <p class="landing-card__sub">${[pet.speciesLabel, pet.breed].filter(Boolean).join(' · ')}</p></div></div>
     <p class="landing-card__code">${pet.petId}</p>
     <p class="landing-card__foot">Nhặt được bé? Quét mã để liên lạc với chủ.</p>`;
-  $('#landing-qr').hidden = !q;
+  // The QR library loads async (index.html #qr-lib) so a slow CDN never holds up the page; the QR comes when it does.
+  // Blocked or failed: the card stays without a QR.
+  const drawQr = () => {
+    const q = makeQr(url);
+    if (!q) return;
+    const box = $('#landing-qr');
+    box.innerHTML = html`${qrSvg(q, `Mã QR tra cứu PetID của ${pet.name}`)}`;
+    box.hidden = false;
+  };
+  if (typeof qrcode === 'function') drawQr();
+  else $('#qr-lib')?.addEventListener('load', drawQr, { once: true });
 })();
