@@ -26,7 +26,7 @@ const PetData = (() => {
   const SAVERS = { record: savePetRecord, care: savePetCare };
   function nextOf(id) {
     const t = nextCare(id);
-    return t ? { title: t.title, date: t.date } : null;
+    return t ? { title: t.title, date: t.date, kind: t.kind } : null;
   }
   function get(petId, part) {
     const key = `${petId}|${part}`;

@@ -1,5 +1,5 @@
 /* Display settings. Loads first in <head>, before the CSS, so the theme applies before paint.
-   localStorage 'mypet_ui' = { theme: 'light' | 'dark' | 'system' (follow OS), font: 'small' | 'medium' | 'large', motion: true = reduced, accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder, homeHidden, quickOff, shortcuts (3–5 ids), views: per-page list view }
+   localStorage 'mypet_ui' = { theme: 'light' | 'dark' | 'system' (follow OS), font: 'small' | 'medium' | 'large', motion: true = reduced, accent: 'green' | 'blue' | 'purple' | 'pink', quickOff (true = home shortcuts hidden), shortcuts (3–5 ids), views: per-page list view }
    Sets data-theme, data-font, data-motion and data-accent on <html> for style.css. Buttons: account.html?section=settings (account.js section 8).
    BACKEND: docs/api.md#account-and-login */
 /* Stored data from before the English codes (2026-12-29) used Vietnamese slugs ('cho', 'cho-xac-nhan', …).
@@ -34,7 +34,6 @@
   const PHOTO = (v) => (typeof v === 'string'
     ? v.replace(/^assets\/images\/pets\/([a-z-]+)\.jpg$/, (m, id) => `assets/images/pets/${has(STOCK, id) ? STOCK[id] : id}.jpg`) : v);
   const MINE = (v) => (typeof v === 'string' && v.startsWith('toi-') ? `mine-${v.slice(4)}` : v);
-  const HOME = to({ 'thu-y': 'vets', 'that-lac': 'lost', 'khai-bao': 'registration', 'cong-dong': 'community', 'bai-viet': 'articles' });
   const SHORTCUT = to({ 'dat-lich': 'booking', 'thu-y': 'vets', 'that-lac': 'lost', 'mua-sam': 'shop', 'kien-thuc': 'knowledge',
     'nhan-nuoi': 'adopt', 'thu-cung': 'my-pets', 'nhat-duoc': 'found', 'dai-su': 'ambassadors' });
   const CAMPAIGN = { 'thit-cho-meo': 'dog-cat-meat', 'lo-mo': 'slaughterhouse' };
@@ -44,7 +43,7 @@
       theme: to({ sang: 'light', toi: 'dark', may: 'system' }),
       font: to({ nho: 'small', vua: 'medium', lon: 'large' }),
       accent: to({ xanh: 'green', bien: 'blue', tim: 'purple', hong: 'pink' }),
-      homeOrder: list(HOME), homeHidden: list(HOME), shortcuts: list(SHORTCUT),
+      shortcuts: list(SHORTCUT),
       views: (v) => {
         const o = keys({ 'nhan-nuoi': 'adopt', 'kien-thuc': 'knowledge', 'that-lac': 'lost', 'thu-y': 'vets' })(v);
         if (o && typeof o === 'object') Object.keys(o).forEach((k) => { o[k] = to({ luoi: 'grid', hang: 'list' })(o[k]); });
@@ -170,18 +169,7 @@
 const UIPrefs = (() => {
   const KEY = 'mypet_ui';
   const ACCENTS = ['green', 'blue', 'purple', 'pink'];
-  // Home blocks that can be hidden or reordered. The banner / dashboard stays first,
-  // "join" and the footer stay last. id = data-home-block in index.html. 'registration' was
-  // removed (2026-12-30): its replacement shows only to logged-out visitors, who cannot open settings;
-  // get() drops it from saved prefs. 'community' is hidden by default (2026-12-30, shorter home page);
-  // users can turn it back on in Settings › Home.
-  const HOME_BLOCKS = [
-    { id: 'vets', label: 'Cơ sở thú y' },
-    { id: 'lost', label: 'Thú cưng thất lạc gần bạn' },
-    { id: 'community', label: 'Cùng nhau vì thú cưng' },
-    { id: 'articles', label: 'Bài viết cho người nuôi' }
-  ];
-  // "Bạn cần gì hôm nay?" tasks under the home banner (user picks 3–5). icon = id in the layout.js sprite.
+  // "Bạn cần gì hôm nay?" shortcuts on the logged-in home (user picks 3–5). icon = id in the layout.js sprite.
   // The defaults leave out what the header already offers (Đăng ký PetID, Báo mất, Hồ sơ thú cưng).
   const SHORTCUTS = [
     { id: 'booking', label: 'Đặt lịch khám thú y', href: 'vet-booking.html', icon: 'i-calendar' },
@@ -199,7 +187,7 @@ const UIPrefs = (() => {
   const SHORTCUT_MAX = 5;
   const DEFAULTS = {
     theme: 'light', font: 'medium', motion: false, accent: 'green',
-    homeOrder: HOME_BLOCKS.map((b) => b.id), homeHidden: ['community'], quickOff: false,
+    quickOff: false,
     shortcuts: ['booking', 'emergency', 'found', 'adopt'],
     views: {}
   };
@@ -213,10 +201,9 @@ const UIPrefs = (() => {
     try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { }
     const p = { ...DEFAULTS, ...saved };
     const list = (v) => (Array.isArray(v) ? v : []);
-    const blockIds = HOME_BLOCKS.map((b) => b.id);
-    // Drops unknown ids; blocks added later go last
-    p.homeOrder = [...new Set([...list(p.homeOrder).filter((id) => blockIds.includes(id)), ...blockIds])];
-    p.homeHidden = list(p.homeHidden).filter((id) => blockIds.includes(id));
+    // Saved before 2026-12-30, when home blocks could be hidden and reordered: no longer used
+    delete p.homeOrder;
+    delete p.homeHidden;
     const sc = [...new Set(list(p.shortcuts).filter((id) => SHORTCUTS.some((s) => s.id === id)))];
     p.shortcuts = sc.length >= SHORTCUT_MIN && sc.length <= SHORTCUT_MAX ? sc : [...DEFAULTS.shortcuts];
     p.views = p.views && typeof p.views === 'object' ? { ...p.views } : {};
@@ -257,7 +244,7 @@ const UIPrefs = (() => {
     // 'grid' (default) | 'list'. key = page name.
     view: (key) => (get().views[key] === 'list' ? 'list' : 'grid'),
     setView: (key, v) => set({ views: { ...get().views, [key]: v } }),
-    HOME_BLOCKS, SHORTCUTS, SHORTCUT_MIN, SHORTCUT_MAX
+    SHORTCUTS, SHORTCUT_MIN, SHORTCUT_MAX
   };
 })();
 

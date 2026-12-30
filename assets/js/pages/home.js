@@ -1,120 +1,135 @@
 /* Home page (index.html). Header, footer, cart and search live in layout.js.
-   Logged out: the landing (index.html #home-landing, #home-lost-strip, #home-more; filled by home-landing.js),
-   every other section hidden. Logged in: banner, sample PetID card, then the blocks; or a dashboard instead of the banner
-   (greeting, one card per pet with its next care task, quick actions on the side), then the blocks.
-   3 Layout from settings · 4 Dashboard (logged in) · 5 Vet clinics · 6 Lost pets, articles */
+   Logged out: the landing (#home-landing, #home-lost-strip, #home-more; filled by home-landing.js).
+   Logged in: greeting, one card per pet with its next care task, shortcuts, lost posts near the owner.
+   Each block that needs data makes one call and has its own loading, empty and error state.
+   3 Who sees what · 4 Greeting · 5 Pet cards · 6 Lost posts near the owner */
 
-/* Dashboard switched off for now (user, 2026-12-30): logged-in users get the logged-out landing
-   (banner + sample card) until the dashboard is redesigned. Set true to bring section 4 back. */
-const HOME_DASH = false;
-const homeDash = () => HOME_DASH && Account.loggedIn();
-
-/* 3. Layout from Settings › Home. The block and task lists live in prefs.js
-   (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); users pick them on account.html. The banner / dashboard
-   stays first; data-home-block blocks follow in the chosen order, before the "Tùy chỉnh trang chủ"
-   link (logged in only, always last). */
+/* 3. Who sees what. Shortcuts come from Settings › Home (UIPrefs.SHORTCUTS / shortcuts / quickOff in prefs.js). */
 (() => {
   const p = UIPrefs.get();
-  const rest = $('#home-rest');
-  const tune = $('#home-tune');
   const owner = Account.loggedIn();
-  p.homeOrder.forEach((id) => {
-    const block = $(`[data-home-block="${id}"]`, rest);
-    if (!block) return;
-    rest.insertBefore(block, tune);
-    block.hidden = p.homeHidden.includes(id);
-  });
-  $('#home-tasks').hidden = p.quickOff;
+  ['#home-landing', '#home-lost-strip', '#home-more'].forEach((s) => { $(s).hidden = owner; });
+  ['#home-owner', '#home-pets', '#home-lost'].forEach((s) => { $(s).hidden = !owner; });
+  $('#home-tasks').hidden = !owner || p.quickOff;
   $('#home-quick').innerHTML = html`${p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
     .map((s) => html`<a class="task" href="${s.href}"><span class="task__icon">${icon(s.icon)}</span>${s.label}</a>`)}`;
-  $('#home-hero').hidden = homeDash();   // the dashboard takes the banner's place
-  $('#home-how').hidden = homeDash();
-  tune.hidden = !owner;   // the settings page needs login
-  // Guests get the landing (home-landing.js) instead of everything above; owners never see the landing
-  ['#home-landing', '#home-lost-strip', '#home-more'].forEach((s) => { $(s).hidden = owner; });
-  if (!owner) {
-    ['#home-hero', '#home-tasks', '#home-how'].forEach((s) => { $(s).hidden = true; });
-    $$('[data-home-block]', rest).forEach((block) => { block.hidden = true; });
-  }
 })();
 
-/* 3b. Sample PetID card (logged in; guests see the one in the landing). Same sample pet as "Thử mã mẫu" on petid-lookup.html: the first
-   ACCOUNT_PETS entry with a PetID. With none left the card hides and the link opens the empty lookup page. */
+/* 4. Greeting: name and today's date, from the session (no call) */
 (() => {
-  if (homeDash() || !Account.loggedIn()) return;   // guests see the sample card in the landing instead
-  const p = ACCOUNT_PETS.find((x) => x.petId);
-  if (!p) { $('#pid-card').hidden = true; return; }
-  $('#pid-try').href = `petid-lookup.html?code=${encodeURIComponent(p.petId)}`;
-  // Same fields as the real card front (pet-profile.js openCard): sex, birth date (else estimated age), breed · species, full PetID
-  const born = p.birth ? dmy(p.birth) : p.ageMonths == null ? 'Chưa rõ' : `${p.age} (ước tính)`;
-  $('#pid-card').innerHTML = html`
-    <div class="pidcard__top"><span class="pidcard__brand">${icon('i-paw', 'icon icon--sm')}MyPet</span><span class="pidcard__kind">Thẻ định danh</span></div>
-    <div class="pidcard__main">
-      ${petPic(p, 'pidcard__photo')}
-      <div class="pidcard__info">
-        <strong class="pidcard__name">${p.name}</strong>
-        <dl>
-          <div><dt>Giới tính</dt><dd>${p.sex || 'Chưa rõ'}</dd></div>
-          <div><dt>Ngày sinh</dt><dd>${born}</dd></div>
-          <div class="pidcard__wide"><dt>Giống / loài</dt><dd>${[p.breed, p.speciesLabel].filter(Boolean).join(' · ')}</dd></div>
-        </dl>
-      </div>
-    </div>
-    <div class="pidcard__foot"><span><span class="pidcard__label">Mã PetID</span><code>${p.petId}</code></span><span class="pidcard__status">✓ Đã kích hoạt</span></div>`;
-})();
-
-/* 4. Dashboard (logged in). Every ACCOUNT_PETS entry as a card: photo, name, species · age, PetID and
-   its most pressing open care task (PetData.nextTasks(), pet-data.js: one request for every pet, overdue
-   first, then the nearest). Cards draw at once; the task line fills in when the tasks arrive.
-   The quick actions (#home-tasks) move into the side column; with them turned off the pets take the row. */
-(() => {
-  if (!homeDash()) return;
+  if (!Account.loggedIn()) return;
   const first = Account.firstName(Account.get().ownerName);
-  if (first) $('#dash-name').textContent = first;
-  $('#dash-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
-  $('#mine-count').textContent = `(${ACCOUNT_PETS.length})`;
-  const nextHTML = (t) => (t
-    ? html`<span class="pet-tile__label">Việc tiếp theo</span><strong>${t.title}</strong><b class="pet-tile__due is-${t.level}">${t.due}</b>`
-    : html`<span class="pet-tile__label">Việc tiếp theo</span><strong>Chưa có việc nào</strong>`);
-  $('#mine-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => html`
-    <li><a class="pet-tile" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
-      <span class="pet-tile__top">${petPic(p, 'pet-tile__img')}<span class="pet-tile__who"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.age}</span></span></span>
-      <span class="pet-tile__next is-empty" data-next="${p.id}"><span class="pet-tile__label">Việc tiếp theo</span><strong>Đang tải…</strong></span>
-      <span class="pet-tile__id">PetID <code>${shortPetId(p.petId)}</code></span>
-    </a></li>`)}`;
-  PetData.nextTasks().then((all) => {
-    $$('#mine-pets [data-next]').forEach((box) => {
-      const t = nextTaskView(all[box.dataset.next]);
-      box.classList.toggle('is-empty', !t);
-      box.innerHTML = nextHTML(t);
-    });
-  }, () => $$('#mine-pets [data-next] strong').forEach((s) => { s.textContent = 'Chưa tải được'; }));
-  const tasks = $('#home-tasks');
-  if (tasks.hidden) $('#dash-grid').classList.add('dash__grid--solo');
-  else $('#dash-side').append(tasks);
-  $('#home-dash').hidden = false;
+  $('#owner-title').textContent = first ? `Chào ${first}` : 'Chào bạn';
+  $('#owner-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' });
 })();
-/* 5. Vet clinics: 4 cards (one row; CSS shows 3 or 2 on narrower screens); filters and the full list are on vets.html.
-   Card, sorting and opening hours live in clinic.js. */
-const HOME_LIMIT = 4;
-$('#vet-list').innerHTML = html`${sortClinics(CLINICS, 'near').slice(0, HOME_LIMIT).map((c) => clinicCard(c))}`;
-/* 6. Lost pets, articles */
-// The 3 latest "Bé bị mất" posts, from the same source as the lost page (allLostPosts(): own posts + samples).
-// Text rows: posts have no photos yet, and empty "Ảnh bé" frames look unfinished.
-$('#lost-list').innerHTML = html`${allLostPosts().filter((p) => p.status === 'lost')
-  .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3).map((p) => html`
-  <li class="lost-row">
-    <span class="lost-row__text"><strong>${p.name} · ${p.desc}</strong><span>Mất tại ${p.area} · ${lostAgo(p.at)}</span></span>
-    <a class="btn btn--sm lost-row__btn" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Tôi đã thấy bé</a>
-  </li>`)}`;
 
-// Text-only cards: the articles have no photos yet, and an empty "Ảnh minh họa" frame looks unfinished
-$('#post-list').innerHTML = html`${POSTS.map((p) => html`
-  <article class="card">
-    <div class="card__body">
-      <span class="post-tag">${p.tag}</span>
-      <h3 class="card__title">${p.title}</h3>
-      <p class="post-desc">${p.desc}</p>
-      <a class="link-strong" href="article.html?id=${p.id}">Đọc tiếp →</a>
-    </div>
-  </article>`)}`;
+/* 5. Pet cards. loadPets() waits for PetData.nextTasks() (pet-data.js; GET /me/pets with nextTask) and draws
+   every card at once: grey placeholders while it loads, the first PETS_MAX pets, then "Xem tất cả (N)".
+   The task box is amber when the task is due within 7 days or overdue (dueText level 'urgent'). Its action:
+   book a vet for shots and check-ups, open the profile for the rest. A failed call shows "Thử lại". */
+// "Thử lại" is replaced while the block reloads: focus goes to the new button when it fails again, else to the
+// block's heading, unless the user has moved on meanwhile
+function retryBlock(box, load, heading) {
+  load().then(() => {
+    if (document.activeElement && document.activeElement !== document.body) return;
+    ($('[data-retry]', box) || $(heading)).focus();
+  });
+}
+
+const PETS_MAX = 6;
+const TASK_BOOK = ['vaccine', 'visit'];
+let petsSeq = 0;
+
+function petCard(p, t) {
+  const v = nextTaskView(t);
+  const id = encodeURIComponent(p.id);
+  const prof = `pet-profile.html?pet=${id}`;
+  const urgent = !!v && v.level === 'urgent';
+  const act = !v ? html`<a class="owner-pet__act" href="${prof}">Thêm →</a>`
+    : TASK_BOOK.includes(t.kind) ? html`<a class="owner-pet__act" href="vet-booking.html?pet=${id}">Đặt lịch →</a>`
+      : html`<a class="owner-pet__act" href="${prof}">Xem →</a>`;
+  return html`
+    <li class="owner-pet" data-pet="${p.id}">
+      <div class="owner-pet__who">
+        ${petPic(p, 'owner-pet__pic')}
+        <div class="owner-pet__id"><h3 class="owner-pet__name">${p.name}</h3><p class="owner-pet__sub">${[p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ')}</p></div>
+      </div>
+      <div class="owner-pet__task${urgent ? ' is-urgent' : ''}">
+        ${icon(urgent ? 'i-bell' : 'i-calendar', 'icon icon--sm')}
+        <p>${v ? html`<b>${v.title}</b><span>Hạn ${dmy(t.date).slice(0, 5)} · ${v.due}</span>` : html`<b>Chưa có lịch nhắc</b>`}</p>
+        ${act}
+      </div>
+      <div class="owner-pet__foot">
+        <span class="owner-pet__code" title="${p.petId}">${shortPetId(p.petId)}</span>
+        <a class="btn btn--outline btn--sm" href="${prof}&card=1">${icon('i-qr', 'icon icon--sm')}Thẻ PetID</a>
+        <a class="btn btn--primary btn--sm" href="${prof}">Mở sổ</a>
+      </div>
+    </li>`;
+}
+
+function loadPets() {
+  const box = $('#mine');
+  const seq = ++petsSeq;
+  box.setAttribute('aria-busy', 'true');
+  box.innerHTML = html`<ul class="owner-pets__list">${[1, 2, 3].map(() => html`<li class="owner-skel" aria-hidden="true"></li>`)}</ul>`;
+  const done = () => { if (seq === petsSeq) box.setAttribute('aria-busy', 'false'); };
+  return PetData.nextTasks().then((all) => {
+    if (seq !== petsSeq) return;
+    const pets = ACCOUNT_PETS;
+    box.innerHTML = !pets.length
+      ? html`<div class="owner-empty"><p>Bạn chưa có hồ sơ thú cưng nào.</p><a class="btn btn--primary" href="add-pet.html">Tạo hồ sơ đầu tiên cho bé</a></div>`
+      : html`<ul class="owner-pets__list">${pets.slice(0, PETS_MAX).map((p) => petCard(p, all[p.id] || null))}</ul>
+        ${pets.length > PETS_MAX && html`<a class="owner-head__link owner-pets__all" href="account.html?section=pets">Xem tất cả (${pets.length}) →</a>`}`;
+  }).catch((e) => {
+    if (seq !== petsSeq) return;
+    console.warn('Home, pets:', e);
+    box.innerHTML = html`<div class="owner-empty"><p>Chưa tải được thú cưng.</p><button type="button" class="btn btn--outline" data-retry>Thử lại</button></div>`;
+  }).then(done);
+}
+
+if (Account.loggedIn()) {
+  $('#mine').addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) retryBlock($('#mine'), loadPets, '#h-mine'); });
+  loadPets();
+}
+
+/* 6. Lost posts near the owner. loadLost() asks LostNear.list (lost-data.js; GET /lost-posts?status=open&near=me&limit=3)
+   once the band scrolls within 200px, or at once without IntersectionObserver. Grey rows while loading;
+   without an owner address the list is the newest posts anywhere, and the note says so. */
+const LOST_NOTE = 'Tin quanh nơi bạn ở, mới nhất trước. Bé có PetID được nối với chủ mà không lộ số điện thoại.';
+let lostSeq = 0;
+
+function loadLost() {
+  const box = $('#lost-near');
+  const seq = ++lostSeq;
+  box.setAttribute('aria-busy', 'true');
+  box.innerHTML = html`<ul class="owner-lost__rows">${[1, 2, 3].map(() => html`<li class="owner-skel owner-skel--row" aria-hidden="true"></li>`)}</ul>`;
+  const done = () => { if (seq === lostSeq) box.setAttribute('aria-busy', 'false'); };
+  return LostNear.list({ limit: 3 }).then((posts) => {
+    if (seq !== lostSeq) return;
+    $('#lost-note').innerHTML = Account.get().ownerProvince ? html`${LOST_NOTE}`
+      : html`Bạn chưa có địa chỉ nên đây là tin mới nhất. Thêm địa chỉ trong <a href="account.html#acc-address">Tài khoản</a> để xem tin gần bạn.`;
+    box.innerHTML = !posts.length ? html`<p class="owner-lost__msg">Chưa có tin nào quanh bạn.</p>`
+      : html`<ul class="owner-lost__rows">${posts.map((p) => html`
+        <li><a class="owner-lost__row" href="lost-detail.html?id=${encodeURIComponent(p.id)}">
+          <span class="owner-lost__badge is-${p.status}">${p.status === 'lost' ? 'Mất' : 'Nhặt được'}</span>
+          <span class="owner-lost__what"><b>${p.name}</b> · ${p.desc}<span>${p.area} · ${lostAgo(p.at)}</span></span>
+        </a></li>`)}</ul>`;
+  }).catch((e) => {
+    if (seq !== lostSeq) return;
+    console.warn('Home, lost posts:', e);
+    box.innerHTML = html`<div class="owner-lost__msg"><p>Chưa tải được tin.</p><button type="button" class="btn btn--outline btn--sm" data-retry>Thử lại</button></div>`;
+  }).then(done);
+}
+
+if (Account.loggedIn()) {
+  $('#lost-near').addEventListener('click', (e) => { if (e.target.closest('[data-retry]')) retryBlock($('#lost-near'), loadLost, '#h-lost'); });
+  const band = $('#home-lost');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((seen) => {
+      if (!seen.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      loadLost();
+    }, { rootMargin: '200px' });
+    io.observe(band);
+  } else loadLost();
+}

@@ -656,108 +656,20 @@ if (!Account.loggedIn()) {
   });
   paintUIPrefs();
 
-  /* 8b. Home page (UIPrefs.HOME_BLOCKS / SHORTCUTS; home.js follows them) */
-  const homeList = $('#home-blocks');
+  /* 8b. Home page shortcuts (UIPrefs.SHORTCUTS / shortcuts / quickOff; home.js follows them) */
+  const quickBox = $('#home-settings [name="homeQuick"]');
   const scList = $('#sc-list');
   const scMsg = $('#sc-msg');
-  const blockName = (id) => UIPrefs.HOME_BLOCKS.find((b) => b.id === id).label;
-  // attr is markup from this file (html``), never data
-  const showSwitch = (attr, on, name) => html`
-    <label class="switch-row hblock__show"><input type="checkbox" ${attr} aria-label="Hiện khối ${name} trên trang chủ"${on ? html` checked` : ''}><span>${on ? 'Hiện' : 'Ẩn'}</span></label>`;
-  const SPACER = html`<span class="hblock__grip hblock__grip--none" aria-hidden="true"></span>`;   // keeps fixed rows aligned
   function paintHome() {
     const p = UIPrefs.get();
-    homeList.innerHTML = html`
-      <li class="hblock hblock--fixed">${SPACER}<span class="hblock__name">Banner</span><span class="hblock__note">Luôn ở đầu trang</span></li>
-      <li class="hblock hblock--fixed${p.quickOff ? ' is-off' : ''}">${SPACER}<span class="hblock__name">Lối tắt</span>${showSwitch(html`data-quick`, !p.quickOff, 'Lối tắt')}</li>
-      ${p.homeOrder.map((id) => {
-        const on = !p.homeHidden.includes(id);
-        const name = blockName(id);
-        return html`
-      <li class="hblock${on ? '' : ' is-off'}" data-id="${id}">
-        <button type="button" class="hblock__grip" aria-label="Đổi chỗ khối ${name}: kéo lên / xuống, hoặc bấm phím mũi tên lên / xuống">${icon('i-grip')}</button>
-        <span class="hblock__name">${name}</span>${showSwitch(html`data-show="${id}"`, on, name)}
-      </li>`;
-      })}
-      <li class="hblock hblock--fixed">${SPACER}<span class="hblock__name">Gia nhập cộng đồng + chân trang</span><span class="hblock__note">Luôn ở cuối</span></li>`;
+    quickBox.checked = !p.quickOff;
     $('#sc-count').textContent = `${p.shortcuts.length}/${UIPrefs.SHORTCUT_MAX}`;
     scList.innerHTML = html`${UIPrefs.SHORTCUTS.map((s) => html`
       <label class="hsc__chip"><input type="checkbox" value="${s.id}"${p.shortcuts.includes(s.id) ? html` checked` : ''}><span>${icon(s.icon, 'icon icon--sm')}${s.label}</span></label>`)}`;
   }
-  // Saves the order on screen and announces it
-  function saveOrder(id) {
-    const order = $$('li[data-id]', homeList).map((li) => li.dataset.id);
-    UIPrefs.set({ homeOrder: order });
-    $('#home-live').textContent = `Khối ${blockName(id)} đang ở vị trí ${order.indexOf(id) + 1} trên ${order.length}.`;
-  }
-  /* Drag to reorder (the user asked for this instead of arrow buttons). Mouse: drag anywhere on the row except the switch. Touch: drag the grip. Keyboard: arrow keys on the grip. Only the 5 middle blocks move.
-     The neighbour row moves, never the dragged one, so it stays attached and follows the pointer. */
-  let drag = null;
-  homeList.addEventListener('pointerdown', (e) => {
-    const li = e.target.closest('li[data-id]');
-    if (!li || e.button !== 0 || e.target.closest('.hblock__show')) return;
-    if (e.pointerType !== 'mouse' && !e.target.closest('.hblock__grip')) return;
-    e.preventDefault();                                   // no text selection while dragging
-    drag = { li, startY: e.clientY, moved: false };
-    try { homeList.setPointerCapture(e.pointerId); } catch (err) { /* pointer already released */ }   // keeps dragging outside the list
-  });
-  homeList.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const { li } = drag;
-    if (!drag.moved) {
-      if (Math.abs(e.clientY - drag.startY) < 4) return;   // ignore small jitter
-      drag.moved = true;
-      li.classList.add('is-dragging');
-      homeList.classList.add('is-sorting');
-    }
-    // Past half of a neighbour row, that row jumps to the other side
-    let next = li.nextElementSibling;
-    while (next && next.dataset.id && e.clientY > next.getBoundingClientRect().top + next.offsetHeight / 2) {
-      li.before(next);
-      drag.startY += next.offsetHeight;
-      next = li.nextElementSibling;
-    }
-    let prev = li.previousElementSibling;
-    while (prev && prev.dataset.id && e.clientY < prev.getBoundingClientRect().top + prev.offsetHeight / 2) {
-      li.after(prev);
-      drag.startY -= prev.offsetHeight;
-      prev = li.previousElementSibling;
-    }
-    li.style.transform = `translateY(${e.clientY - drag.startY}px)`;
-  });
-  function endDrag() {
-    if (!drag) return;
-    const { li, moved } = drag;
-    drag = null;
-    if (!moved) return;
-    li.classList.remove('is-dragging');
-    li.style.transform = '';
-    homeList.classList.remove('is-sorting');
-    saveOrder(li.dataset.id);
-  }
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => homeList.addEventListener(t, endDrag));
-  // Keyboard: moves the neighbour, so focus stays on the grip
-  homeList.addEventListener('keydown', (e) => {
-    const grip = e.target.closest('.hblock__grip');
-    if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
-    e.preventDefault();
-    const li = grip.closest('li');
-    const other = e.key === 'ArrowUp' ? li.previousElementSibling : li.nextElementSibling;
-    if (!other || !other.dataset.id) return;
-    if (e.key === 'ArrowUp') li.after(other); else li.before(other);
-    saveOrder(li.dataset.id);
-  });
-  // Only updates that row
-  homeList.addEventListener('change', (e) => {
-    const box = e.target;
-    const on = box.checked;
-    if (box.matches('[data-quick]')) UIPrefs.set({ quickOff: !on });
-    else if (box.dataset.show) {
-      const hidden = UIPrefs.get().homeHidden.filter((x) => x !== box.dataset.show);
-      UIPrefs.set({ homeHidden: on ? hidden : [...hidden, box.dataset.show] });
-    } else return;
-    box.closest('.hblock').classList.toggle('is-off', !on);
-    box.nextElementSibling.textContent = on ? 'Hiện' : 'Ẩn';
+  quickBox.addEventListener('change', () => {
+    UIPrefs.set({ quickOff: !quickBox.checked });
+    showToast(quickBox.checked ? 'Đã hiện lối tắt trên trang chủ.' : 'Đã ẩn lối tắt trên trang chủ.');
   });
   // Keeps 3–5 shortcuts; otherwise reverts the click and says why
   scList.addEventListener('change', (e) => {
@@ -774,10 +686,11 @@ if (!Account.loggedIn()) {
   });
   paintHome();
   if (section === 'settings' && location.hash === '#home-settings') $('#home-settings').scrollIntoView();
+  if (section === '' && location.hash === '#acc-address') $('#acc-address').scrollIntoView();   // home page, "Bạn chưa có địa chỉ"
 
   /* 8c. Reset display, home and list views (asks first) */
   $('#ui-reset').addEventListener('click', () => {
-    askConfirm('Khôi phục cài đặt mặc định?\nChế độ màu, màu chủ đạo, cỡ chữ, chuyển động, bố cục trang chủ và kiểu xem danh sách sẽ về như ban đầu.', { ok: 'Khôi phục' }).then((ok) => {
+    askConfirm('Khôi phục cài đặt mặc định?\nChế độ màu, màu chủ đạo, cỡ chữ, chuyển động, lối tắt trang chủ và kiểu xem danh sách sẽ về như ban đầu.', { ok: 'Khôi phục' }).then((ok) => {
       if (!ok) return;
       UIPrefs.reset();
       paintUIPrefs();

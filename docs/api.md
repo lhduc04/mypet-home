@@ -55,9 +55,9 @@ A Google sign-in whose email matches an existing account is merged into it. A Go
 
 **Preferences**
 
-`{ theme: 'light' | 'dark' | 'system', font: 'small' | 'medium' | 'large', motion: boolean (true = reduced), accent: 'green' | 'blue' | 'purple' | 'pink', homeOrder: string[], homeHidden: string[], quickOff: boolean, shortcuts: string[] (3–5), views: { [page]: 'grid' | 'list' } }`
+`{ theme: 'light' | 'dark' | 'system', font: 'small' | 'medium' | 'large', motion: boolean (true = reduced), accent: 'green' | 'blue' | 'purple' | 'pink', quickOff: boolean (true = home shortcuts hidden), shortcuts: string[] (3–5), views: { [page]: 'grid' | 'list' } }`
 
-Home block ids: `vets`, `lost`, `community`, `articles`. Shortcut ids: `booking`, `vets`, `lost`, `shop`, `knowledge`, `adopt`, `my-pets`, `found`, `ambassadors`.
+Shortcut ids: `booking`, `emergency`, `vets`, `lost`, `shop`, `knowledge`, `adopt`, `my-pets`, `found`, `ambassadors`.
 
 ## Notifications
 
@@ -102,7 +102,7 @@ Pages: `pet-profile.html`, `add-pet.html`, `index.html` and `account.html?sectio
 | neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
 | photo | URL, or absent |
-| nextTask | `{ title, date: 'yyyy-mm-dd' }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date` |
+| nextTask | `{ title, date: 'yyyy-mm-dd', kind }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date`. `kind` = the care event code (vaccine, deworm, visit, remind, …); the home card picks its action from it |
 
 Delete is refused while the pet has an open adoption post, an open lost post, a pending transfer or an upcoming appointment. The page lists which of these is blocking.
 
@@ -259,7 +259,7 @@ Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`,
 
 ## Lost and Found
 
-Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine` in `data/lost-data.js`
+Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine`, `LostNear` in `data/lost-data.js`
 Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`; `pet-profile.html` reads the user's posts to block deleting a pet with an open lost post
 
 | Method | Path | Body |
@@ -270,12 +270,13 @@ Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`,
 | GET | /me/lost-posts | |
 | PATCH | /me/lost-posts/{id} | `{ status: 'home' }` when the pet is back, or an edit ("Sửa tin") of an open post: `{ desc, area, at, marks, wear }`, plus `breed, color` when there is no `fromPet`, plus `name` for a lost post without `fromPet`. Reunited posts are not edited |
 | GET | /lost-posts?status= | list filter: `open` (lost + found, default), `lost`, `found`, `home`, `all` |
+| GET | /lost-posts?status=open&near=me&limit=3 | the logged-in home's lost band. `limit` 1–50. `near=me` (needs login) keeps posts in the owner's province, the owner's ward first, newest first; when the owner has no province, `near` is ignored and the newest posts come back. Returns LostPost[] like the other lists; the page knows about a missing address from the owner record |
 | DELETE | /me/lost-posts/{id} | |
 | GET | /stray-notices | |
 | POST | /stray-notices/{id}/claims | `{ petName, proofs, files, phone, pickupDate, pickupTime, note }` with photos. The shelter checks them and sets the pickup time |
 | GET | /me/stray-claims | |
 
-**Lost post**: `id, kind ('lost' | 'found'), status ('lost' | 'found' | 'home'), species, name, desc, area, at, petid, breed, color, marks, wear, sightings: [{ at, where, note }], fromPet?, updatedAt?`. `area` is ward and district, never the street.
+**Lost post**: `id, kind ('lost' | 'found'), status ('lost' | 'found' | 'home'), species, name, desc, area, at, petid, breed, color, marks, wear, sightings: [{ at, where, note }], fromPet?, updatedAt?`. `area` is ward and district, never the street. For `near=me` the server also keeps each post's province and ward codes.
 
 **Stray notice status**: `awaiting-owner` · `collected` · `expired`. **Claim status**: `under-review` · `pickup-set` · `collected` · `closed`. One open claim per notice.
 

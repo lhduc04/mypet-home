@@ -182,5 +182,5 @@ function nextCare(petId) {
   if (!open.length) return null;
   const e = open[0];
   const [due, level] = dueText(daysFromToday(e.date));
-  return { title: e.title, date: e.date, due, level, count: open.length };
+  return { title: e.title, date: e.date, kind: e.kind, due, level, count: open.length };
 }
