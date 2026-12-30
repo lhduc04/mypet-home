@@ -752,7 +752,7 @@ body { min-height: 100vh; }
 .socials a { padding: 6px 12px; border-radius: 999px; border: 1px solid #4A6A96; color: var(--white); font-size: calc(13px * var(--fs)); }
 .footer-col { flex: 1 1 150px; display: flex; flex-direction: column; gap: 6px; font-size: calc(14px * var(--fs)); }
 .footer-col h3 { font-size: calc(15px * var(--fs)); color: var(--white); margin-bottom: 2px; }
-.newsletter { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; }
+.newsletter { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
 .newsletter__title { font-size: calc(15px * var(--fs)); font-weight: 800; color: var(--white); }
 .newsletter__row { display: flex; gap: 8px; }
 .newsletter__row input { flex: 1; min-width: 0; height: 44px; border-radius: var(--radius-sm); border: 0; padding: 0 14px; }
