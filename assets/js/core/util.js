@@ -1,6 +1,27 @@
 /* Pure helpers with no DOM access. Loads first in <body> on every page,
    auth pages included. Add shared helpers here instead of copying them. */
 
+// Text for HTML: escapes & < > " ' (safe in text and in quoted attributes; never in unquoted ones)
+const esc = (str) => String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Markup that html`` built, or that the caller vouches for via html.raw(). innerHTML and string joins
+// call toString(), so it goes wherever a markup string went before.
+class SafeHtml {
+  constructor(s) { this.s = s; }
+  toString() { return this.s; }
+}
+const htmlPart = (v) => (v instanceof SafeHtml ? v.s
+  : Array.isArray(v) ? v.map(htmlPart).join('')
+    : v === null || v === undefined || v === false ? '' : esc(v));
+// Template tag for every piece of markup: html`<b>${name}</b>` escapes each value unless it is SafeHtml.
+// Arrays print their items with nothing between; null, undefined and false print nothing, so
+// `${ok && html`…`}` and `${list.map((x) => html`…`)}` need no ternary or join.
+function html(strings, ...values) {
+  return new SafeHtml(values.reduce((out, v, i) => out + htmlPart(v) + strings[i + 1], strings[0]));
+}
+html.raw = (s) => new SafeHtml(String(s));   // only for markup written in our code, never for data
+// Items with a separator between them, both escaped unless SafeHtml: html.join(parts, ' · '), html.join(lines, html`<br>`)
+html.join = (items, sep) => new SafeHtml(items.map(htmlPart).join(htmlPart(sep)));
+
 // Accent-insensitive search key: "Đà Nẵng " → "da nang"
 const foldText = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim();
 

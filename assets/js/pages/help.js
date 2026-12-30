@@ -6,19 +6,19 @@ if ($('#help-groups')) {
   // "Đổi lịch" and "doi lich" find the same question (foldText in util.js)
 
   /* 1. Render */
-  $('#help-topics').innerHTML = HELP_TOPICS.map((t) => `<a class="chip" href="#topic-${t.id}">${esc(t.label)}</a>`).join('');
-  groups.innerHTML = HELP_TOPICS.map((t) => `
+  $('#help-topics').innerHTML = html`${HELP_TOPICS.map((t) => html`<a class="chip" href="#topic-${t.id}">${t.label}</a>`)}`;
+  groups.innerHTML = html`${HELP_TOPICS.map((t) => html`
     <section class="help-group" id="topic-${t.id}" aria-labelledby="h-${t.id}">
-      <h2 class="help-group__title" id="h-${t.id}">${esc(t.label)}</h2>
-      ${t.items.map((it) => `
-      <details class="help-item" id="${it.id}" data-text="${esc(foldText(`${it.q} ${t.label}`))}">
-        <summary>${esc(it.q)}${icon('i-chev', 'icon icon--sm')}</summary>
+      <h2 class="help-group__title" id="h-${t.id}">${t.label}</h2>
+      ${t.items.map((it) => html`
+      <details class="help-item" id="${it.id}" data-text="${foldText(`${it.q} ${t.label}`)}">
+        <summary>${it.q}${icon('i-chev', 'icon icon--sm')}</summary>
         <div class="help-item__body">
-          <p>${esc(orTodo(it.a, '[Câu trả lời: MyPet cung cấp]'))}</p>
-          ${it.link ? `<a class="link-strong" href="${esc(it.link.href)}">${esc(it.link.label)} →</a>` : ''}
+          <p>${orTodo(it.a, '[Câu trả lời: MyPet cung cấp]')}</p>
+          ${it.link ? html`<a class="link-strong" href="${it.link.href}">${it.link.label} →</a>` : ''}
         </div>
-      </details>`).join('')}
-    </section>`).join('') + `
+      </details>`)}
+    </section>`)}
     <div class="empty-state" id="help-empty" hidden>
       <strong>Không tìm thấy câu hỏi phù hợp</strong>
       <p class="muted">Thử từ khóa ngắn hơn, hoặc liên hệ MyPet ở khung "Vẫn cần hỗ trợ?".</p>

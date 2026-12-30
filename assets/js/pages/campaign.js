@@ -51,24 +51,24 @@ if (params.has('id') && !C) showToast('Không tìm thấy chiến dịch này. X
 /* List */
 function progressHTML(c) {
   const n = shownCount(c);
-  return `<div class="cp-bar" aria-hidden="true"><span style="width:${Math.min(100, (n / c.goal) * 100)}%"></span></div>
+  return html`<div class="cp-bar" aria-hidden="true"><span style="width:${Math.min(100, (n / c.goal) * 100)}%"></span></div>
     <p class="cp-card__count"><strong>${num(n)}</strong> / ${num(c.goal)} ${UNIT(c)} · ${pctText(n, c.goal)}</p>`;
 }
 function renderList() {
   $('#cp-list').hidden = false;
-  $('#cp-cards').innerHTML = CAMPAIGNS.map((c) => {
+  $('#cp-cards').innerHTML = html`${CAMPAIGNS.map((c) => {
     const st = campStatus(c);
-    return `<a class="panel cp-card" href="campaign.html?id=${encodeURIComponent(c.id)}">
-      <img class="cp-card__img" src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">
+    return html`<a class="panel cp-card" href="campaign.html?id=${encodeURIComponent(c.id)}">
+      <img class="cp-card__img" src="${c.thumb}" alt="" loading="lazy" onerror="this.remove()">
       <div class="cp-card__body">
         <p class="cp-card__tags"><span class="tag ${st.key === 'live' ? 'tag--ok' : ''}">${st.label}</span><span class="tag">${isSign(c) ? 'Ký tên' : 'Biểu quyết'}</span></p>
-        <h2>${esc(c.title)}</h2>
-        <p class="cp-card__sum">${esc(c.summary)}</p>
+        <h2>${c.title}</h2>
+        <p class="cp-card__sum">${c.summary}</p>
         ${progressHTML(c)}
         <p class="cp-card__foot"><span class="muted">Nhận ủng hộ đến ${viDate(c.endsAt)}</span><span class="link-strong">${isSign(c) ? 'Ký ủng hộ' : 'Bỏ phiếu'} →</span></p>
       </div>
     </a>`;
-  }).join('');
+  })}`;
 }
 
 /* Detail */
@@ -89,15 +89,15 @@ function renderDetail(c) {
   const meta = [['Đơn vị tổ chức', c.organizer]];
   if (c.sponsors.length) meta.push(['Đơn vị tài trợ', c.sponsors.join(', ')]);
   meta.push([st.key === 'ended' ? 'Đã kết thúc' : 'Nhận ủng hộ đến', viDate(c.endsAt)]);
-  $('#cp-meta').innerHTML = meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('#cp-meta').innerHTML = html`${meta.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}`;
   $('#cp-cta').textContent = isSign(c) ? 'Ký ủng hộ chiến dịch' : 'Bỏ phiếu ngay';
   $('#cp-cta').hidden = st.key !== 'live';
 
   $('#cp-body').innerHTML = c.body;              // constant HTML from campaigns.js
   $('#cp-policy').innerHTML = CAMPAIGN_POLICY;
-  $('#cp-faq').innerHTML = CAMPAIGN_FAQ.map((f) => `<details><summary>${esc(f.q)}</summary><p>${f.a}</p></details>`).join('');
+  $('#cp-faq').innerHTML = html`${CAMPAIGN_FAQ.map((f) => html`<details><summary>${f.q}</summary><p>${html.raw(f.a)}</p></details>`)}`;   // answers are constant HTML from campaigns.js
   $$('.cp-src').forEach((a) => { a.href = c.sourceUrl; });
-  $('#cp-source').innerHTML = `Nội dung chép từ <a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener">trang chiến dịch trên mypet.com.vn</a>. Số liệu ngày ${viDate(CAMPAIGN_COUNT_AT)}.`;
+  $('#cp-source').innerHTML = html`Nội dung chép từ <a href="${c.sourceUrl}" target="_blank" rel="noopener">trang chiến dịch trên mypet.com.vn</a>. Số liệu ngày ${viDate(CAMPAIGN_COUNT_AT)}.`;
 
   $('#h-act').textContent = isSign(c) ? 'Ký ủng hộ chiến dịch' : 'Bỏ phiếu (Biểu quyết)';
   $('#cp-ended').hidden = st.key === 'live';
@@ -120,7 +120,7 @@ function paintCount(c) {
 function initSign(c) {
   const form = $('#cp-form');
   $('#cp-sign-box').hidden = false;
-  form.province.insertAdjacentHTML('beforeend', VN_PROVINCES.map((p) => `<option>${esc(p)}</option>`).join(''));
+  form.province.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((p) => html`<option>${p}</option>`)}`);
 
   const paint = () => {
     const s = Signs.get(c.id);
@@ -201,7 +201,7 @@ function initVote(c) {
   $('#cp-vote-box').hidden = false;
   const box = $('#cp-vote');
   const label = (v) => CAMPAIGN_VOTE_OPTIONS.find((o) => o.v === v).label;
-  box.innerHTML = CAMPAIGN_VOTE_OPTIONS.map((o) => `<button type="button" class="btn btn--outline full" data-vote="${o.v}">${esc(o.label)}</button>`).join('');
+  box.innerHTML = html`${CAMPAIGN_VOTE_OPTIONS.map((o) => html`<button type="button" class="btn btn--outline full" data-vote="${o.v}">${o.label}</button>`)}`;
 
   const paint = () => {
     const v = Account.loggedIn() ? Votes.get(c.id) : null;

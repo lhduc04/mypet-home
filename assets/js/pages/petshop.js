@@ -17,22 +17,22 @@ const fitLabel = FIT_PET ? `Hợp với ${FIT_PET.name}` : '';
 // sold: false drops "Đã bán" from the last row (Flash sale has its own sold bar).
 function productCard(p, { sold = true, fit = false } = {}) {
   const pct = salePct(p);
-  const tag = fit && fitsPet(p) ? `<span class="ptag ptag--mint">${esc(fitLabel)}</span>`
-    : p.freeship ? '<span class="ptag ptag--line">Freeship</span>' : '';
-  return `
+  const tag = fit && fitsPet(p) ? html`<span class="ptag ptag--mint">${fitLabel}</span>`
+    : p.freeship ? html`<span class="ptag ptag--line">Freeship</span>` : '';
+  return html`
     <a class="product-card" href="product.html?id=${p.id}">
       <span class="product-card__img ph" style="background:${p.bg}">${shopImg(p) || 'Ảnh sản phẩm'}</span>
       <span class="product-card__body">
-        <span class="product-card__name">${esc(p.name)}</span>
+        <span class="product-card__name">${p.name}</span>
         <span class="product-card__tags">${tag}</span>
         <span class="product-card__buy">
-          <span class="product-card__price"><strong>${money(p.price)}</strong>${pct ? `<span class="product-card__off">-${pct}%</span><s>${money(p.was)}</s>` : ''}</span>
+          <span class="product-card__price"><strong>${money(p.price)}</strong>${pct > 0 && html`<span class="product-card__off">-${pct}%</span><s>${money(p.was)}</s>`}</span>
         </span>
-        <span class="product-card__meta">${p.rate ? `★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}` : esc(p.brand || '')}</span>
+        <span class="product-card__meta">${p.rate ? `★ ${p.rate.toFixed(1)}${sold ? ` · Đã bán ${soldText(p.soldN)}` : ''}` : p.brand || ''}</span>
       </span>
     </a>`;
 }
-const renderGrid = (el, list, opts) => { el.innerHTML = list.map((p) => productCard(p, opts)).join(''); };
+const renderGrid = (el, list, opts) => { el.innerHTML = html`${list.map((p) => productCard(p, opts))}`; };
 
 // Products per species on the list page: dogs = samples (DOG_FOOD),
 // cats = real products (CAT_SHOP), others have none yet
@@ -54,11 +54,11 @@ if ($('#shop-home')) {
   const firstOwn = Account.loggedIn() && ACCOUNT_PETS.find((x) => LIST_SOURCE[x.species]);
   const catSpecies = SHOP_PETS.filter((s) => (LIST_SOURCE[s.id] || []).length)
     .sort((a, b) => (firstOwn ? (b.id === firstOwn.species) - (a.id === firstOwn.species) : 0));
-  $('#shop-cats').innerHTML = catSpecies.flatMap((s) => SHOP_CATEGORIES
+  $('#shop-cats').innerHTML = html`${catSpecies.flatMap((s) => SHOP_CATEGORIES
     .map((c) => ({ c, items: LIST_SOURCE[s.id].filter((p) => p.cat === c.id) })).filter((x) => x.items.length)
-    .map(({ c, items }) => `<li><a class="shop-cat" href="petshop-list.html?species=${s.id}&amp;category=${c.id}">
+    .map(({ c, items }) => html`<li><a class="shop-cat" href="petshop-list.html?species=${s.id}&amp;category=${c.id}">
       <span class="shop-cat__img ph" style="background:${c.bg}">${shopImg(items.find((p) => p.img))}</span>
-      <span class="shop-cat__name">${esc(c.label)} cho ${esc(s.label.toLowerCase())}</span></a></li>`)).join('');
+      <span class="shop-cat__name">${c.label} cho ${s.label.toLowerCase()}</span></a></li>`))}`;
 
   // Flash sale: 6 discounted products, clock and sold bar
   const FLASH = PRODUCTS.filter((p) => p.sale).slice(0, 6);
@@ -68,11 +68,11 @@ if ($('#shop-home')) {
     const t = { h: Math.floor(left / 3600), m: Math.floor((left % 3600) / 60), s: left % 60 };
     $$('[data-fs]').forEach((b) => { b.textContent = pad(t[b.dataset.fs]); });
   }
-  $('#flash-list').innerHTML = FLASH.map((p) => `
+  $('#flash-list').innerHTML = html`${FLASH.map((p) => html`
     <div class="flash-item">
       ${productCard(p, { sold: false })}
       <div class="sold-bar"><span style="width:${p.sold}%"></span><em>Đã bán ${soldText(p.soldN)}</em></div>
-    </div>`).join('');
+    </div>`)}`;
   paintClock();
   setInterval(() => { if (left > 0) { left -= 1; paintClock(); } }, 1000);
 
@@ -108,13 +108,13 @@ if ($('#shop-home')) {
     const t = FOR_TABS.find((x) => x.key === forKey);
     const list = forList(t);
     if (list.length) renderGrid($('#for-list'), list.slice(0, forShown));
-    else $('#for-list').innerHTML = `<div class="empty-state"><strong>Chưa có sản phẩm cho ${esc((t.pet.speciesLabel || 'loài này').toLowerCase())}</strong><p class="muted">MyPet Petshop đang có đồ cho chó và mèo.</p></div>`;
+    else $('#for-list').innerHTML = html`<div class="empty-state"><strong>Chưa có sản phẩm cho ${(t.pet.speciesLabel || 'loài này').toLowerCase()}</strong><p class="muted">MyPet Petshop đang có đồ cho chó và mèo.</p></div>`;
     $('#for-more').hidden = forShown >= list.length;
     $('#for-all').hidden = !t.group;
     if (t.group) $('#for-all').setAttribute('href', `petshop-list.html?species=${t.group}`);
     $$('#for-tabs .seg__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.key === forKey)));
   }
-  $('#for-tabs').innerHTML = FOR_TABS.map((x, i) => `${i && x.key === 'all' ? '<span class="for-tabs__sep" aria-hidden="true"></span>' : ''}<button type="button" class="seg__btn" data-key="${esc(x.key)}">${esc(x.label)}</button>`).join('');
+  $('#for-tabs').innerHTML = html`${FOR_TABS.map((x, i) => html`${i > 0 && x.key === 'all' && html`<span class="for-tabs__sep" aria-hidden="true"></span>`}<button type="button" class="seg__btn" data-key="${x.key}">${x.label}</button>`)}`;
   $('#for-tabs').addEventListener('click', (e) => {
     const b = e.target.closest('.seg__btn');
     if (b) { forKey = b.dataset.key; forShown = FOR_PAGE; paintFor(); }
@@ -161,13 +161,13 @@ if ($('#shop-list')) {
   const sideCats = $('#side-cats');
   const catItems = [{ id: '', label: 'Tất cả' }, ...cats];
   catBox.hidden = !source.length;
-  catBox.innerHTML = catItems.map((c) => `<button type="button" class="cat-chip" data-cat="${c.id}">${esc(c.label)}</button>`).join('');
+  catBox.innerHTML = html`${catItems.map((c) => html`<button type="button" class="cat-chip" data-cat="${c.id}">${c.label}</button>`)}`;
   // Filter column: first 6 rows ("Tất cả" + 5 categories), the rest
   // behind "Xem thêm". A picked category in the hidden part opens it.
   const SIDE_SHOWN = 6;
   const moreN = catItems.length - SIDE_SHOWN;
-  sideCats.innerHTML = catItems.map((c, i) => `<button type="button" class="side-cat"${i >= SIDE_SHOWN ? ' data-more' : ''} data-cat="${c.id}">${esc(c.label)}</button>`).join('')
-    + (moreN > 0 ? `<button type="button" class="side-cats__more" id="side-cats-more" aria-expanded="false" aria-controls="side-cats"></button>` : '');
+  sideCats.innerHTML = html`${catItems.map((c, i) => html`<button type="button" class="side-cat"${i >= SIDE_SHOWN && html` data-more`} data-cat="${c.id}">${c.label}</button>`)}
+    ${moreN > 0 && html`<button type="button" class="side-cats__more" id="side-cats-more" aria-expanded="false" aria-controls="side-cats"></button>`}`;
   const setSideOpen = (open) => {
     if (moreN <= 0) return;
     sideCats.classList.toggle('is-open', open);
@@ -206,8 +206,8 @@ if ($('#shop-list')) {
     $('#h-list').textContent = title;
     document.title = `${title} – MyPet Petshop`;
     $('#list-crumb').innerHTML = cat
-      ? `<a href="petshop-list.html?species=${pet.id}">${esc(pet.label)}</a> › <span aria-current="page">${esc(cat.label)}</span>`
-      : `<span aria-current="page">${esc(pet.label)}</span>`;
+      ? html`<a href="petshop-list.html?species=${pet.id}">${pet.label}</a> › <span aria-current="page">${cat.label}</span>`
+      : html`<span aria-current="page">${pet.label}</span>`;
     catButtons().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
     // Write species and category to the URL so reload and shared links keep them
     const p = new URLSearchParams({ species: pet.id });
@@ -217,13 +217,13 @@ if ($('#shop-list')) {
   }
 
   // Filter groups start collapsed (<details>); the picked filters show as chips above the products
-  $('#filter-groups').innerHTML = LIST_FILTERS.filter((g) => !g.pets || g.pets.includes(pet.id)).map((g) => `
+  $('#filter-groups').innerHTML = html`${LIST_FILTERS.filter((g) => !g.pets || g.pets.includes(pet.id)).map((g) => html`
     <details class="fgroup">
-      <summary>${esc(g.title)}</summary>
+      <summary>${g.title}</summary>
       <div class="fgroup__items">
-        ${g.items.map((it) => `<label class="check check--sm"><input type="checkbox" data-key="${g.key}" value="${esc(it)}">${esc(it)}</label>`).join('')}
+        ${g.items.map((it) => html`<label class="check check--sm"><input type="checkbox" data-key="${g.key}" value="${it}">${it}</label>`)}
       </div>
-    </details>`).join('');
+    </details>`)}`;
 
   function matches(p) {
     if (state.q && !productHit(p, state.q)) return false;
@@ -274,8 +274,8 @@ if ($('#shop-list')) {
   // Page numbers, only with more than one page
   function paintPager(pages) {
     $('#pager').hidden = pages < 2;
-    $('#pager').innerHTML = Array.from({ length: pages }, (_, i) =>
-      `<button type="button" data-page="${i + 1}"${i + 1 === state.page ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('');
+    $('#pager').innerHTML = html`${Array.from({ length: pages }, (_, i) =>
+      html`<button type="button" data-page="${i + 1}"${i + 1 === state.page && html` aria-current="page"`}>${i + 1}</button>`)}`;
   }
 
   function paint() {
@@ -288,28 +288,26 @@ if ($('#shop-list')) {
     paintPager(list.length ? pages : 0);
     if (list.length) renderGrid($('#list-grid'), list.slice((state.page - 1) * PAGE_SIZE, state.page * PAGE_SIZE), { fit: true });
     else if (!source.length) {
-      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Sản phẩm cho ${esc(pet.label.toLowerCase())} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?species=dog">Xem đồ cho chó</a></div>`;
+      $('#list-grid').innerHTML = html`<div class="empty-state"><strong>Sản phẩm cho ${pet.label.toLowerCase()} đang được cập nhật</strong><p class="muted">Trong lúc chờ, bạn có thể xem đồ cho chó.</p><a class="btn btn--outline btn--sm" href="petshop-list.html?species=dog">Xem đồ cho chó</a></div>`;
     } else if (state.cat && !source.some((p) => p.cat === state.cat)) {
-      $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>';
+      $('#list-grid').innerHTML = html`<div class="empty-state"><strong>Chưa có sản phẩm trong danh mục này</strong><button type="button" class="btn btn--outline btn--sm" id="cat-clear">Bỏ chọn danh mục</button></div>`;
     } else if (state.q) {
       // No match: suggest other species with matching products
       const other = SHOP_PETS.filter((s) => s.id !== pet.id).map((s) => ({ s, n: (LIST_SOURCE[s.id] || []).filter((p) => productHit(p, state.q)).length })).find((x) => x.n);
-      $('#list-grid').innerHTML = `<div class="empty-state"><strong>Không có sản phẩm cho ${esc(pet.label.toLowerCase())} khớp “${esc(state.q)}”</strong>
+      $('#list-grid').innerHTML = html`<div class="empty-state"><strong>Không có sản phẩm cho ${pet.label.toLowerCase()} khớp “${state.q}”</strong>
         <p class="muted">Thử từ khóa ngắn hơn${chipCount() ? ' hoặc bỏ bớt bộ lọc' : ''}.</p>
-        ${other ? `<a class="btn btn--primary btn--sm" href="${esc(listSearchUrl(state.q, other.s.id))}">Xem ${other.n} sản phẩm cho ${esc(other.s.label.toLowerCase())}</a>` : ''}
+        ${!!other && html`<a class="btn btn--primary btn--sm" href="${listSearchUrl(state.q, other.s.id)}">Xem ${other.n} sản phẩm cho ${other.s.label.toLowerCase()}</a>`}
         <button type="button" class="btn btn--outline btn--sm" data-action="clear-q">Xóa từ khóa</button></div>`;
     } else {
-      $('#list-grid').innerHTML = '<div class="empty-state"><strong>Chưa có sản phẩm phù hợp</strong><p class="muted">Thử bỏ bớt bộ lọc.</p></div>';
+      $('#list-grid').innerHTML = html`<div class="empty-state"><strong>Chưa có sản phẩm phù hợp</strong><p class="muted">Thử bỏ bớt bộ lọc.</p></div>`;
     }
 
     const chips = filterChips();
     // Every chip is a button that removes its filter. The keyword chip clears the search box and does
     // not count toward the "Bộ lọc" number. "Xóa tất cả" shows from 2 filter chips.
-    const qChip = state.q ? `<button type="button" class="fchip fchip--x" data-action="clear-q" aria-label="Xóa từ khóa ${esc(state.q)}">Từ khóa: “${esc(state.q)}” <span aria-hidden="true">×</span></button>` : '';
+    const qChip = state.q && html`<button type="button" class="fchip fchip--x" data-action="clear-q" aria-label="Xóa từ khóa ${state.q}">Từ khóa: “${state.q}” <span aria-hidden="true">×</span></button>`;
     $('#active-filters').innerHTML = chips.length || qChip
-      ? '<span class="muted">Đang lọc:</span>' + qChip
-        + chips.map((c, i) => `<button type="button" class="fchip fchip--x" data-chip="${i}" aria-label="Bỏ lọc ${esc(c.label)}">${esc(c.label)} <span aria-hidden="true">×</span></button>`).join('')
-        + (chips.length > 1 ? '<button type="button" class="text-btn" data-action="clear-filters">Xóa tất cả</button>' : '')
+      ? html`<span class="muted">Đang lọc:</span>${qChip}${chips.map((c, i) => html`<button type="button" class="fchip fchip--x" data-chip="${i}" aria-label="Bỏ lọc ${c.label}">${c.label} <span aria-hidden="true">×</span></button>`)}${chips.length > 1 && html`<button type="button" class="text-btn" data-action="clear-filters">Xóa tất cả</button>`}`
       : '';
     $('#filter-count').hidden = !chips.length;   // active filter count, shown on the "Bộ lọc" button
     $('#filter-count').textContent = chips.length;
@@ -438,7 +436,7 @@ if ($('#product-page') && !pdProduct) {
   $('#pd-tabs').hidden = true;
   $('#pd-similar').hidden = true;
   $('#pd-missing').hidden = false;
-  $('#pd-crumb').insertAdjacentHTML('beforeend', ' › <span aria-current="page">Không tìm thấy</span>');
+  $('#pd-crumb').insertAdjacentHTML('beforeend', html` › <span aria-current="page">Không tìm thấy</span>`);
   document.title = 'Không tìm thấy sản phẩm – MyPet Petshop';
 }
 // "Tư vấn qua Zalo" shows only once SITE_CONTACT.zalo (data.js) has a Zalo OA link
@@ -456,13 +454,13 @@ if (pdProduct) {
   // Breadcrumb: products of the dog / cat list (DOG_FOOD, CAT_SHOP with cat) link back to their category
   const cat = p.cat && SHOP_CATEGORIES.find((c) => c.id === p.cat);
   const listPet = p.kind === 'cat' ? ['cat', 'mèo'] : ['dog', 'chó'];
-  $('#pd-crumb').insertAdjacentHTML('beforeend', `${cat ? ` › <a href="petshop-list.html?species=${listPet[0]}&amp;category=${cat.id}">${esc(cat.label)} cho ${listPet[1]}</a>` : ''} › <span aria-current="page">${esc(p.name)}</span>`);
-  $('#pd-price').innerHTML = `<strong>${money(p.price)}</strong>${pct ? `<s>${money(p.was)}</s><span class="product-card__off">-${pct}%</span>` : ''}`;
+  $('#pd-crumb').insertAdjacentHTML('beforeend', html`${!!cat && html` › <a href="petshop-list.html?species=${listPet[0]}&amp;category=${cat.id}">${cat.label} cho ${listPet[1]}</a>`} › <span aria-current="page">${p.name}</span>`);
+  $('#pd-price').innerHTML = html`<strong>${money(p.price)}</strong>${pct > 0 && html`<s>${money(p.was)}</s><span class="product-card__off">-${pct}%</span>`}`;
   const shipText = p.freeship ? 'Freeship' : `Phí giao ${money(SHOP_SHIPPING.fee)} (miễn phí từ ${money(SHOP_SHIPPING.freeFrom)})`;
-  const specs = (rows) => `<dl class="pd-specs">${rows.filter(([, v]) => v).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  const specs = (rows) => html`<dl class="pd-specs">${rows.filter(([, v]) => v).map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}</dl>`;
   if (p.real) {
     // Real products: description and specs copied from the source page (shop-data.js; p.src kept, not shown)
-    $('#p-desc').innerHTML = `<p>${esc(p.desc)}</p>`;
+    $('#p-desc').innerHTML = html`<p>${p.desc}</p>`;
     $('#p-ing').innerHTML = specs([['Mã sản phẩm', p.sku], ...p.specs]);
   } else {
     // Sample products: a table of what the data holds. They have no specs, so the "Thông số" tab is dropped
@@ -479,7 +477,7 @@ if (pdProduct) {
     $('#t-ing').remove();
     $('#p-ing').remove();
   }
-  $('#pd-ship').innerHTML = `Giao đến <strong>Hà Nội</strong> · ${p.freeship ? '<strong>Freeship</strong>' : esc(shipText)}`;
+  $('#pd-ship').innerHTML = html`Giao đến <strong>Hà Nội</strong> · ${p.freeship ? html`<strong>Freeship</strong>` : shipText}`;
   $('#pd-fit').hidden = !fitsPet(p);
   if (FIT_PET) $('#pd-fit strong').textContent = `Phù hợp với ${FIT_PET.name}`;
 
@@ -488,8 +486,8 @@ if (pdProduct) {
   $('#main-img').style.background = p.bg;
   if (p.img) { $('#main-img').innerHTML = shopImg(p); $('#thumbs').hidden = true; }
   const IMGS = p.img ? [] : [[p.bg, 'Ảnh chính'], ['#F6EFD9', 'Ảnh mặt sau'], ['#EEF3E6', 'Ảnh cận cảnh'], ['#E6EEF8', 'Ảnh thông số'], ['#FBE7E1', 'Ảnh khi sử dụng']];
-  $('#thumbs').innerHTML = IMGS.map(([bg, label], i) =>
-    `<button type="button" class="thumb" data-i="${i}" style="background:${bg}" aria-label="Xem ${label.toLowerCase()}" aria-pressed="${i === 0}"></button>`).join('');
+  $('#thumbs').innerHTML = html`${IMGS.map(([bg, label], i) =>
+    html`<button type="button" class="thumb" data-i="${i}" style="background:${bg}" aria-label="Xem ${label.toLowerCase()}" aria-pressed="${String(i === 0)}"></button>`)}`;
   const showImg = (i) => {
     const [bg, label] = IMGS[i];
     $('#main-img').style.background = bg;
@@ -507,11 +505,11 @@ if (pdProduct) {
   // within a group (radio group style: only the picked button is in the Tab order).
   const groups = p.options || [];
   const chosen = {};
-  $('#pd-qty-label').insertAdjacentHTML('beforebegin', groups.map((g, gi) => `
-    <dt id="pd-opt-${gi}">${esc(g.label)}</dt>
+  $('#pd-qty-label').insertAdjacentHTML('beforebegin', html`${groups.map((g, gi) => html`
+    <dt id="pd-opt-${gi}">${g.label}</dt>
     <dd class="option-group" role="radiogroup" aria-labelledby="pd-opt-${gi}" data-g="${gi}">
-      ${g.values.map((v, vi) => `<button type="button" class="option" role="radio" aria-checked="false" data-v="${vi}" tabindex="${vi === 0 ? 0 : -1}">${esc(v)}</button>`).join('')}
-    </dd>`).join(''));
+      ${g.values.map((v, vi) => html`<button type="button" class="option" role="radio" aria-checked="false" data-v="${vi}" tabindex="${vi === 0 ? 0 : -1}">${v}</button>`)}
+    </dd>`)}`);
   function pick(gi, vi, focus) {
     const box = $(`.option-group[data-g="${gi}"]`);
     chosen[groups[gi].label] = groups[gi].values[vi];

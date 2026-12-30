@@ -156,7 +156,7 @@ function shopOpts(p, opts) {
   return groups.every((g) => g.values.includes(o[g.label])) ? Object.fromEntries(groups.map((g) => [g.label, o[g.label]])) : null;
 }
 // <img> filling a .ph placeholder (.ph-img in style.css); '' without a photo
-const shopImg = (p) => (p && p.img ? `<img class="ph-img" src="${p.img}" alt="" loading="lazy" decoding="async">` : '');
+const shopImg = (p) => (p && p.img ? html`<img class="ph-img" src="${p.img}" alt="" loading="lazy" decoding="async">` : '');
 const optsText = (opts) => Object.entries(opts || {}).map(([k, v]) => `${k}: ${v}`).join(' · ');
 // 980 → "980", 1240 → "1,2k"
 const soldText = (n) => (n >= 1000 ? `${(Math.round(n / 100) / 10).toLocaleString('vi-VN')}k` : String(n));

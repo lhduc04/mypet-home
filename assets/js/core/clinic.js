@@ -9,9 +9,9 @@ const formatPhone = (p) => String(p).replace(/^(\d{4})(\d{3})(\d+)$/, '$1 $2 $3'
 const directionsUrl = (c) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.address)}`;
 // Directory photo over the icon box; removed if it fails to load
 const clinicPhoto = (c) => (c.photo
-  ? `<img class="ph-img" src="${esc(c.photo)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
+  ? html`<img class="ph-img" src="${c.photo}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
 // Free-text hours when there is no 7-day table
-const hoursTextLine = (c) => (!c.hours && c.hoursText ? `Giờ mở cửa: ${esc(c.hoursText)}` : '');
+const hoursTextLine = (c) => (!c.hours && c.hoursText ? html`Giờ mở cửa: ${c.hoursText}` : '');
 
 /* 2. Opening hours */
 const WEEKDAYS = ['Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy', 'Chủ Nhật'];
@@ -34,15 +34,15 @@ function isOpenNow(c, now = new Date()) {
 function openStatus(c) {
   const open = isOpenNow(c);
   if (open === null) return '';
-  return open ? '<span class="open-st open-st--on">Đang mở cửa</span>' : '<span class="open-st open-st--off">Đã đóng cửa</span>';
+  return open ? html`<span class="open-st open-st--on">Đang mở cửa</span>` : html`<span class="open-st open-st--off">Đã đóng cửa</span>`;
 }
 
 function openBadge(c) {
   const open = isOpenNow(c);
   if (open === null) return openStatus(c);
   const h = hoursOn(c);
-  if (open) return `${openStatus(c)} · đến ${h.split('-')[1]}`;
-  return `${openStatus(c)} · ${h === 'Nghỉ' ? 'hôm nay nghỉ' : `hôm nay ${formatHours(h)}`}`;
+  if (open) return html`${openStatus(c)} · đến ${h.split('-')[1]}`;
+  return html`${openStatus(c)} · ${h === 'Nghỉ' ? 'hôm nay nghỉ' : `hôm nay ${formatHours(h)}`}`;
 }
 
 /* 3. Booking channel: how this clinic takes appointments
@@ -56,29 +56,29 @@ const BOOKING_TEXT = { mypet: 'Gửi yêu cầu qua MyPet, cơ sở gọi lại 
 // The main booking button for a card or the detail page ('' for a phone-only clinic without a number)
 function bookingAction(c, cls = 'btn btn--primary') {
   const mode = bookingMode(c);
-  if (mode === 'mypet') return `<a class="${cls}" href="vet-booking.html?id=${c.id}">${icon('i-calendar', 'icon icon--sm')}Đặt lịch</a>`;
-  if (mode === 'web') return `<a class="${cls}" href="${esc(bookingWeb(c))}" target="_blank" rel="noopener">${icon('i-calendar', 'icon icon--sm')}Đặt lịch online<span class="visually-hidden"> (trang của cơ sở, mở tab mới)</span> ↗</a>`;
-  return c.phone ? `<a class="${cls}" href="tel:${esc(c.phone)}">${icon('i-phone', 'icon icon--sm')}Gọi đặt lịch</a>` : '';
+  if (mode === 'mypet') return html`<a class="${cls}" href="vet-booking.html?id=${c.id}">${icon('i-calendar', 'icon icon--sm')}Đặt lịch</a>`;
+  if (mode === 'web') return html`<a class="${cls}" href="${bookingWeb(c)}" target="_blank" rel="noopener">${icon('i-calendar', 'icon icon--sm')}Đặt lịch online<span class="visually-hidden"> (trang của cơ sở, mở tab mới)</span> ↗</a>`;
+  return c.phone ? html`<a class="${cls}" href="tel:${c.phone}">${icon('i-phone', 'icon icon--sm')}Gọi đặt lịch</a>` : '';
 }
 
 /* 4. Clinic card */
 function clinicCard(c) {
   const meta = [openBadge(c) || hoursTextLine(c), c.distanceKm === null ? '' : `${c.distanceKm} km`].filter(Boolean);
   if (c.rating !== null) meta.push(`★ ${c.rating.toFixed(1)}${c.reviewCount ? ` (${c.reviewCount})` : ''}`);
-  const tags = c.services.slice(0, 3).map((s) => `<span class="tag">${esc(s)}</span>`);
-  if (c.services.length > 3) tags.push(`<span class="tag">+${c.services.length - 3}</span>`);
-  if (c.emergency247 === true) tags.push('<span class="tag tag--sos">Cấp cứu 24/7</span>');
-  if (c.partner) tags.push('<span class="tag tag--ok">Đối tác MyPet</span>');
+  const tags = c.services.slice(0, 3).map((s) => html`<span class="tag">${s}</span>`);
+  if (c.services.length > 3) tags.push(html`<span class="tag">+${c.services.length - 3}</span>`);
+  if (c.emergency247 === true) tags.push(html`<span class="tag tag--sos">Cấp cứu 24/7</span>`);
+  if (c.partner) tags.push(html`<span class="tag tag--ok">Đối tác MyPet</span>`);
   const detail = `vet-detail.html?id=${c.id}`;
-  return `
+  return html`
     <article class="card">
       <div class="card__img clinic-cover" aria-hidden="true">${icon('i-steth')}${clinicPhoto(c)}</div>
       <div class="card__body">
-        <span class="card__type">${esc(typeLabel(c))}</span>
-        <h3 class="card__title"><a href="${detail}">${esc(c.name)}</a></h3>
-        <div class="card__meta">${meta.join(' · ')}</div>
-        <div class="card__tags">${tags.join('')}</div>
-        <div class="card__addr">${esc(c.address)}</div>
+        <span class="card__type">${typeLabel(c)}</span>
+        <h3 class="card__title"><a href="${detail}">${c.name}</a></h3>
+        <div class="card__meta">${html.join(meta, ' · ')}</div>
+        <div class="card__tags">${tags}</div>
+        <div class="card__addr">${c.address}</div>
         <div class="card__actions">
           <a class="btn btn--outline btn--sm" href="${detail}">Xem chi tiết</a>
           ${bookingAction(c, 'btn btn--primary btn--sm')}

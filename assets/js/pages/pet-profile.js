@@ -26,10 +26,10 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   const stamp = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${vnDate(isoDay(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
   const parseKg = PetRules.kg;   // data.js: '28,2' → 28.2, bad input → 0
   const firstChar = (s) => Array.from(s)[0] || '?';
-  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const row = (k, v) => html`<dt>${k}</dt><dd>${v}</dd>`;
   // An empty fact (overview, identity) shows "+ Thêm": it opens Sửa hồ sơ with that field focused (data-edit-field = form field name)
-  const addFact = (field, what) => `<button type="button" class="btn-link pp-fact__add" data-edit-field="${field}" aria-label="Thêm ${what}">+ Thêm</button>`;
-  const PIC_CAM = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const addFact = (field, what) => html`<button type="button" class="btn-link pp-fact__add" data-edit-field="${field}" aria-label="Thêm ${what}">+ Thêm</button>`;
+  const PIC_CAM = html`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>`;
   const copyText = (text, okMsg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
     .then(() => showToast(okMsg)).catch(() => showToast(text));
 
@@ -57,13 +57,11 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   const switchBtn = $('#pp-switch');
   function paintList() {
     $('#pp-count').textContent = `(${ACCOUNT_PETS.length} bé)`;
-    $('#pp-pets').innerHTML = ACCOUNT_PETS.map((p) => {
-      return `
-      <li data-find="${esc(`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase())}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
+    $('#pp-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => html`
+      <li data-find="${`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase()}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? html` aria-current="page"` : ''}>
         ${petPic(p, 'pp-pet__img')}
-        <span class="pp-pet__text"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span></span>
-      </a></li>`;
-    }).join('');
+        <span class="pp-pet__text"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.breed}</span></span>
+      </a></li>`)}`;
     $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
     $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
     paintRail();
@@ -78,11 +76,9 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     let shown = ACCOUNT_PETS.slice(0, PP_RAIL_MAX);
     if (!shown.includes(pet)) shown = shown.slice(0, -1).concat(pet);
     const more = ACCOUNT_PETS.length > PP_RAIL_MAX;
-    $('#pp-rail-list').innerHTML = shown.map((p) => `
-      <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
-        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${esc(p.name)}</span></a></li>`).join('')
-      + (more ? `<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : '')
-      + '<li><a class="link-strong pp-rail__add" href="add-pet.html">+ Thêm bé</a></li>';
+    $('#pp-rail-list').innerHTML = html`${shown.map((p) => html`
+      <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? html` aria-current="page"` : ''}>
+        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${p.name}</span></a></li>`)}${more ? html`<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : ''}<li><a class="link-strong pp-rail__add" href="add-pet.html">+ Thêm bé</a></li>`;
   }
   function findPets(q) {
     let shown = 0;
@@ -112,17 +108,17 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   let sortIds = [];
   let drag = null;
   function paintSort(focusId, dir) {
-    sortList.innerHTML = sortIds.map((id, i) => {
+    sortList.innerHTML = html`${sortIds.map((id, i) => {
       const p = accountPet(id);
-      return `
-      <li class="sort-item" data-id="${esc(id)}">
+      return html`
+      <li class="sort-item" data-id="${id}">
         <span class="sort-item__grip" aria-hidden="true" title="Kéo để đổi chỗ">⠿</span>
         ${petPic(p, 'sort-item__img')}
-        <span class="sort-item__name"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.breed)}</span></span>
-        <button type="button" class="sort-item__btn" data-move="-1" aria-label="Đưa ${esc(p.name)} lên"${i === 0 ? ' disabled' : ''}>↑</button>
-        <button type="button" class="sort-item__btn" data-move="1" aria-label="Đưa ${esc(p.name)} xuống"${i === sortIds.length - 1 ? ' disabled' : ''}>↓</button>
+        <span class="sort-item__name"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.breed}</span></span>
+        <button type="button" class="sort-item__btn" data-move="-1" aria-label="Đưa ${p.name} lên"${i === 0 ? html` disabled` : ''}>↑</button>
+        <button type="button" class="sort-item__btn" data-move="1" aria-label="Đưa ${p.name} xuống"${i === sortIds.length - 1 ? html` disabled` : ''}>↓</button>
       </li>`;
-    }).join('');
+    })}`;
     if (!focusId) return;
     const li = sortList.querySelector(`[data-id="${focusId}"]`);   // id came through accountPet(), so it is a real pet id
     (li.querySelector(`[data-move="${dir}"]:not([disabled])`) || li.querySelector('[data-move]:not([disabled])')).focus();
@@ -242,22 +238,22 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       const tr = shownTransfer;
       const bar = $('#pp-transfer-bar');
       bar.hidden = !tr;
-      bar.innerHTML = tr ? `<span>Đang chuyển ${esc(p.name)} cho <strong>${esc(tr.name || 'chủ mới')}</strong>, chờ xác nhận</span>
+      bar.innerHTML = tr ? html`<span>Đang chuyển ${p.name} cho <strong>${tr.name || 'chủ mới'}</strong>, chờ xác nhận</span>
         <button type="button" class="btn-link" data-tr-cancel>Hủy yêu cầu</button>` : '';
     }, () => { if (p === pet) { shownTransfer = null; $('#pp-transfer-bar').hidden = true; } });
   }
   function paintHead() {
     const photo = $('#pp-photo');
-    photo.innerHTML = petPic(pet, 'pp-head__pic') + `<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
+    photo.innerHTML = html`${petPic(pet, 'pp-head__pic')}<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
     photo.setAttribute('aria-label', `Đổi ảnh của ${pet.name}`);
     $('#pp-name').textContent = pet.name;
-    $('#pp-kind').innerHTML = [esc(pet.speciesLabel), esc(pet.breed), `<span>${esc(pet.age)}</span>`].join(' · ');   // the age span never breaks mid-phrase
+    $('#pp-kind').innerHTML = html.join([pet.speciesLabel, pet.breed, html`<span>${pet.age}</span>`], ' · ');   // the age span never breaks mid-phrase
     // Last update: the newest own change, else the newest sample history entry
     const lastDay = rec.log[0] ? isoDay(new Date(rec.log[0].at)) : (sample().log[0] || [''])[0];
     const ago = lastDay ? Math.round((new Date(today()) - new Date(lastDay)) / 864e5) : 0;
     $('#pp-updated').textContent = lastDay ? `Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}` : '';
     paintTransferBar();
-    $('#pp-id').innerHTML = `<span>Mã PetID</span><span class="pp-code" title="${esc(pet.petId)}">${esc(shortPetId(pet.petId))}</span><button type="button" class="btn-link" data-copy-id aria-label="Sao chép mã PetID đầy đủ">Sao chép</button>`;
+    $('#pp-id').innerHTML = html`<span>Mã PetID</span><span class="pp-code" title="${pet.petId}">${shortPetId(pet.petId)}</span><button type="button" class="btn-link" data-copy-id aria-label="Sao chép mã PetID đầy đủ">Sao chép</button>`;
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
     $('#pp-adopt').href = `adopt-post.html?pet=${pet.id}`;
@@ -324,8 +320,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     return todoRow({
       kind: 'remind', title: r.title, done: r.done, due, level,
       meta: careStamp(r.at) + (r.note ? ` · ${r.note}` : ''),
-      check: `<input type="checkbox" data-rid="${esc(r.id)}" ${r.done ? 'checked' : ''} aria-label="Đánh dấu xong: ${esc(r.title)}">`,
-      act: `<button type="button" class="todo-item__act" data-remind-edit="${esc(r.id)}">Sửa</button>`
+      check: html`<input type="checkbox" data-rid="${r.id}" ${r.done ? html`checked` : ''} aria-label="Đánh dấu xong: ${r.title}">`,
+      act: html`<button type="button" class="todo-item__act" data-remind-edit="${r.id}">Sửa</button>`
     });
   }
   const leftCount = () => todoList().filter((t) => !t.done).length + care.reminders.filter((r) => !r.done).length;
@@ -335,23 +331,23 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   function paintCost() {
     const id = pet.id;
     $('#h-pp-cost').textContent = `Chi phí ${monthLabel(monthKey(today()), true).toLowerCase()}`;
-    $('#pp-cost').innerHTML = '<p class="pp-empty" role="status">Đang tải…</p>';
+    $('#pp-cost').innerHTML = html`<p class="pp-empty" role="status">Đang tải…</p>`;
     PetData.get(id, 'summary').then(({ cost }) => { if (pet.id === id) paintCostBox(cost); },
-      () => { if (pet.id === id) $('#pp-cost').innerHTML = '<p class="pp-empty" role="status">Chưa tải được chi phí. <button type="button" class="btn-link" data-cost-retry>Thử lại</button></p>'; });
+      () => { if (pet.id === id) $('#pp-cost').innerHTML = html`<p class="pp-empty" role="status">Chưa tải được chi phí. <button type="button" class="btn-link" data-cost-retry>Thử lại</button></p>`; });
   }
   $('#pp-cost').addEventListener('click', (e) => { if (e.target.closest('[data-cost-retry]')) paintCost(); });
   function paintCostBox({ total, prev, byCat: cats }) {
     if (!total) {
-      $('#pp-cost').innerHTML = `<p class="pp-empty">Chưa ghi khoản chi nào cho ${esc(pet.name)} trong tháng này.</p>`;   // "+ Thêm khoản chi" sits in the card head
+      $('#pp-cost').innerHTML = html`<p class="pp-empty">Chưa ghi khoản chi nào cho ${pet.name} trong tháng này.</p>`;   // "+ Thêm khoản chi" sits in the card head
       return;
     }
     const diff = prev ? Math.round(((total - prev) / prev) * 100) : null;
     const diffText = diff === null ? 'Tháng trước chưa ghi' : total === prev ? 'Bằng tháng trước' : diff === 0 ? 'Gần bằng tháng trước' : `${diff > 0 ? 'Tăng' : 'Giảm'} ${Math.abs(diff)}% so với tháng trước`;
-    $('#pp-cost').innerHTML = `
+    $('#pp-cost').innerHTML = html`
       <p class="pp-cost__total"><strong>${money(total)}</strong><span>${diffText}</span></p>
-      <div class="seg-bar" aria-hidden="true">${cats.map((c) => `<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`).join('')}</div>
-      <ul class="cost-legend">${cats.map((c) => `
-        <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${esc(expenseCat(c.cat).label)}</span><strong>${money(c.total)}</strong></li>`).join('')}</ul>`;
+      <div class="seg-bar" aria-hidden="true">${cats.map((c) => html`<i style="flex-grow:${c.total};background:var(--cat-${catSlot(c.cat)})"></i>`)}</div>
+      <ul class="cost-legend">${cats.map((c) => html`
+        <li><i style="background:var(--cat-${catSlot(c.cat)})" aria-hidden="true"></i><span>${expenseCat(c.cat).label}</span><strong>${money(c.total)}</strong></li>`)}</ul>`;
   }
 
   // Open tasks: own reminders (by time), then suggested tasks
@@ -362,10 +358,10 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const reminders = remindersSorted();
     const open = reminders.filter((r) => !r.done).map(remindHTML).concat(todos.filter((t) => !t.done).map(todoHTML));
     const done = reminders.filter((r) => r.done).map(remindHTML).concat(todos.filter((t) => t.done).map(todoHTML));
-    $('#todo-list').innerHTML = (open.join('') || (done.length ? '<li class="pp-empty">Đã xong hết việc sắp tới.</li>'
-      : '<li class="pp-empty">Chưa có việc nào sắp tới. <button type="button" class="btn-link" data-proxy="[data-remind-new]">+ Tạo nhắc nhở</button></li>')) +
-      (done.length ? `<li class="todo-more"><button type="button" class="btn-link" data-todo-more aria-expanded="${showDone}">${showDone ? 'Ẩn' : 'Xem'} việc đã xong (${done.length})</button></li>` +
-        (showDone ? done.join('') : '') : '');
+    $('#todo-list').innerHTML = html`${open.length ? open : done.length ? html`<li class="pp-empty">Đã xong hết việc sắp tới.</li>`
+      : html`<li class="pp-empty">Chưa có việc nào sắp tới. <button type="button" class="btn-link" data-proxy="[data-remind-new]">+ Tạo nhắc nhở</button></li>`}${
+      done.length ? html`<li class="todo-more"><button type="button" class="btn-link" data-todo-more aria-expanded="${String(showDone)}">${showDone ? 'Ẩn' : 'Xem'} việc đã xong (${done.length})</button></li>${
+        showDone ? done : ''}` : ''}`;
   }
   $('#todo-list').addEventListener('click', (e) => {
     if (!e.target.closest('[data-todo-more]')) return;
@@ -375,16 +371,17 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   });
 
   // Facts grid: species, breed and age are already in the header. wide = full row (long text). Empty → addFact.
-  const fact = (k, v, wide = false) => `<div class="pp-fact${wide ? ' pp-fact--wide' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`;
+  const fact = (k, v, wide = false) => html`<div class="pp-fact${wide ? ' pp-fact--wide' : ''}"><dt>${k}</dt><dd>${v}</dd></div>`;
   function paintOverview() {
-    $('#pp-info').innerHTML =
-      fact('Giới tính', esc(pet.sex)) +
-      fact('Ngày sinh', pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? addFact('birth', 'ngày sinh') : `Chưa ghi · khoảng ${esc(pet.age)}`) +   // ageMonths null: created pet without a birth date
-      fact('Cân nặng', pet.weightKg ? esc(pet.weight) : addFact('weightKg', 'cân nặng')) +   // created pets may have no weight
-      fact('Triệt sản', PetRules.NEUTERED[pet.neutered] ? esc(PetRules.NEUTERED[pet.neutered]) : addFact('neutered', 'tình trạng triệt sản')) +
-      fact('Màu lông', pet.color ? esc(pet.color) : addFact('color', 'màu lông'), true) +
-      fact('Đặc điểm nhận dạng', pet.marks ? esc(pet.marks) : addFact('marks', 'đặc điểm nhận dạng'), true) +
-      fact('Dị ứng, bệnh nền, thuốc', pet.health ? esc(pet.health).replace(/\n/g, '<br>') : addFact('health', 'dị ứng, bệnh nền, thuốc'), true);
+    $('#pp-info').innerHTML = html`${[
+      fact('Giới tính', pet.sex),
+      fact('Ngày sinh', pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? addFact('birth', 'ngày sinh') : `Chưa ghi · khoảng ${pet.age}`),   // ageMonths null: created pet without a birth date
+      fact('Cân nặng', pet.weightKg ? pet.weight : addFact('weightKg', 'cân nặng')),   // created pets may have no weight
+      fact('Triệt sản', PetRules.NEUTERED[pet.neutered] || addFact('neutered', 'tình trạng triệt sản')),
+      fact('Màu lông', pet.color || addFact('color', 'màu lông'), true),
+      fact('Đặc điểm nhận dạng', pet.marks || addFact('marks', 'đặc điểm nhận dạng'), true),
+      fact('Dị ứng, bệnh nền, thuốc', pet.health ? html.join(pet.health.split('\n'), html`<br>`) : addFact('health', 'dị ứng, bệnh nền, thuốc'), true)
+    ]}`;
     paintTodos();
     $('#todo-left').textContent = leftCount();
   }
@@ -428,7 +425,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const vac = vacList().map((v) => ({
       type: 'vaccination', title: v.name, date: v.date, iso: v.iso, sample: !v.own, verified: v.verified,
       lines: [v.place, v.next !== '—' ? `Nhắc lại: ${v.next}` : ''], status: VAC_STATUS[v.status],
-      del: v.own ? `data-del-vac="${esc(v.id)}"` : ''
+      del: v.own ? html`data-del-vac="${v.id}"` : ''
     }));
     const visits = sample().visits.map((v) => ({ type: 'visit', title: v.title, date: vnDate(v.date), iso: v.date, sample: true, lines: [v.place, v.note], file: v.file }));
     const others = care.health.concat(careSample(pet.id).health).map((h) => ({
@@ -436,7 +433,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       date: h.type === 'medicine' ? `${vnDate(h.date)} → ${h.end ? vnDate(h.end) : 'chưa đặt ngày kết thúc'}` : vnDate(h.date),
       lines: h.type === 'medicine' ? [h.dose, h.note] : [h.place, h.type === 'lab-test' && h.note ? `Kết quả: ${h.note}` : h.note],
       status: h.type === 'medicine' ? (medOn(h) ? ['Đang dùng', 'tag--mint'] : ['Đã xong', 'tag--grey']) : null,
-      del: h.id.startsWith('s-') ? '' : `data-del-hb="${esc(h.id)}"`
+      del: h.id.startsWith('s-') ? '' : html`data-del-hb="${h.id}"`
     }));
     // Newest first (own and sample entries sorted together by date; own first on the same day)
     return vac.concat(visits, others).sort((a, b) => b.iso.localeCompare(a.iso) || (a.sample - b.sample));
@@ -445,26 +442,26 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   function paintHealthBook() {
     const all = healthItems();
     const count = (t) => all.filter((x) => t === 'all' || x.type === t).length;
-    $('#hb-filter').innerHTML = [['all', 'Tất cả']].concat(Object.keys(HEALTH_TYPES).map((t) => [t, HEALTH_TYPES[t].label]))
-      .map(([t, label]) => `<button type="button" class="chip" data-hb="${t}" aria-pressed="${hbFilter === t}">${label} <span class="hb-filter__n">${count(t)}</span></button>`).join('');
+    $('#hb-filter').innerHTML = html`${[['all', 'Tất cả']].concat(Object.keys(HEALTH_TYPES).map((t) => [t, HEALTH_TYPES[t].label]))
+      .map(([t, label]) => html`<button type="button" class="chip" data-hb="${t}" aria-pressed="${String(hbFilter === t)}">${label} <span class="hb-filter__n">${count(t)}</span></button>`)}`;
     const list = all.filter((x) => hbFilter === 'all' || x.type === hbFilter);
-    $('#hb-list').innerHTML = list.length ? list.map((x) => {
+    $('#hb-list').innerHTML = list.length ? html`${list.map((x) => {
       const k = KIND[HEALTH_TYPES[x.type].kind] || KIND.visit;
-      return `
+      return html`
       <li class="hb-item">
         <span class="todo-item__kind" style="background:${k.bg};color:${k.fg}" aria-hidden="true">${k.label}</span>
         <div class="hb-item__text">
-          <strong>${esc(x.title)}${x.verified ? ' <span class="ok-mark" title="Cơ sở thú y xác nhận" aria-hidden="true">✓</span><span class="visually-hidden">(cơ sở thú y xác nhận)</span>' : ''}</strong>
+          <strong>${x.title}${x.verified ? html` <span class="ok-mark" title="Cơ sở thú y xác nhận" aria-hidden="true">✓</span><span class="visually-hidden">(cơ sở thú y xác nhận)</span>` : ''}</strong>
           <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
-          ${x.lines.filter(Boolean).map((l) => `<span>${esc(l)}</span>`).join('')}
+          ${x.lines.filter(Boolean).map((l) => html`<span>${l}</span>`)}
         </div>
         <div class="hb-item__side">
-          ${x.status ? `<span class="tag ${x.status[1]}">${x.status[0]}</span>` : ''}
-          ${x.file ? `<a href="#" data-demo="Chưa mở được tệp đính kèm trên web.">${x.file}</a>` : ''}
-          ${x.del ? `<button type="button" class="btn-link pp-del" ${x.del} aria-label="Xóa ${esc(x.title)} ngày ${x.date}">Xóa</button>` : ''}
+          ${x.status ? html`<span class="tag ${x.status[1]}">${x.status[0]}</span>` : ''}
+          ${x.file ? html`<a href="#" data-demo="Chưa mở được tệp đính kèm trên web.">${x.file}</a>` : ''}
+          ${x.del ? html`<button type="button" class="btn-link pp-del" ${x.del} aria-label="Xóa ${x.title} ngày ${x.date}">Xóa</button>` : ''}
         </div>
       </li>`;
-    }).join('') : `<li class="pp-empty">${hbFilter === 'all' ? 'Sổ sức khỏe còn trống.' : `Chưa có bản ghi ${HEALTH_TYPES[hbFilter].label.toLowerCase()}.`} <button type="button" class="btn-link" data-proxy="#hb-add">+ Thêm bản ghi</button></li>`;
+    })}` : html`<li class="pp-empty">${hbFilter === 'all' ? 'Sổ sức khỏe còn trống.' : `Chưa có bản ghi ${HEALTH_TYPES[hbFilter].label.toLowerCase()}.`} <button type="button" class="btn-link" data-proxy="#hb-add">+ Thêm bản ghi</button></li>`;
   }
   $('#hb-filter').addEventListener('click', (e) => {
     const b = e.target.closest('[data-hb]');
@@ -503,19 +500,19 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const prev = ws.at(-2);
     const diff = last && prev ? Math.round((last.kg - prev.kg) * 100) / 100 : 0;
     $('#wt-now').innerHTML = last
-      ? `<strong>${kgText(last.kg)}</strong> <span>· cân ngày ${vnDate(last.date)}</span>` +
-        (prev ? `<span class="wt-diff${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}">${diff > 0 ? '+' : ''}${diff ? kgText(diff) : 'Không đổi'} so với lần trước</span>` : '')
-      : '<span>Chưa có lần cân nào. <button type="button" class="btn-link" data-proxy="#wt-add">+ Ghi cân</button></span>';
+      ? html`<strong>${kgText(last.kg)}</strong> <span>· cân ngày ${vnDate(last.date)}</span>${
+        prev ? html`<span class="wt-diff${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}">${diff > 0 ? '+' : ''}${diff ? kgText(diff) : 'Không đổi'} so với lần trước</span>` : ''}`
+      : html`<span>Chưa có lần cân nào. <button type="button" class="btn-link" data-proxy="#wt-add">+ Ghi cân</button></span>`;
     const recent = ws.slice(-6);
     const max = Math.max(...recent.map((w) => w.kg), 0.1) * 1.15;
-    $('#weight-bars').innerHTML = recent.map((w, i) => `
+    $('#weight-bars').innerHTML = html`${recent.map((w, i) => html`
       <div class="bar ${i === recent.length - 1 ? 'is-last' : ''}" title="${vnDate(w.date)}: ${kgText(w.kg)}">
-        <b>${vnNum(w.kg)}</b><i style="height:${Math.round((w.kg / max) * 85)}%"></i></div>`).join('');
-    $('#weight-labels').innerHTML = recent.map((w) => `<span>${ddmm(w.date)}</span>`).join('');
+        <b>${vnNum(w.kg)}</b><i style="height:${Math.round((w.kg / max) * 85)}%"></i></div>`)}`;
+    $('#weight-labels').innerHTML = html`${recent.map((w) => html`<span>${ddmm(w.date)}</span>`)}`;
     const rows = ws.slice().reverse();   // newest on top
-    $('#wt-log').innerHTML = (wtAll ? rows : rows.slice(0, WT_SHOW)).map((w) => `
-      <li${w.id === wtEdit ? ' class="is-editing"' : ''}><span>${vnDate(w.date)}</span>
-        <strong>${kgText(w.kg)}</strong><button type="button" data-wt-edit="${w.id}" aria-label="Sửa lần cân ngày ${vnDate(w.date)}">Sửa</button></li>`).join('');
+    $('#wt-log').innerHTML = html`${(wtAll ? rows : rows.slice(0, WT_SHOW)).map((w) => html`
+      <li${w.id === wtEdit ? html` class="is-editing"` : ''}><span>${vnDate(w.date)}</span>
+        <strong>${kgText(w.kg)}</strong><button type="button" data-wt-edit="${w.id}" aria-label="Sửa lần cân ngày ${vnDate(w.date)}">Sửa</button></li>`)}`;
     const more = $('#wt-more');
     more.hidden = rows.length <= WT_SHOW;
     more.textContent = wtAll ? 'Thu gọn' : `Xem tất cả ${rows.length} lần cân`;
@@ -591,17 +588,18 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
 
   // 4f. Documents tab: identity (colour and marks are on the overview), documents
   function paintDocs() {
-    $('#pp-ident').innerHTML =
-      row('Mã PetID', `<span class="pp-code">${esc(pet.petId)}</span>`) +
-      row('Số microchip', pet.microchip ? `<span class="pp-code">${esc(pet.microchip)}</span>` : addFact('microchip', 'số microchip')) +
-      row('Nơi đang nuôi', PetRules.placeText(pet) ? esc(PetRules.placeText(pet)) : addFact('placeProvince', 'nơi đang nuôi'));
+    $('#pp-ident').innerHTML = html`${[
+      row('Mã PetID', html`<span class="pp-code">${pet.petId}</span>`),
+      row('Số microchip', pet.microchip ? html`<span class="pp-code">${pet.microchip}</span>` : addFact('microchip', 'số microchip')),
+      row('Nơi đang nuôi', PetRules.placeText(pet) || addFact('placeProvince', 'nơi đang nuôi'))
+    ]}`;
     $$('#doc-grid .doc').forEach((d) => d.remove());
-    $('#doc-grid').insertAdjacentHTML('afterbegin', sample().docs.map((d) => `
+    $('#doc-grid').insertAdjacentHTML('afterbegin', html`${sample().docs.map((d) => html`
       <a class="doc" href="#" data-demo="Chưa mở được giấy tờ trên web."><span class="doc__thumb" style="background:${d.bg}">${d.type}</span>
-      <span class="doc__body"><strong>${esc(d.name)}</strong><span>${esc(d.meta)}${d.at ? ` ${vnDate(d.at)}` : ''}</span></span></a>`).join('') +
-      (uploads[pet.id] || []).map((f) => `
+      <span class="doc__body"><strong>${d.name}</strong><span>${d.meta}${d.at ? ` ${vnDate(d.at)}` : ''}</span></span></a>`)}${
+      (uploads[pet.id] || []).map((f) => html`
       <div class="doc"><span class="doc__thumb" style="background:#F2F6F9">${f.pdf ? 'PDF' : 'ẢNH'}</span>
-      <span class="doc__body"><strong>${esc(f.name)}</strong><span>Vừa tải lên (demo, chưa lưu)</span></span></div>`).join(''));
+      <span class="doc__body"><strong>${f.name}</strong><span>Vừa tải lên (demo, chưa lưu)</span></span></div>`)}`);
   }
   $('#doc-input').addEventListener('change', (e) => {
     const f = e.target.files[0];
@@ -613,9 +611,10 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
 
   // 4g. Profile history (collapsed box at the end of the documents tab): your changes (newest on top) + sample history
   function paintLog() {
-    const own = rec.log.map((l) => `<li><time datetime="${esc(l.at)}">${stamp(l.at)}</time><span>${esc(l.text)}</span></li>`);
-    const old = sample().log.map(([at, text]) => `<li><time datetime="${at}">${vnDate(at)}</time><span>${esc(text)}</span></li>`);
-    $('#pp-log').innerHTML = own.concat(old).join('') || '<li class="pp-empty">Chưa có thay đổi nào.</li>';
+    const own = rec.log.map((l) => html`<li><time datetime="${l.at}">${stamp(l.at)}</time><span>${l.text}</span></li>`);
+    const old = sample().log.map(([at, text]) => html`<li><time datetime="${at}">${vnDate(at)}</time><span>${text}</span></li>`);
+    const all = own.concat(old);
+    $('#pp-log').innerHTML = all.length ? html`${all}` : html`<li class="pp-empty">Chưa có thay đổi nào.</li>`;
   }
 
   // 4i. Panels draw when they show. refreshPanels(ids) draws the open one now and marks hidden ones stale;
@@ -685,8 +684,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   });
   PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.microchip, marks: EF.marks, health: EF.health,
     placeWard: EF.placeWard, placeAddress: EF.placeAddress });
-  EF.placeProvince.insertAdjacentHTML('beforeend', VN_PROVINCES.map((v) => `<option>${esc(v)}</option>`).join(''));
-  EF.placeKind.insertAdjacentHTML('beforeend', PetRules.PLACE_KINDS.map((v) => `<option>${esc(v)}</option>`).join(''));
+  EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
+  EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
   EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
   // Breed field: list by the pet's fine species code (pet.animal, same
   // keys as BREEDS). Species without a list (reptiles…) get a plain input.
@@ -776,8 +775,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     picDraft = pet.photo || '';
     $('#pp-pic-title').textContent = `Ảnh của ${pet.name}`;
     const stock = PET_STOCK.slice().sort((a, b) => (b.species === pet.species) - (a.species === pet.species));
-    $('#pic-grid').innerHTML = stock.map((s) => `
-      <label class="pic-opt" title="${esc(s.label)}"><input type="radio" name="stock" value="${s.id}" class="visually-hidden"><img src="${s.src}" alt="${esc(s.label)}" width="320" height="320" loading="lazy"></label>`).join('');
+    $('#pic-grid').innerHTML = html`${stock.map((s) => html`
+      <label class="pic-opt" title="${s.label}"><input type="radio" name="stock" value="${s.id}" class="visually-hidden"><img src="${s.src}" alt="${s.label}" width="320" height="320" loading="lazy"></label>`)}`;
     paintPicDraft();
     picDlg.showModal();
     $('#pic-file').focus();
@@ -954,11 +953,10 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     MF.note.value = remEditing ? remEditing.note : '';
     const ch = Account.remindChannels();   // one setting for every pet (Tài khoản › Cài đặt chung)
     const on = Object.keys(CHANNEL).filter((k) => ch[k]).map((k) => CHANNEL[k]);
-    $('#pm-channels').innerHTML = (on.length
-      ? `Hiện trong Việc sắp tới và Sổ sức khỏe, nhắc qua <strong>${on.join(', ')}</strong>.`
-      : 'Bạn đang tắt mọi cách nhắc: nhắc nhở chỉ hiện trong Việc sắp tới và Sổ sức khỏe.')
-      // New tab, so a half-written reminder is not lost
-      + ' <a class="link-strong" href="account.html?section=settings#remind-channels" target="_blank" rel="noopener">Đổi cách nhắc trong Tài khoản ↗</a>';
+    // The link opens a new tab, so a half-written reminder is not lost
+    $('#pm-channels').innerHTML = html`${on.length
+      ? html`Hiện trong Việc sắp tới và Sổ sức khỏe, nhắc qua <strong>${on.join(', ')}</strong>.`
+      : 'Bạn đang tắt mọi cách nhắc: nhắc nhở chỉ hiện trong Việc sắp tới và Sổ sức khỏe.'} <a class="link-strong" href="account.html?section=settings#remind-channels" target="_blank" rel="noopener">Đổi cách nhắc trong Tài khoản ↗</a>`;
     REM.clear();
     remDlg.showModal();
     MF.title.focus();
@@ -1007,18 +1005,18 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $('#h-diary').textContent = `Nhật ký của ${pet.name}`;
     const own = care.diary.map((d) => Object.assign({ own: true }, d));
     const list = own.concat(careSample(pet.id).diary).sort((a, b) => b.at.localeCompare(a.at));
-    $('#diary-list').innerHTML = list.length ? list.map((d) => `
+    $('#diary-list').innerHTML = list.length ? html`${list.map((d) => html`
       <li class="diary-item${d.photo ? ' has-photo' : ''}">
-        ${d.photo ? `<img class="diary-item__photo" src="${d.photo}" alt="Ảnh trong nhật ký: ${esc(d.title)}" width="520" height="520" loading="lazy">` : ''}
+        ${d.photo ? html`<img class="diary-item__photo" src="${d.photo}" alt="Ảnh trong nhật ký: ${d.title}" width="520" height="520" loading="lazy">` : ''}
         <div class="diary-item__body">
           <div class="diary-item__head">
-            <time datetime="${esc(d.at)}">${careStamp(d.at)}</time>
-            ${d.own ? `<button type="button" class="btn-link" data-diary-edit="${esc(d.id)}" aria-label="Sửa bài: ${esc(d.title)}">Sửa</button>` : ''}
+            <time datetime="${d.at}">${careStamp(d.at)}</time>
+            ${d.own ? html`<button type="button" class="btn-link" data-diary-edit="${d.id}" aria-label="Sửa bài: ${d.title}">Sửa</button>` : ''}
           </div>
-          <h3>${esc(d.title)}</h3>
-          ${d.body ? `<p>${esc(d.body)}</p>` : ''}
+          <h3>${d.title}</h3>
+          ${d.body ? html`<p>${d.body}</p>` : ''}
         </div>
-      </li>`).join('') : `<li class="pp-empty">Chưa có bài nhật ký nào. Ghi lại khoảnh khắc đầu tiên của ${esc(pet.name)}: <button type="button" class="btn-link" data-proxy="#diary-add">+ Viết nhật ký</button></li>`;
+      </li>`)}` : html`<li class="pp-empty">Chưa có bài nhật ký nào. Ghi lại khoảnh khắc đầu tiên của ${pet.name}: <button type="button" class="btn-link" data-proxy="#diary-add">+ Viết nhật ký</button></li>`;
   }
   const diaryDlg = $('#pp-diary');
   const DF = $('#pp-diary-form').elements;
@@ -1034,7 +1032,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   });
   function showDiaryPhoto() {
     const thumb = $('#pd-thumb');
-    thumb.innerHTML = diaryPhoto ? `<img src="${diaryPhoto}" alt="">` : '<svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>';
+    thumb.innerHTML = diaryPhoto ? html`<img src="${diaryPhoto}" alt="">` : html`<svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg>`;
     $('#pd-photo-text').textContent = diaryPhoto ? 'Đổi ảnh khác' : 'Thêm ảnh';
     $('#pd-photo-del').hidden = !diaryPhoto;
   }
@@ -1120,7 +1118,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const size = n + 8;   // 4-module quiet zone on each side (QR standard)
     let d = '';
     for (let r = 0; r < n; r += 1) for (let c = 0; c < n; c += 1) if (q.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
-    return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="Mã QR tra cứu PetID của ${esc(pet.name)}"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0E2E5C"/></svg>`;
+    return html`<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" role="img" aria-label="Mã QR tra cứu PetID của ${pet.name}"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#0E2E5C"/></svg>`;
   }
   function setFlip(back) {
     $('#petcard').classList.toggle('is-flipped', back);
@@ -1134,29 +1132,29 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   }
   function openCard() {
     if (!cardDlg.showModal) { showToast('Trình duyệt chưa hỗ trợ hộp xem thẻ.'); return; }
-    const born = pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? 'Chưa rõ' : `${esc(pet.age)} (ước tính)`;
+    const born = pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? 'Chưa rõ' : `${pet.age} (ước tính)`;
     $('#pp-petcard-title').textContent = `Thẻ PetID · ${pet.name}`;
-    $('#petcard-front').innerHTML = `
+    $('#petcard-front').innerHTML = html`
       <div class="petcard__top"><span class="petcard__brand"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>MyPet</span><span class="petcard__kind">Thẻ định danh</span></div>
       <div class="petcard__main">
         ${petPic(pet, 'petcard__photo')}
         <div class="petcard__info">
-          <strong class="petcard__name">${esc(pet.name)}</strong>
+          <strong class="petcard__name">${pet.name}</strong>
           <dl>
-            <div><dt>Giới tính</dt><dd>${esc(pet.sex)}</dd></div>
+            <div><dt>Giới tính</dt><dd>${pet.sex}</dd></div>
             <div><dt>Ngày sinh</dt><dd>${born}</dd></div>
-            <div class="petcard__wide"><dt>Giống / loài</dt><dd>${esc(pet.breed)} · ${esc(pet.speciesLabel)}</dd></div>
+            <div class="petcard__wide"><dt>Giống / loài</dt><dd>${pet.breed} · ${pet.speciesLabel}</dd></div>
           </dl>
         </div>
       </div>
-      <div class="petcard__foot"><span><span class="petcard__label">Mã PetID</span><code>${esc(pet.petId)}</code></span><span class="petcard__status">✓ Đã kích hoạt</span></div>`;
+      <div class="petcard__foot"><span><span class="petcard__label">Mã PetID</span><code>${pet.petId}</code></span><span class="petcard__status">✓ Đã kích hoạt</span></div>`;
     const q = makeQr(lookupUrl());
-    $('#petcard-back').innerHTML = `
-      <div class="petcard__qr">${q ? qrSvg(q) : '<span class="petcard__noqr">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi mở lại.</span>'}</div>
+    $('#petcard-back').innerHTML = html`
+      <div class="petcard__qr">${q ? qrSvg(q) : html`<span class="petcard__noqr">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi mở lại.</span>`}</div>
       <div class="petcard__scan">
-        <strong>Quét để xem thông tin của ${esc(pet.name)}</strong>
+        <strong>Quét để xem thông tin của ${pet.name}</strong>
         <span>Người nhặt được bé quét mã bằng camera điện thoại, hoặc nhập mã tại trang Tra cứu PetID.</span>
-        <span class="petcard__label">Mã PetID</span><code>${esc(pet.petId)}</code>
+        <span class="petcard__label">Mã PetID</span><code>${pet.petId}</code>
       </div>`;
     $('#petcard-png').disabled = !q;
     setFlip(false);

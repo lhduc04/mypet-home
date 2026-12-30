@@ -28,16 +28,16 @@ if ($('[data-profile="transfer"]')) {
     const waiting = {};
     pending.forEach((t) => { waiting[t.pet] = t; });
     $('#tr-pending').hidden = !pending.length;
-    $('#tr-pending').innerHTML = pending.length ? `<h2>Yêu cầu đang chờ chủ mới xác nhận</h2><ul>${pending.map((t) => `
-      <li><span><strong>${esc(accountPet(t.pet).name)}</strong> → ${esc(t.name || 'chủ mới')} · ${esc(t.code)}${/^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? ` · bàn giao ${vnDate(t.date)}` : ''}</span>
-        <button type="button" class="btn-link" data-tr-cancel="${esc(t.code)}">Hủy yêu cầu</button></li>`).join('')}</ul>` : '';
-    $('#tr-pets').innerHTML = ACCOUNT_PETS.map((p) => `
+    $('#tr-pending').innerHTML = pending.length ? html`<h2>Yêu cầu đang chờ chủ mới xác nhận</h2><ul>${pending.map((t) => html`
+      <li><span><strong>${accountPet(t.pet).name}</strong> → ${t.name || 'chủ mới'} · ${t.code}${/^\d{4}-\d{2}-\d{2}$/.test(t.date || '') ? ` · bàn giao ${vnDate(t.date)}` : ''}</span>
+        <button type="button" class="btn-link" data-tr-cancel="${t.code}">Hủy yêu cầu</button></li>`)}</ul>` : '';
+    $('#tr-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => html`
       <label class="choice choice--text tr-pet">
-        <input type="radio" name="pet" value="${p.id}"${p.id === picked ? ' checked' : ''}>
+        <input type="radio" name="pet" value="${p.id}"${p.id === picked ? html` checked` : ''}>
         ${petPic(p, 'tr-pet__img')}
-        <span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)}</em>
-          ${waiting[p.id] ? '<em class="tr-pet__wait">Đang chờ chủ mới xác nhận. Gửi lại sẽ thay yêu cầu cũ.</em>' : ''}</span>
-      </label>`).join('');
+        <span><strong>${p.name}</strong><em>${p.speciesLabel} · ${p.breed}</em>
+          ${waiting[p.id] ? html`<em class="tr-pet__wait">Đang chờ chủ mới xác nhận. Gửi lại sẽ thay yêu cầu cũ.</em>` : ''}</span>
+      </label>`)}`;
   }
   let loadSeq = 0;
   function reload() {
@@ -157,9 +157,9 @@ if ($('[data-profile="transfer"]')) {
       note: F.note.value.trim()
     };
   };
-  const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+  const row = (k, v) => html`<dt>${k}</dt><dd>${v}</dd>`;
   const via = (d, long) => (!d.phoneOk ? '—' : d.hasAccount
-    ? `Tài khoản MyPet${long ? ' của chủ mới' : ''} (${esc(d.accountName)})`
+    ? `Tài khoản MyPet${long ? ' của chủ mới' : ''} (${d.accountName})`
     : `Tin nhắn mời tạo tài khoản${long ? ' MyPet' : ''}`);
   function paint() {
     const d = data();
@@ -171,29 +171,31 @@ if ($('[data-profile="transfer"]')) {
       : 'Số này chưa có tài khoản MyPet. MyPet sẽ nhắn lời mời tạo tài khoản tới số này.';
     const img = $('#tr-pv-img');
     img.style.backgroundColor = d.pet ? d.pet.bg : '';
-    img.innerHTML = d.pet && d.pet.photo ? `<img src="${d.pet.photo}" alt="">` : esc(d.pet ? Array.from(d.pet.name)[0] : 'Ảnh');   // photo already checked in data.js
+    img.innerHTML = html`${d.pet && d.pet.photo ? html`<img src="${d.pet.photo}" alt="">` : d.pet ? Array.from(d.pet.name)[0] : 'Ảnh'}`;   // photo already checked in data.js
     img.classList.toggle('has-pet', !!d.pet);
     img.classList.toggle('has-photo', !!(d.pet && d.pet.photo));
     $('#tr-pv-name').textContent = d.pet ? d.pet.name : 'Chưa chọn bé';
     $('#tr-pv-info').textContent = d.pet ? `${d.pet.speciesLabel} · ${d.pet.breed}` : 'Chưa chọn bé';
-    $('#tr-pv-list').innerHTML =
-      row('Chủ mới', d.name ? esc(d.name) : '—') +
-      row('Liên hệ', isPhone(d.phone) ? prettyPhone(d.phone) : '—') +
-      row('Gửi qua', via(d, false)) +
-      row('Bàn giao', d.date ? vnDate(d.date) : '—');
+    $('#tr-pv-list').innerHTML = html`${[
+      row('Chủ mới', d.name || '—'),
+      row('Liên hệ', isPhone(d.phone) ? prettyPhone(d.phone) : '—'),
+      row('Gửi qua', via(d, false)),
+      row('Bàn giao', d.date ? vnDate(d.date) : '—')
+    ]}`;
   }
   function paintSummary() {
     const d = data();
     if (!d.pet) return;
-    $('#tr-summary').innerHTML =
-      row('Bé', `<strong>${esc(d.pet.name)}</strong> · ${esc(d.pet.speciesLabel)} · ${esc(d.pet.breed)}`) +
-      row('Mã PetID', esc(d.pet.petId)) +
-      row('Chủ mới', esc(d.name)) +
-      row('Số điện thoại', prettyPhone(d.phone)) +
-      (d.email ? row('Email', esc(d.email)) : '') +
-      row('Gửi qua', via(d, true)) +
-      row('Ngày bàn giao', vnDate(d.date)) +
-      (d.note ? row('Ghi chú', esc(d.note).replace(/\n/g, '<br>')) : '');
+    $('#tr-summary').innerHTML = html`${[
+      row('Bé', html`<strong>${d.pet.name}</strong> · ${d.pet.speciesLabel} · ${d.pet.breed}`),
+      row('Mã PetID', d.pet.petId),
+      row('Chủ mới', d.name),
+      row('Số điện thoại', prettyPhone(d.phone)),
+      d.email ? row('Email', d.email) : '',
+      row('Gửi qua', via(d, true)),
+      row('Ngày bàn giao', vnDate(d.date)),
+      d.note ? row('Ghi chú', html.join(d.note.split('\n'), html`<br>`)) : ''
+    ]}`;
   }
   form.addEventListener('input', paint);
   form.addEventListener('change', (e) => {

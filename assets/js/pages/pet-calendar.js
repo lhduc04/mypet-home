@@ -48,15 +48,14 @@ if ($('[data-profile="calendar"]')) {
     $('#cal-prev').setAttribute('aria-label', `${unit} trước`);
     $('#cal-next').setAttribute('aria-label', `${unit} sau`);
     $('#cal-label').textContent = label();
-    $('#cal-pets').innerHTML = [`<button type="button" class="chip" data-pet="all" aria-pressed="${st.pet === 'all'}">Tất cả bé</button>`]
-      .concat(ACCOUNT_PETS.map((p) => `
-        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${st.pet === p.id}">${petPic(p, 'ex-dot')}${esc(p.name)}</button>`)).join('');
+    $('#cal-pets').innerHTML = html`<button type="button" class="chip" data-pet="all" aria-pressed="${String(st.pet === 'all')}">Tất cả bé</button>${ACCOUNT_PETS.map((p) => html`
+        <button type="button" class="chip ex-pet-chip" data-pet="${p.id}" aria-pressed="${String(st.pet === p.id)}">${petPic(p, 'ex-dot')}${p.name}</button>`)}`;
   }
 
   function chip(e) {
     const { bg, fg } = KIND[e.kind] || KIND.visit;
     const p = petOf(e.pet);
-    return `<span class="cal-chip cal-chip--${e.state}" style="--k-bg:${bg};--k-fg:${fg}">${petPic(p, 'cal-chip__pet')}${esc(e.title)}</span>`;
+    return html`<span class="cal-chip cal-chip--${e.state}" style="--k-bg:${bg};--k-fg:${fg}">${petPic(p, 'cal-chip__pet')}${e.title}</span>`;
   }
   function paintGrid() {
     const [s, e] = range();
@@ -73,19 +72,19 @@ if ($('[data-profile="calendar"]')) {
       // control users can say any visible word (WCAG 2.5.3 label in name): "5, tháng 12, Thứ Bảy, Tẩy giun, 1 mục"
       const when = [`tháng ${dt.getMonth() + 1}`, DOW[dt.getDay()], d === TODAY ? 'hôm nay' : ''].filter(Boolean).join(', ');
       const sum = list.length ? `${list.length} mục${todo ? `, ${todo} cần làm` : ''}${late ? `, ${late} quá hạn` : ''}` : 'không có việc';
-      cells.push(`
+      cells.push(html`
         <button type="button" class="cal-day${st.view === 'month' && d.slice(0, 7) !== month ? ' is-out' : ''}${d === TODAY ? ' is-today' : ''}" data-day="${d}"
-          aria-pressed="${d === st.day}" tabindex="${d === st.day ? 0 : -1}">
-          <span class="cal-day__n">${st.view === 'week' ? `<small aria-hidden="true">${DOW_SHORT[dt.getDay()]}</small>` : ''}${dt.getDate()}</span>
+          aria-pressed="${String(d === st.day)}" tabindex="${d === st.day ? 0 : -1}">
+          <span class="cal-day__n">${st.view === 'week' ? html`<small aria-hidden="true">${DOW_SHORT[dt.getDay()]}</small>` : ''}${dt.getDate()}</span>
           <span class="visually-hidden">, ${when},</span>
-          <span class="cal-day__chips">${list.slice(0, max).map(chip).join('')}${list.length > max ? `<span class="cal-more">+${list.length - max}</span>` : ''}</span>
+          <span class="cal-day__chips">${list.slice(0, max).map((x) => chip(x))}${list.length > max ? html`<span class="cal-more">+${list.length - max}</span>` : ''}</span>
           <span class="visually-hidden">, ${sum}</span>
-          <span class="cal-day__dots" aria-hidden="true">${list.slice(0, 4).map((x) => `<i class="cal-key cal-key--${x.state === 'info' ? 'done' : x.state}"></i>`).join('')}</span>
+          <span class="cal-day__dots" aria-hidden="true">${list.slice(0, 4).map((x) => html`<i class="cal-key cal-key--${x.state === 'info' ? 'done' : x.state}"></i>`)}</span>
         </button>`);
     }
     const grid = $('#cal-grid');
     grid.className = `cal-grid cal-grid--${st.view}`;
-    grid.innerHTML = cells.join('');
+    grid.innerHTML = html`${cells}`;
   }
 
   function row(e, withDate) {
@@ -98,7 +97,7 @@ if ($('[data-profile="calendar"]')) {
       kind: KIND[e.kind] ? e.kind : 'visit', title: e.title, due, level, done: false,
       meta: [withDate ? `${DOW_SHORT[parse(e.date).getDay()]} ${ddmm(e.date)}` : '',
         st.pet === 'all' ? p.name : '', e.time, e.sub].filter(Boolean).join(' · '),
-      act: `<a class="todo-item__act" href="${e.href}">${esc(e.act || 'Xem')}</a>`
+      act: html`<a class="todo-item__act" href="${e.href}">${e.act || 'Xem'}</a>`
     });
   }
   function paintAgenda() {
@@ -113,13 +112,13 @@ if ($('[data-profile="calendar"]')) {
     $('#cal-remind').hidden = st.day < TODAY;
     $('#cal-remind').href = `pet-profile.html?pet=${remindPet}&remind=${st.day}`;
     $('#cal-remind').textContent = st.pet !== 'all' ? `+ Nhắc nhở cho ${petOf(st.pet).name}` : '+ Nhắc nhở ngày này';
-    $('#cal-day').innerHTML = day.length ? day.map((e) => row(e, false)).join('')
-      : '<li class="pp-empty">Không có việc nào trong ngày này.</li>';
+    $('#cal-day').innerHTML = day.length ? html`${day.map((e) => row(e, false))}`
+      : html`<li class="pp-empty">Không có việc nào trong ngày này.</li>`;
     const [s, e] = range();
     const rest = evs.filter((x) => x.date >= s && x.date <= e && x.date !== st.day && (x.state === 'todo' || x.state === 'late'));
     $('#cal-rest-h').textContent = `Việc cần làm khác trong ${st.view === 'week' ? 'tuần' : 'tháng'}`;
-    $('#cal-rest').innerHTML = rest.length ? rest.map((x) => row(x, true)).join('')
-      : `<li class="pp-empty">Không còn việc cần làm nào khác trong ${st.view === 'week' ? 'tuần' : 'tháng'} này.</li>`;
+    $('#cal-rest').innerHTML = rest.length ? html`${rest.map((x) => row(x, true))}`
+      : html`<li class="pp-empty">Không còn việc cần làm nào khác trong ${st.view === 'week' ? 'tuần' : 'tháng'} này.</li>`;
   }
   function paint() { paintBar(); paintGrid(); paintAgenda(); writeUrl(); }
 

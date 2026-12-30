@@ -7,8 +7,8 @@ if ($('[data-profile="add"]')) {
 
   // Species cards from PET_SPECIES (the only species table: label,
   // background, breed hint, species that need a typed name). Cat by default.
-  $('#sp-grid').innerHTML = PET_SPECIES.map((s) => `<label class="sp-card"><input type="radio" name="species" value="${s.id}"${s.id === 'cat' ? ' checked' : ''}>`
-    + `<span class="sp-card__dot" style="background:${s.bg}">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" onerror="this.replaceWith(${esc(JSON.stringify(s.dot))})">` : esc(s.dot)}</span>${esc(s.label)}</label>`).join('');
+  $('#sp-grid').innerHTML = html`${PET_SPECIES.map((s) => html`<label class="sp-card"><input type="radio" name="species" value="${s.id}"${s.id === 'cat' ? html` checked` : ''}>
+    <span class="sp-card__dot" style="background:${s.bg}">${s.img ? html`<img src="${s.img}" alt="" loading="lazy" onerror="this.replaceWith(${JSON.stringify(s.dot)})">` : s.dot}</span>${s.label}</label>`)}`;
   const spOf = () => petSpecies($('input[name="species"]:checked').value);
 
   // The owner is the logged-in account (Account in layout.js), never asked in the form.
@@ -23,7 +23,7 @@ if ($('[data-profile="add"]')) {
   // or this tab regains focus, so adding a phone on account.html keeps the form.
   function paintOwner() {
     const me = Account.get();
-    $('#owner-line').innerHTML = `<span>Chủ nuôi: <strong>${esc(me.ownerName || 'Chưa có tên')}</strong> · ${esc(me.ownerPhone || 'Chưa có số điện thoại')}</span><a href="account.html">Sửa trong Tài khoản</a>`;
+    $('#owner-line').innerHTML = html`<span>Chủ nuôi: <strong>${me.ownerName || 'Chưa có tên'}</strong> · ${me.ownerPhone || 'Chưa có số điện thoại'}</span><a href="account.html">Sửa trong Tài khoản</a>`;
     $('#phone-warn').hidden = !!me.ownerPhone;
     $('#place-copy-row').hidden = !(me.ownerProvince || me.ownerWard || me.ownerStreet);
   }
@@ -42,7 +42,7 @@ if ($('[data-profile="add"]')) {
   PetRules.limit({ name: form.petName, breed: form.breed, speciesLabel: form.wildName, color: form.color,
     microchip: form.chip, marks: form.marks, health: form.allergy, placeWard: form.placeWard, placeAddress: form.placeAddress });
   // "Nơi đang nuôi": options from VN_PROVINCES + PetRules.PLACE_KINDS (data.js)
-  const optionsHTML = (list) => list.map((v) => `<option>${esc(v)}</option>`).join('');
+  const optionsHTML = (list) => html`${list.map((v) => html`<option>${v}</option>`)}`;
   form.placeProvince.insertAdjacentHTML('beforeend', optionsHTML(VN_PROVINCES));
   form.placeKind.insertAdjacentHTML('beforeend', optionsHTML(PetRules.PLACE_KINDS));
   form.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
@@ -100,7 +100,7 @@ if ($('[data-profile="add"]')) {
 
   // QR tag price = shop product id 5 (shop-data.js, sample price). Without shop data, no price shows.
   const tagItem = typeof shopProduct === 'function' ? shopProduct(5) : null;
-  if (tagItem) $('#tag-price').innerHTML = ` · ${esc(money(tagItem.price))}`;
+  if (tagItem) $('#tag-price').textContent = ` · ${money(tagItem.price)}`;
 
   // Breed list for the selected species
   const breedSpeciesChanged = breedPicker($('#breed-input'), () => $('input[name="species"]:checked').value);
@@ -176,7 +176,7 @@ if ($('[data-profile="add"]')) {
     $('#done-view').href = `pet-profile.html?pet=${pet.id}`;   // id matches p-[a-z0-9] (PetsCreated.ok)
     $('#done-view').textContent = `Xem hồ sơ ${pet.name}`;
     $('#done-list').hidden = made.length < 2;
-    $('#done-pets').innerHTML = made.map((p) => `<li><a href="pet-profile.html?pet=${p.id}">${esc(p.name)}<span>${esc(p.speciesLabel)}</span></a></li>`).join('');
+    $('#done-pets').innerHTML = html`${made.map((p) => html`<li><a href="pet-profile.html?pet=${p.id}">${p.name}<span>${p.speciesLabel}</span></a></li>`)}`;
     form.hidden = true;
     $('#report-aside').hidden = true;
     $('#report-done').hidden = false;

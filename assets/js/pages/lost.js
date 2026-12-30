@@ -37,7 +37,7 @@ if ($('#lost-page')) {
   // Resolves once "Tin của tôi" is drawn
   function paintMine() {
     if (Account.loggedIn()) return loadMyLost($('#my-lost'));
-    $('#my-lost').innerHTML = `
+    $('#my-lost').innerHTML = html`
       <div class="empty-state">
         <strong>Đăng nhập để xem tin của bạn</strong>
         <p class="muted">Tin báo mất, tin nhặt được và đơn nhận lại bé bị thả rông được lưu theo tài khoản.</p>
@@ -58,25 +58,25 @@ if ($('#lost-page')) {
     if (mine) return paintMine();
 
     const bySpecies = (x) => state.species === 'all' || x.species === state.species;
-    const allSpeciesBtn = state.species === 'all' ? '' : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>';
+    const allSpeciesBtn = state.species !== 'all' && html`<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>`;
     if (state.tab === 'stray') {
       const list = STRAY_NOTICES.filter(bySpecies)
         .sort((a, b) => STRAY_ORDER[strayStatus(a)] - STRAY_ORDER[strayStatus(b)] || strayDeadline(a) - strayDeadline(b));
-      $('#lost-grid').innerHTML = list.length ? list.map(strayCard).join('')
-        : `<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p>${allSpeciesBtn}</div>`;
-      $('#lost-pins').innerHTML = list.map((n) =>
-        `<a class="pin pin--stray" href="stray-detail.html?id=${n.id}" style="left:${n.x}%;top:${n.y}%" aria-label="Thông báo thả rông: ${esc(n.title)}">${icon('i-shield', 'icon icon--xs')}</a>`).join('');
+      $('#lost-grid').innerHTML = list.length ? html`${list.map(strayCard)}`
+        : html`<div class="empty-state"><strong>Chưa có thông báo phù hợp</strong><p class="muted">Thử đổi bộ lọc loài.</p>${allSpeciesBtn}</div>`;
+      $('#lost-pins').innerHTML = html`${list.map((n) =>
+        html`<a class="pin pin--stray" href="stray-detail.html?id=${n.id}" style="left:${n.x}%;top:${n.y}%" aria-label="Thông báo thả rông: ${n.title}">${icon('i-shield', 'icon icon--xs')}</a>`)}`;
       return;
     }
     const list = allLostPosts().filter((p) => bySpecies(p) && STATUS_FILTER[state.status](p.status));
-    const resetBtn = state.species === 'all' && state.status === 'open' ? ''
-      : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Bỏ lọc loài và trạng thái</button>';
+    const resetBtn = (state.species !== 'all' || state.status !== 'open')
+      && html`<button type="button" class="btn btn--outline btn--sm" data-all-species>Bỏ lọc loài và trạng thái</button>`;
     $('#lost-grid').innerHTML = list.length
-      ? list.map(lostCard).join('')
-      : `<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${resetBtn}</div>`;
+      ? html`${list.map(lostCard)}`
+      : html`<div class="empty-state"><strong>Chưa có tin phù hợp</strong><p class="muted">Thử đổi bộ lọc hoặc mở rộng bán kính.</p>${resetBtn}</div>`;
     // Map: pins at approximate positions (the real one uses Google Maps / Leaflet)
-    $('#lost-pins').innerHTML = list.map((p) =>
-      `<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(LOST_STATUS[p.status].label)}: ${esc(p.desc)}">${icon('i-paw', 'icon icon--xs')}</a>`).join('');
+    $('#lost-pins').innerHTML = html`${list.map((p) =>
+      html`<a class="pin pin--${p.status}" href="lost-detail.html?id=${encodeURIComponent(p.id)}" style="left:${p.x}%;top:${p.y}%" aria-label="${LOST_STATUS[p.status].label}: ${p.desc}">${icon('i-paw', 'icon icon--xs')}</a>`)}`;
   }
 
   // Tabs: click or ←/→/Home/End (ARIA tabs pattern); ?tab= keeps the tab for sharing and going back
@@ -145,7 +145,7 @@ if ($('#lost-page')) {
 if ($('#report-form') && !Account.loggedIn()) {
   $('.report-layout').hidden = true;
   const gate = $('#report-gate');
-  gate.innerHTML = `<h1 class="report__title">Đăng nhập để báo mất thú cưng</h1>
+  gate.innerHTML = html`<h1 class="report__title">Đăng nhập để báo mất thú cưng</h1>
     <p class="muted">Tin báo mất gắn với tài khoản và hồ sơ của bé: ảnh, giống, mã PetID được điền sẵn, và bạn theo dõi
       người báo đã thấy bé ở mục Tin của tôi.</p>
     <a class="btn btn--primary" href="${loginUrl('lost-report.html' + location.search)}">Đăng nhập</a>
@@ -161,16 +161,16 @@ if ($('#report-form') && Account.loggedIn()) {
   // a new one. "Báo mất" on the profile page sends ?pet=<id> to preselect it.
   const ownPet = () => accountPet(form.pet.value);
   const traitsOf = (p) => [p.speciesLabel, p.breed, p.color, p.weight, p.marks, 'Có PetID'].filter(Boolean);
-  $('#pet-choices').insertAdjacentHTML('afterbegin', ACCOUNT_PETS.map((p) => `
-    <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph')}<span><strong>${esc(p.name)}</strong><em>${esc(p.speciesLabel)} · ${esc(p.breed)} · ${esc(p.age)}</em></span></label>`).join(''));
+  $('#pet-choices').insertAdjacentHTML('afterbegin', html`${ACCOUNT_PETS.map((p) => html`
+    <label class="choice"><input type="radio" name="pet" value="${p.id}">${petPic(p, 'choice__img ph')}<span><strong>${p.name}</strong><em>${p.speciesLabel} · ${p.breed} · ${p.age}</em></span></label>`)}`);
   const askedPet = new URLSearchParams(location.search).get('pet');
   form.pet.value = accountPet(askedPet) ? askedPet : (ACCOUNT_PETS[0] ? ACCOUNT_PETS[0].id : 'none');
   function paintPetChoice() {
     const p = ownPet();
     $('#new-pet').hidden = !!p;
     $('#traits').innerHTML = p
-      ? traitsOf(p).map((t) => `<span class="fchip">${esc(t)}</span>`).join('') + `<span class="muted">Lấy từ hồ sơ của ${esc(p.name)}</span>`
-      : '<span class="muted">Nhập đặc điểm ở ô bên dưới.</span>';
+      ? html`${traitsOf(p).map((t) => html`<span class="fchip">${t}</span>`)}<span class="muted">Lấy từ hồ sơ của ${p.name}</span>`
+      : html`<span class="muted">Nhập đặc điểm ở ô bên dưới.</span>`;
   }
   $('#pet-choices').addEventListener('change', () => { paintPetChoice(); preview(); });
 
@@ -306,8 +306,8 @@ if ($('#lost-detail')) {
 
   // Thumbnails
   const SHADES = [post.bg, '#E6EEF8', '#EEF3E6', '#FBE7E1'];
-  $('#d-thumbs').innerHTML = SHADES.map((bg, i) =>
-    `<button type="button" class="thumb" style="background:${bg}" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-pressed="${i === 0}"></button>`).join('');
+  $('#d-thumbs').innerHTML = html`${SHADES.map((bg, i) =>
+    html`<button type="button" class="thumb" style="background:${bg}" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-pressed="${String(i === 0)}"></button>`)}`;
   $('#d-thumbs').addEventListener('click', (e) => {
     const t = e.target.closest('.thumb');
     if (!t) return;
@@ -318,9 +318,9 @@ if ($('#lost-detail')) {
   // Sightings timeline
   const sightings = [...(post.sightings || [])];
   function paintSightings() {
-    $('#sightings').innerHTML = sightings.length ? sightings.map((s) => `
-      <li><span class="sdot"></span><div><strong>${lostAgo(s.at)}</strong> · ${esc(s.where)}<p>${esc(s.note)}</p></div></li>`).join('')
-      : '<li class="muted">Chưa có ai báo đã thấy bé. Nếu bạn thấy, hãy gửi cho chủ nuôi ở khung bên cạnh.</li>';
+    $('#sightings').innerHTML = sightings.length ? html`${sightings.map((s) => html`
+      <li><span class="sdot"></span><div><strong>${lostAgo(s.at)}</strong> · ${s.where}<p>${s.note}</p></div></li>`)}`
+      : html`<li class="muted">Chưa có ai báo đã thấy bé. Nếu bạn thấy, hãy gửi cho chủ nuôi ở khung bên cạnh.</li>`;
     $('#sight-count').textContent = `${sightings.length} lần`;
   }
   paintSightings();
@@ -414,8 +414,8 @@ if ($('#found-form')) {
     const kind = sp === 'other' ? 'other' : sp;
     const list = allLostPosts().filter((p) => p.status === 'lost' && p.species === kind);
     $('#matches').innerHTML = list.length
-      ? list.map((p) => `<a class="match" href="lost-detail.html?id=${encodeURIComponent(p.id)}"><span class="match__img" style="background:${p.bg}"></span><span><strong>${esc(p.name)} · ${esc(p.desc)}</strong>Mất tại ${esc(p.area)} · ${lostAgo(p.at)}</span></a>`).join('')
-      : '<span class="muted">Chưa có tin báo mất phù hợp.</span>';
+      ? html`${list.map((p) => html`<a class="match" href="lost-detail.html?id=${encodeURIComponent(p.id)}"><span class="match__img" style="background:${p.bg}"></span><span><strong>${p.name} · ${p.desc}</strong>Mất tại ${p.area} · ${lostAgo(p.at)}</span></a>`)}`
+      : html`<span class="muted">Chưa có tin báo mất phù hợp.</span>`;
   }
   form.addEventListener('input', paint);
   form.addEventListener('change', paint);
@@ -478,26 +478,26 @@ if ($('#stray-detail')) {
 
   const stateBox = $('#claim-state');
   const form = $('#claim-form');
-  function showState(html) { stateBox.innerHTML = html; stateBox.hidden = false; form.hidden = true; }
+  function showState(markup) { stateBox.innerHTML = markup; stateBox.hidden = false; form.hidden = true; }
   // Resolves once drawn. A failed read leaves the form hidden behind a reload message.
   function paintSide() {
-    return LostMine.activeClaim(n.id).then(paintSideWith, () => showState('<h2>Chưa tải được đơn của bạn</h2><p class="muted">Tải lại trang để thử lại.</p>'));
+    return LostMine.activeClaim(n.id).then(paintSideWith, () => showState(html`<h2>Chưa tải được đơn của bạn</h2><p class="muted">Tải lại trang để thử lại.</p>`));
   }
   function paintSideWith(claim) {
     const st = strayStatus(n);
     if (claim) {
       const step = CLAIM_STEPS.find((s) => s.id === claim.status);
-      showState(`
+      showState(html`
         <h2 tabindex="-1" id="claim-done">Bạn đã gửi đơn nhận lại</h2>
-        <p><span class="mlc-badge mlc-badge--${claim.status}">${step.label}</span> <span class="muted">Mã đơn ${esc(claim.id)}</span></p>
+        <p><span class="mlc-badge mlc-badge--${claim.status}">${step.label}</span> <span class="muted">Mã đơn ${claim.id}</span></p>
         <p class="muted">${step.next}</p>
         <a class="btn btn--primary full" href="lost.html?tab=mine">Theo dõi ở "Tin của tôi"</a>`);
     } else if (st === 'collected') {
-      showState('<h2>Bé đã về với chủ</h2><p class="muted">Chủ nuôi đã nhận lại bé này. Cảm ơn bạn đã quan tâm.</p><a class="btn btn--outline full" href="lost.html?tab=stray">Xem thông báo khác</a>');
+      showState(html`<h2>Bé đã về với chủ</h2><p class="muted">Chủ nuôi đã nhận lại bé này. Cảm ơn bạn đã quan tâm.</p><a class="btn btn--outline full" href="lost.html?tab=stray">Xem thông báo khác</a>`);
     } else if (st === 'expired') {
-      showState(`<h2>Đã hết hạn nhận lại</h2><p class="muted">Hạn nhận lại là ngày ${lostDmy(deadline)}. Nếu đây là bé của bạn, hãy liên hệ trực tiếp ${esc(unit)} để hỏi tình trạng của bé.</p>`);
+      showState(html`<h2>Đã hết hạn nhận lại</h2><p class="muted">Hạn nhận lại là ngày ${lostDmy(deadline)}. Nếu đây là bé của bạn, hãy liên hệ trực tiếp ${unit} để hỏi tình trạng của bé.</p>`);
     } else if (!Account.loggedIn()) {
-      showState(`<h2>Đây là bé của bạn?</h2><p class="muted">Đăng nhập để gửi đơn nhận lại. Thông tin liên hệ và hồ sơ thú cưng của bạn sẽ được điền sẵn.</p><a class="btn btn--primary full" href="${loginUrl(here)}">Đăng nhập để làm đơn</a>`);
+      showState(html`<h2>Đây là bé của bạn?</h2><p class="muted">Đăng nhập để gửi đơn nhận lại. Thông tin liên hệ và hồ sơ thú cưng của bạn sẽ được điền sẵn.</p><a class="btn btn--primary full" href="${loginUrl(here)}">Đăng nhập để làm đơn</a>`);
     } else {
       stateBox.hidden = true;
       form.hidden = false;
@@ -508,11 +508,11 @@ if ($('#stray-detail')) {
   // type another name. ACCOUNT_PETS includes created pets and drops deleted
   // ones; species is the cho / meo / khac group, same codes as the notice.
   const pets = ACCOUNT_PETS.filter((p) => p.species === n.species);
-  $('#claim-pets').innerHTML = pets.map((p, i) => `
-    <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 ? ' checked' : ''}>${petPic(p, 'choice__img ph', '')}<span><strong>${esc(p.name)}</strong><em>${esc([p.speciesLabel, p.breed].filter(Boolean).join(' · '))}</em></span></label>`).join('')
-    + `<label class="choice choice--sm"><input type="radio" name="pet" value="other"${pets.length ? '' : ' checked'}><span class="choice__img ph" aria-hidden="true">+</span><span><strong>Bé khác</strong><em>Chưa có hồ sơ trên MyPet</em></span></label>`;
-  $('#claim-proofs').innerHTML = CLAIM_PROOFS.map(([v, label]) =>
-    `<label class="check"><input type="checkbox" name="proof" value="${v}">${label}</label>`).join('');
+  $('#claim-pets').innerHTML = html`${pets.map((p, i) => html`
+    <label class="choice choice--sm"><input type="radio" name="pet" value="${p.id}"${i === 0 && html` checked`}>${petPic(p, 'choice__img ph', '')}<span><strong>${p.name}</strong><em>${[p.speciesLabel, p.breed].filter(Boolean).join(' · ')}</em></span></label>`)}
+    <label class="choice choice--sm"><input type="radio" name="pet" value="other"${pets.length === 0 && html` checked`}><span class="choice__img ph" aria-hidden="true">+</span><span><strong>Bé khác</strong><em>Chưa có hồ sơ trên MyPet</em></span></label>`;
+  $('#claim-proofs').innerHTML = html`${CLAIM_PROOFS.map(([v, label]) =>
+    html`<label class="check"><input type="checkbox" name="proof" value="${v}">${label}</label>`)}`;
   const paintPetChoice = () => {
     const other = $('input[name="pet"]:checked', form).value === 'other';
     $('#claim-other').hidden = !other;

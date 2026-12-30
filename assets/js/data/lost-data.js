@@ -162,21 +162,21 @@ const allLostPosts = () => [...LostMine.read().posts.map((p) => ({ ...p, mine: t
 const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id));
 
 /* 4. Shared rendering */
-const statusBadge = (s) => `<span class="st ${LOST_STATUS[s].cls}">${LOST_STATUS[s].label}</span>`;
+const statusBadge = (s) => html`<span class="st ${LOST_STATUS[s].cls}">${LOST_STATUS[s].label}</span>`;
 function lostCard(p) {
-  return `
+  return html`
     <a class="lcard" href="lost-detail.html?id=${encodeURIComponent(p.id)}">
       <span class="lcard__img ph" style="background:${p.bg}">Ảnh bé ${statusBadge(p.status)}</span>
       <span class="lcard__body">
-        <span class="lcard__name">${esc(p.name)} ${p.petid ? '<span class="ptag ptag--mint">Có PetID</span>' : ''}${p.mine ? ' <span class="ptag ptag--orange">Tin của bạn</span>' : ''}</span>
-        <span class="lcard__desc">${esc(p.desc)}</span>
-        <span class="lcard__meta">${icon('i-pin', 'icon icon--xs')} ${esc(p.area)} · ${lostAgo(p.at)}</span>
+        <span class="lcard__name">${p.name} ${p.petid && html`<span class="ptag ptag--mint">Có PetID</span>`}${p.mine && html` <span class="ptag ptag--orange">Tin của bạn</span>`}</span>
+        <span class="lcard__desc">${p.desc}</span>
+        <span class="lcard__meta">${icon('i-pin', 'icon icon--xs')} ${p.area} · ${lostAgo(p.at)}</span>
       </span>
     </a>`;
 }
 
-const govTag = () => `<span class="gov-tag">${icon('i-shield', 'icon icon--xs')} Thông báo chính quyền</span>`;
-const strayBadge = (n) => { const s = STRAY_STATUS[strayStatus(n)]; return `<span class="sst ${s.cls}">${s.label}</span>`; };
+const govTag = () => html`<span class="gov-tag">${icon('i-shield', 'icon icon--xs')} Thông báo chính quyền</span>`;
+const strayBadge = (n) => { const s = STRAY_STATUS[strayStatus(n)]; return html`<span class="sst ${s.cls}">${s.label}</span>`; };
 // label = false when "Hạn nhận lại" is already shown before it
 function strayWhen(n, label = true) {
   const st = strayStatus(n);
@@ -186,17 +186,17 @@ function strayWhen(n, label = true) {
   const day = lostDmy(strayDeadline(n));
   const pre = label ? 'Hạn nhận lại: ' : '';
   const shown = label ? day.slice(0, 5) : day;   // card: 27/12 · detail: 27/12/2026
-  return left <= 1 ? `${pre}<b class="sst-due">${shown} · sắp hết hạn</b>` : `${pre}<b>${shown}</b> · còn ${left} ngày`;
+  return left <= 1 ? html`${pre}<b class="sst-due">${shown} · sắp hết hạn</b>` : html`${pre}<b>${shown}</b> · còn ${left} ngày`;
 }
 function strayCard(n) {
-  return `
+  return html`
     <a class="lcard lcard--stray" href="stray-detail.html?id=${n.id}">
       <span class="lcard__img ph" style="background:${n.bg}">Ảnh bé ${strayBadge(n)}</span>
       <span class="lcard__body">
         ${govTag()}
-        <span class="lcard__name">${esc(n.title)}</span>
-        <span class="lcard__desc">${esc(STRAY_UNIT(n))} · Mã ${esc(n.code)}</span>
-        <span class="lcard__meta">${icon('i-pin', 'icon icon--xs')} ${esc(n.place)}, ${esc(n.district)}</span>
+        <span class="lcard__name">${n.title}</span>
+        <span class="lcard__desc">${STRAY_UNIT(n)} · Mã ${n.code}</span>
+        <span class="lcard__meta">${icon('i-pin', 'icon icon--xs')} ${n.place}, ${n.district}</span>
         <span class="lcard__meta">${icon('i-clock', 'icon icon--xs')} ${strayWhen(n)}</span>
       </span>
     </a>`;
@@ -207,17 +207,17 @@ const CLAIM_IDS = CLAIM_STEPS.map((s) => s.id);
 function myPostRow(p) {
   const kind = (p.kind || p.status) === 'found' ? 'Tin nhặt được' : 'Tin báo mất';   // kind keeps the original type after "reunited"
   const open = p.status !== 'home';
-  return `
+  return html`
     <article class="mlc" aria-labelledby="mlp-${p.id}">
       <span class="mlc__img ph" style="background:${p.bg}" aria-hidden="true">Ảnh</span>
       <div class="mlc__body">
         <div class="mlc__top"><span class="mlc-badge mlc-badge--${p.status}">${LOST_STATUS[p.status].label}</span><span class="muted">${kind} · Đăng ${lostAgo(p.createdAt || p.at).toLowerCase()}</span></div>
-        <h3 id="mlp-${p.id}"><a href="lost-detail.html?id=${encodeURIComponent(p.id)}">${esc(p.name)}</a></h3>
-        <p class="muted">${esc(p.desc)} · ${esc(p.area)}</p>
+        <h3 id="mlp-${p.id}"><a href="lost-detail.html?id=${encodeURIComponent(p.id)}">${p.name}</a></h3>
+        <p class="muted">${p.desc} · ${p.area}</p>
         <div class="mlc__btns">
           <a class="btn btn--outline btn--sm" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Xem tin</a>
-          ${open ? `<button type="button" class="btn btn--outline btn--sm" data-ml-edit="${p.id}">Sửa tin</button>` : ''}
-          ${open ? `<button type="button" class="btn btn--primary btn--sm" data-ml-home="${p.id}">${p.status === 'found' ? 'Đã trả bé cho chủ' : 'Đã tìm thấy bé'}</button>` : ''}
+          ${open && html`<button type="button" class="btn btn--outline btn--sm" data-ml-edit="${p.id}">Sửa tin</button>`}
+          ${open && html`<button type="button" class="btn btn--primary btn--sm" data-ml-home="${p.id}">${p.status === 'found' ? 'Đã trả bé cho chủ' : 'Đã tìm thấy bé'}</button>`}
           <button type="button" class="mlc__link" data-ml-remove="${p.id}">Gỡ tin</button>
         </div>
       </div>
@@ -228,22 +228,22 @@ function myClaimRow(c) {
   const closed = c.status === CLAIM_CLOSED.id;
   const at = CLAIM_IDS.indexOf(c.status);
   const canAct = !closed && c.status !== 'collected';
-  return `
+  return html`
     <article class="mlc${closed ? ' is-closed' : ''}" aria-labelledby="mlc-${c.id}">
       <span class="mlc__img ph" style="background:${n.bg}" aria-hidden="true">Ảnh</span>
       <div class="mlc__body">
-        <div class="mlc__top"><span class="mlc-badge mlc-badge--${closed ? 'closed' : c.status}">${closed ? CLAIM_CLOSED.label : CLAIM_STEPS[at].label}</span><span class="muted">Đơn nhận lại · Mã đơn ${esc(c.id)}</span></div>
-        <h3 id="mlc-${c.id}"><a href="stray-detail.html?id=${n.id}">${esc(c.petName)}</a> <span class="muted">· ${esc(n.title)}</span></h3>
-        <p class="muted">Gửi ${esc(STRAY_UNIT(n))} · Hẹn nhận ${lostDmy(c.pickupDate)}${c.pickupTime ? `, ${esc(c.pickupTime)}` : ''}</p>
-        ${closed ? `<p class="mlc__next">${esc(c.closedReason || 'Đơn đã đóng.')}</p>` : `
+        <div class="mlc__top"><span class="mlc-badge mlc-badge--${closed ? 'closed' : c.status}">${closed ? CLAIM_CLOSED.label : CLAIM_STEPS[at].label}</span><span class="muted">Đơn nhận lại · Mã đơn ${c.id}</span></div>
+        <h3 id="mlc-${c.id}"><a href="stray-detail.html?id=${n.id}">${c.petName}</a> <span class="muted">· ${n.title}</span></h3>
+        <p class="muted">Gửi ${STRAY_UNIT(n)} · Hẹn nhận ${lostDmy(c.pickupDate)}${c.pickupTime ? `, ${c.pickupTime}` : ''}</p>
+        ${closed ? html`<p class="mlc__next">${c.closedReason || 'Đơn đã đóng.'}</p>` : html`
         <ol class="mlc-track" aria-label="Tiến trình đơn">
-          ${CLAIM_STEPS.map((s, i) => `<li class="${i < at ? 'is-done' : ''}"${i === at ? ' aria-current="step"' : ''}><span>${i + 1}</span>${s.label}</li>`).join('')}
+          ${CLAIM_STEPS.map((s, i) => html`<li class="${i < at ? 'is-done' : ''}"${i === at && html` aria-current="step"`}><span>${i + 1}</span>${s.label}</li>`)}
         </ol>
         <p class="mlc__next"><strong>Tiếp theo:</strong> ${CLAIM_STEPS[at].next}</p>`}
         <div class="mlc__btns">
           <a class="btn btn--outline btn--sm" href="stray-detail.html?id=${n.id}">Xem thông báo</a>
-          ${canAct ? `<button type="button" class="mlc__link" data-ml-withdraw="${c.id}">Rút đơn</button>` : ''}
-          ${canAct ? `<button type="button" class="mlc__link mlc__link--demo" data-ml-next="${c.id}">Demo: sang bước tiếp</button>` : ''}
+          ${canAct && html`<button type="button" class="mlc__link" data-ml-withdraw="${c.id}">Rút đơn</button>`}
+          ${canAct && html`<button type="button" class="mlc__link mlc__link--demo" data-ml-next="${c.id}">Demo: sang bước tiếp</button>`}
         </div>
       </div>
     </article>`;
@@ -251,7 +251,7 @@ function myClaimRow(c) {
 // data = LostMine.list() result
 function myLostHTML({ posts, claims }) {
   if (!posts.length && !claims.length) {
-    return `
+    return html`
       <div class="empty-state">
         <strong>Bạn chưa có tin hay đơn nào</strong>
         <p class="muted">Tin báo mất, tin nhặt được và đơn nhận lại bé bị thả rông của bạn sẽ hiện ở đây để theo dõi.</p>
@@ -265,9 +265,9 @@ function myLostHTML({ posts, claims }) {
   // open items first
   const sortedClaims = [...claims].sort((x, y) => (x.status === CLAIM_CLOSED.id) - (y.status === CLAIM_CLOSED.id));
   const sortedPosts = [...posts].sort((x, y) => (x.status === 'home') - (y.status === 'home'));
-  return `
-    ${claims.length ? `<section class="ml-group" aria-labelledby="ml-claims"><h2 id="ml-claims" tabindex="-1">Đơn nhận lại vật nuôi <span class="muted">(${claims.length})</span></h2>${sortedClaims.map(myClaimRow).join('')}</section>` : ''}
-    ${posts.length ? `<section class="ml-group" aria-labelledby="ml-posts"><h2 id="ml-posts" tabindex="-1">Tin tôi đã đăng <span class="muted">(${posts.length})</span></h2>${sortedPosts.map(myPostRow).join('')}</section>` : ''}`;
+  return html`
+    ${claims.length > 0 && html`<section class="ml-group" aria-labelledby="ml-claims"><h2 id="ml-claims" tabindex="-1">Đơn nhận lại vật nuôi <span class="muted">(${claims.length})</span></h2>${sortedClaims.map(myClaimRow)}</section>`}
+    ${posts.length > 0 && html`<section class="ml-group" aria-labelledby="ml-posts"><h2 id="ml-posts" tabindex="-1">Tin tôi đã đăng <span class="muted">(${posts.length})</span></h2>${sortedPosts.map(myPostRow)}</section>`}`;
 }
 // Loads "Tin của tôi" into box. A newer call for the same box wins. Resolves the data, or null when it failed.
 const myLostSeq = new WeakMap();
@@ -301,7 +301,7 @@ function editLostDialog(post) {
   const val = (k) => (post[k] && post[k] !== blank[k] ? post[k] : '');
   const free = !post.fromPet;   // not a profile pet: breed / colour (and a lost pet's name) can change
   const at = new Date(post.at);
-  const field = (k, label, extra = '') => `<label class="field">${label}<input name="${k}" maxlength="${LOST_EDIT_MAX[k]}" value="${esc(val(k))}"${extra}></label>`;
+  const field = (k, label, required = false) => html`<label class="field">${label}<input name="${k}" maxlength="${LOST_EDIT_MAX[k]}" value="${val(k)}"${required && html` required`}></label>`;
 
   let dlg = document.getElementById('lost-edit-dlg');
   if (!dlg) {
@@ -312,20 +312,20 @@ function editLostDialog(post) {
     document.body.append(dlg);
   }
   if (!dlg.showModal) { showToast('Trình duyệt này chưa hỗ trợ sửa tin.'); return Promise.resolve(false); }
-  dlg.innerHTML = `
+  dlg.innerHTML = html`
     <form method="dialog" class="lost-edit__form" novalidate>
-      <h2 class="lost-edit__title" id="lost-edit-title">Sửa tin: ${esc(post.name)}</h2>
-      ${free && !found ? field('name', 'Tên bé', ' required') : ''}
-      ${field('desc', 'Mô tả ngắn (hiện trên thẻ tin)', ' required')}
-      ${field('area', found ? 'Nơi nhặt được' : 'Nơi thấy bé lần cuối', ' required')}
+      <h2 class="lost-edit__title" id="lost-edit-title">Sửa tin: ${post.name}</h2>
+      ${free && !found && field('name', 'Tên bé', true)}
+      ${field('desc', 'Mô tả ngắn (hiện trên thẻ tin)', true)}
+      ${field('area', found ? 'Nơi nhặt được' : 'Nơi thấy bé lần cuối', true)}
       <div class="lost-edit__row">
         <label class="field">Ngày<input type="date" name="date" required max="${isoDay()}" value="${isoDay(at)}"></label>
         <label class="field">Giờ (gần đúng)<input type="time" name="time" value="${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}"></label>
       </div>
-      ${free ? `<div class="lost-edit__row">${field('breed', 'Giống')}${field('color', 'Màu lông')}</div>` : ''}
-      <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="3" maxlength="${LOST_EDIT_MAX.marks}">${esc(val('marks'))}</textarea></label>
+      ${free && html`<div class="lost-edit__row">${field('breed', 'Giống')}${field('color', 'Màu lông')}</div>`}
+      <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="3" maxlength="${LOST_EDIT_MAX.marks}">${val('marks')}</textarea></label>
       ${field('wear', found ? 'Đồ bé đang đeo' : 'Lúc mất đang đeo')}
-      ${free ? '' : '<p class="muted">Tên, giống và màu lông lấy từ hồ sơ của bé. Sửa ở trang hồ sơ.</p>'}
+      ${!free && html`<p class="muted">Tên, giống và màu lông lấy từ hồ sơ của bé. Sửa ở trang hồ sơ.</p>`}
       <div class="ask-dlg__acts">
         <button type="button" class="btn btn--outline btn--sm" data-edit="cancel">Hủy</button>
         <button type="submit" class="btn btn--primary btn--sm">Lưu thay đổi</button>

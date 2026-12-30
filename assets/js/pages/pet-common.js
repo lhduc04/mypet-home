@@ -14,7 +14,7 @@ const KIND = {
 };
 const DUE = { urgent: ['var(--orange-bg)', 'var(--orange-text)'], soon: ['var(--warn-bg)', 'var(--warn-text)'], ok: ['var(--ok-bg)', 'var(--ok-darker)'], later: ['var(--surface-2)', 'var(--text-2)'] };
 // <option>s for the neutered select (add-pet + edit dialog); the HTML holds "Chưa rõ" (value '')
-const neuteredOptions = () => Object.entries(PetRules.NEUTERED).map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join('');
+const neuteredOptions = () => html`${Object.entries(PetRules.NEUTERED).map(([v, t]) => html`<option value="${v}">${t}</option>`)}`;
 const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
 
 /* 2. Browser storage (demo, no server).
@@ -74,23 +74,24 @@ function todoTiming(t) {
   if (typeof t.dueIn === 'number') { const [due, level] = dueText(t.dueIn); return { meta: `Hạn ${ddmm(isoDayIn(t.dueIn))}`, due, level }; }
   return { meta: t.lastBuy ? `Mua lần trước ${ddmm(isoDayIn(-t.lastBuy))}` : '', due: t.due || '', level: t.level || 'later' };
 }
+// o.check and o.act are html`` markup (or empty); every other field is text
 function todoRow(o) {
   const k = KIND[o.kind];
-  return `
+  return html`
     <li class="todo-item${o.done ? ' is-done' : ''}">
       ${o.check || ''}
       <span class="todo-item__kind" style="background:${k.bg};color:${k.fg}" aria-hidden="true">${k.label}</span>
-      <span class="todo-item__text"><strong>${esc(o.title)}</strong><span class="todo-item__meta">${o.meta ? `${esc(o.meta)} · ` : ''}<b class="todo-item__due" style="color:${DUE[o.level][1]}">${esc(o.due)}</b></span></span>
+      <span class="todo-item__text"><strong>${o.title}</strong><span class="todo-item__meta">${o.meta ? `${o.meta} · ` : ''}<b class="todo-item__due" style="color:${DUE[o.level][1]}">${o.due}</b></span></span>
       ${o.act || ''}
     </li>`;
 }
 function todoHTML(t) {
   const act = t.vac
-    ? `<button type="button" class="todo-item__act" data-todo-vac="${t.id}">${t.action}</button>`
-    : `<a class="todo-item__act" href="${t.href}">${t.action}</a>`;
+    ? html`<button type="button" class="todo-item__act" data-todo-vac="${t.id}">${t.action}</button>`
+    : html`<a class="todo-item__act" href="${t.href}">${t.action}</a>`;
   return todoRow(Object.assign({
     kind: t.kind, title: t.title, done: t.done, act,
-    check: `<input type="checkbox" data-id="${t.id}" ${t.done ? 'checked' : ''} aria-label="Đánh dấu xong: ${esc(t.title)}">`
+    check: html`<input type="checkbox" data-id="${t.id}" ${t.done ? html`checked` : ''} aria-label="Đánh dấu xong: ${t.title}">`
   }, todoTiming(t)));
 }
 
@@ -116,12 +117,13 @@ function breedPicker(input, speciesOf) {
         ['Giống khác (A–Z)', hit.filter((b) => b[3] === false).sort((a, b) => a[0].localeCompare(b[0], 'vi'))],
         ['Không rõ giống', hit.filter((b) => b[3] === null)]];
     shown = [];
-    list.innerHTML = groups.filter((g) => g[1].length).map(([label, items], gi) => `
+    const full = groups.filter((g) => g[1].length);
+    list.innerHTML = full.length ? html`${full.map(([label, items], gi) => html`
       <div role="group" aria-labelledby="${list.id}-g${gi}"><div class="bp__group" id="${list.id}-g${gi}">${label}</div>${items.map(([name, note]) => {
         const i = shown.push(name) - 1;
-        return `<div class="bp__opt" role="option" id="${list.id}-o${i}" data-i="${i}" aria-selected="${foldText(name) === foldText(input.value)}"><span>${esc(name)}</span><em>${esc(note)}</em></div>`;
-      }).join('')}</div>`).join('') ||
-      `<p class="bp__none">Không có "${esc(query.trim())}" trong danh sách. Cứ để nguyên, hồ sơ sẽ ghi đúng tên bạn gõ.</p>`;
+        return html`<div class="bp__opt" role="option" id="${list.id}-o${i}" data-i="${i}" aria-selected="${String(foldText(name) === foldText(input.value))}"><span>${name}</span><em>${note}</em></div>`;
+      })}</div>`)}`
+      : html`<p class="bp__none">Không có "${query.trim()}" trong danh sách. Cứ để nguyên, hồ sơ sẽ ghi đúng tên bạn gõ.</p>`;
     setActive(-1);
   }
   function setActive(i) {
