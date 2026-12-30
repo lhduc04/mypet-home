@@ -21,14 +21,14 @@
      (#pp-rail) switch pets. Pets come from ACCOUNT_PETS; each
      pet's content is drawn by pages/pet-profile.js and the files in pages/pet-profile/. CSS: profile.css "Hồ sơ thú cưng". -->
 <main id="main" class="container page-main" data-profile="detail">
-  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb">Milo</span></nav>
+  <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb"></span></nav>
 
   <!-- Same shell as account.html (style.css "Account shell"): the account sidebar, drawn by layout.js, with
        "Thú cưng của tôi" marked; the profile is the content column. -->
   <div class="acc">
     <aside class="panel acc-side" aria-label="Tài khoản của tôi" data-account-nav="pets"></aside>
     <div class="acc-main">
-    <section class="pp-main" aria-labelledby="pp-name">
+    <section class="pp-main" aria-labelledby="pp-name" aria-busy="true">
       <!-- One small chip per pet (photo + name), the open one filled; one click switches (pet-profile/switcher.js paintRail).
            Past PP_RAIL_MAX pets a "Tất cả (N)" chip links to the full list in account.html?section=pets. -->
       <nav class="pp-rail" id="pp-rail" aria-label="Các bé của bạn"><ul class="pp-rail__list" id="pp-rail-list"></ul></nav>
@@ -37,7 +37,8 @@
              pick a built-in image). Drawn by pet-profile/header.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
-          <h1 id="pp-name" tabindex="-1">Milo</h1>
+          <!-- Empty until the open pet is known: a grey bar holds the place (profile.css), so no other pet's name flashes -->
+          <h1 id="pp-name" tabindex="-1"></h1>
           <p class="pp-head__kind" id="pp-kind"></p>
           <p class="pp-head__id" id="pp-id"></p>
           <p class="pp-transfer" id="pp-transfer-bar" hidden></p>
@@ -75,7 +76,7 @@
         <div class="pp-grid">
           <section class="pp-card pp-todo todo" aria-labelledby="h-todo">
             <div class="todo__head">
-              <h2 id="h-todo" tabindex="-1">Việc sắp tới <span class="muted">· <span id="todo-left">0</span> việc chưa xong</span></h2>
+              <h2 id="h-todo" tabindex="-1">Việc sắp tới <span class="muted">· <span id="todo-left">…</span> việc chưa xong</span></h2>
               <button type="button" class="btn btn--outline btn--sm" data-remind-new>+ Tạo nhắc nhở</button>
             </div>
             <ul class="todo__list" id="todo-list"></ul>
@@ -357,11 +358,6 @@
 <link rel="modulepreload" href="assets/js/pages/pet-profile/photo.js">
 <link rel="modulepreload" href="assets/js/pages/pet-profile/diary.js">
 <link rel="modulepreload" href="assets/js/pages/pet-profile/petcard.js">
-<link rel="modulepreload" href="assets/js/data/adopt-data.js">
-<link rel="modulepreload" href="assets/js/data/lost-data.js">
-<link rel="modulepreload" href="assets/js/data/appointment-data.js">
-<link rel="modulepreload" href="assets/js/data/member-data.js">
-<link rel="modulepreload" href="assets/js/pages/pet-profile/delete.js">
 <script type="module" src="assets/js/pages/pet-profile.js"></script>
 </body>
 </html>

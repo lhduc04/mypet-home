@@ -35,6 +35,9 @@ export const isEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || '').
 // Local date as yyyy-mm-dd. toISOString() is UTC and gives yesterday before 7am in Vietnam.
 export const isoDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 export const isoDayIn = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return isoDay(d); };   // today + n days
+// Sorts dates and times kept as text (yyyy-mm-dd, yyyy-mm-ddThh:mm). localeCompare gives the same order, but its first
+// call loads the language rules, which takes long enough on a phone to delay the first paint.
+export const byIso = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
 // 285000 → "285.000đ"
 export const money = (n) => `${Math.round(n).toLocaleString('vi-VN')}đ`;

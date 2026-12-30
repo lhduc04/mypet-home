@@ -107,6 +107,7 @@
 .pp-rail__list { list-style: none; margin: 0; padding: 2px; display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; }
 .pp-rail__list::-webkit-scrollbar { display: none; }
 .pp-rail__list > li { flex: none; }
+.pp-rail__list:empty { min-height: 44px; }   /* room for the chips before they are drawn */
 .pp-rail__pet { height: 40px; padding: 0 14px 0 6px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); display: inline-flex; align-items: center; gap: 8px;
   color: var(--text-2); font: inherit; font-size: calc(14px * var(--fs)); font-weight: 600; text-decoration: none; cursor: pointer; }
 .pp-rail__pet:hover { border-color: var(--green-line-2); background: var(--bg); }
@@ -160,6 +161,12 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-head__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .pp-head h1 { font-size: calc(var(--fs-h1) * var(--fs)); line-height: 1.15; color: var(--navy); }   /* = .page-title */
 .pp-head h1 { overflow-wrap: anywhere; }
+/* Before the pet is known: grey bars as tall as the text they stand for */
+.pp-head h1:empty::before, .pp-head__kind:empty::before, .pp-head__id:empty::before { content: ''; display: inline-block; height: .8em; border-radius: 6px; background: var(--line); }
+.pp-head h1:empty::before { width: 5em; }
+.pp-head__kind:empty::before { width: 14em; max-width: 100%; }
+.pp-head__id:empty { min-height: 1.55em; }
+.pp-head__id:empty::before { width: 16em; max-width: 100%; }
 .pp-head h1:focus, .pp-card h2:focus { outline: none; }   /* focus moved there by script */
 .pp-head__kind { font-size: calc(15px * var(--fs)); color: var(--text-2); }
 .pp-head__kind span { white-space: nowrap; }   /* the age (pet-profile/header.js paintHead) never breaks mid-phrase */

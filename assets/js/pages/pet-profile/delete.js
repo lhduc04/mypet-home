@@ -1,4 +1,5 @@
-/* Deleting a pet, from the "⋯" menu. */
+/* Deleting a pet, from the "⋯" menu. Loaded on the first click (pet-profile.js): the checks need the adoption, lost,
+   appointment and member data, which nothing else on the page uses. */
 import { readObj, writeJSON, readList } from '../../core/util.js';
 import { PET_EDITS_KEY, PET_ORDER_KEY, ACCOUNT_PETS, PetsDeleted } from '../../data/data.js';
 import { $, askConfirm, showToast } from '../../core/layout.js';
@@ -11,7 +12,7 @@ import { PET_REC_KEY } from '../../data/pet-tasks-data.js';
 import { PetData } from '../../data/pet-data.js';
 import { Transfers } from '../pet-common.js';
 import { today, lastPet, LAST_PET_KEY, pet } from './current-pet.js';
-import { setMenu, moreBtn } from './header.js';
+import { moreBtn } from './header.js';
 import { selectPet } from './switcher.js';
 
 // Wipes the pet's own data and cannot be undone, so
@@ -51,8 +52,7 @@ function wipePetData(id) {
   Members.dropPet(id);   // per-pet member permissions (data/member-data.js)
   if (lastPet() === id) { try { localStorage.removeItem(LAST_PET_KEY); } catch (e) { } }
 }
-$('#pp-delete').addEventListener('click', () => {
-  setMenu(false);
+export function askDelete() {
   const p = pet;
   if (ACCOUNT_PETS.length < 2) {
     askConfirm(`${p.name} là bé duy nhất trong tài khoản nên chưa xóa được.`, { ok: 'Đã hiểu', cancel: null }).then(() => moreBtn.focus());
@@ -65,7 +65,7 @@ $('#pp-delete').addEventListener('click', () => {
     }
     confirmDelete(p);
   }, () => showToast('Chưa kiểm tra được việc đang mở của bé. Tải lại trang để thử lại.'));
-});
+}
 function confirmDelete(p) {
   askConfirm(`Xóa hồ sơ ${p.name}?\nSổ sức khỏe, nhật ký, nhắc nhở, giấy tờ và chi phí của bé cũng bị xóa. Người quét mã QR PetID của bé sẽ không thấy hồ sơ nữa. Không hoàn tác được.`,
     { ok: 'Xóa hồ sơ', cancel: 'Giữ lại', danger: true }).then((ok) => {

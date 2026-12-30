@@ -1,5 +1,5 @@
 /* Weight, at the end of the health book tab. */
-import { isoDay, html } from '../../core/util.js';
+import { isoDay, html, byIso } from '../../core/util.js';
 import { applyPetEdit } from '../../data/data.js';
 import { $ } from '../../core/layout.js';
 import { ddmm } from '../../data/pet-tasks-data.js';
@@ -23,7 +23,7 @@ export function allWeights() {
     const iso = isoDay(d);
     return { id: `s-${pet.id}-${i}`, date: iso > today() ? today() : iso, kg, sample: true };
   }).filter((w) => !rec.weightHidden.includes(w.id));
-  return samples.concat(rec.weights).sort((a, b) => a.date.localeCompare(b.date));
+  return samples.concat(rec.weights).sort((a, b) => byIso(a.date, b.date));
 }
 function syncPetWeight() {
   const last = allWeights().at(-1);

@@ -1,5 +1,5 @@
 /* Diary tab. */
-import { html } from '../../core/util.js';
+import { html, byIso } from '../../core/util.js';
 import { $, showToast } from '../../core/layout.js';
 import { careSample, careStamp, ISO_MIN, careNow, careId } from '../../data/pet-care-data.js';
 import { squareJpeg } from '../pet-common.js';
@@ -12,7 +12,7 @@ import { dialogForm } from './dialogs.js';
 function paintDiary() {
   $('#h-diary').textContent = `Nhật ký của ${pet.name}`;
   const own = care.diary.map((d) => Object.assign({ own: true }, d));
-  const list = own.concat(careSample(pet.id).diary).sort((a, b) => b.at.localeCompare(a.at));
+  const list = own.concat(careSample(pet.id).diary).sort((a, b) => byIso(b.at, a.at));
   $('#diary-list').innerHTML = list.length ? html`${list.map((d) => html`
     <li class="diary-item${d.photo ? ' has-photo' : ''}">
       ${d.photo ? html`<img class="diary-item__photo" src="${d.photo}" alt="Ảnh trong nhật ký: ${d.title}" width="520" height="520" loading="lazy">` : ''}

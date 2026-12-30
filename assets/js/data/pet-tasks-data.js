@@ -4,7 +4,7 @@
    Display parts (task labels, rows) stay in pages/pet-common.js.
    mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false } } } (old weights ['21/12', 28.2] are converted on read)
    BACKEND: docs/api.md#pet-care */
-import { isoDayIn, isoDay, readObj, writeJSON } from '../core/util.js';
+import { isoDayIn, isoDay, byIso, readObj, writeJSON } from '../core/util.js';
 import { PetRules } from './data.js';
 import { petCare, careNow, HEALTH_TYPES, careSample } from './pet-care-data.js';
 
@@ -218,7 +218,7 @@ export function careEvents(petId, rec = petRecord(petId), care = petCare(petId))
 // Same events as the care calendar, so the home card and the calendar never disagree.
 export function nextCare(petId, rec, care) {
   const open = careEvents(petId, rec, care).filter((e) => e.state === 'todo' || e.state === 'late')
-    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    .sort((a, b) => byIso(a.date + a.time, b.date + b.time));
   if (!open.length) return null;
   const e = open[0];
   const [due, level] = dueText(daysFromToday(e.date));

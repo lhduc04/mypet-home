@@ -1,5 +1,5 @@
 /* Health book tab: status board, history by month and the "Thêm vào sổ sức khỏe" dialog. Weight is in weight.js. */
-import { html } from '../../core/util.js';
+import { html, byIso } from '../../core/util.js';
 import { $, icon, $$, showToast } from '../../core/layout.js';
 import { careSample, HEALTH_TYPES, monthKey, monthLabel, careId } from '../../data/pet-care-data.js';
 import { shotLines, ddmm, shotType, shotCovers } from '../../data/pet-tasks-data.js';
@@ -30,7 +30,7 @@ function healthItems() {
     del: h.id.startsWith('s-') ? '' : html`data-del-hb="${h.id}"`
   }));
   // Newest first (own and sample entries sorted together by date; own first on the same day)
-  return vac.concat(visits, others).sort((a, b) => b.iso.localeCompare(a.iso) || (a.sample - b.sample));
+  return vac.concat(visits, others).sort((a, b) => byIso(b.iso, a.iso) || (a.sample - b.sample));
 }
 let hbFilter = 'all';
 const BOARD_STATUS = { ...VAC_STATUS, done: ['Chưa đặt hạn', 'tag--grey'], none: ['Chưa ghi', 'tag--grey'] };
