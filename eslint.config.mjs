@@ -34,7 +34,7 @@ const othersOf = (file) => {
 };
 
 export default [
-  { ignores: ['node_modules/**', 'images/**'] },
+  { ignores: ['node_modules/**', 'images/**', 'playwright-report/**', 'test-results/**'] },
   js.configs.recommended,
   {
     files: ['assets/js/**/*.js'],
@@ -46,7 +46,9 @@ export default [
   },
   ...FILES.map((f) => ({ files: [f], languageOptions: { globals: othersOf(f) } })),
   {
-    files: ['eslint.config.mjs'],
+    files: ['eslint.config.mjs', 'playwright.config.mjs', 'tests/**/*.mjs'],
     languageOptions: { sourceType: 'module', globals: globals.node }
-  }
+  },
+  // Tests run in Node, but the callbacks they pass to page.evaluate / addInitScript run in the browser
+  { files: ['tests/**/*.mjs'], languageOptions: { globals: { ...globals.node, ...globals.browser } } }
 ];

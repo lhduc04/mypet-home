@@ -120,13 +120,17 @@ Privacy is enforced on the backend. Only send what the owner made public: the ph
 
 Branch off `main` (`feature/…`, `fix/…`, `docs/…`) and open a PR back into `main`. Commit messages use Conventional Commits and are written in English; UI text stays Vietnamese. Files use CRLF line endings. If you add or rename a page, update the table above.
 
-Lint before a PR. Node is only needed for this, the site itself has no build:
+Lint and test before a PR. Node is only needed for this, the site itself has no build:
 
 ```
 npm install
 npm run lint            # ESLint
 npm run format:check    # Prettier, report only
+npx playwright install chromium   # once; or use a browser you have: PW_CHANNEL=msedge npm test
+npm test                # Playwright: tests/
 ```
+
+`tests/` has three suites. `smoke` opens every page, logged out and in, at 1280 and 390 px, and fails on a script error or sideways scroll. `a11y` runs axe-core (WCAG 2.2 A/AA rules) on the same pages. `flows` walks the main journeys (add a pet, book a vet). A new page is picked up by smoke and a11y without editing them. Each test starts from empty localStorage. GitHub Actions (`.github/workflows/ci.yml`) runs lint and the tests on every pull request.
 
 The scripts share one global scope, so `eslint.config.mjs` reads every file's top-level names and gives each file the names of the files that load on the same pages. A name declared in two files that load together shows up as `no-redeclare`; on the page it would be a SyntaxError. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
 
