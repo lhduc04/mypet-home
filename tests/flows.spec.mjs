@@ -92,7 +92,7 @@ test.describe('flows', () => {
     await bar.getByRole('button', { name: 'Hủy yêu cầu' }).click();
     await page.locator('#ask-dlg [data-ask="yes"]').click();
     await expect(bar).toBeHidden();
-    await expect(page.locator('#pp-switch')).toBeFocused();
+    await expect(page.locator('#pp-name')).toBeFocused();
     expect(await stored()).toEqual([]);
   });
 

@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { AxeBuilder } from '@axe-core/playwright';
 import { fresh, watchErrors } from './helpers.mjs';
-/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, UIPrefs, loadLost, loadPets, shortPetId -- page globals, read inside page.evaluate */
+/* global ACCOUNT_PETS, CLINICS, LANDING_PET, LostNear, PetData, UIPrefs, loadLost, loadPets -- page globals, read inside page.evaluate */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
 const OLD = ['#home-tasks', '#home-owner', '#mine'];   // owner sections, hidden for guests
@@ -40,10 +40,26 @@ test.describe('home', () => {
     await expect(milo.getByRole('link', { name: 'Đặt lịch →' })).toHaveAttribute('href', 'vet-booking.html?pet=milo');
     await expect(page.locator('#mine [data-pet="mochi"]').getByRole('link', { name: 'Xem →' })).toHaveAttribute('href', 'pet-profile.html?pet=mochi');
     await expect(milo.getByRole('link', { name: 'Thẻ PetID' })).toHaveAttribute('href', 'pet-profile.html?pet=milo&card=1');
-    await expect(milo.getByRole('link', { name: 'Mở sổ' })).toHaveAttribute('href', 'pet-profile.html?pet=milo');
-    const short = await page.evaluate(() => shortPetId(ACCOUNT_PETS.find((p) => p.id === 'milo').petId));
-    await expect(milo).toContainText(short);
+    await expect(milo.getByRole('link', { name: 'Milo', exact: true })).toHaveAttribute('href', 'pet-profile.html?pet=milo');
+    await expect(milo).not.toContainText('MP-');   // the code is in the profile and on the PetID card
+    expect((await milo.boundingBox()).height).toBeLessThan(180);
     await expect(page.locator('#mine')).toHaveAttribute('aria-busy', 'false');
+  });
+
+  test('pets: a click on the empty part of a card opens the profile; its own links still win', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const milo = page.locator('#mine [data-pet="milo"]');
+    await expect(milo).toBeVisible();
+    await milo.locator('.owner-pet__sub').click({ force: true });   // the name's link covers the card
+    await expect(page).toHaveURL(/pet-profile\.html\?pet=milo$/);
+    await page.goBack();
+    await milo.getByRole('link', { name: 'Đặt lịch →' }).click();
+    await expect(page).toHaveURL(/vet-booking\.html\?pet=milo$/);
+    await page.goBack();
+    await milo.getByRole('link', { name: 'Thẻ PetID' }).click();
+    await expect(page.locator('#pp-petcard')).toBeVisible();
   });
 
   test('pets: no task, markup in names, more than 6 pets', async ({ page }) => {
@@ -59,7 +75,8 @@ test.describe('home', () => {
     const t0 = page.locator('#mine [data-pet="t0"]');
     await expect(t0.locator('h3')).toHaveText('<b>Bơ & Na</b>');
     await expect(t0).toContainText('Chưa có lịch nhắc');
-    await expect(t0.getByRole('link', { name: 'Thêm →' })).toHaveAttribute('href', 'pet-profile.html?pet=t0');
+    await expect(t0.locator('.owner-pet__task')).toHaveCount(0);   // one plain line, no box
+    await expect(t0.getByRole('link', { name: 'Thêm', exact: true })).toHaveAttribute('href', 'pet-profile.html?pet=t0');
     await expect(page.getByRole('link', { name: 'Xem tất cả (7) →' })).toHaveAttribute('href', 'account.html?section=pets');
   });
 
@@ -392,7 +409,7 @@ test.describe('home', () => {
   }
 
   for (const width of [390, 1440]) {
-    test(`owner page at ${width}px: lost rows line up, the short PetID is not cut`, async ({ page }) => {
+    test(`owner page at ${width}px: lost rows line up`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await fresh(page, { login: true });
       errors = watchErrors(page);
@@ -403,8 +420,6 @@ test.describe('home', () => {
       await expect(page.locator('#lost-near')).toContainText('Nhặt được');   // both badge lengths are on screen
       const xs = await texts.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().left)));
       expect(new Set(xs).size).toBe(1);
-      const cut = await page.locator('.owner-pet__code').evaluateAll((els) => els.filter((el) => el.scrollWidth > el.clientWidth).length);
-      expect(cut).toBe(0);
     });
   }
 

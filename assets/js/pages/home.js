@@ -26,7 +26,8 @@
 /* 5. Pet cards. loadPets() waits for PetData.nextTasks() (pet-data.js; GET /me/pets with nextTask) and draws
    every card at once: grey placeholders while it loads, the first PETS_MAX pets, then "Xem tất cả (N)".
    The task box is amber when the task is due within 7 days or overdue (dueText level 'urgent'). Its action:
-   book a vet for shots and check-ups, open the profile for the rest. A failed call shows "Thử lại". */
+   book a vet for shots and check-ups, open the profile for the rest. No task: one plain line.
+   The name's link stretches over the card (CSS), so a click anywhere but the other links opens the profile. A failed call shows "Thử lại". */
 // "Thử lại" is replaced while the block reloads: focus goes to the new button when it fails again, else to the
 // block's heading, unless the user has moved on meanwhile
 function retryBlock(box, load, heading) {
@@ -45,25 +46,20 @@ function petCard(p, t) {
   const id = encodeURIComponent(p.id);
   const prof = `pet-profile.html?pet=${id}`;
   const urgent = !!v && v.level === 'urgent';
-  const act = !v ? html`<a class="owner-pet__act" href="${prof}">Thêm →</a>`
-    : TASK_BOOK.includes(t.kind) ? html`<a class="owner-pet__act" href="vet-booking.html?pet=${id}">Đặt lịch →</a>`
-      : html`<a class="owner-pet__act" href="${prof}">Xem →</a>`;
+  const act = TASK_BOOK.includes(t && t.kind) ? html`<a class="owner-pet__act" href="vet-booking.html?pet=${id}">Đặt lịch →</a>`
+    : html`<a class="owner-pet__act" href="${prof}">Xem →</a>`;
   return html`
     <li class="owner-pet" data-pet="${p.id}">
       <div class="owner-pet__who">
         ${petPic(p, 'owner-pet__pic')}
-        <div class="owner-pet__id"><h3 class="owner-pet__name">${p.name}</h3><p class="owner-pet__sub">${[p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ')}</p></div>
+        <div class="owner-pet__id"><h3 class="owner-pet__name"><a href="${prof}">${p.name}</a></h3><p class="owner-pet__sub">${[p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ')}</p></div>
+        <a class="owner-pet__qr" href="${prof}&card=1" aria-label="Thẻ PetID của ${p.name}" title="Thẻ PetID">${icon('i-qr')}</a>
       </div>
-      <div class="owner-pet__task${urgent ? ' is-urgent' : ''}">
+      ${v ? html`<div class="owner-pet__task${urgent ? ' is-urgent' : ''}">
         ${icon(urgent ? 'i-bell' : 'i-calendar', 'icon icon--sm')}
-        <p>${v ? html`<b>${v.title}</b><span>Hạn ${dmy(t.date).slice(0, 5)} · ${v.due}</span>` : html`<b>Chưa có lịch nhắc</b>`}</p>
+        <p><b title="${v.title}">${v.title}</b><span>Hạn ${dmy(t.date).slice(0, 5)} · ${v.due}</span></p>
         ${act}
-      </div>
-      <div class="owner-pet__foot">
-        <span class="owner-pet__code" title="${p.petId}">${shortPetId(p.petId)}</span>
-        <a class="btn btn--outline btn--sm" href="${prof}&card=1">${icon('i-qr', 'icon icon--sm')}Thẻ PetID</a>
-        <a class="btn btn--primary btn--sm" href="${prof}">Mở sổ</a>
-      </div>
+      </div>` : html`<p class="owner-pet__none">Chưa có lịch nhắc · <a href="${prof}">Thêm</a></p>`}
     </li>`;
 }
 

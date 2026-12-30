@@ -37,8 +37,9 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     rec.log.unshift({ at: new Date().toISOString(), text });
     rec.log = rec.log.slice(0, 50);
   }
-  const saveRec = () => PetData.save(pet.id, 'record', rec);
-  const saveCare = () => PetData.save(pet.id, 'care', care);   // false = browser refused to store (full…)
+  // Every save may change the most urgent task, so the strip under the name follows (paintNext, 4b)
+  const saveRec = () => { const ok = PetData.save(pet.id, 'record', rec); paintNext(); return ok; };
+  const saveCare = () => { const ok = PetData.save(pet.id, 'care', care); if (ok) paintNext(); return ok; };   // false = browser refused to store (full…)
   // Deleting own entries is immediate, with an Undo toast (no prompt). After
   // switching pets, rec / care belong to the other pet, so Undo is refused.
   function undoToast(msg, restore) {
@@ -47,139 +48,22 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   }
   const putBack = (list, item, at) => { if (!list.some((x) => x.id === item.id)) list.splice(Math.min(Math.max(at, 0), list.length), 0, item); return list; };
 
-  // 4a. Pet switcher: the name button in the header (#pp-switch) opens #pp-pets-dlg with every pet.
-  // Picking one switches the profile without a reload, sets ?pet=… and closes the dialog (focus goes
-  // back to the name button). One compact row per pet (photo, name, species · breed), the open pet
-  // ticked; every pet has a PetID, so no badge. From PP_FIND_MIN pets a search box filters by
-  // name / species / breed. No previous / next buttons: owners jump to a known pet.
-  const PP_FIND_MIN = 6;
-  const petsDlg = $('#pp-pets-dlg');
-  const switchBtn = $('#pp-switch');
-  function paintList() {
-    $('#pp-count').textContent = `(${ACCOUNT_PETS.length} bé)`;
-    $('#pp-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => html`
-      <li data-find="${`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase()}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? html` aria-current="page"` : ''}>
-        ${petPic(p, 'pp-pet__img')}
-        <span class="pp-pet__text"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.breed}</span></span>
-      </a></li>`)}`;
-    $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
-    $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
-    paintRail();
-  }
-  // Pet rail above the profile: the name button alone was hard to discover as a switcher (user, 2026-12-30).
-  // Same pets and order as the dialog. Shows PP_RAIL_MAX pets; past that the open pet takes the last slot
-  // when it would be cut, and "Tất cả (N)" links to the full list (account.html?section=pets, account.js 7a).
-  // "+ Thêm bé" goes to add-pet.html.
+  // 4a. Pet chips above the profile, the only pet switcher on the page: same pets and order as everywhere.
+  // Picking one switches the profile without a reload and sets ?pet=…. Shows PP_RAIL_MAX pets; past that the
+  // open pet takes the last slot when it would be cut, and "Tất cả (N)" links to the full list with search
+  // (account.html?section=pets, account.js 7a). With one pet there is nothing to switch:
+  // the row hides and "Thêm bé" moves to the "⋯" menu.
   const PP_RAIL_MAX = 5;
   function paintRail() {
     $('#pp-rail').hidden = ACCOUNT_PETS.length < 2;
+    $('#pp-add-item').hidden = ACCOUNT_PETS.length > 1;
     let shown = ACCOUNT_PETS.slice(0, PP_RAIL_MAX);
     if (!shown.includes(pet)) shown = shown.slice(0, -1).concat(pet);
     const more = ACCOUNT_PETS.length > PP_RAIL_MAX;
     $('#pp-rail-list').innerHTML = html`${shown.map((p) => html`
       <li><a class="pp-rail__pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? html` aria-current="page"` : ''}>
-        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${p.name}</span></a></li>`)}${more ? html`<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : ''}<li><a class="link-strong pp-rail__add" href="add-pet.html">+ Thêm bé</a></li>`;
+        ${petPic(p, 'pp-rail__img')}<span class="pp-rail__name">${p.name}</span></a></li>`)}${more ? html`<li><a class="pp-rail__pet pp-rail__more" href="account.html?section=pets"><span class="pp-rail__name">Tất cả (${ACCOUNT_PETS.length})</span></a></li>` : ''}<li><a class="link-strong pp-rail__add" href="add-pet.html" title="Thêm bé"><span aria-hidden="true">+</span><span class="pp-rail__add-text">Thêm bé</span></a></li>`;
   }
-  function findPets(q) {
-    let shown = 0;
-    $$('#pp-pets li').forEach((li) => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) shown++; });
-    $('#pp-find-none').hidden = shown > 0;
-  }
-  $('#pp-find').addEventListener('input', (e) => findPets(e.target.value.trim().toLowerCase()));
-  switchBtn.addEventListener('click', () => {
-    setMenu(false);
-    $('#pp-find').value = '';
-    findPets('');
-    petsDlg.showModal();
-    switchBtn.setAttribute('aria-expanded', 'true');
-    // Start on the search box when there is one, else on the open pet
-    const cur = $('#pp-pets [aria-current="page"]');
-    if (!$('#pp-find-wrap').hidden) $('#pp-find').focus();
-    else if (cur) cur.focus();
-    if (cur) cur.scrollIntoView({ block: 'nearest' });
-  });
-  petsDlg.addEventListener('close', () => { switchBtn.setAttribute('aria-expanded', 'false'); switchBtn.focus(); });   // also when opened by script / touch, where the button never had focus
-  petsDlg.addEventListener('click', (e) => { if (e.target === petsDlg || e.target.closest('[data-close]')) petsDlg.close(); });
-
-  // 4a'. Reorder pets (a dialog, so it also works when the list is a phone row): drag ⠿ with mouse or
-  // finger, or ↑ ↓ buttons for keyboards. Saved in mypet_pet_order; data.js applies the order on every page.
-  const sortDlg = $('#pp-sort-dlg');
-  const sortList = $('#pp-sort-list');
-  let sortIds = [];
-  let drag = null;
-  function paintSort(focusId, dir) {
-    sortList.innerHTML = html`${sortIds.map((id, i) => {
-      const p = accountPet(id);
-      return html`
-      <li class="sort-item" data-id="${id}">
-        <span class="sort-item__grip" aria-hidden="true" title="Kéo để đổi chỗ">⠿</span>
-        ${petPic(p, 'sort-item__img')}
-        <span class="sort-item__name"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.breed}</span></span>
-        <button type="button" class="sort-item__btn" data-move="-1" aria-label="Đưa ${p.name} lên"${i === 0 ? html` disabled` : ''}>↑</button>
-        <button type="button" class="sort-item__btn" data-move="1" aria-label="Đưa ${p.name} xuống"${i === sortIds.length - 1 ? html` disabled` : ''}>↓</button>
-      </li>`;
-    })}`;
-    if (!focusId) return;
-    const li = sortList.querySelector(`[data-id="${focusId}"]`);   // id came through accountPet(), so it is a real pet id
-    (li.querySelector(`[data-move="${dir}"]:not([disabled])`) || li.querySelector('[data-move]:not([disabled])')).focus();
-  }
-  const sayPlace = (id) => { $('#pp-sort-live').textContent = `${accountPet(id).name}: vị trí ${sortIds.indexOf(id) + 1} / ${sortIds.length}.`; };
-  $$('[data-sort-open]').forEach((b) => b.addEventListener('click', () => {
-    setMenu(false);
-    if (petsDlg.open) petsDlg.close();   // one dialog at a time; the sort dialog returns focus to the page
-    sortIds = ACCOUNT_PETS.map((p) => p.id);
-    $('#pp-sort-live').textContent = '';
-    paintSort();
-    sortDlg.showModal();
-  }));
-  sortList.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-move]');
-    if (!b) return;
-    const id = b.closest('li').dataset.id;
-    const i = sortIds.indexOf(id);
-    const j = i + Number(b.dataset.move);
-    if (j < 0 || j >= sortIds.length) return;
-    [sortIds[i], sortIds[j]] = [sortIds[j], sortIds[i]];
-    paintSort(id, b.dataset.move);
-    sayPlace(id);
-  });
-  sortList.addEventListener('pointerdown', (e) => {
-    const grip = e.target.closest('.sort-item__grip');
-    if (!grip || e.button > 0) return;
-    e.preventDefault();
-    drag = grip.closest('li');
-    drag.classList.add('is-dragging');
-  });
-  // Listen on document: the dragged row moves in the DOM, and releasing outside the list still ends the drag.
-  document.addEventListener('pointermove', (e) => {
-    if (!drag) return;
-    const over = [...sortList.children].find((li) => {
-      const r = li.getBoundingClientRect();
-      return li !== drag && e.clientY >= r.top && e.clientY <= r.bottom;
-    });
-    if (!over) return;
-    const r = over.getBoundingClientRect();
-    sortList.insertBefore(drag, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
-  });
-  const endDrag = () => {
-    if (!drag) return;
-    const id = drag.dataset.id;
-    drag = null;
-    sortIds = [...sortList.children].map((li) => li.dataset.id);
-    paintSort();
-    sayPlace(id);
-  };
-  document.addEventListener('pointerup', endDrag);
-  document.addEventListener('pointercancel', endDrag);
-  $('#pp-sort-form').addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!writeJSON(PET_ORDER_KEY, sortIds)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }   // BACKEND: docs/api.md#pets
-    applyPetOrder(sortIds);
-    paintList();
-    sortDlg.close();
-    showToast('Đã lưu thứ tự các bé.');
-  });
-
   // Loading a pet: record and care come through PetData (cached, so a pet seen before shows at once).
   // pet, rec and care change together only once both have arrived: a click during the wait still acts on the
   // pet on screen, and a slow answer for an earlier pick never replaces a later one (loadSeq). Returns a Promise.
@@ -195,9 +79,6 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       if (seq !== loadSeq) return;
       pet = next; rec = r; care = c;
       rememberPet(pet.id);
-      $$('#pp-pets [data-pet]').forEach((a) => {   // update in place (no redraw) so keyboard focus stays on the clicked pet
-        if (a.dataset.pet === pet.id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      });
       // The rail is redrawn (past PP_RAIL_MAX its set of pets can change); keep focus on the picked pet
       const inRail = !!document.activeElement?.closest?.('#pp-rail');
       paintRail();
@@ -213,8 +94,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       showToast(`Chưa tải được hồ sơ ${next.name}. Bạn thử lại sau.`);
     });
   }
-  // Picking a pet in the dialog or on the rail: switch without a reload
-  ['#pp-pets', '#pp-rail'].forEach((s) => $(s).addEventListener('click', (e) => {
+  // Picking a pet on the rail: switch without a reload
+  $('#pp-rail').addEventListener('click', (e) => {
     const a = e.target.closest('[data-pet]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // Ctrl + click opens a new tab like a normal link
     e.preventDefault();
@@ -222,8 +103,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       try { history.pushState(null, '', `?pet=${a.dataset.pet}`); } catch (err) { location.href = a.href; return; }   // some browsers block it on file://: reload instead
       selectPet(a.dataset.pet);
     }
-    if (petsDlg.open) petsDlg.close();
-  }));
+  });
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
   // 4b. Profile header: photo, name, species · breed · age, PetID. The last update shows on the history box (documents tab).
@@ -253,6 +133,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const ago = lastDay ? Math.round((new Date(today()) - new Date(lastDay)) / 864e5) : 0;
     $('#pp-updated').textContent = lastDay ? `Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}` : '';
     paintTransferBar();
+    paintNext();
     $('#pp-id').innerHTML = html`<span>Mã PetID</span><span class="pp-code" title="${pet.petId}">${shortPetId(pet.petId)}</span><button type="button" class="btn-link" data-copy-id aria-label="Sao chép mã PetID đầy đủ">Sao chép</button>`;
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
@@ -261,6 +142,24 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $('#pp-cost-add').href = `pet-expenses.html?pet=${pet.id}&add=1`;
     $('#pp-cal-link').href = `pet-calendar.html?pet=${pet.id}`;
   }
+  // Strip under the name: the most urgent open task (due within 7 days, today or overdue), on every tab.
+  // nextCare() = the same pick as the home card and the care calendar, from the record and care already loaded.
+  function paintNext() {
+    const t = nextCare(pet.id, rec, care);
+    const box = $('#pp-next');
+    box.hidden = !t || t.level !== 'urgent';
+    if (box.hidden) { box.innerHTML = ''; return; }
+    const type = SHOT_TYPES.find((x) => HEALTH_TYPES[x].kind === t.kind);
+    const act = t.kind === 'vaccine' || t.kind === 'visit' ? html`<a class="btn btn--primary btn--sm" href="vet-booking.html?pet=${pet.id}">Đặt lịch</a>`
+      : type ? html`<button type="button" class="btn btn--primary btn--sm" data-log-shot="${type}">Ghi lại</button>`
+      : html`<button type="button" class="btn btn--outline btn--sm" data-show-todo>Xem việc</button>`;
+    box.innerHTML = html`${icon('i-bell', 'icon')}<p><strong>${t.title}</strong><span>Hạn ${ddmm(t.date)} · ${t.due}</span></p>${act}`;
+  }
+  ppMain.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-log-shot]');
+    if (b) { selectTab($('#t-health'), false); openRec(b.dataset.logShot, b.dataset.shotName || ''); }
+    if (e.target.closest('[data-show-todo]')) { selectTab($('#t-ov'), false); $('#h-todo').focus(); }
+  });
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-copy-id]')) copyText(pet.petId, 'Đã sao chép mã PetID.');
   });
@@ -271,7 +170,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     cancelTransfer(tr, p.name).then((ok) => {
       if (!ok) return;
       showToast(`Đã hủy yêu cầu chuyển. ${p.name} vẫn ở trong hồ sơ của bạn.`);
-      return paintTransferBar().then(() => $('#pp-switch').focus());
+      return paintTransferBar().then(() => $('#pp-name').focus());
     });
   });
 
@@ -376,15 +275,34 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $('#pp-info').innerHTML = html`${[
       fact('Giới tính', pet.sex),
       fact('Ngày sinh', pet.birth ? vnDate(pet.birth) : pet.ageMonths == null ? addFact('birth', 'ngày sinh') : `Chưa ghi · khoảng ${pet.age}`),   // ageMonths null: created pet without a birth date
-      fact('Cân nặng', pet.weightKg ? pet.weight : addFact('weightKg', 'cân nặng')),   // created pets may have no weight
       fact('Triệt sản', PetRules.NEUTERED[pet.neutered] || addFact('neutered', 'tình trạng triệt sản')),
-      fact('Màu lông', pet.color || addFact('color', 'màu lông'), true),
-      fact('Đặc điểm nhận dạng', pet.marks || addFact('marks', 'đặc điểm nhận dạng'), true),
+      fact('Màu lông', pet.color || addFact('color', 'màu lông')),
+      fact('Đặc điểm nhận dạng', pet.marks || addFact('marks', 'đặc điểm nhận dạng')),
       fact('Dị ứng, bệnh nền, thuốc', pet.health ? html.join(pet.health.split('\n'), html`<br>`) : addFact('health', 'dị ứng, bệnh nền, thuốc'), true)
     ]}`;
+    paintWeightCard();
     paintTodos();
     $('#todo-left').textContent = leftCount();
   }
+  // Weight card: latest value, change since the time before, line of the last 6 weighings. The log is in the health book.
+  function paintWeightCard() {
+    const ws = allWeights();
+    const last = ws.at(-1);
+    const recent = ws.slice(-6);
+    if (!last) {   // created pets may have no weight
+      $('#ov-weight').innerHTML = html`<p class="pp-empty">${pet.weightKg ? html`<strong>${pet.weight}</strong> · chưa có lần cân nào trong sổ.` : 'Chưa có lần cân nào.'}</p>`;
+      return;
+    }
+    const kgs = recent.map((w) => w.kg);
+    const min = Math.min(...kgs);
+    const span = Math.max(...kgs) - min || 1;
+    const pts = recent.map((w, i) => `${4 + (i * 132) / Math.max(recent.length - 1, 1)},${38 - ((w.kg - min) / span) * 30}`).join(' ');
+    $('#ov-weight').innerHTML = html`
+      <div class="wt-now"><strong>${kgText(last.kg)}</strong> <span>cân ngày ${vnDate(last.date)}</span>${weightDiff(ws)}</div>
+      ${recent.length > 1 ? html`<svg class="ov-weight__line" viewBox="0 0 140 44" role="img" aria-label="${recent.length} lần cân gần nhất: từ ${kgText(kgs[0])} đến ${kgText(last.kg)}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>` : ''}`;
+  }
+  $('[data-wt-new]').addEventListener('click', () => { selectTab($('#t-health'), false); openWeightForm(null); });
+  $('[data-wt-log]').addEventListener('click', () => { selectTab($('#t-health'), false); $('#h-pp-weight').focus(); });
   // Tick / untick in place (no list redraw, focus stays on the box)
   $('#todo-list').addEventListener('change', (e) => {
     const rid = e.target.dataset.rid;
@@ -415,16 +333,16 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     if (!b) return;
     const t = TODOS.find((x) => x.id === Number(b.dataset.todoVac));
     selectTab($('#t-health'), false);
-    openRec('vaccination', t.vac, t.id);
+    openRec(shotType({ name: t.vac }), t.vac, t.id);
   });
 
-  // 4e. Health book tab: upcoming care · health history (4 types, filterable) · weight. Every record has
-  // one shape: { type, title, date (display), iso (sort), sample, lines[], status?, verified?, del? }
+  // 4e. Health book tab: status board (one line per kind of shot) · history by month, filterable · weight. Every
+  // history record has one shape: { type, title, date (display), iso (sort), sample, lines[], status?, verified?, del? }
   const medOn = (h) => !h.end || h.end >= today();
   function healthItems() {
     const vac = vacList().map((v) => ({
-      type: 'vaccination', title: v.name, date: v.date, iso: v.iso, sample: !v.own, verified: v.verified,
-      lines: [v.place, v.next !== '—' ? `Nhắc lại: ${v.next}` : ''], status: VAC_STATUS[v.status],
+      type: v.type, title: v.name, date: v.date, iso: v.iso, sample: !v.own, verified: v.verified,
+      lines: [v.place, v.next !== '—' ? `Nhắc lại: ${v.next}` : ''],
       del: v.own ? html`data-del-vac="${v.id}"` : ''
     }));
     const visits = sample().visits.map((v) => ({ type: 'visit', title: v.title, date: vnDate(v.date), iso: v.date, sample: true, lines: [v.place, v.note], file: v.file }));
@@ -432,36 +350,65 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       type: h.type, title: h.title, iso: h.date, sample: h.id.startsWith('s-'),
       date: h.type === 'medicine' ? `${vnDate(h.date)} → ${h.end ? vnDate(h.end) : 'chưa đặt ngày kết thúc'}` : vnDate(h.date),
       lines: h.type === 'medicine' ? [h.dose, h.note] : [h.place, h.type === 'lab-test' && h.note ? `Kết quả: ${h.note}` : h.note],
-      status: h.type === 'medicine' ? (medOn(h) ? ['Đang dùng', 'tag--mint'] : ['Đã xong', 'tag--grey']) : null,
+      status: h.type === 'medicine' && medOn(h) ? ['Đang dùng', 'tag--mint'] : null,
       del: h.id.startsWith('s-') ? '' : html`data-del-hb="${h.id}"`
     }));
     // Newest first (own and sample entries sorted together by date; own first on the same day)
     return vac.concat(visits, others).sort((a, b) => b.iso.localeCompare(a.iso) || (a.sample - b.sample));
   }
   let hbFilter = 'all';
+  const BOARD_STATUS = { ...VAC_STATUS, done: ['Chưa đặt hạn', 'tag--grey'], none: ['Chưa ghi', 'tag--grey'] };
+  function paintBoard() {
+    const lines = shotLines(pet.species, vacList());
+    $('#hb-board-empty').hidden = lines.length > 0;
+    $('#hb-board').hidden = !lines.length;
+    $('#hb-board').innerHTML = html`${lines.map(({ label, type, last, status }) => {
+      const [text, cls] = BOARD_STATUS[status];
+      const due = status === 'late' || status === 'soon';
+      return html`
+      <li class="hb-line">
+        <div class="hb-line__top"><strong>${label}</strong><span class="tag ${cls}">${text}</span></div>
+        <p>${!last ? 'Chưa có trong sổ' : last.nextIso ? `Hạn ${last.next}` : `Gần nhất ${last.date}`}</p>
+        ${due && type === 'vaccination' ? html`<a class="link-strong" href="vet-booking.html?pet=${pet.id}" aria-label="Đặt lịch: ${label}">Đặt lịch →</a>`
+          : due || !last ? html`<button type="button" class="btn-link" data-log-shot="${type}" data-shot-name="${type === 'vaccination' ? label : ''}" aria-label="${last ? 'Ghi lại' : 'Ghi'}: ${label}">${last ? 'Ghi lại' : '+ Ghi'}</button>` : ''}
+      </li>`;
+    })}`;
+  }
   function paintHealthBook() {
+    paintBoard();
     const all = healthItems();
     const count = (t) => all.filter((x) => t === 'all' || x.type === t).length;
-    $('#hb-filter').innerHTML = html`${[['all', 'Tất cả']].concat(Object.keys(HEALTH_TYPES).map((t) => [t, HEALTH_TYPES[t].label]))
+    if (!count(hbFilter)) hbFilter = 'all';   // the pet has none of this type (switched pet, deleted the last one)
+    const types = Object.keys(HEALTH_TYPES).filter(count);   // no chip for a type without records
+    $('#hb-filter').innerHTML = !types.length ? '' : html`${[['all', 'Tất cả']].concat(types.map((t) => [t, HEALTH_TYPES[t].label]))
       .map(([t, label]) => html`<button type="button" class="chip" data-hb="${t}" aria-pressed="${String(hbFilter === t)}">${label} <span class="hb-filter__n">${count(t)}</span></button>`)}`;
     const list = all.filter((x) => hbFilter === 'all' || x.type === hbFilter);
-    $('#hb-list').innerHTML = list.length ? html`${list.map((x) => {
-      const k = KIND[HEALTH_TYPES[x.type].kind] || KIND.visit;
-      return html`
-      <li class="hb-item">
-        <span class="todo-item__kind" style="background:${k.bg};color:${k.fg}" aria-hidden="true">${k.label}</span>
-        <div class="hb-item__text">
+    const months = [...new Set(list.map((x) => monthKey(x.iso)))];
+    $('#hb-list').innerHTML = list.length ? html`${months.map((m) => html`
+      <section class="hb-month"><h3>${monthLabel(m, true)}</h3>
+        <ul>${list.filter((x) => monthKey(x.iso) === m).map(recordRow)}</ul></section>`)}`
+      : html`<p class="pp-empty">Sổ sức khỏe còn trống. <button type="button" class="btn-link" data-proxy="#hb-add">+ Thêm bản ghi</button></p>`;
+  }
+  // One record: a line with kind, title and day; the rest opens under it
+  function recordRow(x) {
+    const type = HEALTH_TYPES[x.type];
+    const k = KIND[type.kind];
+    return html`
+      <li><details class="hb-row">
+        <summary>
+          <span class="todo-item__kind" style="background:${k.bg};color:${k.fg}" aria-hidden="true">${k.label}</span>
           <strong>${x.title}${x.verified ? html` <span class="ok-mark" title="Cơ sở thú y xác nhận" aria-hidden="true">✓</span><span class="visually-hidden">(cơ sở thú y xác nhận)</span>` : ''}</strong>
-          <span class="hb-item__type">${HEALTH_TYPES[x.type].label} · ${x.date}</span>
-          ${x.lines.filter(Boolean).map((l) => html`<span>${l}</span>`)}
-        </div>
-        <div class="hb-item__side">
           ${x.status ? html`<span class="tag ${x.status[1]}">${x.status[0]}</span>` : ''}
-          ${x.file ? html`<a href="#" data-demo="Chưa mở được tệp đính kèm trên web.">${x.file}</a>` : ''}
+          <time datetime="${x.iso}">${ddmm(x.iso)}</time>
+          ${icon('i-chev', 'icon icon--sm hb-row__chev')}
+        </summary>
+        <div class="hb-row__body">
+          <span class="hb-row__type">${type.label} · ${x.date}</span>
+          ${x.lines.filter(Boolean).map((l) => html`<span>${l}</span>`)}
+          ${x.file ? html`<a class="link-strong" href="#" data-demo="Chưa mở được tệp đính kèm trên web.">${x.file}</a>` : ''}
           ${x.del ? html`<button type="button" class="btn-link pp-del" ${x.del} aria-label="Xóa ${x.title} ngày ${x.date}">Xóa</button>` : ''}
         </div>
-      </li>`;
-    })}` : html`<li class="pp-empty">${hbFilter === 'all' ? 'Sổ sức khỏe còn trống.' : `Chưa có bản ghi ${HEALTH_TYPES[hbFilter].label.toLowerCase()}.`} <button type="button" class="btn-link" data-proxy="#hb-add">+ Thêm bản ghi</button></li>`;
+      </details></li>`;
   }
   $('#hb-filter').addEventListener('click', (e) => {
     const b = e.target.closest('[data-hb]');
@@ -494,14 +441,17 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     applyPetEdit(pet, { weightKg: last.kg });
     savePetEdit(pet.id, { weightKg: last.kg });
   }
+  // "+0,4 kg so với lần trước": plain colour both ways, a change alone is neither good nor bad
+  function weightDiff(ws) {
+    if (ws.length < 2) return '';
+    const diff = Math.round((ws.at(-1).kg - ws.at(-2).kg) * 100) / 100;
+    return html`<span class="wt-diff">${diff > 0 ? '+' : ''}${diff ? kgText(diff) : 'Không đổi'} so với lần trước</span>`;
+  }
   function paintWeights() {
     const ws = allWeights();
     const last = ws.at(-1);
-    const prev = ws.at(-2);
-    const diff = last && prev ? Math.round((last.kg - prev.kg) * 100) / 100 : 0;
     $('#wt-now').innerHTML = last
-      ? html`<strong>${kgText(last.kg)}</strong> <span>· cân ngày ${vnDate(last.date)}</span>${
-        prev ? html`<span class="wt-diff${diff > 0 ? ' is-up' : diff < 0 ? ' is-down' : ''}">${diff > 0 ? '+' : ''}${diff ? kgText(diff) : 'Không đổi'} so với lần trước</span>` : ''}`
+      ? html`<strong>${kgText(last.kg)}</strong> <span>cân ngày ${vnDate(last.date)}</span>${weightDiff(ws)}`
       : html`<span>Chưa có lần cân nào. <button type="button" class="btn-link" data-proxy="#wt-add">+ Ghi cân</button></span>`;
     const recent = ws.slice(-6);
     const max = Math.max(...recent.map((w) => w.kg), 0.1) * 1.15;
@@ -753,7 +703,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     changed.forEach((k) => { fields[k] = next[k]; });
     savePetEdit(pet.id, fields);
     applyPetEdit(pet, next);
-    paintList();
+    paintRail();
     paintPet();
     showToast(`Đã lưu hồ sơ ${pet.name}.`);
   });
@@ -807,20 +757,24 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     addLog(picDraft ? 'Đổi ảnh đại diện' : 'Bỏ ảnh đại diện');
     saveRec();
     picDlg.close();
-    paintList();
+    paintRail();
     paintPet();
     $('#pp-photo').focus();
     showToast(picDraft ? `Đã đổi ảnh của ${pet.name}.` : `Đã bỏ ảnh của ${pet.name}.`);
   });
 
-  // 4j. "Thêm vào sổ sức khỏe" dialog: 4 types share one form.
-  // Vaccination → rec.vaccines · visit / medicine / test → care.health
+  // 4j. "Thêm vào sổ sức khỏe" dialog: 6 types share one form.
+  // Vaccination / deworming / flea and tick → rec.vaccines · visit / medicine / test → care.health
   const REC_FORM = {
-    vaccination: { title: 'Thêm mũi tiêm / tẩy giun', name: 'Loại mũi', ph: 'VD: Vắc xin dại, Tẩy giun', date: 'Ngày thực hiện', next: 'Hạn nhắc lại' },
+    vaccination: { title: 'Thêm mũi tiêm', name: 'Loại mũi', ph: 'VD: Vắc xin dại', date: 'Ngày thực hiện', next: 'Hạn nhắc lại' },
+    deworming: { title: 'Thêm lần tẩy giun', name: 'Tên thuốc hoặc cách làm', ph: 'VD: Tẩy giun', date: 'Ngày thực hiện', next: 'Hạn nhắc lại' },
+    'flea-tick': { title: 'Thêm lần phòng ve, rận', name: 'Tên thuốc hoặc cách làm', ph: 'VD: Phòng ve, rận', date: 'Ngày thực hiện', next: 'Hạn nhắc lại' },
     visit: { title: 'Thêm lần khám', name: 'Lý do khám', ph: 'VD: Khám tổng quát, khám da', date: 'Ngày khám', note: 'Kết luận, chỉ định' },
     medicine: { title: 'Thêm thuốc đang / đã dùng', name: 'Tên thuốc', ph: 'VD: Thuốc nhỏ tai', date: 'Ngày bắt đầu', next: 'Ngày kết thúc', note: 'Ghi chú' },
     'lab-test': { title: 'Thêm kết quả xét nghiệm', name: 'Tên xét nghiệm', ph: 'VD: Xét nghiệm máu tổng quát', date: 'Ngày xét nghiệm', note: 'Kết quả' }
   };
+  const isShot = (t) => !!HEALTH_TYPES[t].shot;
+  const SHOT_NAME = { deworming: 'Tẩy giun', 'flea-tick': 'Phòng ve, rận' };   // filled in for the owner, can be replaced by a drug name
   const recDlg = $('#pp-rec');
   const RF = $('#pp-rec-form').elements;
   let recTodo = null;   // opened from a task's "Ghi lại": saving ticks that task
@@ -830,13 +784,13 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     date: () => {
       const v = RF.date.value;
       if (!v) return `Chọn ${REC_FORM[recType()].date.toLowerCase()}.`;
-      if (v > today()) return recType() === 'vaccination' ? 'Ngày thực hiện không được sau hôm nay. Lịch sắp tới ghi ở ô Hạn nhắc lại.' : 'Ngày không được sau hôm nay. Việc sắp tới hãy tạo nhắc nhở.';
+      if (v > today()) return isShot(recType()) ? 'Ngày thực hiện không được sau hôm nay. Lịch sắp tới ghi ở ô Hạn nhắc lại.' : 'Ngày không được sau hôm nay. Việc sắp tới hãy tạo nhắc nhở.';
       return '';
     },
     next: () => {
       const t = recType();
-      if (!RF.next.value || !RF.date.value || (t !== 'vaccination' && t !== 'medicine')) return '';
-      if (t === 'vaccination' && RF.next.value <= RF.date.value) return 'Hạn nhắc lại phải sau ngày thực hiện.';
+      if (!RF.next.value || !RF.date.value || (!isShot(t) && t !== 'medicine')) return '';
+      if (isShot(t) && RF.next.value <= RF.date.value) return 'Hạn nhắc lại phải sau ngày thực hiện.';
       if (t === 'medicine' && RF.next.value < RF.date.value) return 'Ngày kết thúc không được trước ngày bắt đầu.';
       return '';
     }
@@ -847,6 +801,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     $$('[data-rec-for]', recDlg).forEach((el) => { el.hidden = !el.dataset.recFor.split(' ').includes(t); });
     ['name', 'date', 'next', 'note'].forEach((k) => { const el = $(`[data-rec-label="${k}"]`, recDlg); if (el && f[k]) el.textContent = f[k]; });
     RF.name.placeholder = f.ph;
+    if (!RF.name.value.trim() || Object.values(SHOT_NAME).includes(RF.name.value)) RF.name.value = SHOT_NAME[t] || '';
     if (t === 'vaccination') RF.name.setAttribute('list', 'vac-kinds'); else RF.name.removeAttribute('list');
     REC.clear();
   }
@@ -856,8 +811,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     recTodo = todoId;
     $('#pp-rec-form').reset();
     RF.type.value = type;
-    setRecType(type);
     RF.name.value = name;
+    setRecType(type);
     RF.date.value = today();
     RF.date.max = today();
     recDlg.showModal();
@@ -867,10 +822,17 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   $('#pp-rec-form').addEventListener('submit', (e) => {
     e.preventDefault();
     if (!REC.ok()) return;
-    const t = recType();
     const name = RF.name.value.trim();
-    if (t === 'vaccination') {
-      rec.vaccines.unshift({ id: 'v' + Date.now().toString(36), name, date: RF.date.value, next: RF.next.value, place: RF.place.value.trim() });
+    // "Tẩy giun" typed under Tiêm chủng is still deworming
+    const t = recType() === 'vaccination' ? shotType({ name }) : recType();
+    if (isShot(t)) {
+      // Newest of its line: it also answers the open task for that shot, whichever button opened the form
+      const shot = { type: t, name };
+      if (!vacList().some((v) => v.iso > RF.date.value && shotCovers(v, shot))) {
+        todoList().filter((x) => !x.done && x.kind === HEALTH_TYPES[t].kind && shotCovers(shot, { type: t, name: x.title }))
+          .forEach((x) => { rec.done[x.id] = true; });
+      }
+      rec.vaccines.unshift({ id: 'v' + Date.now().toString(36), type: t, name, date: RF.date.value, next: RF.next.value, place: RF.place.value.trim() });
       if (recTodo) rec.done[recTodo] = true;
     } else {
       const h = { id: careId('h'), type: t, title: name, date: RF.date.value, note: RF.note.value.trim() };
@@ -922,7 +884,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     }
   });
 
-  // 4l. Own reminders: shown in the overview tasks and the health book's upcoming list. The demo only shows
+  // 4l. Own reminders: shown in the overview tasks. The demo only shows
   // them on the page; real SMS / email / app alerts need the backend (per the "Nhắc lịch qua" switches).
   const remDlg = $('#pp-remind');
   const MF = $('#pp-remind-form').elements;
@@ -955,8 +917,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     const on = Object.keys(CHANNEL).filter((k) => ch[k]).map((k) => CHANNEL[k]);
     // The link opens a new tab, so a half-written reminder is not lost
     $('#pm-channels').innerHTML = html`${on.length
-      ? html`Hiện trong Việc sắp tới và Sổ sức khỏe, nhắc qua <strong>${on.join(', ')}</strong>.`
-      : 'Bạn đang tắt mọi cách nhắc: nhắc nhở chỉ hiện trong Việc sắp tới và Sổ sức khỏe.'} <a class="link-strong" href="account.html?section=settings#remind-channels" target="_blank" rel="noopener">Đổi cách nhắc trong Tài khoản ↗</a>`;
+      ? html`Hiện trong Việc sắp tới, nhắc qua <strong>${on.join(', ')}</strong>.`
+      : 'Bạn đang tắt mọi cách nhắc: nhắc nhở chỉ hiện trong Việc sắp tới.'} <a class="link-strong" href="account.html?section=settings#remind-channels" target="_blank" rel="noopener">Đổi cách nhắc trong Tài khoản ↗</a>`;
     REM.clear();
     remDlg.showModal();
     MF.title.focus();
@@ -1273,13 +1235,10 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       const next = ACCOUNT_PETS[0];
       try { history.replaceState(null, '', `?pet=${next.id}`); } catch (err) { /* some browsers block it on file:// */ }
       showToast(`Đã xóa hồ sơ ${p.name}.`);
-      selectPet(next.id).then(() => {   // the list and rail redraw once the next pet is on screen
-        paintList();
-        $('#pp-switch').focus();
-      });
+      selectPet(next.id).then(() => $('#pp-name').focus());   // selectPet redraws the rail
     });
   }
 
-  paintList();
+  paintRail();
   selectPet(pet.id);
 }

@@ -8,6 +8,7 @@
 // Colours use the style.css variables, so dark mode follows.
 const KIND = {
   vaccine: { label: 'TIÊM', bg: 'var(--orange-bg)', fg: 'var(--orange-text)' }, deworm: { label: 'GIUN', bg: 'var(--warn-bg)', fg: 'var(--warn-text)' },
+  flea: { label: 'VE', bg: 'var(--warn-bg)', fg: 'var(--warn-text)' },
   buy: { label: 'MUA', bg: 'var(--mint)', fg: 'var(--green-darker)' }, visit: { label: 'KHÁM', bg: 'var(--tint)', fg: 'var(--navy)' },
   remind: { label: 'NHẮC', bg: 'var(--info-bg)', fg: 'var(--info-text)' }, medicine: { label: 'THUỐC', bg: 'var(--amber-bg)', fg: 'var(--amber-text)' },
   lab: { label: 'XN', bg: 'var(--surface-2)', fg: 'var(--text-2)' }

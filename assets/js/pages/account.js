@@ -320,22 +320,26 @@ if (!Account.loggedIn()) {
      A row opens that pet's profile. Search from PETS_FIND_MIN pets, accent-insensitive (foldText) on
      name / species / breed. The pet profile's breadcrumb and its "Tất cả (N)" chip link here. */
   const PETS_FIND_MIN = 6;
+  // Due within 7 days or overdue: amber box, as on the home page and the pet profile
   const nextHTML = (t) => (t ? html`<span class="pet-row__task">${t.title}</span><b class="pet-tile__due is-${t.level}">${t.due}</b>` : 'Chưa có việc nào');
   const petRow = (p) => html`
       <li data-find="${foldText(`${p.name} ${p.speciesLabel} ${p.breed}`)}"><a class="pet-row" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
         ${petPic(p, 'pet-row__img')}
         <span class="pet-row__who"><strong>${p.name}</strong><span>${[p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · ')}</span></span>
         <span class="pet-row__next is-empty" data-next="${p.id}">Đang tải…</span>
+        ${icon('i-chev', 'icon icon--sm pet-row__chev')}
       </a></li>`;
   function paintPets() {
     $('#pets-count').textContent = `(${ACCOUNT_PETS.length})`;
     $('#acc-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => petRow(p))}`;
     $('#acc-pets').hidden = !ACCOUNT_PETS.length;
+    $('#pets-sort-open').hidden = ACCOUNT_PETS.length < 2;
     $('#pets-find-wrap').hidden = ACCOUNT_PETS.length < PETS_FIND_MIN;
     PetData.nextTasks().then((all) => {
       $$('#acc-pets [data-next]').forEach((box) => {
         const t = nextTaskView(all[box.dataset.next]);
         box.classList.toggle('is-empty', !t);
+        box.classList.toggle('is-urgent', !!t && t.level === 'urgent');
         box.innerHTML = nextHTML(t);
       });
     }, () => $$('#acc-pets [data-next]').forEach((box) => { box.textContent = 'Chưa tải được'; }));
@@ -345,6 +349,93 @@ if (!Account.loggedIn()) {
     let shown = 0;
     $$('#acc-pets li').forEach((li) => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) shown++; });
     $('#pets-none').hidden = shown > 0;
+  });
+  // Reorder the pets on the list itself: "Sắp xếp" swaps the list for rows with a ⠿ handle (mouse or finger) and
+  // ↑ ↓ buttons (keyboards) until Lưu or Hủy. Saved in mypet_pet_order; data.js applies the order on every page.
+  const sortForm = $('#pets-sort');
+  const sortList = $('#pets-sort-list');
+  const sortOpen = $('#pets-sort-open');
+  let sortIds = [];
+  let drag = null;
+  function paintSort(focusId, dir) {
+    sortList.innerHTML = html`${sortIds.map((id, i) => {
+      const p = accountPet(id);
+      return html`
+      <li class="sort-item" data-id="${id}">
+        <span class="sort-item__grip" aria-hidden="true" title="Kéo để đổi chỗ">⠿</span>
+        ${petPic(p, 'sort-item__img')}
+        <span class="sort-item__name"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.breed}</span></span>
+        <button type="button" class="sort-item__btn" data-move="-1" aria-label="Đưa ${p.name} lên"${i === 0 ? html` disabled` : ''}>↑</button>
+        <button type="button" class="sort-item__btn" data-move="1" aria-label="Đưa ${p.name} xuống"${i === sortIds.length - 1 ? html` disabled` : ''}>↓</button>
+      </li>`;
+    })}`;
+    if (!focusId) return;
+    const li = sortList.querySelector(`[data-id="${focusId}"]`);   // id came through accountPet(), so it is a real pet id
+    (li.querySelector(`[data-move="${dir}"]:not([disabled])`) || li.querySelector('[data-move]:not([disabled])')).focus();
+  }
+  const sayPlace = (id) => { $('#pets-sort-live').textContent = `${accountPet(id).name}: vị trí ${sortIds.indexOf(id) + 1} / ${sortIds.length}.`; };
+  function setSorting(on) {
+    sortForm.hidden = !on;
+    sortOpen.hidden = on;
+    $('#acc-pets').hidden = on;
+    $('#pets-find').value = '';   // the search box is away while sorting; the list comes back whole
+    $('#pets-none').hidden = true;
+    $('#pets-find-wrap').hidden = on || ACCOUNT_PETS.length < PETS_FIND_MIN;
+  }
+  sortOpen.addEventListener('click', () => {
+    sortIds = ACCOUNT_PETS.map((p) => p.id);
+    $('#pets-sort-live').textContent = '';
+    paintSort();
+    setSorting(true);
+    sortList.querySelector('[data-move]:not([disabled])').focus();
+  });
+  const endSorting = () => { setSorting(false); paintPets(); sortOpen.focus(); };
+  $('#pets-sort-cancel').addEventListener('click', endSorting);
+  sortList.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-move]');
+    if (!b) return;
+    const id = b.closest('li').dataset.id;
+    const i = sortIds.indexOf(id);
+    const j = i + Number(b.dataset.move);
+    if (j < 0 || j >= sortIds.length) return;
+    [sortIds[i], sortIds[j]] = [sortIds[j], sortIds[i]];
+    paintSort(id, b.dataset.move);
+    sayPlace(id);
+  });
+  sortList.addEventListener('pointerdown', (e) => {
+    const grip = e.target.closest('.sort-item__grip');
+    if (!grip || e.button > 0) return;
+    e.preventDefault();
+    drag = grip.closest('li');
+    drag.classList.add('is-dragging');
+  });
+  // Listen on document: the dragged row moves in the DOM, and releasing outside the list still ends the drag.
+  document.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const over = [...sortList.children].find((li) => {
+      const r = li.getBoundingClientRect();
+      return li !== drag && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    if (!over) return;
+    const r = over.getBoundingClientRect();
+    sortList.insertBefore(drag, e.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const id = drag.dataset.id;
+    drag = null;
+    sortIds = [...sortList.children].map((li) => li.dataset.id);
+    paintSort();
+    sayPlace(id);
+  };
+  document.addEventListener('pointerup', endDrag);
+  document.addEventListener('pointercancel', endDrag);
+  sortForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!writeJSON(PET_ORDER_KEY, sortIds)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return; }   // BACKEND: docs/api.md#pets
+    applyPetOrder(sortIds);
+    endSorting();
+    showToast('Đã lưu thứ tự các bé.');
   });
   if (section === 'pets') paintPets();
 
