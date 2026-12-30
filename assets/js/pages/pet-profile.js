@@ -231,7 +231,21 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
   // 4b. Profile header: photo, name, species · breed · age, PetID. The last update shows on the history box (documents tab).
-  const pendingTransfer = () => pendingTransfers().find((t) => t.pet === pet.id);
+  // Pending transfer: one line with the new owner and a cancel button. Drawn when Transfers.list()
+  // resolves, only if the same pet is still open; on a failed read the bar stays hidden.
+  let shownTransfer = null;
+  function paintTransferBar() {
+    const p = pet;
+    return Transfers.list().then((all) => {
+      if (p !== pet) return;
+      shownTransfer = all.find((t) => t.pet === p.id) || null;
+      const tr = shownTransfer;
+      const bar = $('#pp-transfer-bar');
+      bar.hidden = !tr;
+      bar.innerHTML = tr ? `<span>Đang chuyển ${esc(p.name)} cho <strong>${esc(tr.name || 'chủ mới')}</strong>, chờ xác nhận</span>
+        <button type="button" class="btn-link" data-tr-cancel>Hủy yêu cầu</button>` : '';
+    }, () => { if (p === pet) { shownTransfer = null; $('#pp-transfer-bar').hidden = true; } });
+  }
   function paintHead() {
     const photo = $('#pp-photo');
     photo.innerHTML = petPic(pet, 'pp-head__pic') + `<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
@@ -241,13 +255,8 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     // Last update: the newest own change, else the newest sample history entry
     const lastDay = rec.log[0] ? isoDay(new Date(rec.log[0].at)) : (sample().log[0] || [''])[0];
     const ago = lastDay ? Math.round((new Date(today()) - new Date(lastDay)) / 864e5) : 0;
-    const tr = pendingTransfer();
     $('#pp-updated').textContent = lastDay ? `Cập nhật ${ago <= 0 ? 'hôm nay' : ago === 1 ? 'hôm qua' : ago <= 60 ? `${ago} ngày trước` : vnDate(lastDay)}` : '';
-    // Pending transfer: one line with the new owner and a cancel button
-    const bar = $('#pp-transfer-bar');
-    bar.hidden = !tr;
-    bar.innerHTML = tr ? `<span>Đang chuyển ${esc(pet.name)} cho <strong>${esc(tr.name || 'chủ mới')}</strong>, chờ xác nhận</span>
-      <button type="button" class="btn-link" data-tr-cancel>Hủy yêu cầu</button>` : '';
+    paintTransferBar();
     $('#pp-id').innerHTML = `<span>Mã PetID</span><span class="pp-code" title="${esc(pet.petId)}">${esc(shortPetId(pet.petId))}</span><button type="button" class="btn-link" data-copy-id aria-label="Sao chép mã PetID đầy đủ">Sao chép</button>`;
     $('#pp-transfer').href = `pet-transfer.html?pet=${pet.id}`;
     $('#pp-lost').href = `lost-report.html?pet=${pet.id}`;
@@ -260,13 +269,13 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
     if (e.target.closest('[data-copy-id]')) copyText(pet.petId, 'Đã sao chép mã PetID.');
   });
   $('#pp-transfer-bar').addEventListener('click', (e) => {
-    const tr = e.target.closest('[data-tr-cancel]') && pendingTransfer();
+    const tr = e.target.closest('[data-tr-cancel]') && shownTransfer;
     if (!tr) return;
-    cancelTransfer(tr, pet.name).then((ok) => {
+    const p = pet;
+    cancelTransfer(tr, p.name).then((ok) => {
       if (!ok) return;
-      paintHead();
-      $('#pp-switch').focus();
-      showToast(`Đã hủy yêu cầu chuyển. ${pet.name} vẫn ở trong hồ sơ của bạn.`);
+      showToast(`Đã hủy yêu cầu chuyển. ${p.name} vẫn ở trong hồ sơ của bạn.`);
+      return paintTransferBar().then(() => $('#pp-switch').focus());
     });
   });
 
@@ -1212,27 +1221,27 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // askConfirm first. Blocked while the pet has open work involving other people (the
   // message says what to finish first), or when it is the only pet (calendar, expenses,
   // booking… need at least one). Sample pets are only hidden (PetsDeleted in data.js).
-  function petBlockers(p) {
+  // Resolves to the list of messages ([] = nothing blocks).
+  const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list(), AdoptPosts.list(), LostMine.list()]).then(([transfers, appts, posts, mine]) => {
     const out = [];
-    if (readList('mypet_adopt_my_posts').some((x) => x && x.fromPet === p.id)) {
+    if (posts.some((x) => x.fromPet === p.id)) {
       out.push('Tin cho nuôi đang đăng: bấm "Gỡ tin" ở trang tin (mục Nhận nuôi).');
     }
     // Old lost posts without a pet id (fromPet): match by name
-    const lost = readObj('mypet_lost_mine').posts;
-    if (Array.isArray(lost) && lost.some((x) => x && x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
+    if (mine.posts.some((x) => x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
       out.push('Tin báo mất chưa đóng: bấm "Đã tìm thấy bé" hoặc "Gỡ tin" ở trang tin (mục Thất lạc).');
     }
-    if (pendingTransfers().some((t) => t.pet === p.id)) {
+    if (transfers.some((t) => t.pet === p.id)) {
       out.push('Yêu cầu chuyển chủ đang chờ: bấm "Hủy yêu cầu" ở trang Chuyển chủ.');
     }
     // Old appointments without petId: match the "Name · …" prefix
     const d = today();
-    if (readList('mypet_appointments').some((a) => a && ['pending', 'confirmed'].includes(a.status) && a.date >= d
+    if (appts.some((a) => APPT_OPEN.includes(a.status) && a.date >= d
       && (a.petId ? a.petId === p.id : typeof a.pet === 'string' && a.pet.startsWith(`${p.name} · `)))) {
       out.push('Lịch hẹn thú y sắp tới: bấm "Hủy lịch" ở Tài khoản › Lịch hẹn thú y.');
     }
     return out;
-  }
+  });
   // The pet's own data, stored by id. Posts, applications and
   // appointments are blocked above, so they need no wipe here.
   function wipePetData(id) {
@@ -1240,14 +1249,9 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       const all = readObj(key);
       if (id in all) { delete all[id]; writeJSON(key, all); }
     });
-    const ex = readObj(EXPENSE_KEY);
-    if (Array.isArray(ex.items)) { ex.items = ex.items.filter((x) => !x || x.pet !== id); writeJSON(EXPENSE_KEY, ex); }
+    Expenses.dropPet(id);
     writeJSON(PET_ORDER_KEY, readList(PET_ORDER_KEY).filter((x) => x !== id));
-    const members = readList('mypet_members');   // per-pet member permissions (account.js section 9)
-    if (members.length) {
-      members.forEach((m) => { if (m && m.perms && typeof m.perms === 'object') delete m.perms[id]; });
-      writeJSON('mypet_members', members);
-    }
+    Members.dropPet(id);   // per-pet member permissions (data/member-data.js)
     if (lastPet() === id) { try { localStorage.removeItem(LAST_PET_KEY); } catch (e) { } }
   }
   $('#pp-delete').addEventListener('click', () => {
@@ -1257,11 +1261,15 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
       askConfirm(`${p.name} là bé duy nhất trong tài khoản nên chưa xóa được.`, { ok: 'Đã hiểu', cancel: null }).then(() => moreBtn.focus());
       return;
     }
-    const block = petBlockers(p);
-    if (block.length) {
-      askConfirm(`Chưa xóa được hồ sơ ${p.name}. Bạn xử lý xong những việc sau rồi xóa lại:\n• ${block.join('\n• ')}`, { ok: 'Đã hiểu', cancel: null }).then(() => moreBtn.focus());
-      return;
-    }
+    petBlockers(p).then((block) => {
+      if (block.length) {
+        askConfirm(`Chưa xóa được hồ sơ ${p.name}. Bạn xử lý xong những việc sau rồi xóa lại:\n• ${block.join('\n• ')}`, { ok: 'Đã hiểu', cancel: null }).then(() => moreBtn.focus());
+        return;
+      }
+      confirmDelete(p);
+    }, () => showToast('Chưa kiểm tra được việc đang mở của bé. Tải lại trang để thử lại.'));
+  });
+  function confirmDelete(p) {
     askConfirm(`Xóa hồ sơ ${p.name}?\nSổ sức khỏe, nhật ký, nhắc nhở, giấy tờ và chi phí của bé cũng bị xóa. Người quét mã QR PetID của bé sẽ không thấy hồ sơ nữa. Không hoàn tác được.`,
       { ok: 'Xóa hồ sơ', cancel: 'Giữ lại', danger: true }).then((ok) => {
       if (!ok) { moreBtn.focus(); return; }
@@ -1277,7 +1285,7 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
         $('#pp-switch').focus();
       });
     });
-  });
+  }
 
   paintList();
   selectPet(pet.id);

@@ -30,17 +30,20 @@ if ($('#lost-page')) {
   function counts() {
     $('#n-lost').textContent = allLostPosts().filter((p) => STATUS_FILTER.open(p.status)).length;
     $('#n-stray').textContent = STRAY_NOTICES.filter((n) => strayStatus(n) === 'awaiting-owner').length;
-    const mine = LostMine.read();
-    $('#n-mine').textContent = Account.loggedIn() && (mine.posts.length + mine.claims.length) ? mine.posts.length + mine.claims.length : '';
+    if (!Account.loggedIn()) { $('#n-mine').textContent = ''; return; }
+    LostMine.list().then((mine) => { const n = mine.posts.length + mine.claims.length; $('#n-mine').textContent = n || ''; }, () => {});   // only a count: a failed read leaves it blank
   }
 
+  // Resolves once "Tin của tôi" is drawn
   function paintMine() {
-    $('#my-lost').innerHTML = Account.loggedIn() ? myLostHTML() : `
+    if (Account.loggedIn()) return loadMyLost($('#my-lost'));
+    $('#my-lost').innerHTML = `
       <div class="empty-state">
         <strong>Đăng nhập để xem tin của bạn</strong>
         <p class="muted">Tin báo mất, tin nhặt được và đơn nhận lại bé bị thả rông được lưu theo tài khoản.</p>
         <a class="btn btn--primary btn--sm" href="${loginUrl('lost.html?tab=mine')}">Đăng nhập</a>
       </div>`;
+    return Promise.resolve();
   }
 
   function paint() {
@@ -52,7 +55,7 @@ if ($('#lost-page')) {
     $('#lost-grid').hidden = mine || state.view !== 'list';
     $('#lost-map').hidden = mine || state.view !== 'map';
     counts();
-    if (mine) { paintMine(); return; }
+    if (mine) return paintMine();
 
     const bySpecies = (x) => state.species === 'all' || x.species === state.species;
     const allSpeciesBtn = state.species === 'all' ? '' : '<button type="button" class="btn btn--outline btn--sm" data-all-species>Xem tất cả loài</button>';
@@ -98,11 +101,7 @@ if ($('#lost-page')) {
     e.preventDefault();
     selectTab(TABS[to], true);
   });
-  bindMyLost($('#my-lost'), (focusSel) => {
-    paint();
-    const el = $(focusSel) || $('#tab-mine');
-    el.focus();
-  });
+  bindMyLost($('#my-lost'), (focusSel) => Promise.resolve(paint()).then(() => ($(focusSel) || $('#tab-mine')).focus()));
 
   $('#f-species').value = state.species;
   $('#f-species').addEventListener('change', (e) => { state.species = e.target.value; syncUrl(); paint(); });
@@ -254,7 +253,7 @@ if ($('#report-form') && Account.loggedIn()) {
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],
       x: 20 + Math.round(Math.random() * 60), y: 20 + Math.round(Math.random() * 60), sightings: []
     };
-    LostMine.addPost(post);   // BACKEND: docs/api.md#lost-and-found
+    if (!LostMine.addPost(post)) { showToast('Chưa lưu được tin: trình duyệt không cho lưu.'); return; }   // BACKEND: docs/api.md#lost-and-found
     $('#done-view').href = `lost-detail.html?id=${encodeURIComponent(post.id)}`;
     form.hidden = true;
     $('#report-aside').hidden = true;
@@ -356,7 +355,7 @@ if ($('#lost-detail')) {
 
   $('#btn-message').addEventListener('click', () => showToast('Nhắn tin ẩn số cho chủ nuôi sắp ra mắt.'));
   $('#btn-found').addEventListener('click', () => {
-    LostMine.updatePost(post.id, { status: 'home' });   // BACKEND: docs/api.md#lost-and-found
+    if (!LostMine.markHome(post.id)) { showToast('Không lưu được.'); return; }   // BACKEND: docs/api.md#lost-and-found
     $('#d-status').innerHTML = statusBadge('home');
     $('#btn-edit').hidden = true;   // reunited posts are not edited
     $('#btn-found').disabled = true;
@@ -438,7 +437,7 @@ if ($('#found-form')) {
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],
       x: 20 + Math.round(Math.random() * 60), y: 20 + Math.round(Math.random() * 60), sightings: []
     };
-    LostMine.addPost(post);
+    if (!LostMine.addPost(post)) { showToast('Chưa lưu được tin: trình duyệt không cho lưu.'); return; }
     $('#done-view').href = `lost-detail.html?id=${encodeURIComponent(post.id)}`;
     form.hidden = true;
     $('#report-aside').hidden = true;
@@ -450,7 +449,7 @@ if ($('#found-form')) {
 }
 
 /* 6. Stray notice and claim (stray-detail.html?id=tb-…). Claims go into
-   LostMine.claims (lost-data.js section 3), tracked on lost.html?tab=mine
+   LostMine (lost-data.js section 3), tracked on lost.html?tab=mine
    and account.html?section=lost-posts. Login required; one open claim per notice. */
 if ($('#stray-detail')) {
   const n = strayNotice(new URLSearchParams(location.search).get('id')) || STRAY_NOTICES[0];
@@ -480,9 +479,12 @@ if ($('#stray-detail')) {
   const stateBox = $('#claim-state');
   const form = $('#claim-form');
   function showState(html) { stateBox.innerHTML = html; stateBox.hidden = false; form.hidden = true; }
+  // Resolves once drawn. A failed read leaves the form hidden behind a reload message.
   function paintSide() {
+    return LostMine.activeClaim(n.id).then(paintSideWith, () => showState('<h2>Chưa tải được đơn của bạn</h2><p class="muted">Tải lại trang để thử lại.</p>'));
+  }
+  function paintSideWith(claim) {
     const st = strayStatus(n);
-    const claim = LostMine.activeClaim(n.id);
     if (claim) {
       const step = CLAIM_STEPS.find((s) => s.id === claim.status);
       showState(`
@@ -535,15 +537,18 @@ if ($('#stray-detail')) {
     if (!proofs.length) { showToast('Chọn ít nhất 1 loại giấy tờ chứng minh bạn là chủ của bé.'); $('input[name="proof"]', form).focus(); return; }
     const pet = pets.find((p) => p.id === $('input[name="pet"]:checked', form).value);
     // BACKEND: docs/api.md#lost-and-found
-    LostMine.addClaim({
+    const saved = LostMine.addClaim({
       id: `DN-${String(Math.floor(1000 + Math.random() * 9000))}`, noticeId: n.id,
       petName: pet ? pet.name : form.petName.value.trim(), proofs, files: $('#claim-photos').files.length,
       phone: form.phone.value.trim(), pickupDate: form.pickupDate.value, pickupTime: form.pickupTime.value,
       note: form.note.value.trim(), status: CLAIM_STEPS[0].id, createdAt: new Date().toISOString()
     });
-    paintSide();
-    $('#claim-done').focus();
-    showToast('Đã gửi đơn nhận lại. Đơn vị tiếp nhận sẽ gọi cho bạn để hẹn.');
+    if (!saved) { showToast('Chưa gửi được đơn: trình duyệt không cho lưu.'); return; }
+    paintSide().then(() => {
+      const h = $('#claim-done');
+      if (h) h.focus();
+      showToast('Đã gửi đơn nhận lại. Đơn vị tiếp nhận sẽ gọi cho bạn để hẹn.');
+    });
   });
 
   paintSide();

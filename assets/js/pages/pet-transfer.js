@@ -1,15 +1,16 @@
 /* 6. Transfer / gift page (3 steps: pet → new owner → review & send) */
 // Pets come from ACCOUNT_PETS. ?pet=milo preselects a pet ("Chuyển nhượng, tặng" on the profile).
-// Sent requests are kept in the browser: mypet_transfers = [{ code, pet, name, phone, email, hasAccount,
-// date, note, sentAt }]. One pending request per pet: sending again for the same pet replaces the old one.
-// BACKEND: docs/api.md#transfers
+// Sent requests go through the Transfers store (pet-common.js). One pending request per pet: sending
+// again for the same pet replaces the old one. The pet cards draw at once; the pending list follows
+// when Transfers.list() resolves. BACKEND: docs/api.md#transfers
 if ($('[data-profile="transfer"]')) {
   const form = $('#tr-form');
   const F = form.elements;   // use F.name, F.date… (form.name is the form's own name, not the "name" field)
   const steps = $$('.rstep', form);
   const me = Account.get();
   let current = 0;
-  let sentCode = '';
+  let sent = null;   // the request sent on this visit (done screen)
+  let pending = [];   // pending requests of pets still in the account, set by reload() (6a)
 
   if (!Account.loggedIn()) {
     $('#tr-layout').hidden = true;
@@ -17,8 +18,6 @@ if ($('[data-profile="transfer"]')) {
     $('a', $('#tr-gate')).href = loginUrl('pet-transfer.html' + location.search);   // come back to the same pet after login
   }
 
-  const loadTransfers = pendingTransfers;
-  const saveTransfers = (list) => writeJSON(TRANSFER_KEY, list);
   const today = isoDay();
   const maxDay = isoDay(new Date(Date.now() + 365 * 864e5));   // handover within one year
   const vnDate = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
@@ -26,7 +25,6 @@ if ($('[data-profile="transfer"]')) {
   // 6a. Pending requests (each with "Hủy yêu cầu") above the pet cards; a pet with a pending request is marked.
   function paintPets() {
     const picked = ($('#tr-pets input:checked') || {}).value;   // F.pet is undefined until the cards exist
-    const pending = loadTransfers().filter((t) => accountPet(t.pet));
     const waiting = {};
     pending.forEach((t) => { waiting[t.pet] = t; });
     $('#tr-pending').hidden = !pending.length;
@@ -41,20 +39,29 @@ if ($('[data-profile="transfer"]')) {
           ${waiting[p.id] ? '<em class="tr-pet__wait">Đang chờ chủ mới xác nhận. Gửi lại sẽ thay yêu cầu cũ.</em>' : ''}</span>
       </label>`).join('');
   }
+  let loadSeq = 0;
+  function reload() {
+    const seq = ++loadSeq;
+    return Transfers.list().then((all) => {
+      if (seq !== loadSeq) return;
+      pending = all.filter((t) => accountPet(t.pet));
+      paintPets();
+    }, () => { if (seq === loadSeq) showToast('Chưa tải được yêu cầu đang chờ. Tải lại trang để thử lại.'); });
+  }
   $('#tr-pending').addEventListener('click', (e) => {
     const b = e.target.closest('[data-tr-cancel]');
-    const t = b && loadTransfers().find((x) => x.code === b.dataset.trCancel);
+    const t = b && pending.find((x) => x.code === b.dataset.trCancel);
     if (!t) return;
     cancelTransfer(t, accountPet(t.pet).name).then((ok) => {
       if (!ok) return;
-      paintPets();
-      ($('#tr-pending button') || $('#tr-pets input:checked') || $('#tr-pets input')).focus();
       showToast(`Đã hủy yêu cầu ${t.code}. ${accountPet(t.pet).name} vẫn ở trong hồ sơ của bạn.`);
+      return reload().then(() => ($('#tr-pending button') || $('#tr-pets input:checked') || $('#tr-pets input')).focus());
     });
   });
   const want = accountPet(new URLSearchParams(location.search).get('pet'));
   paintPets();
   if (want) $(`#tr-pets input[value="${want.id}"]`).checked = true;
+  reload();
 
   F.date.min = today;
   F.date.max = maxDay;
@@ -201,14 +208,14 @@ if ($('[data-profile="transfer"]')) {
     const bad = STEP_FIELDS.findIndex((f) => f.some((k) => RULES[k]()));
     if (bad !== -1) { showStep(bad, false); stepOk(bad); return; }   // safety net: go back to the step with an error
     const d = data();
-    sentCode = 'TR-' + Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, '0');
-    const list = loadTransfers().filter((t) => t.pet !== d.pet.id);
-    list.push({ code: sentCode, pet: d.pet.id, name: d.name, phone: d.phone, email: d.email, hasAccount: d.hasAccount, date: d.date, note: d.note, sentAt: new Date().toISOString() });
-    saveTransfers(list);
+    const req = { code: 'TR-' + Math.random().toString(36).slice(2, 8).toUpperCase().padEnd(6, '0'), pet: d.pet.id, name: d.name, phone: d.phone,
+      email: d.email, hasAccount: d.hasAccount, date: d.date, note: d.note, sentAt: new Date().toISOString() };
+    if (!Transfers.send(req)) { showToast('Chưa gửi được: trình duyệt không cho lưu.'); return; }
+    sent = req;
 
     $('#tr-done-name').textContent = d.pet.name;
     $('#tr-done-back').href = `pet-profile.html?pet=${d.pet.id}`;
-    $('#tr-done-text').textContent = `Mã yêu cầu: ${sentCode}. ` +
+    $('#tr-done-text').textContent = `Mã yêu cầu: ${sent.code}. ` +
       (d.hasAccount ? `MyPet gửi yêu cầu vào tài khoản MyPet ${d.accountName} (số ${prettyPhone(d.phone)}). ` : `Số ${prettyPhone(d.phone)} chưa có tài khoản MyPet, nên MyPet nhắn lời mời tạo tài khoản tới số này. `) +
       `Hồ sơ của ${d.pet.name} chỉ chuyển sang chủ mới khi người này xác nhận. Trước đó bạn vẫn là chủ nuôi và hủy được yêu cầu.`;
     form.hidden = true;
@@ -219,16 +226,17 @@ if ($('[data-profile="transfer"]')) {
   });
 
   $('#tr-copy').addEventListener('click', () => {
-    const ok = () => showToast(`Đã sao chép mã ${sentCode}.`);
-    (navigator.clipboard ? navigator.clipboard.writeText(sentCode) : Promise.reject()).then(ok).catch(() => showToast(`Mã yêu cầu: ${sentCode}`));
+    if (!sent) return;
+    const ok = () => showToast(`Đã sao chép mã ${sent.code}.`);
+    (navigator.clipboard ? navigator.clipboard.writeText(sent.code) : Promise.reject()).then(ok).catch(() => showToast(`Mã yêu cầu: ${sent.code}`));
   });
   $('#tr-cancel').addEventListener('click', () => {
-    const t = loadTransfers().find((x) => x.code === sentCode);
+    const t = sent;
     if (!t) return;
     cancelTransfer(t, accountPet(t.pet).name).then((ok) => {
       if (!ok) return;
       $('#tr-done-title').textContent = 'Đã hủy yêu cầu chuyển';
-      $('#tr-done-text').textContent = `Yêu cầu ${sentCode} đã hủy. Hồ sơ của bé vẫn thuộc tài khoản của bạn.`;
+      $('#tr-done-text').textContent = `Yêu cầu ${t.code} đã hủy. Hồ sơ của bé vẫn thuộc tài khoản của bạn.`;
       $('#tr-cancel').hidden = true;
       $('#tr-copy').hidden = true;
       $('#tr-done').focus();

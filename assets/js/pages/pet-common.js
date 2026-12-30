@@ -23,16 +23,28 @@ const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến h
    mypet_pet_records: read by petRecord(), written by savePetRecord() (both data/pet-tasks-data.js, shape described there).
    The profile page reads and saves records and care through PetData (data/pet-data.js).
    BACKEND: docs/api.md#pet-care */
-// Transfer requests waiting for the new owner (mypet_transfers, written by pet-transfer.js).
-// Cancelling asks first because the new owner was already told. Resolves true once cancelled.
-// BACKEND: docs/api.md#transfers
+/* Transfers store: requests waiting for the new owner (mypet_transfers = [{ code, pet, name, phone, email,
+   hasAccount, date, note, sentAt }]). Same pattern as PetData (data/pet-data.js): reads return a Promise,
+   writes are still synchronous in the demo and return false when the browser refuses to store.
+     Transfers.list()     → Promise<[request]>   pending requests the user sent
+     Transfers.send(req)  → bool   one pending request per pet: replaces the pet's old one
+     Transfers.cancel(code) → bool
+   cancelTransfer(t, petName) asks first, because the new owner was already told, and resolves true once cancelled.
+   BACKEND: docs/api.md#transfers */
 const TRANSFER_KEY = 'mypet_transfers';
-const pendingTransfers = () => readList(TRANSFER_KEY).filter((t) => t && typeof t.code === 'string' && typeof t.pet === 'string');
+const readTransfers = () => readList(TRANSFER_KEY).filter((t) => t && typeof t.code === 'string' && typeof t.pet === 'string');
+const Transfers = {
+  list: () => Promise.resolve().then(readTransfers),
+  send: (req) => writeJSON(TRANSFER_KEY, readTransfers().filter((t) => t.pet !== req.pet).concat(req)),
+  cancel: (code) => writeJSON(TRANSFER_KEY, readList(TRANSFER_KEY).filter((x) => !x || x.code !== code))
+};
 function cancelTransfer(t, petName) {
   return askConfirm(`Hủy yêu cầu chuyển ${petName} cho ${t.name || 'chủ mới'} (${t.code})? ${petName} vẫn ở trong hồ sơ của bạn.`,
     { ok: 'Hủy yêu cầu', cancel: 'Giữ yêu cầu', danger: true }).then((ok) => {
-    if (ok) writeJSON(TRANSFER_KEY, readList(TRANSFER_KEY).filter((x) => !x || x.code !== t.code));
-    return ok;
+    if (!ok) return false;
+    if (Transfers.cancel(t.code)) return true;
+    showToast('Chưa hủy được: trình duyệt không cho lưu.');
+    return false;
   });
 }
 function savePetEdit(id, fields) { const all = readObj(PET_EDITS_KEY); all[id] = Object.assign({}, all[id], fields); writeJSON(PET_EDITS_KEY, all); }

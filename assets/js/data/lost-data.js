@@ -80,7 +80,7 @@ const strayNotice = (id) => STRAY_NOTICES.find((n) => n.id === id);
 const strayDeadline = (n) => new Date(new Date(n.caught).getTime() + n.keepDays * 864e5);
 const strayDaysLeft = (n) => Math.ceil((strayDeadline(n) - Date.now()) / 864e5);
 function strayStatus(n) {
-  if (n.claimed || LostMine.claims().some((c) => c.noticeId === n.id && c.status === 'collected')) return 'collected';
+  if (n.claimed || LostMine.read().claims.some((c) => c.noticeId === n.id && c.status === 'collected')) return 'collected';
   return strayDaysLeft(n) < 0 ? 'expired' : 'awaiting-owner';
 }
 const lostDmy = (d) => new Date(d).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -103,6 +103,16 @@ const CLAIM_CLOSED = { id: 'closed', label: 'Đã đóng' };   // withdrawn or d
 /* 3. My posts, stored in localStorage 'mypet_lost_mine'.
    posts: lost / found posts by the user, LOST_POSTS shape plus mine: true and a string id 'm-…'. Lost posts for a profiled pet carry fromPet so the pet cannot be deleted while the post is open.
    claims: stray claims { id, noticeId, petName, proofs, files, phone, pickupDate, pickupTime, note, status, createdAt }
+   Same pattern as PetData (pet-data.js): reads return a Promise, writes are still synchronous in the demo and
+   return false (or null) when the browser refuses to store or the item no longer allows the change.
+     LostMine.list()                → Promise<{ posts, claims }>
+     LostMine.activeClaim(noticeId) → Promise<claim | undefined>   an open one blocks a second claim
+     LostMine.addPost(p) · addClaim(c)            → bool
+     LostMine.editPost(id, patch) · markHome(id)  → bool   open posts only
+     LostMine.removePost(id) · withdrawClaim(id)  → bool
+     LostMine.advanceClaimDemo(id)  → claim | null   demo only: plays the authority moving the claim on
+   The lost list (allLostPosts, own posts first) and a notice's status (strayStatus, from collected claims) still
+   read synchronously through read(), like ACCOUNT_PETS: they move with the other boot data.
    BACKEND: docs/api.md#lost-and-found */
 const LostMine = {
   KEY: 'mypet_lost_mine',
@@ -119,20 +129,36 @@ const LostMine = {
           && (CLAIM_STEPS.some((s) => s.id === c.status) || c.status === CLAIM_CLOSED.id)) : [] };
     } catch (e) { return { posts: [], claims: [] }; }
   },
-  write(data) { writeJSON(this.KEY, data); },
-  posts() { return this.read().posts; },
-  claims() { return this.read().claims; },
-  addPost(p) { const d = this.read(); d.posts.unshift(p); this.write(d); },
-  updatePost(id, patch) { const d = this.read(); d.posts = d.posts.map((p) => (p.id === id ? { ...p, ...patch } : p)); this.write(d); },
-  removePost(id) { const d = this.read(); d.posts = d.posts.filter((p) => p.id !== id); this.write(d); },
-  addClaim(c) { const d = this.read(); d.claims.unshift(c); this.write(d); },
-  updateClaim(id, patch) { const d = this.read(); d.claims = d.claims.map((c) => (c.id === id ? { ...c, ...patch } : c)); this.write(d); },
-  // blocks a second open claim for the same notice
-  activeClaim(noticeId) { return this.claims().find((c) => c.noticeId === noticeId && c.status !== CLAIM_CLOSED.id); },
+  list() { return Promise.resolve().then(() => this.read()); },
+  activeClaim(noticeId) { return this.list().then(({ claims }) => claims.find((c) => c.noticeId === noticeId && c.status !== CLAIM_CLOSED.id)); },
+  addPost(p) { const d = this.read(); d.posts.unshift(p); return writeJSON(this.KEY, d); },
+  editPost(id, patch) { return !!this.change('posts', id, (p) => (p.status === 'home' ? null : patch)); },
+  markHome(id) { return !!this.change('posts', id, (p) => (p.status === 'home' ? null : { status: 'home' })); },
+  removePost(id) { const d = this.read(); d.posts = d.posts.filter((p) => p.id !== id); return writeJSON(this.KEY, d); },
+  addClaim(c) { const d = this.read(); d.claims.unshift(c); return writeJSON(this.KEY, d); },
+  withdrawClaim(id) {
+    return !!this.change('claims', id, (c) => (c.status === CLAIM_CLOSED.id || c.status === 'collected' ? null
+      : { status: CLAIM_CLOSED.id, closedReason: 'Bạn đã rút đơn.' }));
+  },
+  advanceClaimDemo(id) {
+    return this.change('claims', id, (c) => {
+      const i = CLAIM_STEPS.findIndex((s) => s.id === c.status);
+      return i < 0 || i >= CLAIM_STEPS.length - 1 ? null : { status: CLAIM_STEPS[i + 1].id };
+    });
+  },
+  // patch(item) → fields to merge into posts / claims, or null when it does not allow the change
+  change(part, id, patch) {
+    const d = this.read();
+    const i = d[part].findIndex((x) => x.id === id);
+    const p = i < 0 ? null : patch(d[part][i]);
+    if (!p) return null;
+    d[part][i] = { ...d[part][i], ...p };
+    return writeJSON(this.KEY, d) ? d[part][i] : null;
+  },
   newId: (prefix) => `${prefix}-${Date.now().toString(36)}`
 };
 // The user's posts come first. Sample ids are numbers, the user's are strings, so compare with String(id).
-const allLostPosts = () => [...LostMine.posts().map((p) => ({ ...p, mine: true })), ...LOST_POSTS];
+const allLostPosts = () => [...LostMine.read().posts.map((p) => ({ ...p, mine: true })), ...LOST_POSTS];
 const lostPost = (id) => allLostPosts().find((p) => String(p.id) === String(id));
 
 /* 4. Shared rendering */
@@ -222,8 +248,8 @@ function myClaimRow(c) {
       </div>
     </article>`;
 }
-function myLostHTML() {
-  const { posts, claims } = LostMine.read();
+// data = LostMine.list() result
+function myLostHTML({ posts, claims }) {
   if (!posts.length && !claims.length) {
     return `
       <div class="empty-state">
@@ -243,13 +269,31 @@ function myLostHTML() {
     ${claims.length ? `<section class="ml-group" aria-labelledby="ml-claims"><h2 id="ml-claims" tabindex="-1">Đơn nhận lại vật nuôi <span class="muted">(${claims.length})</span></h2>${sortedClaims.map(myClaimRow).join('')}</section>` : ''}
     ${posts.length ? `<section class="ml-group" aria-labelledby="ml-posts"><h2 id="ml-posts" tabindex="-1">Tin tôi đã đăng <span class="muted">(${posts.length})</span></h2>${sortedPosts.map(myPostRow).join('')}</section>` : ''}`;
 }
+// Loads "Tin của tôi" into box. A newer call for the same box wins. Resolves the data, or null when it failed.
+const myLostSeq = new WeakMap();
+function loadMyLost(box) {
+  const seq = (myLostSeq.get(box) || 0) + 1;
+  myLostSeq.set(box, seq);
+  box.setAttribute('aria-busy', 'true');
+  return LostMine.list().then((data) => {
+    if (myLostSeq.get(box) !== seq) return null;
+    box.innerHTML = myLostHTML(data);
+    return data;
+  }, () => { if (myLostSeq.get(box) === seq) showToast('Chưa tải được tin của bạn. Tải lại trang để thử lại.'); return null; })
+    .finally(() => { if (myLostSeq.get(box) === seq) box.removeAttribute('aria-busy'); });
+}
 /* "Sửa tin": a dialog for an open post of the user's (lost.html Tin của tôi, account.html, lost-detail.html).
    Edits what changes while searching: short description, area, time, marks, what the pet wears; breed and colour
    (and the name of a lost pet) only when the post is not tied to a profile pet, whose details come from the profile.
    Reunited posts are not edited. Resolves true when saved. BACKEND: docs/api.md#lost-and-found */
 const LOST_EDIT_MAX = { name: 40, desc: 80, area: 120, breed: 40, color: 40, marks: 500, wear: 120 };
 function editLostPost(id) {
-  const post = LostMine.posts().find((p) => p.id === id);
+  return LostMine.list().then(({ posts }) => editLostDialog(posts.find((p) => p.id === id)), () => {
+    showToast('Chưa tải được tin. Tải lại trang để thử lại.');
+    return false;
+  });
+}
+function editLostDialog(post) {
   if (!post || post.status === 'home') return Promise.resolve(false);
   const found = (post.kind || post.status) === 'found';
   // Filler written when a field was left empty: show it as an empty field, write it back if still empty
@@ -299,7 +343,7 @@ function editLostPost(id) {
         wear: v('wear') || 'Không đeo gì', updatedAt: new Date().toISOString() };
       if (free) { patch.breed = v('breed') || blank.breed; patch.color = v('color') || blank.color; }
       if (free && !found) patch.name = v('name');
-      LostMine.updatePost(id, patch);   // BACKEND: docs/api.md#lost-and-found
+      if (!LostMine.editPost(post.id, patch)) { showToast('Chưa lưu được tin.'); return; }   // BACKEND: docs/api.md#lost-and-found
       saved = true;
       dlg.close();
     });
@@ -310,16 +354,18 @@ function editLostPost(id) {
   });
 }
 
-// afterChange(focusSel) re-renders and puts focus back somewhere sensible
+// afterChange(focusSel) reloads the list (a Promise) and puts focus back somewhere sensible; the toast follows.
+// BACKEND: docs/api.md#lost-and-found
 function bindMyLost(box, afterChange) {
+  const done = (sel, msg) => Promise.resolve(afterChange(sel)).then(() => showToast(msg));
+  const failed = () => { showToast('Không lưu được.'); return afterChange(); };
   box.addEventListener('click', (e) => {
     const edit = e.target.closest('[data-ml-edit]');
     if (edit) {
       const id = edit.dataset.mlEdit;
       editLostPost(id).then((saved) => {
         if (!saved) { edit.focus(); return; }
-        afterChange(`#mlp-${id} a`);
-        showToast('Đã cập nhật tin.');
+        done(`#mlp-${id} a`, 'Đã cập nhật tin.');
       });
     }
     const home = e.target.closest('[data-ml-home]');
@@ -327,32 +373,28 @@ function bindMyLost(box, afterChange) {
     const withdraw = e.target.closest('[data-ml-withdraw]');
     const next = e.target.closest('[data-ml-next]');
     if (home) {
-      LostMine.updatePost(home.dataset.mlHome, { status: 'home' });   // BACKEND: docs/api.md#lost-and-found
-      afterChange(`#mlp-${home.dataset.mlHome} a`);
-      showToast('Chúc mừng bé đã về nhà! Tin chuyển sang "Đã đoàn tụ".');
+      if (!LostMine.markHome(home.dataset.mlHome)) { failed(); return; }
+      done(`#mlp-${home.dataset.mlHome} a`, 'Chúc mừng bé đã về nhà! Tin chuyển sang "Đã đoàn tụ".');
     }
     if (remove) {
       askConfirm('Gỡ tin này? Tin sẽ không hiện trên MyPet nữa.', { ok: 'Gỡ tin', danger: true }).then((ok) => {
         if (!ok) return;
-        LostMine.removePost(remove.dataset.mlRemove);   // BACKEND: docs/api.md#lost-and-found
-        afterChange('#ml-posts');
-        showToast('Đã gỡ tin.');
+        if (!LostMine.removePost(remove.dataset.mlRemove)) { failed(); return; }
+        done('#ml-posts', 'Đã gỡ tin.');
       });
     }
     if (withdraw) {
       askConfirm('Rút đơn nhận lại này? Đơn vị tiếp nhận sẽ được báo. Bạn vẫn nộp lại được nếu bé chưa hết hạn nhận.', { ok: 'Rút đơn', danger: true }).then((ok) => {
         if (!ok) return;
-        LostMine.updateClaim(withdraw.dataset.mlWithdraw, { status: CLAIM_CLOSED.id, closedReason: 'Bạn đã rút đơn.' });
-        afterChange(`#mlc-${withdraw.dataset.mlWithdraw} a`);
-        showToast('Đã rút đơn.');
+        if (!LostMine.withdrawClaim(withdraw.dataset.mlWithdraw)) { failed(); return; }
+        done(`#mlc-${withdraw.dataset.mlWithdraw} a`, 'Đã rút đơn.');
       });
     }
     if (next) {   // demo only: plays the authority moving the claim on
       const id = next.dataset.mlNext;
-      const i = CLAIM_IDS.indexOf(LostMine.claims().find((c) => c.id === id).status);
-      LostMine.updateClaim(id, { status: CLAIM_IDS[i + 1] });
-      afterChange(`#mlc-${id} a`);
-      showToast(`Demo: đơn chuyển sang "${CLAIM_STEPS[i + 1].label}".`);
+      const c = LostMine.advanceClaimDemo(id);
+      if (!c) { failed(); return; }
+      done(`#mlc-${id} a`, `Demo: đơn chuyển sang "${CLAIM_STEPS[CLAIM_IDS.indexOf(c.status)].label}".`);
     }
   });
 }

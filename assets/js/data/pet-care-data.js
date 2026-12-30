@@ -128,6 +128,23 @@ function readExpenses() {
 function saveExpenses(own, hidden) {
   return careWrite(EXPENSE_KEY, { items: own, hidden: Array.from(hidden) });
 }
+/* Expenses store: what pages call. Same pattern as PetData (pet-data.js): reads return a Promise, so pages
+   already wait and show loading the way they will with a server; writes are still synchronous in the demo
+   and return false when the browser refuses to store (a server version returns a Promise).
+     Expenses.list()           → Promise<{ own, hidden: Set, all }>  own entries, hidden sample ids, own + visible samples
+     Expenses.save(own, hidden) → bool
+     Expenses.dropPet(petId)    → bool   deletes a deleted pet's own entries
+   BACKEND: docs/api.md#expenses */
+const Expenses = {
+  list: () => Promise.resolve().then(readExpenses),
+  save: (own, hidden) => saveExpenses(own, hidden),
+  dropPet(petId) {
+    const s = careRead(EXPENSE_KEY);
+    if (!Array.isArray(s.items)) return true;
+    s.items = s.items.filter((x) => !x || x.pet !== petId);
+    return careWrite(EXPENSE_KEY, s);
+  }
+};
 function sumByCat(items) {
   const m = {};
   items.forEach((x) => { m[x.cat] = (m[x.cat] || 0) + x.amount; });

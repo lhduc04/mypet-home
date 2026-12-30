@@ -169,16 +169,22 @@ if (ADOPT_PAGE === 'list') {
   paint();
 }
 
-/* 3. Detail (adopt-detail.html?id=) */
+/* 3. Detail (adopt-detail.html?id=). Draws once the store says whether the user already applied (mine);
+   on a failed read it draws without that, and the apply page checks again. */
 if (ADOPT_PAGE === 'detail') {
   const p = adoptPet(AQS.get('id'));
+  (p ? AdoptApps.activeFor(p.id) : Promise.resolve(undefined)).then((mine) => setupDetail(p, mine), () => {
+    showToast('Chưa tải được đơn nhận nuôi của bạn. Tải lại trang để thử lại.');
+    setupDetail(p, undefined);
+  });
+}
+function setupDetail(p, mine) {
   if (!p) {
     $('#d-missing').hidden = false;
     $('#d-crumb').textContent = 'Không tìm thấy';
   } else {
     const st = aStatus(p);
     const poster = ADOPT_POSTERS[p.poster];
-    const mine = AdoptApps.activeFor(p.id);
     document.title = `Nhận nuôi ${p.name} – MyPet`;
     $('#d-crumb').textContent = p.name;
     $('#d-page').hidden = false;
@@ -339,7 +345,7 @@ if (ADOPT_PAGE === 'detail') {
       if (!e.target.closest('[data-unpost]')) return;
       askConfirm(`Gỡ tin cho nuôi ${p.name}? Tin sẽ không còn hiện trong danh sách Nhận nuôi.`, { ok: 'Gỡ tin', danger: true }).then((ok) => {
         if (!ok) return;
-        AdoptPosts.remove(p.id);
+        if (!AdoptPosts.remove(p.id)) { showToast('Chưa gỡ được tin: trình duyệt không cho lưu.'); return; }
         location.href = 'adopt.html?removed=1';
       });
     });
@@ -347,11 +353,18 @@ if (ADOPT_PAGE === 'detail') {
 }
 
 /* 4. Application form (adopt-apply.html?id=…) */
+// Builds once the store says whether the user already applied for this pet (mine).
 if (ADOPT_PAGE === 'apply') {
   const p = adoptPet(AQS.get('id'));
+  (p ? AdoptApps.activeFor(p.id) : Promise.resolve(undefined)).then((mine) => openApply(p, mine), () => {
+    const gate = $('#ap-gate');
+    gate.innerHTML = '<h1 class="a-h2">Chưa tải được đơn nhận nuôi của bạn</h1><p>Tải lại trang để thử lại.</p>';
+    gate.hidden = false;
+  });
+}
+function openApply(p, mine) {
   const gate = $('#ap-gate');
   const showGate = (html) => { gate.innerHTML = html; gate.hidden = false; };
-  const mine = p && AdoptApps.activeFor(p.id);
   if (p) {
     $('#ap-crumb-pet').textContent = p.name;
     $('#ap-crumb-pet').href = detailUrl(p);
@@ -498,7 +511,7 @@ function setupApply(p) {
       petId: p.id, status: 'in-review', createdAt: new Date().toISOString(), answers
     };
     // BACKEND: docs/api.md#adoption
-    AdoptApps.add(app);
+    if (!AdoptApps.add(app)) { showToast('Chưa gửi được đơn: trình duyệt không cho lưu.'); return; }
 
     form.hidden = true;
     const done = $('#ap-done');
@@ -529,11 +542,17 @@ if (ADOPT_PAGE === 'post') {
       <p class="muted demo-only">Bản demo: nhập số điện thoại đúng định dạng và mật khẩu bất kỳ, xong sẽ quay lại trang này.</p>`;
     gate.hidden = false;
   } else {
-    setupPost();
+    AdoptPosts.list().then(setupPost, () => {
+      const gate = $('#po-gate');
+      gate.innerHTML = '<h1 class="a-h2">Chưa tải được tin bạn đang đăng</h1><p>Tải lại trang để thử lại.</p>';
+      gate.hidden = false;
+    });
   }
 }
 
-function setupPost() {
+// myPosts: the user's own posts (AdoptPosts.list()), one per pet
+function setupPost(myPosts) {
+  const byPet = (id) => myPosts.find((x) => x.fromPet === id);
   const form = $('#po-form');
   const F = form.elements;
   const steps = $$('.rstep', form);
@@ -542,9 +561,9 @@ function setupPost() {
   $('#po-page').hidden = false;
 
   /* 5a. Pet cards. A pet with a post is locked (one post per pet), with a link to it. */
-  const posted = ACCOUNT_PETS.map((x) => AdoptPosts.byPet(x.id)).filter(Boolean);
+  const posted = ACCOUNT_PETS.map((x) => byPet(x.id)).filter(Boolean);
   $('#po-pets').innerHTML = ACCOUNT_PETS.map((x) => {
-    const has = AdoptPosts.byPet(x.id);
+    const has = byPet(x.id);
     return `
       <label class="choice choice--text po-pet">
         <input type="radio" name="pet" value="${x.id}"${has ? ' disabled' : ''}>
@@ -558,7 +577,7 @@ function setupPost() {
       ${posted.length === ACCOUNT_PETS.length ? 'Tất cả các bé đều đã có tin; gỡ tin cũ ở trang chi tiết nếu muốn đăng lại.' : ''}</p>`);
   }
   const want = accountPet(AQS.get('pet'));
-  if (want && !AdoptPosts.byPet(want.id)) $(`#po-pets input[value="${want.id}"]`).checked = true;
+  if (want && !byPet(want.id)) $(`#po-pets input[value="${want.id}"]`).checked = true;
 
   // Prefill the area from the owner profile
   if ([...F.province.options].some((o) => o.value && o.value === me.ownerProvince)) F.province.value = me.ownerProvince;
@@ -654,7 +673,7 @@ function setupPost() {
     if (current !== steps.length - 1) { next(); return; }   // Enter on steps 1–2 means "Tiếp tục"
     if (!Q.stepOk(steps[current])) return;
     const post = build();
-    AdoptPosts.add(post);   // BACKEND: docs/api.md#adoption
+    if (!AdoptPosts.add(post)) { showToast('Chưa đăng được tin: trình duyệt không cho lưu.'); return; }   // BACKEND: docs/api.md#adoption
     form.hidden = true;
     $('#po-aside').hidden = true;
     const done = $('#po-done');

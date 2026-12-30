@@ -37,6 +37,14 @@ const apptBadge = (status) => {
   return `<span class="appt appt--${s.cls}">${icon(s.icon)}${s.label}</span>`;
 };
 
+/* Appointments store. Same pattern as PetData (pet-data.js): reads return a Promise, writes are still
+   synchronous in the demo and return false (or null) when the browser refuses to store.
+     Appointments.list()          → Promise<[appointment]>   records that fail ok() are left out
+     Appointments.add(data)       → appointment | null       status 'pending', id LKyyMMdd-xxxx
+     Appointments.cancel(id)      → bool
+     Appointments.unshare(id)     → bool   share [] + shareRevokedAt
+     Appointments.confirmDemo(id) → bool   demo only: plays the clinic confirming at the start of the asked part
+   demo-account.js (auth pages, no data.js) writes literal records that must pass ok(). */
 const Appointments = {
   KEY: 'mypet_appointments',
   // id, clinicId, date, slot and status go into attributes and links, so check their shape on read.
@@ -47,28 +55,37 @@ const Appointments = {
     const request = Object.hasOwn(APPT_REASON, a.reason || '') && Object.hasOwn(APPT_PART, a.part || '');
     return request || (Array.isArray(a.services) && !!a.slot);
   },
-  all() {
+  read() {
     return readList(this.KEY).filter((a) => this.ok(a));
   },
-  save(list) {
-    return writeJSON(this.KEY, list);
+  list() {
+    return Promise.resolve().then(() => this.read());
   },
-  // LKyyMMdd-xxxx, unique. Returns the saved record, or null if storing failed.
   add(data) {
-    const list = this.all();
+    const list = this.read();
     const d = new Date();
     const day = isoDay(d).slice(2).replace(/-/g, '');
     let id;
     do { id = `LK${day}-${Math.floor(1000 + Math.random() * 9000)}`; } while (list.some((a) => a.id === id));
     const rec = { ...data, id, clinicId: String(data.clinicId), status: 'pending', createdAt: d.toISOString() };
     if (!this.ok(rec)) return null;
-    return this.save([rec, ...list]) ? rec : null;
+    return writeJSON(this.KEY, [rec, ...list]) ? rec : null;
   },
-  update(id, patch) {
-    const list = this.all();
+  cancel(id) {
+    return this.change(id, () => ({ status: 'cancelled', cancelledAt: new Date().toISOString() }));
+  },
+  unshare(id) {
+    return this.change(id, () => ({ share: [], shareRevokedAt: new Date().toISOString() }));
+  },
+  confirmDemo(id) {
+    return this.change(id, (a) => ({ status: 'confirmed', slot: a.slot || (APPT_PART[a.part] || {}).from || '' }));
+  },
+  // Merges patch(record) into the record with this id and saves; false if missing or not stored
+  change(id, patch) {
+    const list = this.read();
     const i = list.findIndex((a) => a.id === id);
     if (i < 0) return false;
-    list[i] = { ...list[i], ...patch };
-    return this.save(list);
+    list[i] = { ...list[i], ...patch(list[i]) };
+    return writeJSON(this.KEY, list);
   }
 };

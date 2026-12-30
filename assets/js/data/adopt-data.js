@@ -140,15 +140,43 @@ const ADOPT_PETS = [
   }
 ];
 
-// Applications, stored in the browser for the demo
+/* Stores for applications and own posts. Same pattern as PetData (pet-data.js): reads return a Promise,
+   writes are still synchronous in the demo and return false (or null) when the browser refuses to store.
+     AdoptApps.list()           → Promise<[application]>
+     AdoptApps.activeFor(petId) → Promise<application | undefined>   an open one blocks a second application
+     AdoptApps.add(app)         → bool
+     AdoptApps.withdraw(id)     → bool
+     AdoptApps.advanceDemo(id)  → application | null   demo only: plays the poster moving it one step on
+     AdoptPosts.list()          → Promise<[post]>
+     AdoptPosts.add(post)       → bool   one post per pet: replaces the same id
+     AdoptPosts.remove(id)      → bool
+   The adoption list itself (ADOPT_PETS plus own posts, merged below at load) stays synchronous, like
+   ACCOUNT_PETS: it moves to a Promise together with the other boot data. BACKEND: docs/api.md#adoption */
 const AdoptApps = {
   KEY: 'mypet_adopt_apps',
-  all() { return readList(this.KEY); },
-  save(list) { writeJSON(this.KEY, list); },
-  add(app) { this.save([app, ...this.all()]); },
-  update(id, patch) { this.save(this.all().map((a) => (a.id === id ? { ...a, ...patch } : a))); },
-  // blocks a second open application for the same pet
-  activeFor(petId) { return this.all().find((a) => a.petId === petId && a.status !== ADOPT_APP_CLOSED.id); }
+  read() { return readList(this.KEY).filter((a) => a && typeof a.id === 'string' && typeof a.petId === 'string'); },
+  list() { return Promise.resolve().then(() => this.read()); },
+  activeFor(petId) { return this.list().then((all) => all.find((a) => a.petId === petId && a.status !== ADOPT_APP_CLOSED.id)); },
+  add(app) { return writeJSON(this.KEY, [app, ...this.read()]); },
+  withdraw(id) {
+    return !!this.change(id, (a) => (a.status === ADOPT_APP_CLOSED.id || a.status === 'completed' ? null
+      : { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() }));
+  },
+  advanceDemo(id) {
+    return this.change(id, (a) => {
+      const i = ADOPT_APP_STEPS.findIndex((s) => s.id === a.status);
+      return i < 0 || i >= ADOPT_APP_STEPS.length - 1 ? null : { status: ADOPT_APP_STEPS[i + 1].id };
+    });
+  },
+  // patch(application) → fields to merge, or null when it does not allow the change
+  change(id, patch) {
+    const list = this.read();
+    const i = list.findIndex((a) => a.id === id);
+    const p = i < 0 ? null : patch(list[i]);
+    if (!p) return null;
+    list[i] = { ...list[i], ...p };
+    return writeJSON(this.KEY, list) ? list[i] : null;
+  }
 };
 
 // Posts made by this account (adopt-post.html), stored in the browser. Same shape as ADOPT_PETS
@@ -159,18 +187,15 @@ const AdoptPosts = {
   // skip broken or incomplete records so the page keeps working
   valid: (p) => !!p && typeof p.id === 'string' && typeof p.name === 'string' && ['dog', 'cat', 'other'].includes(p.species)
     && Array.isArray(p.monthly) && Array.isArray(p.medical) && Array.isArray(p.reqs) && !!p.care && !!p.temper,
-  all() {
-    return readList(this.KEY).filter(this.valid);
-  },
-  save(list) { writeJSON(this.KEY, list); },
-  add(post) { this.save([post, ...this.all().filter((p) => p.id !== post.id)]); },
-  remove(id) { this.save(this.all().filter((p) => p.id !== id)); },
-  byPet(petId) { return this.all().find((p) => p.fromPet === petId); }
+  read() { return readList(this.KEY).filter(this.valid); },
+  list() { return Promise.resolve().then(() => this.read()); },
+  add(post) { return writeJSON(this.KEY, [post, ...this.read().filter((p) => p.id !== post.id)]); },
+  remove(id) { return writeJSON(this.KEY, this.read().filter((p) => p.id !== id)); }
 };
 (function addMyPosts() {
   const me = typeof Account !== 'undefined' ? Account.get() : {};
   ADOPT_POSTERS.me = { name: me.ownerName || 'Bạn', kind: 'Cá nhân', verified: false, rehomed: '' };
-  AdoptPosts.all().reverse().forEach((p) => {
+  AdoptPosts.read().reverse().forEach((p) => {
     (p.customReqs || []).forEach((r) => { REQ[r.key] = { text: r.text, self: `Tôi đáp ứng được: ${r.text}` }; });
     ADOPT_PETS.unshift({ ...p, poster: 'me', mine: true, applicants: 0 });
   });

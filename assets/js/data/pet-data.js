@@ -21,7 +21,7 @@ const PetData = (() => {
   const ADAPTERS = {
     record: (id) => petRecord(id),
     care: (id) => petCare(id),
-    summary: (id) => ({ next: nextOf(id), cost: costMonth(readExpenses().all.filter((x) => x.pet === id)) })
+    summary: (id) => Expenses.list().then(({ all }) => ({ next: nextOf(id), cost: costMonth(all.filter((x) => x.pet === id)) }))
   };
   const SAVERS = { record: savePetRecord, care: savePetCare };
   function nextOf(id) {

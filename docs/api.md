@@ -138,10 +138,11 @@ Adapter: `data/pet-care-data.js` section 3. Page: `pet-expenses.html`
 
 ## Transfers
 
-Page: `pet-transfer.html` (`pages/pet-transfer.js`)
+Adapter: `Transfers` in `pages/pet-common.js`. Page: `pet-transfer.html` (`pages/pet-transfer.js`); the profile header and the delete check read the list too.
 
 | Method | Path | Body |
 |---|---|---|
+| GET | /me/transfers?status=pending | pending requests the user sent: `[{ code, pet, name, date, sentAt }]` |
 | GET | /users/lookup?phone= | returns a masked name if the phone has an account |
 | POST | /pets/{id}/transfers | `{ phone, name, email, date, note }` |
 | DELETE | /transfers/{code} | cancels a pending request |
@@ -150,7 +151,7 @@ The owner only changes after the new owner confirms. One pending request per pet
 
 ## Members
 
-Adapter: section 9 of `pages/account.js`. Page: `account.html?section=members`
+Adapter: `Members` in `data/member-data.js`. Page: `account.html?section=members` (section 9 of `pages/account.js`); deleting a pet on `pet-profile.html` drops its permissions.
 
 | Method | Path | Body |
 |---|---|---|
@@ -188,7 +189,7 @@ Owner fields follow the owner's QR settings; an empty field means the owner hid 
 ## Vets and Appointments
 
 Adapters: `CLINICS` in `data/data.js`, `Appointments` in `data/appointment-data.js`
-Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section=appointments`
+Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section=appointments`; `pet-profile.html` reads the list to block deleting a pet with an upcoming appointment
 
 | Method | Path | Body | Returns |
 |---|---|---|---|
@@ -241,7 +242,7 @@ The payment gateway's webhook sets `payStatus`. The browser never marks an order
 ## Adoption
 
 Adapters: `ADOPT_PETS`, `AdoptApps`, `AdoptPosts` in `data/adopt-data.js`
-Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`, `account.html?section=adoptions`
+Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`, `account.html?section=adoptions`; `pet-profile.html` reads the user's posts to block deleting a pet that has one
 
 | Method | Path | Body |
 |---|---|---|
@@ -259,7 +260,7 @@ Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`,
 ## Lost and Found
 
 Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine` in `data/lost-data.js`
-Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`
+Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`; `pet-profile.html` reads the user's posts to block deleting a pet with an open lost post
 
 | Method | Path | Body |
 |---|---|---|

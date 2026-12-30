@@ -1,5 +1,5 @@
 /* Account page (account.html): profile, my pets (?section=pets), members (?section=members), adoption applications (?section=adoptions), appointments (?section=appointments), orders (?section=orders), my lost posts (?section=lost-posts), settings (?section=settings).
-   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
+   Loads after data.js, layout.js, adopt-data.js, lost-data.js, appointment-data.js, shop-data.js, order-data.js, member-data.js, pet-care-data.js, pet-tasks-data.js, pet-data.js. Owner data goes through Account.get() / save() and is shared with add-pet, the ambassador form and booking.
    1 Utilities · 2 Logged out · 3 Avatar · 4 Editable cards · 5 Phone change (OTP) · 6 PetID QR · 7 Sections (7a My pets) · 8 Settings · 9 Members */
 
 /* 1. Utilities */
@@ -381,9 +381,22 @@ if (!Account.loggedIn()) {
         </div>
       </article>`;
   }
+  let apps = [];   // loaded by reloadApps()
+  let appSeq = 0;
+  function reloadApps() {
+    const seq = ++appSeq;
+    appsBox.setAttribute('aria-busy', 'true');
+    return AdoptApps.list().then((all) => {
+      if (seq !== appSeq) return false;
+      apps = all;
+      paintApps();
+      return true;
+    }, () => { if (seq === appSeq) showToast('Chưa tải được đơn nhận nuôi. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === appSeq) appsBox.removeAttribute('aria-busy'); });
+  }
   function paintApps() {
     // open applications first, newest first within each group
-    const list = AdoptApps.all().filter((a) => adoptPet(a.petId))
+    const list = apps.filter((a) => adoptPet(a.petId) && STEP_IDS.concat(ADOPT_APP_CLOSED.id).includes(a.status))
       .sort((x, y) => (x.status === ADOPT_APP_CLOSED.id) - (y.status === ADOPT_APP_CLOSED.id));
     appsBox.innerHTML = list.length ? list.map(appCard).join('') : `
       <div class="empty-state">
@@ -399,29 +412,29 @@ if (!Account.loggedIn()) {
     if (withdraw) {
       askConfirm('Rút đơn nhận nuôi này? Bên cho nuôi sẽ được báo là bạn đã rút đơn. Sau này bạn vẫn nộp lại được.', { ok: 'Rút đơn', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: docs/api.md#adoption
-        AdoptApps.update(withdraw.dataset.appWithdraw, { status: ADOPT_APP_CLOSED.id, closedReason: 'Bạn đã rút đơn.', closedAt: new Date().toISOString() });
-        paintApps();
-        $('#apps-title').focus();   // the clicked button is gone, focus the heading
-        showToast('Đã rút đơn.');
+        if (!AdoptApps.withdraw(withdraw.dataset.appWithdraw)) { showToast('Không rút được đơn này.'); return reloadApps(); }
+        return reloadApps().then(() => {
+          $('#apps-title').focus();   // the clicked button is gone, focus the heading
+          showToast('Đã rút đơn.');
+        });
       });
     }
     if (next) {   // demo only: plays the poster moving the application on
       const id = next.dataset.appNext;
-      const i = STEP_IDS.indexOf(AdoptApps.all().find((a) => a.id === id).status);
-      AdoptApps.update(id, { status: STEP_IDS[i + 1] });
-      paintApps();
-      $(`#app-${id} a`).focus();
-      showToast(`Demo: đơn chuyển sang "${ADOPT_APP_STEPS[i + 1].label}".`);
+      const a = AdoptApps.advanceDemo(id);
+      if (!a) { showToast('Không lưu được.'); return; }
+      reloadApps().then(() => {
+        $(`#app-${id} a`).focus();
+        showToast(`Demo: đơn chuyển sang "${ADOPT_APP_STEPS[STEP_IDS.indexOf(a.status)].label}".`);
+      });
     }
   });
-  if (section === 'adoptions') paintApps();
+  if (section === 'adoptions') reloadApps();
 
   // Same list as the "Tin của tôi" tab on lost.html (lost-data.js section 4)
   const myLostBox = $('#acc-my-lost');
-  const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
-  bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
-  if (section === 'lost-posts') paintMyLost();
+  bindMyLost(myLostBox, (focusSel) => loadMyLost(myLostBox).then(() => ($(focusSel) || $('#ml-title')).focus()));
+  if (section === 'lost-posts') loadMyLost(myLostBox);
   // Orders from checkout.html. BACKEND: docs/api.md#shop-orders-and-payments
   const ordBox = $('#orders');
   const ORD_OPEN = 'pending';   // only unconfirmed orders can be cancelled
@@ -454,8 +467,21 @@ if (!Account.loggedIn()) {
         </div>
       </article>`;
   }
+  let orders = [];   // loaded by reloadOrders(), newest first (Orders.add prepends)
+  let ordSeq = 0;
+  function reloadOrders() {
+    const seq = ++ordSeq;
+    ordBox.setAttribute('aria-busy', 'true');
+    return Orders.list().then((all) => {
+      if (seq !== ordSeq) return false;
+      orders = all;
+      paintOrders();
+      return true;
+    }, () => { if (seq === ordSeq) showToast('Chưa tải được đơn hàng. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === ordSeq) ordBox.removeAttribute('aria-busy'); });
+  }
   function paintOrders() {
-    const list = Orders.all();   // newest first (Orders.add prepends)
+    const list = orders;
     ordBox.innerHTML = list.length ? list.map(orderCard).join('') : `
       <div class="empty-state">
         <strong>Bạn chưa có đơn hàng nào</strong>
@@ -463,7 +489,9 @@ if (!Account.loggedIn()) {
         <a class="btn btn--primary btn--sm" href="petshop.html">Mua sắm ở Petshop</a>
       </div>`;
   }
-  const findOrder = (id) => Orders.all().find((o) => o.id === id);
+  const findOrder = (id) => orders.find((o) => o.id === id);
+  // After a write: reload, then focus the order and say what happened
+  const afterOrder = (id, msg) => reloadOrders().then(() => { focusOrder(id); showToast(msg); });
   const focusOrder = (id) => ($(`#ord-${id}`) || $('#ord-title')).focus();
   ordBox.addEventListener('click', (e) => {
     const again = e.target.closest('[data-ord-again]');
@@ -481,36 +509,25 @@ if (!Account.loggedIn()) {
     if (cancel) {
       const id = cancel.dataset.ordCancel;
       askConfirm(`Hủy đơn ${id}? Cửa hàng sẽ không giao đơn này nữa.`, { ok: 'Hủy đơn', cancel: 'Giữ đơn', danger: true }).then((yes) => {
-        const o = findOrder(id);
-        if (!yes || !o || o.status !== ORD_OPEN) return;
-        // BACKEND: docs/api.md#shop-orders-and-payments
-        if (!Orders.update(id, { status: 'cancelled', payStatus: PayMock.afterCancel(o.payStatus), cancelledAt: new Date().toISOString() })) { showToast('Không lưu được.'); return; }
-        paintOrders();
-        focusOrder(id);
-        showToast(o.payStatus === 'paid' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
+        if (!yes) return;
+        const o = Orders.cancel(id);   // null: not stored, or no longer pending (the shop moved it on)
+        if (!o) { showToast('Không hủy được đơn này.'); return reloadOrders(); }
+        return afterOrder(id, o.payStatus === 'refund-pending' ? 'Đã hủy đơn. MyPet sẽ hoàn tiền cho bạn.' : 'Đã hủy đơn.');
       });
     }
     if (paid) {   // demo only: plays the gateway confirming payment (real: server webhook)
       const id = paid.dataset.ordPaid;
-      Orders.update(id, { payStatus: 'paid' });
-      paintOrders();
-      focusOrder(id);
-      showToast('Demo: đơn đã thanh toán.');
+      if (!Orders.payDemo(id)) { showToast('Không lưu được.'); return; }
+      afterOrder(id, 'Demo: đơn đã thanh toán.');
     }
     if (next) {   // demo only: plays the shop moving the order on
       const id = next.dataset.ordNext;
-      const o = findOrder(id);
-      const i = o ? ORDER_FLOW.indexOf(o.status) : -1;
-      if (i < 0 || i >= ORDER_FLOW.length - 1) return;
-      const to = ORDER_FLOW[i + 1];
-      // a delivered COD order is paid
-      Orders.update(id, to === 'delivered' && o.payStatus === 'cod' ? { status: to, payStatus: 'paid' } : { status: to });
-      paintOrders();
-      focusOrder(id);
-      showToast(`Demo: đơn chuyển sang "${ORDER_STATUS[to].label}".`);
+      const o = Orders.advanceDemo(id);
+      if (!o) { showToast('Không lưu được.'); return; }
+      afterOrder(id, `Demo: đơn chuyển sang "${ORDER_STATUS[o.status].label}".`);
     }
   });
-  if (section === 'orders') paintOrders();
+  if (section === 'orders') reloadOrders();
 
   /* Appointments from vet-booking.html. Upcoming (open, not past) first, nearest first; the rest below,
      newest first. Cancelling affects the clinic, so it asks first. BACKEND: docs/api.md#vets-and-appointments */
@@ -545,9 +562,23 @@ if (!Account.loggedIn()) {
         </div>
       </article>`;
   }
+  let appts = [];   // loaded by reloadAppts()
+  let apSeq = 0;
+  function reloadAppts() {
+    const seq = ++apSeq;
+    apptBox.setAttribute('aria-busy', 'true');
+    return Appointments.list().then((all) => {
+      if (seq !== apSeq) return false;
+      appts = all;
+      paintAppts();
+      return true;
+    }, () => { if (seq === apSeq) showToast('Chưa tải được lịch hẹn. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === apSeq) apptBox.removeAttribute('aria-busy'); });
+  }
+  const apptById = (id) => appts.find((x) => x.id === id);
   function paintAppts() {
     const today = isoDay();
-    const all = Appointments.all();
+    const all = appts;
     const upcoming = all.filter((a) => APPT_OPEN.includes(a.status) && a.date >= today).sort((x, y) => apptSortKey(x).localeCompare(apptSortKey(y)));
     const past = all.filter((a) => !upcoming.includes(a)).sort((x, y) => apptSortKey(y).localeCompare(apptSortKey(x)));
     if (!all.length) {
@@ -569,40 +600,40 @@ if (!Account.loggedIn()) {
     const demo = e.target.closest('[data-ap-confirm]');
     const unshare = e.target.closest('[data-ap-unshare]');
     if (unshare) {
-      const a = Appointments.all().find((x) => x.id === unshare.dataset.apUnshare);
+      const a = apptById(unshare.dataset.apUnshare);
       if (!a) return;
       askConfirm(`Ngừng chia sẻ hồ sơ của bé với ${a.clinicName}? Cơ sở sẽ không xem được ${apptShareLabels(a).join(' · ').toLowerCase()} nữa.`, { ok: 'Ngừng chia sẻ', cancel: 'Giữ chia sẻ', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: docs/api.md#vets-and-appointments
-        if (!Appointments.update(a.id, { share: [], shareRevokedAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
-        paintAppts();
-        $(`#ap-${a.id} a`).focus();
-        showToast('Đã ngừng chia sẻ hồ sơ với cơ sở.');
+        if (!Appointments.unshare(a.id)) { showToast('Không lưu được, thử lại sau.'); return; }
+        return reloadAppts().then(() => {
+          $(`#ap-${a.id} a`).focus();
+          showToast('Đã ngừng chia sẻ hồ sơ với cơ sở.');
+        });
       });
     }
     if (cancel) {
-      const a = Appointments.all().find((x) => x.id === cancel.dataset.apCancel);
+      const a = apptById(cancel.dataset.apCancel);
       if (!a) return;
       askConfirm(`Hủy lịch hẹn tại ${a.clinicName} lúc ${apptWhenText(a)}? Cơ sở sẽ được báo là bạn đã hủy.`, { ok: 'Hủy lịch', cancel: 'Giữ lịch', danger: true }).then((ok) => {
         if (!ok) return;
-        // BACKEND: docs/api.md#vets-and-appointments
-        if (!Appointments.update(a.id, { status: 'cancelled', cancelledAt: new Date().toISOString() })) { showToast('Không lưu được, thử lại sau.'); return; }
-        paintAppts();
-        $('#ap-title').focus();   // the clicked button is gone, focus the heading
-        showToast('Đã hủy lịch hẹn.');
+        if (!Appointments.cancel(a.id)) { showToast('Không lưu được, thử lại sau.'); return; }
+        return reloadAppts().then(() => {
+          $('#ap-title').focus();   // the clicked button is gone, focus the heading
+          showToast('Đã hủy lịch hẹn.');
+        });
       });
     }
     if (demo) {   // demo only: plays the clinic confirming and setting the time (start of the asked part)
       const id = demo.dataset.apConfirm;
-      const a = Appointments.all().find((x) => x.id === id);
-      if (!a) return;
-      Appointments.update(id, { status: 'confirmed', slot: a.slot || (APPT_PART[a.part] || {}).from || '' });
-      paintAppts();
-      $(`#ap-${id} a`).focus();
-      showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
+      if (!apptById(id)) return;
+      if (!Appointments.confirmDemo(id)) { showToast('Không lưu được, thử lại sau.'); return; }
+      reloadAppts().then(() => {
+        $(`#ap-${id} a`).focus();
+        showToast('Demo: cơ sở đã xác nhận lịch hẹn.');
+      });
     }
   });
-  if (section === 'appointments') paintAppts();
+  if (section === 'appointments') reloadAppts();
 
   /* 8. Settings: theme, accent, font size, reduced motion (8a); home blocks and shortcuts (8b); reset (8c). Saved with UIPrefs and applied to every page and open tab.
      BACKEND: docs/api.md#account-and-login */
@@ -757,9 +788,8 @@ if (!Account.loggedIn()) {
   window.addEventListener('storage', (e) => { if (e.key === 'mypet_ui') { paintUIPrefs(); paintHome(); } });   // changed in another tab
 
   /* 9. Members & permissions. Invite by email, with permissions per pet: view, add, edit, del. Add / edit / del need view: ticking one turns view on, unticking view clears the rest.
-     mypet_members = [{ id, name, email, status: 'pending' | 'accepted', sample, invitedAt, perms: { milo: { view, add, edit, del } } }]. A sample member is shown on first visit.
-     BACKEND: docs/api.md#members */
-  const MB_KEY = 'mypet_members';
+     Data goes through the Members store (data/member-data.js): the list loads when this section opens, and
+     each change is saved there, then the list reloads. BACKEND: docs/api.md#members */
   const PERMS = [['view', 'Xem'], ['add', 'Thêm'], ['edit', 'Sửa'], ['del', 'Xóa']];
   const PRESETS = {
     view: { view: true, add: false, edit: false, del: false },
@@ -770,17 +800,7 @@ if (!Account.loggedIn()) {
   // Missing pets mean no permissions; no view means nothing else
   const fixPerm = (x) => { const v = { ...PRESETS.none, ...(x || {}) }; if (!v.view) { v.add = false; v.edit = false; v.del = false; } return v; };
   const savedPerms = (m) => permsFor((p) => fixPerm(m.perms && m.perms[p.id]));
-  const SEED = [{
-    id: 'm-mau', name: '[Người cùng chăm]', email: '[email người cùng chăm]', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
-    perms: { milo: { view: true, add: true }, mochi: { view: true } }
-  }];
-  function loadMembers() {
-    const v = readJSON(MB_KEY);
-    if (v === null) return JSON.parse(JSON.stringify(SEED));   // never saved or corrupt: show the sample member
-    return Array.isArray(v) ? v.filter((m) => m && typeof m.id === 'string' && typeof m.email === 'string') : [];
-  }
-  const saveMembers = () => { writeJSON(MB_KEY, members); };
-  let members = loadMembers();
+  let members = [];
   let editing = null;
   let draft = null;     // unsaved permissions
   const memberById = (id) => members.find((m) => m.id === id);
@@ -822,6 +842,21 @@ if (!Account.loggedIn()) {
       </li>`).join('')}
       ${members.length ? '' : '<li class="mb-empty">Chưa mời ai. Bấm "+ Mời thành viên" để chia sẻ hồ sơ các bé với người nhà.</li>'}`;
   }
+  // Loads the list and repaints it. A newer call wins; an open permission table closes if its member is gone.
+  let mbSeq = 0;
+  function reloadMembers() {
+    const seq = ++mbSeq;
+    mbList.setAttribute('aria-busy', 'true');
+    return Members.list().then((all) => {
+      if (seq !== mbSeq) return false;
+      members = all;
+      if (editing && !memberById(editing)) { editing = null; permBox.hidden = true; }
+      paintMembers();
+      return true;
+    }, () => { if (seq === mbSeq) showToast('Chưa tải được danh sách thành viên. Tải lại trang để thử lại.'); return false; })
+      .finally(() => { if (seq === mbSeq) mbList.removeAttribute('aria-busy'); });
+  }
+  const notStored = () => showToast('Chưa lưu được: trình duyệt không cho lưu.');
 
   /* 9b. Permission table, built once on open; ticking only updates cells so focus does not jump */
   const permBox = $('#mb-perm');
@@ -866,11 +901,11 @@ if (!Account.loggedIn()) {
   $('#mb-save').addEventListener('click', () => {
     const m = memberById(editing);
     if (!isDirty()) { showToast('Chưa có thay đổi nào.'); return; }
-    m.perms = JSON.parse(JSON.stringify(draft));   // BACKEND: docs/api.md#members
-    saveMembers();
-    paintMembers();
-    syncPerm();
-    showToast(`Đã lưu quyền của ${label(m)}.`);
+    if (!Members.setPerms(m.id, draft)) { notStored(); return; }
+    reloadMembers().then(() => {
+      syncPerm();
+      showToast(`Đã lưu quyền của ${label(m)}.`);
+    });
   });
   $('#mb-undo').addEventListener('click', () => {
     draft = savedPerms(memberById(editing));
@@ -881,13 +916,13 @@ if (!Account.loggedIn()) {
     const m = memberById(editing);
     askConfirm(`Xóa ${label(m)} khỏi danh sách thành viên? Người này sẽ không xem được hồ sơ các bé nữa.`, { ok: 'Xóa thành viên', danger: true }).then((ok) => {
       if (!ok) return;
-      members = members.filter((x) => x.id !== m.id);   // BACKEND: docs/api.md#members
-      saveMembers();
+      if (!Members.remove(m.id)) { notStored(); return; }
       editing = null;
       permBox.hidden = true;
-      paintMembers();
-      $('#h-mb-list').focus();   // the clicked button hid, focus the list heading
-      showToast(`Đã xóa ${label(m)}.`);
+      reloadMembers().then(() => {
+        $('#h-mb-list').focus();   // the clicked button hid, focus the list heading
+        showToast(`Đã xóa ${label(m)}.`);
+      });
     });
   });
   mbList.addEventListener('click', (e) => {
@@ -896,11 +931,13 @@ if (!Account.loggedIn()) {
     if (edit) openPerm(edit.dataset.mbEdit);
     if (accept) {   // demo only: plays the invitee accepting
       const m = memberById(accept.dataset.mbAccept);
-      m.status = 'accepted';
-      saveMembers();
-      paintMembers();
-      $(`[data-mb-edit="${m.id}"]`).focus();
-      showToast(`Demo: ${label(m)} đã nhận lời mời.`);
+      if (!m) return;
+      if (!Members.accept(m.id)) { notStored(); return; }
+      reloadMembers().then(() => {
+        const b = $(`[data-mb-edit="${m.id}"]`);
+        if (b) b.focus();
+        showToast(`Demo: ${label(m)} đã nhận lời mời.`);
+      });
     }
   });
 
@@ -935,17 +972,17 @@ if (!Account.loggedIn()) {
     setErr(emailIn, msg);
     setErr(nameIn, nameMsg);
     if (msg || nameMsg) { (msg ? emailIn : nameIn).focus(); return; }
-    // BACKEND: docs/api.md#members
-    const m = { id: `m-${Date.now().toString(36)}`, name, email, status: 'pending', invitedAt: new Date().toISOString(), perms: permsFor(() => ({ ...PRESETS.view })) };
-    members.push(m);
-    saveMembers();
+    const m = Members.invite({ name, email });
+    if (!m) { notStored(); return; }
     showInvite(false);
-    paintMembers();
-    $(`[data-mb-edit="${m.id}"]`).focus();
-    showToast(`Đã gửi lời mời tới ${email} (demo).`);
+    reloadMembers().then(() => {
+      const b = $(`[data-mb-edit="${m.id}"]`);
+      if (b) b.focus();
+      showToast(`Đã gửi lời mời tới ${email} (demo).`);
+    });
   });
 
   // warn before leaving with unsaved permissions
   window.addEventListener('beforeunload', (e) => { if (isDirty()) { e.preventDefault(); e.returnValue = ''; } });
-  if (section === 'members') paintMembers();
+  if (section === 'members') reloadMembers();
 }

@@ -1,4 +1,5 @@
-/* Pet expenses (pet-expenses.html). Data and sums live in pet-care-data.js section 3 (readExpenses, saveExpenses, sumByCat…); money() is in util.js. Pets come from ACCOUNT_PETS.
+/* Pet expenses (pet-expenses.html). Data and sums live in pet-care-data.js section 3 (Expenses store, sumByCat…); money() is in util.js. Pets come from ACCOUNT_PETS.
+   Expenses.list() is a Promise: the page paints once it resolves, filters repaint from the loaded data, and a save reloads.
    1 State and URL · 2 Month bar, pet filter · 3 Render · 4 Add / edit dialog */
 if ($('[data-profile="expenses"]')) {
   /* 1. State (written to the URL so reload and sharing keep it) */
@@ -54,8 +55,8 @@ if ($('[data-profile="expenses"]')) {
     $(`#ex-pets [data-pet="${state.pet}"]`).focus();
   });
 
-  /* 3. Render */
-  let data = readExpenses();
+  /* 3. Render. data = the last Expenses.list() result; empty until the first load. */
+  let data = { own: [], hidden: new Set(), all: [] };
   const ofPet = (items) => (state.pet === 'all' ? items : items.filter((x) => x.pet === state.pet));
   const ofPeriod = (items) => (state.all ? items : items.filter((x) => monthKey(x.date) === state.month));
 
@@ -232,8 +233,8 @@ if ($('[data-profile="expenses"]')) {
     if (head.getBoundingClientRect().top < 0) head.scrollIntoView({ block: 'start' });
   });
 
+  // Repaint from the loaded data (filters, month, pet). reload() fetches first.
   function update() {
-    data = readExpenses();
     const petItems = ofPet(data.all);
     const period = ofPeriod(petItems);
     writeUrl();
@@ -242,6 +243,22 @@ if ($('[data-profile="expenses"]')) {
     paintTrend(petItems);
     paintByPet(ofPeriod(data.all));
     paintList(period);
+  }
+  // Fetch, then repaint. A later reload wins over an earlier one that resolves after it (loadSeq).
+  const root = $('[data-profile="expenses"]');
+  let loadSeq = 0;
+  function reload() {
+    const seq = ++loadSeq;
+    root.setAttribute('aria-busy', 'true');
+    return Expenses.list().then((d) => {
+      if (seq !== loadSeq) return false;
+      data = d;
+      update();
+      return true;
+    }, () => {
+      if (seq === loadSeq) showToast('Chưa tải được chi phí. Tải lại trang để thử lại.');
+      return false;
+    }).finally(() => { if (seq === loadSeq) root.removeAttribute('aria-busy'); });
   }
 
   /* 4. Add / edit dialog */
@@ -285,9 +302,9 @@ if ($('[data-profile="expenses"]')) {
     F.amount.focus();
   }
   function persist(own, hidden, msg, toastOpts) {
-    if (!saveExpenses(own, hidden)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return false; }
+    if (!Expenses.save(own, hidden)) { showToast('Trình duyệt không cho lưu. Bạn thử xóa bớt dữ liệu cũ.'); return false; }
     dlg.close();
-    update();
+    reload();
     showToast(msg, toastOpts);
     return true;
   }
@@ -337,17 +354,16 @@ if ($('[data-profile="expenses"]')) {
     if (gone.sample) hidden.add(gone.id);
     // Delete at once with no prompt; Undo re-reads the latest data and
     // puts the entry back in place (without overwriting later entries)
-    const undo = () => {
-      const now = readExpenses();
+    const undo = () => Expenses.list().then((now) => {
       const back = new Set(now.hidden);
       const mine = now.own.slice();
       if (gone.sample) back.delete(gone.id);
       else if (raw && !mine.some((x) => x.id === gone.id)) mine.splice(Math.min(at, mine.length), 0, raw);
       if (persist(mine, back, `Đã khôi phục "${gone.title}".`)) $('#ex-add').focus();
-    };
+    }, () => showToast('Chưa khôi phục được. Tải lại trang để thử lại.'));
     if (persist(own, hidden, `Đã xóa "${gone.title}" (${money(gone.amount)}).`, { undo })) $('#ex-add').focus();
   });
 
-  update();
-  if (q.get('add') === '1') openForm();
+  // First paint waits for the data, so the empty state ("Chưa có khoản chi") never flashes before the list
+  reload().then(() => { if (q.get('add') === '1') openForm(); });
 }
