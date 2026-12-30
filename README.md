@@ -31,7 +31,7 @@ html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still 
 - `vets.html?demo=error` shows the error state
 - To wipe the demo data, clear localStorage in DevTools. "Khôi phục mặc định" in settings only resets display options.
 
-Lost reports, adoption applications, adoption posts and transfers need login. Found reports don't, so someone who just found a pet can post right away.
+The pet profile, lost reports, adoption applications, adoption posts and transfers need login. Found reports don't, so someone who just found a pet can post right away.
 
 ## Pages
 

@@ -83,8 +83,13 @@ function todoHTML(t) {
 
 
 
-/* 4. Profile page (pet-profile.html?pet=…) */
-if ($('[data-profile="detail"]')) {
+/* 4. Profile page (pet-profile.html?pet=…). Needs login: every way in (header button, breadcrumbs, old
+   my-pets.html links, a typed URL) goes to login.html, which comes back here with the same ?pet=…. */
+if ($('[data-profile="detail"]') && !Account.loggedIn()) {
+  $('main').hidden = true;   // nothing of the sample pets shows while the browser leaves
+  location.replace(loginUrl(`pet-profile.html${location.search}`));
+}
+if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // Selected pet: ?pet=… in the URL, else the last viewed pet (mypet_last_pet), else the first one
   const LAST_PET_KEY = 'mypet_last_pet';
   const lastPet = () => { try { return localStorage.getItem(LAST_PET_KEY); } catch (e) { return null; } };
