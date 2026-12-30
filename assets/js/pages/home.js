@@ -1,14 +1,17 @@
 /* Home page (index.html). Header, footer, cart and search live in layout.js.
-   3 Layout from settings · 4 Your pets (logged in) · 5 Vet clinics · 6 Lost pets, articles, sample profile */
+   Logged out: banner, how PetID works, then the blocks. Logged in: a dashboard instead of the banner
+   (greeting, one card per pet with its next care task, quick actions on the side), then the blocks.
+   3 Layout from settings · 4 Dashboard (logged in) · 5 Vet clinics · 6 Lost pets, articles */
 
 /* 3. Layout from Settings › Home. The block and task lists live in prefs.js
-   (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); users pick them on account.html. The banner stays first;
-   data-home-block blocks follow in the chosen order, before the "Tùy chỉnh trang chủ" link and the
-   "Gia nhập cộng đồng" block (logged out only, always last). */
+   (UIPrefs.HOME_BLOCKS, UIPrefs.SHORTCUTS); users pick them on account.html. The banner / dashboard
+   stays first; data-home-block blocks follow in the chosen order, before the "Tùy chỉnh trang chủ"
+   link and the "Gia nhập cộng đồng" block (logged out only, always last). */
 (() => {
   const p = UIPrefs.get();
   const rest = $('#home-rest');
   const tune = $('#home-tune');
+  const owner = Account.loggedIn();
   p.homeOrder.forEach((id) => {
     const block = $(`[data-home-block="${id}"]`, rest);
     if (!block) return;
@@ -18,37 +21,51 @@
   $('#home-tasks').hidden = p.quickOff;
   $('#home-quick').innerHTML = p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
     .map((s) => `<a class="task" href="${s.href}"><span class="task__icon">${icon(s.icon)}</span>${esc(s.label)}</a>`).join('');
-  tune.hidden = !Account.loggedIn();   // the settings page needs login
-  $('#home-join').hidden = Account.loggedIn();
+  $('#home-hero').hidden = owner;   // owners already have PetIDs: no sign-up pitch
+  $('#home-how').hidden = owner;
+  tune.hidden = !owner;   // the settings page needs login
+  $('#home-join').hidden = owner;
 })();
 
-/* 4. Your pets: every pet in ACCOUNT_PETS as a round photo + name (the row scrolls sideways when full),
-   then "Thêm bé" to add-pet.html. Logged in only. */
+/* 4. Dashboard (logged in). Every ACCOUNT_PETS entry as a card: photo, name, species · age, PetID and
+   its most pressing open care task (nextCare(), pet-tasks-data.js: overdue first, then the nearest).
+   The quick actions (#home-tasks) move into the side column; with them turned off the pets take the row. */
 (() => {
-  if (!Account.loggedIn() || !ACCOUNT_PETS.length) return;
-  $('#mine-pets').innerHTML = ACCOUNT_PETS.map((p) => `
-    <li class="circles__item"><a class="circle-card" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
-      ${petPic(p, 'circle-card__img mine__pic')}<span class="circle-card__name">${esc(p.name)}</span></a></li>`).join('') + `
-    <li class="circles__item"><a class="circle-card" href="add-pet.html">
-      <span class="circle-card__img mine__pic mine__add" aria-hidden="true">+</span><span class="circle-card__name">Thêm bé</span></a></li>`;
-  $('#home-mine').hidden = false;
+  if (!Account.loggedIn()) return;
+  const first = Account.firstName(Account.get().ownerName);
+  if (first) $('#dash-name').textContent = first;
+  $('#dash-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
+  $('#mine-count').textContent = `(${ACCOUNT_PETS.length})`;
+  $('#mine-pets').innerHTML = ACCOUNT_PETS.map((p) => {
+    const t = nextCare(p.id);
+    const next = t
+      ? `<span class="pet-tile__next"><span class="pet-tile__label">Việc tiếp theo</span><strong>${esc(t.title)}</strong><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b></span>`
+      : '<span class="pet-tile__next is-empty"><span class="pet-tile__label">Việc tiếp theo</span><strong>Chưa có việc nào</strong></span>';
+    return `
+    <li><a class="pet-tile" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
+      <span class="pet-tile__top">${petPic(p, 'pet-tile__img')}<span class="pet-tile__who"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.age)}</span></span></span>
+      ${next}
+      <span class="pet-tile__id">PetID <code>${esc(shortPetId(p.petId))}</code></span>
+    </a></li>`;
+  }).join('');
+  const tasks = $('#home-tasks');
+  if (tasks.hidden) $('#dash-grid').classList.add('dash__grid--solo');
+  else $('#dash-side').append(tasks);
+  $('#home-dash').hidden = false;
 })();
 /* 5. Vet clinics: 4 cards (one row); filters and the full list are on vets.html.
    Card, sorting and opening hours live in clinic.js. */
 const HOME_LIMIT = 4;
 $('#vet-list').innerHTML = sortClinics(CLINICS, 'near').slice(0, HOME_LIMIT).map(clinicCard).join('');
-/* 6. Lost pets, articles, sample profile */
-// The 3 latest "Bé bị mất" posts, from the same source as the lost page (allLostPosts(): own posts + samples)
+/* 6. Lost pets, articles */
+// The 3 latest "Bé bị mất" posts, from the same source as the lost page (allLostPosts(): own posts + samples).
+// Text rows: posts have no photos yet, and empty "Ảnh bé" frames look unfinished.
 $('#lost-list').innerHTML = allLostPosts().filter((p) => p.status === 'lost')
   .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3).map((p) => `
-  <article class="lost-card">
-    <div class="lost-card__img" style="background:${p.bg}">Ảnh bé</div>
-    <div class="lost-card__body">
-      <div class="lost-card__name">${esc(p.name)} · ${esc(p.desc)}</div>
-      <div class="muted">Mất tại ${esc(p.area)} · ${lostAgo(p.at)}</div>
-      <a class="btn btn--sm" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Tôi đã thấy bé</a>
-    </div>
-  </article>`).join('');
+  <li class="lost-row">
+    <span class="lost-row__text"><strong>${esc(p.name)} · ${esc(p.desc)}</strong><span>Mất tại ${esc(p.area)} · ${lostAgo(p.at)}</span></span>
+    <a class="btn btn--sm lost-row__btn" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Tôi đã thấy bé</a>
+  </li>`).join('');
 
 // Text-only cards: the articles have no photos yet, and an empty "Ảnh minh họa" frame looks unfinished
 $('#post-list').innerHTML = POSTS.map((p) => `
@@ -60,22 +77,3 @@ $('#post-list').innerHTML = POSTS.map((p) => `
       <a class="link-strong" href="article.html?id=${p.id}">Đọc tiếp →</a>
     </div>
   </article>`).join('');
-
-// Tabs in the sample profile card (arrow keys work too)
-const tabs = $$('.tab');
-function selectTab(tab) {
-  tabs.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', String(on));
-    t.tabIndex = on ? 0 : -1;
-    $('#' + t.getAttribute('aria-controls')).hidden = !on;
-  });
-  tab.focus();
-}
-tabs.forEach((tab, i) => {
-  tab.addEventListener('click', () => selectTab(tab));
-  tab.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') selectTab(tabs[(i + 1) % tabs.length]);
-    if (e.key === 'ArrowLeft') selectTab(tabs[(i - 1 + tabs.length) % tabs.length]);
-  });
-});

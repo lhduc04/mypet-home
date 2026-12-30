@@ -171,3 +171,14 @@ function careEvents(petId) {
   });
   return ev;
 }
+
+// The pet's most pressing open task (overdue first, then the nearest date), with dueText() wording; null = nothing open.
+// Same events as the care calendar, so the home card and the calendar never disagree.
+function nextCare(petId) {
+  const open = careEvents(petId).filter((e) => e.state === 'todo' || e.state === 'late')
+    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  if (!open.length) return null;
+  const e = open[0];
+  const [due, level] = dueText(daysFromToday(e.date));
+  return { title: e.title, date: e.date, due, level, count: open.length };
+}
