@@ -1222,14 +1222,13 @@ if ($('[data-profile="detail"]') && Account.loggedIn()) {
   // message says what to finish first), or when it is the only pet (calendar, expenses,
   // booking… need at least one). Sample pets are only hidden (PetsDeleted in data.js).
   // Resolves to the list of messages ([] = nothing blocks).
-  const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list(), AdoptPosts.list()]).then(([transfers, appts, posts]) => {
+  const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list(), AdoptPosts.list(), LostMine.list()]).then(([transfers, appts, posts, mine]) => {
     const out = [];
     if (posts.some((x) => x.fromPet === p.id)) {
       out.push('Tin cho nuôi đang đăng: bấm "Gỡ tin" ở trang tin (mục Nhận nuôi).');
     }
     // Old lost posts without a pet id (fromPet): match by name
-    const lost = readObj('mypet_lost_mine').posts;
-    if (Array.isArray(lost) && lost.some((x) => x && x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
+    if (mine.posts.some((x) => x.kind === 'lost' && x.status === 'lost' && (x.fromPet ? x.fromPet === p.id : x.name === p.name))) {
       out.push('Tin báo mất chưa đóng: bấm "Đã tìm thấy bé" hoặc "Gỡ tin" ở trang tin (mục Thất lạc).');
     }
     if (transfers.some((t) => t.pet === p.id)) {

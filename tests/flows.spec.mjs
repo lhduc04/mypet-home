@@ -1,7 +1,7 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
 import { test, expect } from '@playwright/test';
 import { fresh, watchErrors, isoIn } from './helpers.mjs';
-/* global PetData, Expenses, costMonth, PRODUCTS, Cart, ADOPT_PETS, AdoptPosts, AdoptApps -- page globals, read inside page.evaluate */
+/* global PetData, Expenses, costMonth, PRODUCTS, Cart, ADOPT_PETS, AdoptPosts, AdoptApps, LostMine, STRAY_NOTICES, strayStatus -- page globals, read inside page.evaluate */
 
 test.describe('flows', () => {
   let errors;
@@ -251,6 +251,75 @@ test.describe('flows', () => {
     await page.locator('#ask-dlg [data-ask="yes"]').click();
     await expect(page.locator('#apps-title')).toBeFocused();
     expect(await status()).toBe('closed');
+  });
+
+  test('lost: own post in Tin của tôi blocks delete, is edited, marked home and removed', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('lost.html');
+    // Seed through the store, the shape lost-report.js writes (the 4-step form has its own checks)
+    expect(await page.evaluate(() => LostMine.addPost({
+      id: 'm-test1', kind: 'lost', status: 'lost', species: 'dog', fromPet: 'milo', name: 'Milo', desc: 'Corgi vàng', area: 'Cầu Giấy',
+      at: new Date().toISOString(), createdAt: new Date().toISOString(), petid: true, breed: 'Corgi', color: 'Vàng',
+      marks: 'Chủ nuôi chưa nhập thêm', wear: 'Không đeo gì', bg: '#F4E9D8', x: 40, y: 40, sightings: []
+    }))).toBe(true);
+    const post = () => page.evaluate(() => (JSON.parse(localStorage.getItem('mypet_lost_mine')).posts || [])[0]);
+
+    await page.goto('pet-profile.html?pet=milo');
+    await page.locator('#pp-more-btn').click();
+    await page.locator('#pp-delete').click();
+    await expect(page.locator('#ask-msg')).toContainText('Tin báo mất chưa đóng');
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+
+    await page.goto('lost.html?tab=mine');
+    await expect(page.locator('#n-mine')).toHaveText('1');
+    await expect(page.locator('#mlp-m-test1')).toHaveText('Milo');
+    await page.locator('[data-ml-edit="m-test1"]').click();
+    await page.locator('#lost-edit-dlg [name=desc]').fill('Corgi vàng, đuôi cụt');
+    await page.locator('#lost-edit-dlg [type=submit]').click();
+    await expect(page.locator('#mlp-m-test1 a')).toBeFocused();
+    expect((await post()).desc).toBe('Corgi vàng, đuôi cụt');
+
+    await page.locator('[data-ml-home="m-test1"]').click();
+    await expect(page.locator('#mlp-m-test1 a')).toBeFocused();
+    expect((await post()).status).toBe('home');
+
+    await page.locator('[data-ml-remove="m-test1"]').click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator('#my-lost')).toContainText('Bạn chưa có tin hay đơn nào');
+    expect(await post()).toBeUndefined();
+  });
+
+  test('lost: stray claim is sent once, then moves on and is withdrawn in the account', async ({ page }) => {
+    await fresh(page, { login: true });
+    errors = watchErrors(page);
+    await page.goto('lost.html');
+    const id = await page.evaluate(() => STRAY_NOTICES.find((n) => strayStatus(n) === 'awaiting-owner').id);
+    await page.goto(`stray-detail.html?id=${id}`);
+    const form = page.locator('#claim-form');
+    await expect(form).toBeVisible();
+    if (await page.locator('#claim-other').isVisible()) await form.locator('[name=petName]').fill('Bé Vàng');
+    await form.locator('[name=proof][value=photo]').check();
+    await form.locator('[name=phone]').fill('0912345678');
+    await form.locator('[name=commit]').check();
+    await form.locator('[type=submit]').click();
+    await expect(page.locator('#claim-done')).toBeFocused();
+    const claim = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_lost_mine')).claims[0]);
+    const c = await claim();
+    expect(c).toMatchObject({ noticeId: id, status: 'under-review' });
+
+    await page.reload();   // one open claim per notice: the form stays closed
+    await expect(page.locator('#claim-done')).toBeVisible();
+    await expect(form).toBeHidden();
+
+    await page.goto('account.html?section=lost-posts&demo=1');
+    await page.locator(`[data-ml-next="${c.id}"]`).click();
+    await expect(page.locator(`#mlc-${c.id} a`)).toBeFocused();
+    expect((await claim()).status).toBe('pickup-set');
+    await page.locator(`[data-ml-withdraw="${c.id}"]`).click();
+    await page.locator('#ask-dlg [data-ask="yes"]').click();
+    await expect(page.locator(`#mlc-${c.id} a`)).toBeFocused();
+    expect((await claim()).status).toBe('closed');
   });
 
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {

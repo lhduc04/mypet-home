@@ -433,9 +433,8 @@ if (!Account.loggedIn()) {
 
   // Same list as the "Tin của tôi" tab on lost.html (lost-data.js section 4)
   const myLostBox = $('#acc-my-lost');
-  const paintMyLost = () => { myLostBox.innerHTML = myLostHTML(); };
-  bindMyLost(myLostBox, (focusSel) => { paintMyLost(); ($(focusSel) || $('#ml-title')).focus(); });
-  if (section === 'lost-posts') paintMyLost();
+  bindMyLost(myLostBox, (focusSel) => loadMyLost(myLostBox).then(() => ($(focusSel) || $('#ml-title')).focus()));
+  if (section === 'lost-posts') loadMyLost(myLostBox);
   // Orders from checkout.html. BACKEND: docs/api.md#shop-orders-and-payments
   const ordBox = $('#orders');
   const ORD_OPEN = 'pending';   // only unconfirmed orders can be cancelled

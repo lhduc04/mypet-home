@@ -260,7 +260,7 @@ Pages: `adopt.html`, `adopt-detail.html`, `adopt-apply.html`, `adopt-post.html`,
 ## Lost and Found
 
 Adapters: `LOST_POSTS`, `STRAY_NOTICES`, `LostMine` in `data/lost-data.js`
-Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`
+Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`, `stray-detail.html`, `account.html?section=lost-posts`; `pet-profile.html` reads the user's posts to block deleting a pet with an open lost post
 
 | Method | Path | Body |
 |---|---|---|
