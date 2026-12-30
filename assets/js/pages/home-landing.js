@@ -24,11 +24,11 @@
     </div>
     ${t && html`<div class="landing-book__due">
       <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
-      <span><b>${t.title}</b>Hạn ${dmy(isoDayIn(t.dueIn)).slice(0, 5)} · ${when}</span>
-      ${t.href && html`<a class="btn btn--primary" href="${t.href}">${t.action}</a>`}
+      <span><b>${t.title}</b><span class="landing-book__when"><span>Hạn ${dmy(isoDayIn(t.dueIn)).slice(0, 5)} · ${when}</span>
+        ${t.href && html`<a class="landing-book__act" href="${t.href}">${t.action} →</a>`}</span></span>
     </div>`}
     <ul class="landing-book__shots">${book.shots.map((v) => html`
-      <li><span>${v.name}</span><span class="${v.verified ? 'is-ok' : ''}">${dmy(v.date)}${v.verified && ' · thú y xác nhận'}</span></li>`)}
+      <li><span>${v.name}</span><span class="landing-book__date">${dmy(v.date)}${v.verified && html`<small>✓ thú y xác nhận</small>`}</span></li>`)}
     </ul>
     ${w.length > 0 && html`<div class="landing-book__weight">
       <div><small>Cân nặng · ${w.length} tháng</small><strong>${kg(w[w.length - 1])} kg</strong></div>

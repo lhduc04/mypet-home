@@ -12,7 +12,7 @@
 .landing p { margin: 0; }
 
 /* Hero */
-.landing-hero { padding: 72px 0 40px; }
+.landing-hero { padding: 32px 0 40px; }
 .landing-hero__row { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; }
 .landing-hero__text { flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .landing__pill { align-self: flex-start; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--ok-darker);
@@ -33,28 +33,32 @@
 .landing-stage__label { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--ok-darker); margin-bottom: 14px !important; }
 .landing-stage__cards { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 
-.landing-book { flex: 1 1 280px; min-width: 0; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+.landing-book { flex: 1 1 260px; min-width: 0; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
   padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .landing-book__who { display: flex; align-items: center; gap: 12px; }
 .landing-book__photo { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
 .landing-book__title { font-family: var(--display); font-size: calc(19px * var(--fs)); font-weight: 700; color: var(--navy); margin: 0; }
 .landing-book__meta { font-size: calc(13px * var(--fs)); color: var(--muted); margin-top: 2px !important; }
-.landing-book__due { display: flex; align-items: center; gap: 10px; background: var(--amber-bg); border: 1px solid var(--amber-line);
+.landing-book__due { display: flex; align-items: flex-start; gap: 10px; background: var(--amber-bg); border: 1px solid var(--amber-line);
   border-radius: 12px; padding: 10px 12px; color: var(--amber-text); font-size: calc(14px * var(--fs)); }
 .landing-book__due > span { flex: 1; min-width: 0; }
 .landing-book__due b { display: block; font-weight: 700; }
-.landing-book__due .btn { height: 36px; padding: 0 12px; font-size: calc(13px * var(--fs)); flex: none; }
+.landing-book__when { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
+.landing-book__act { font-weight: 700; color: var(--ok-darker); text-decoration: none; white-space: nowrap; }
+.landing-book__act:hover { text-decoration: underline; }
 .landing-book__shots { list-style: none; margin: 0; padding: 0; font-size: calc(14px * var(--fs)); }
 .landing-book__shots li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
 .landing-book__shots li:last-child { border-bottom: 0; }
-.landing-book__shots .is-ok { color: var(--ok-darker); font-weight: 600; text-align: right; }
+.landing-book__shots li > span:first-child { min-width: 0; }
+.landing-book__date { text-align: right; white-space: nowrap; color: var(--text-2); }
+.landing-book__date small { display: block; font-size: calc(12px * var(--fs)); font-weight: 600; color: var(--ok-darker); }
 .landing-book__weight { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
   background: var(--surface-2); border-radius: 12px; padding: 12px; }
 .landing-book__weight small { display: block; font-size: calc(12px * var(--fs)); color: var(--muted); }
 .landing-book__weight strong { font-family: var(--display); font-size: calc(24px * var(--fs)); color: var(--navy); }
-.landing-book__weight svg { width: 140px; height: 44px; flex: none; color: var(--ok); }
+.landing-book__weight svg { width: 110px; height: 44px; flex: none; color: var(--ok); }
 
-.landing-card { flex: 0 1 200px; min-width: 0; margin-top: 48px; background: var(--navy-bg); color: var(--white);
+.landing-card { flex: 0 1 240px; min-width: 0; margin-top: 48px; background: var(--navy-bg); color: var(--white);
   border-radius: 18px; box-shadow: var(--shadow-lg); padding: 18px; display: flex; flex-direction: column; gap: 14px; }
 .landing-card__top { display: flex; justify-content: space-between; align-items: center; }
 .landing-card__tag { font-size: calc(11px * var(--fs)); font-weight: 600; background: rgba(255, 255, 255, .14); padding: 4px 8px; border-radius: 999px; }

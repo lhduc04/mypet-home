@@ -115,6 +115,21 @@ test.describe('home', () => {
     await expect(page.locator('main')).not.toContainText('Không tìm thấy');
   });
 
+  test('at 1440px: reminder action under its title, wider card beside the book', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await fresh(page);
+    errors = watchErrors(page);
+    await page.goto('index.html');
+    const box = (sel) => page.locator(sel).boundingBox();
+    const title = await box('.landing-book__due b');
+    const act = await box('.landing-book__due .landing-book__act');
+    expect(act.y).toBeGreaterThanOrEqual(title.y + title.height);   // the title keeps the full width
+    const book = await box('#landing-book');
+    const card = await box('#landing-card');
+    expect(card.width).toBeGreaterThanOrEqual(230);
+    expect(card.x).toBeGreaterThanOrEqual(book.x + book.width);   // still side by side
+  });
+
   test('QR library blocked: no QR, the rest still works', async ({ page }) => {
     await fresh(page);
     await page.route('**/qrcode-generator@*/**', (r) => r.abort());
