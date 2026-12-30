@@ -1,4 +1,4 @@
-/* Pet profile pages: pet-profile.html (pet list on the left, the selected pet in 4 tabs: overview, health book (records + weight), diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
+/* Pet profile pages: pet-profile.html (one pet at a time with a pet switcher dialog, 4 tabs: overview, health book (records + weight), diary, documents), add-pet.html (2-step create, always issues a PetID), pet-transfer.html (transfer / gift, 3 steps), pet-calendar.html (care calendar). The old my-pets.html only redirects to pet-profile.html. Pets come from ACCOUNT_PETS. The data below is sample data; [placeholder] marks real data still to come from the backend.
    1 Sample data per pet · 2 Browser storage · 3 Upcoming tasks · 3b Calendar events · 4 Profile page · 5 Create page · 6 Transfer page · 7 Care calendar */
 
 /* 1. Sample data (keyed by ACCOUNT_PETS id) */
@@ -284,13 +284,16 @@ if ($('[data-profile="detail"]')) {
   }
   const putBack = (list, item, at) => { if (!list.some((x) => x.id === item.id)) list.splice(Math.min(Math.max(at, 0), list.length), 0, item); return list; };
 
-  // 4a. Pet list (left column). Clicking another pet switches the profile without a
-  // reload and sets ?pet=…. One compact row per pet (photo, name, species · breed);
-  // every pet has a PetID, so no badge. Long lists scroll inside the box (profile.css);
-  // from PP_FIND_MIN pets a search box filters by name / species / breed.
+  // 4a. Pet switcher: the name button in the header (#pp-switch) opens #pp-pets-dlg with every pet.
+  // Picking one switches the profile without a reload, sets ?pet=… and closes the dialog (focus goes
+  // back to the name button). One compact row per pet (photo, name, species · breed), the open pet
+  // ticked; every pet has a PetID, so no badge. From PP_FIND_MIN pets a search box filters by
+  // name / species / breed. No previous / next buttons: owners jump to a known pet.
   const PP_FIND_MIN = 6;
+  const petsDlg = $('#pp-pets-dlg');
+  const switchBtn = $('#pp-switch');
   function paintList() {
-    $('#pp-count').textContent = `${ACCOUNT_PETS.length} bé`;
+    $('#pp-count').textContent = `(${ACCOUNT_PETS.length} bé)`;
     $('#pp-pets').innerHTML = ACCOUNT_PETS.map((p) => {
       return `
       <li data-find="${esc(`${p.name} ${p.speciesLabel} ${p.breed}`.toLowerCase())}"><a class="pp-pet" href="pet-profile.html?pet=${p.id}" data-pet="${p.id}"${p.id === pet.id ? ' aria-current="page"' : ''}>
@@ -300,15 +303,27 @@ if ($('[data-profile="detail"]')) {
     }).join('');
     $('#pp-find-wrap').hidden = ACCOUNT_PETS.length < PP_FIND_MIN;
     $$('[data-sort-open]').forEach((b) => { b.hidden = ACCOUNT_PETS.length < 2; });
-    const cur = $('#pp-pets [aria-current="page"]');
-    if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'nearest' });   // scroll the selected pet into view
   }
-  $('#pp-find').addEventListener('input', (e) => {
-    const q = e.target.value.trim().toLowerCase();
+  function findPets(q) {
     let shown = 0;
     $$('#pp-pets li').forEach((li) => { li.hidden = !!q && !li.dataset.find.includes(q); if (!li.hidden) shown++; });
     $('#pp-find-none').hidden = shown > 0;
+  }
+  $('#pp-find').addEventListener('input', (e) => findPets(e.target.value.trim().toLowerCase()));
+  switchBtn.addEventListener('click', () => {
+    setMenu(false);
+    $('#pp-find').value = '';
+    findPets('');
+    petsDlg.showModal();
+    switchBtn.setAttribute('aria-expanded', 'true');
+    // Start on the search box when there is one, else on the open pet
+    const cur = $('#pp-pets [aria-current="page"]');
+    if (!$('#pp-find-wrap').hidden) $('#pp-find').focus();
+    else if (cur) cur.focus();
+    if (cur) cur.scrollIntoView({ block: 'nearest' });
   });
+  petsDlg.addEventListener('close', () => { switchBtn.setAttribute('aria-expanded', 'false'); switchBtn.focus(); });   // also when opened by script / touch, where the button never had focus
+  petsDlg.addEventListener('click', (e) => { if (e.target === petsDlg || e.target.closest('[data-close]')) petsDlg.close(); });
 
   // 4a'. Reorder pets (a dialog, so it also works when the list is a phone row): drag ⠿ with mouse or
   // finger, or ↑ ↓ buttons for keyboards. Saved in mypet_pet_order; data.js applies the order on every page.
@@ -335,6 +350,7 @@ if ($('[data-profile="detail"]')) {
   const sayPlace = (id) => { $('#pp-sort-live').textContent = `${accountPet(id).name}: vị trí ${sortIds.indexOf(id) + 1} / ${sortIds.length}.`; };
   $$('[data-sort-open]').forEach((b) => b.addEventListener('click', () => {
     setMenu(false);
+    if (petsDlg.open) petsDlg.close();   // one dialog at a time; the sort dialog returns focus to the page
     sortIds = ACCOUNT_PETS.map((p) => p.id);
     $('#pp-sort-live').textContent = '';
     paintSort();
@@ -404,9 +420,11 @@ if ($('[data-profile="detail"]')) {
     const a = e.target.closest('[data-pet]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // Ctrl + click opens a new tab like a normal link
     e.preventDefault();
-    if (a.dataset.pet === pet.id) return;
-    try { history.pushState(null, '', `?pet=${a.dataset.pet}`); } catch (err) { location.href = a.href; return; }   // some browsers block it on file://: reload instead
-    selectPet(a.dataset.pet);
+    if (a.dataset.pet !== pet.id) {
+      try { history.pushState(null, '', `?pet=${a.dataset.pet}`); } catch (err) { location.href = a.href; return; }   // some browsers block it on file://: reload instead
+      selectPet(a.dataset.pet);
+    }
+    petsDlg.close();
   });
   window.addEventListener('popstate', () => selectPet(new URLSearchParams(location.search).get('pet')));
 
@@ -444,7 +462,7 @@ if ($('[data-profile="detail"]')) {
     cancelTransfer(tr, pet.name).then((ok) => {
       if (!ok) return;
       paintHead();
-      $('#pp-name').focus();
+      $('#pp-switch').focus();
       showToast(`Đã hủy yêu cầu chuyển. ${pet.name} vẫn ở trong hồ sơ của bạn.`);
     });
   });
@@ -1424,7 +1442,7 @@ if ($('[data-profile="detail"]')) {
       try { history.replaceState(null, '', `?pet=${next.id}`); } catch (err) { /* some browsers block it on file:// */ }
       selectPet(next.id);
       paintList();
-      $('#pp-name').focus();
+      $('#pp-switch').focus();
       showToast(`Đã xóa hồ sơ ${p.name}.`);
     });
   });
