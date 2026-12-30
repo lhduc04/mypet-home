@@ -24,8 +24,8 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
     block.hidden = p.homeHidden.includes(id);
   });
   $('#home-tasks').hidden = p.quickOff;
-  $('#home-quick').innerHTML = p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
-    .map((s) => `<a class="task" href="${s.href}"><span class="task__icon">${icon(s.icon)}</span>${esc(s.label)}</a>`).join('');
+  $('#home-quick').innerHTML = html`${p.shortcuts.map((id) => UIPrefs.SHORTCUTS.find((s) => s.id === id))
+    .map((s) => html`<a class="task" href="${s.href}"><span class="task__icon">${icon(s.icon)}</span>${s.label}</a>`)}`;
   $('#home-hero').hidden = homeDash();   // the dashboard takes the banner's place
   $('#home-how').hidden = homeDash();
   tune.hidden = !owner;   // the settings page needs login
@@ -41,20 +41,20 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   $('#pid-try').href = `petid-lookup.html?code=${encodeURIComponent(p.petId)}`;
   // Same fields as the real card front (pet-profile.js openCard): sex, birth date (else estimated age), breed · species, full PetID
   const born = p.birth ? dmy(p.birth) : p.ageMonths == null ? 'Chưa rõ' : `${p.age} (ước tính)`;
-  $('#pid-card').innerHTML = `
+  $('#pid-card').innerHTML = html`
     <div class="pidcard__top"><span class="pidcard__brand">${icon('i-paw', 'icon icon--sm')}MyPet</span><span class="pidcard__kind">Thẻ định danh</span></div>
     <div class="pidcard__main">
       ${petPic(p, 'pidcard__photo')}
       <div class="pidcard__info">
-        <strong class="pidcard__name">${esc(p.name)}</strong>
+        <strong class="pidcard__name">${p.name}</strong>
         <dl>
-          <div><dt>Giới tính</dt><dd>${esc(p.sex || 'Chưa rõ')}</dd></div>
-          <div><dt>Ngày sinh</dt><dd>${esc(born)}</dd></div>
-          <div class="pidcard__wide"><dt>Giống / loài</dt><dd>${esc([p.breed, p.speciesLabel].filter(Boolean).join(' · '))}</dd></div>
+          <div><dt>Giới tính</dt><dd>${p.sex || 'Chưa rõ'}</dd></div>
+          <div><dt>Ngày sinh</dt><dd>${born}</dd></div>
+          <div class="pidcard__wide"><dt>Giống / loài</dt><dd>${[p.breed, p.speciesLabel].filter(Boolean).join(' · ')}</dd></div>
         </dl>
       </div>
     </div>
-    <div class="pidcard__foot"><span><span class="pidcard__label">Mã PetID</span><code>${esc(p.petId)}</code></span><span class="pidcard__status">✓ Đã kích hoạt</span></div>`;
+    <div class="pidcard__foot"><span><span class="pidcard__label">Mã PetID</span><code>${p.petId}</code></span><span class="pidcard__status">✓ Đã kích hoạt</span></div>`;
 })();
 
 /* 4. Dashboard (logged in). Every ACCOUNT_PETS entry as a card: photo, name, species · age, PetID and
@@ -68,14 +68,14 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
   $('#dash-date').textContent = new Date().toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'numeric', year: 'numeric' });
   $('#mine-count').textContent = `(${ACCOUNT_PETS.length})`;
   const nextHTML = (t) => (t
-    ? `<span class="pet-tile__label">Việc tiếp theo</span><strong>${esc(t.title)}</strong><b class="pet-tile__due is-${t.level}">${esc(t.due)}</b>`
-    : '<span class="pet-tile__label">Việc tiếp theo</span><strong>Chưa có việc nào</strong>');
-  $('#mine-pets').innerHTML = ACCOUNT_PETS.map((p) => `
+    ? html`<span class="pet-tile__label">Việc tiếp theo</span><strong>${t.title}</strong><b class="pet-tile__due is-${t.level}">${t.due}</b>`
+    : html`<span class="pet-tile__label">Việc tiếp theo</span><strong>Chưa có việc nào</strong>`);
+  $('#mine-pets').innerHTML = html`${ACCOUNT_PETS.map((p) => html`
     <li><a class="pet-tile" href="pet-profile.html?pet=${encodeURIComponent(p.id)}">
-      <span class="pet-tile__top">${petPic(p, 'pet-tile__img')}<span class="pet-tile__who"><strong>${esc(p.name)}</strong><span>${esc(p.speciesLabel)} · ${esc(p.age)}</span></span></span>
-      <span class="pet-tile__next is-empty" data-next="${esc(p.id)}"><span class="pet-tile__label">Việc tiếp theo</span><strong>Đang tải…</strong></span>
-      <span class="pet-tile__id">PetID <code>${esc(shortPetId(p.petId))}</code></span>
-    </a></li>`).join('');
+      <span class="pet-tile__top">${petPic(p, 'pet-tile__img')}<span class="pet-tile__who"><strong>${p.name}</strong><span>${p.speciesLabel} · ${p.age}</span></span></span>
+      <span class="pet-tile__next is-empty" data-next="${p.id}"><span class="pet-tile__label">Việc tiếp theo</span><strong>Đang tải…</strong></span>
+      <span class="pet-tile__id">PetID <code>${shortPetId(p.petId)}</code></span>
+    </a></li>`)}`;
   PetData.nextTasks().then((all) => {
     $$('#mine-pets [data-next]').forEach((box) => {
       const t = nextTaskView(all[box.dataset.next]);
@@ -91,24 +91,24 @@ const homeDash = () => HOME_DASH && Account.loggedIn();
 /* 5. Vet clinics: 4 cards (one row; CSS shows 3 or 2 on narrower screens); filters and the full list are on vets.html.
    Card, sorting and opening hours live in clinic.js. */
 const HOME_LIMIT = 4;
-$('#vet-list').innerHTML = sortClinics(CLINICS, 'near').slice(0, HOME_LIMIT).map(clinicCard).join('');
+$('#vet-list').innerHTML = html`${sortClinics(CLINICS, 'near').slice(0, HOME_LIMIT).map((c) => clinicCard(c))}`;
 /* 6. Lost pets, articles */
 // The 3 latest "Bé bị mất" posts, from the same source as the lost page (allLostPosts(): own posts + samples).
 // Text rows: posts have no photos yet, and empty "Ảnh bé" frames look unfinished.
-$('#lost-list').innerHTML = allLostPosts().filter((p) => p.status === 'lost')
-  .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3).map((p) => `
+$('#lost-list').innerHTML = html`${allLostPosts().filter((p) => p.status === 'lost')
+  .sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 3).map((p) => html`
   <li class="lost-row">
-    <span class="lost-row__text"><strong>${esc(p.name)} · ${esc(p.desc)}</strong><span>Mất tại ${esc(p.area)} · ${lostAgo(p.at)}</span></span>
+    <span class="lost-row__text"><strong>${p.name} · ${p.desc}</strong><span>Mất tại ${p.area} · ${lostAgo(p.at)}</span></span>
     <a class="btn btn--sm lost-row__btn" href="lost-detail.html?id=${encodeURIComponent(p.id)}">Tôi đã thấy bé</a>
-  </li>`).join('');
+  </li>`)}`;
 
 // Text-only cards: the articles have no photos yet, and an empty "Ảnh minh họa" frame looks unfinished
-$('#post-list').innerHTML = POSTS.map((p) => `
+$('#post-list').innerHTML = html`${POSTS.map((p) => html`
   <article class="card">
     <div class="card__body">
-      <span class="post-tag">${esc(p.tag)}</span>
-      <h3 class="card__title">${esc(p.title)}</h3>
-      <p class="post-desc">${esc(p.desc)}</p>
+      <span class="post-tag">${p.tag}</span>
+      <h3 class="card__title">${p.title}</h3>
+      <p class="post-desc">${p.desc}</p>
       <a class="link-strong" href="article.html?id=${p.id}">Đọc tiếp →</a>
     </div>
-  </article>`).join('');
+  </article>`)}`;
