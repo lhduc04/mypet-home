@@ -163,6 +163,7 @@ test.describe('home', () => {
       const code = page.locator('.landing-card__code');
       await expect(code).toHaveText('MP-3C7A…5A63');
       await expect(code).toHaveAttribute('title', CAT_ID);
+      await expect(page.locator('.landing-card__who .landing-card__sub + .landing-card__code')).toHaveCount(1);   // right under the name
       const lineH = await code.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight) || el.getClientRects()[0].height);
       expect((await code.boundingBox()).height).toBeLessThan(lineH * 1.5);
     });

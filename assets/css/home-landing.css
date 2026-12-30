@@ -70,7 +70,7 @@
 .landing-card__name { font-weight: 700; font-size: calc(16px * var(--fs)); }
 .landing-card__sub { font-size: calc(12px * var(--fs)); color: rgba(255, 255, 255, .82); }
 .landing-card__code { font-family: ui-monospace, Consolas, monospace; font-size: calc(11px * var(--fs)); letter-spacing: .04em;
-  color: rgba(255, 255, 255, .82); word-break: break-all; }
+  color: rgba(255, 255, 255, .82); word-break: break-all; margin-top: 2px; }
 .landing-card__foot { font-size: calc(12px * var(--fs)); line-height: 1.45; border-top: 1px solid rgba(255, 255, 255, .18); padding-top: 10px; }
 
 /* Lost strip */
