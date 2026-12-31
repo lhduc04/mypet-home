@@ -188,7 +188,7 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .pp-covers__title { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-covers legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
-#pe-cover-box { scroll-margin-top: 112px; }
+#pe-cover-box { scroll-margin-top: 40px; }
 #pe-cover-box > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 14px 8px 8px; border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; list-style: none; }
 #pe-cover-box > summary::-webkit-details-marker { display: none; }
 #pe-cover-box > summary:hover { border-color: var(--btn); }
@@ -299,7 +299,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-log time { flex: none; width: 128px; font-size: calc(13px * var(--fs)); color: var(--muted); }
 .pp-log .tag { margin-left: 4px; vertical-align: middle; }
 
-.pp-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; }
+.pp-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; scroll-padding: 72px 0 84px; }   /* keeps a focused field clear of the fixed title and buttons */
 .pp-dialog--sm { width: min(520px, calc(100% - 32px)); }
 .pp-dialog::backdrop { background: rgba(14, 46, 92, .45); }
 .pp-dialog__head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px 12px 22px; border-bottom: 1px solid var(--line); background: var(--surface); }
@@ -309,7 +309,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-dialog__body { padding: 18px 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 .pp-f--wide { grid-column: 1 / -1; }
 @media (min-width: 761px) { #pp-edit .field :is(input, select) { height: 38px; } #pp-edit .field :is(input, select, textarea) { padding-inline: 12px; font-size: calc(14.5px * var(--fs)); } #pp-edit .bp input { padding-right: 42px; } }   /* phones keep 40px and 16px */
-.pp-dialog__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--line); }
+.pp-dialog__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--line); position: sticky; bottom: 0; z-index: 1; background: var(--surface); }
 .pp-dialog .req { color: var(--danger); }
 .pp-dialog .f-err { margin: 4px 0 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
 .pp-dialog .f-err:empty { display: none; }
