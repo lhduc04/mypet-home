@@ -30,7 +30,7 @@ PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.
 EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
 EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
-const COVER_SETS = [['Cơ bản', { '': 'Default', ...PetRules.COVER }], ['Cung hoàng đạo', PetRules.COVER_ZODIAC], ['Con giáp', PetRules.COVER_LUNAR],
+const COVER_SETS = [['Cơ bản', { '': 'Default', ...PetRules.COVER }], ['Kính màu', PetRules.COVER_GLASS], ['Cung hoàng đạo', PetRules.COVER_ZODIAC], ['Con giáp', PetRules.COVER_LUNAR],
   ...(Account.isAmbassador() ? [['Đại sứ', PetRules.COVER_AMB]] : [])];
 const coverPic = (v) => html`<span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span>`;
 $('#pe-cover').innerHTML = html`<div class="seg pp-covers__sets" role="group" aria-label="Nhóm nền">${COVER_SETS.map(([t], i) => html`<button type="button" class="seg__btn" data-cover-set="${i}">${t}</button>`)}</div>
