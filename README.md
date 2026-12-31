@@ -138,9 +138,9 @@ npx playwright install chromium   # once; or use a browser you have: PW_CHANNEL=
 npm test                # Playwright: tests/
 ```
 
-`tests/` has three suites. `smoke` opens every page, logged out and in, at 1280 and 390 px, and fails on a script error or sideways scroll. `a11y` runs axe-core (WCAG 2.2 A/AA rules) on the same pages. `flows` walks the main journeys (add a pet, book a vet). A new page is picked up by smoke and a11y without editing them. Each test starts from empty localStorage. GitHub Actions (`.github/workflows/ci.yml`) runs lint and the tests on every pull request.
+In `tests/`, `pages` opens every page, logged out and in, at 1280 and 390 px, and fails on sideways scroll, broken markup or an axe-core finding (WCAG 2.2 A/AA rules). A new page is picked up without editing it. `flows` walks the main journeys (add a pet, book a vet); the other files cover one area each. Import `test` from `tests/helpers.mjs`: it starts from empty localStorage, fails on any script error, and `test.use({ login: true })` logs in. GitHub Actions (`.github/workflows/ci.yml`) runs lint and the tests on every pull request.
 
-ESLint reports a name you forgot to import as `no-undef`. It doesn't check that the other file really exports it; the browser throws a SyntaxError for that, and the smoke tests catch it. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
+ESLint reports a name you forgot to import as `no-undef`. It doesn't check that the other file really exports it; the browser throws a SyntaxError for that, and `tests/pages.spec.mjs` catches it. Most existing files don't match the Prettier config yet, so `format:check` only reports; nothing has been reformatted.
 
 ## Photo credits
 

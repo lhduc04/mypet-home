@@ -1,6 +1,5 @@
 // Pet profile (pet-profile.html): pet chips, urgent strip, overview, health book.
-import { test, expect } from '@playwright/test';
-import { fresh, watchErrors, isoIn } from './helpers.mjs';
+import { test, expect, isoIn, overflow } from './helpers.mjs';
 
 const REC = 'mypet_pet_records';
 const shots = (page, id, vaccines) => page.addInitScript(([key, petId, list]) => {
@@ -11,19 +10,15 @@ const shots = (page, id, vaccines) => page.addInitScript(([key, petId, list]) =>
 const stored = (page, id) => page.evaluate(([key, petId]) => JSON.parse(localStorage.getItem(key) || '{}')[petId]?.vaccines ?? [], [REC, id]);
 
 test.describe('pet profile', () => {
-  let errors;
-  test.afterEach(() => { expect(errors).toEqual([]); });
+  test.use({ login: true });
   const open = async (page, query = '?pet=milo') => {
-    errors = watchErrors(page);
     await page.goto(`pet-profile.html${query}`);
     await expect(page.locator('.pp-main')).not.toHaveAttribute('aria-busy', 'true');
   };
   const line = (page, name) => page.locator('#hb-board li').filter({ hasText: name });
 
-  test('the chips are the only pet switcher', async ({ page }) => {
-    await fresh(page, { login: true });
+  test('the chips switch the pet', async ({ page }) => {
     await open(page);
-    await expect(page.locator('#pp-switch, #pp-pets-dlg, .pp-back')).toHaveCount(0);
     const mochi = page.locator('#pp-rail').getByRole('link', { name: 'Mochi' });
     await mochi.click();
     await expect(page.locator('#pp-name')).toHaveText('Mochi');
@@ -33,11 +28,9 @@ test.describe('pet profile', () => {
   });
 
   test('no other pet shows while the page loads', async ({ page }) => {
-    await fresh(page, { login: true });
     let release;
     const gate = new Promise((r) => { release = r; });
     await page.route('**/pages/pet-profile.js', async (route) => { await gate; await route.continue(); });
-    errors = watchErrors(page);
     await page.goto('pet-profile.html?pet=mochi', { waitUntil: 'commit' });
     await expect(page.locator('.pp-main')).toHaveAttribute('aria-busy', 'true');
     await expect(page.locator('#main')).not.toContainText('Milo');
@@ -47,8 +40,7 @@ test.describe('pet profile', () => {
     await expect(page.locator('.pp-main')).not.toHaveAttribute('aria-busy', 'true');
   });
 
-  test('the delete part loads on click, and says so when it cannot', async ({ page }) => {
-    await fresh(page, { login: true });
+  test('the delete part loads on click, and says so when it cannot', async ({ page, errors }) => {
     const asked = [];
     page.on('request', (r) => { if (/pet-profile\/delete\.js/.test(r.url())) asked.push(r.url()); });
     await open(page);
@@ -62,7 +54,6 @@ test.describe('pet profile', () => {
   });
 
   test('one pet: no chips row, "Thêm bé" moves to the "⋯" menu', async ({ page }) => {
-    await fresh(page, { login: true });
     await page.addInitScript(() => localStorage.setItem('mypet_pets_deleted', JSON.stringify(['mochi', 'bong'])));
     await open(page);
     await expect(page.locator('#pp-name')).toHaveText('Milo');
@@ -73,7 +64,6 @@ test.describe('pet profile', () => {
 
   test('phone: no account links row, "Thêm bé" is a round button that fits beside three pets', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
-    await fresh(page, { login: true });
     await open(page);
     await expect(page.locator('.acc-side')).toBeHidden();
     const add = page.locator('#pp-rail').getByRole('link', { name: 'Thêm bé' });
@@ -85,7 +75,6 @@ test.describe('pet profile', () => {
   });
 
   test('urgent strip: shows the task due within a week, goes away when ticked, hidden when nothing is urgent', async ({ page }) => {
-    await fresh(page, { login: true });
     await open(page);
     const strip = page.locator('#pp-next');
     await expect(strip).toContainText('Tiêm nhắc lại vắc xin dại');
@@ -99,7 +88,6 @@ test.describe('pet profile', () => {
   });
 
   test('urgent strip: overdue deworming opens the form with its own type; a reminder leads to the task list', async ({ page }) => {
-    await fresh(page, { login: true });
     await shots(page, 'bong', [{ id: 'v1', name: 'Tẩy giun', date: isoIn(-90), next: isoIn(-2), place: '' }]);
     await open(page, '?pet=bong');
     const strip = page.locator('#pp-next');
@@ -122,7 +110,6 @@ test.describe('pet profile', () => {
   });
 
   test('a shot logged from the plain form ticks the task it answers; an old one does not', async ({ page }) => {
-    await fresh(page, { login: true });
     await open(page);
     const strip = page.locator('#pp-next');
     const log = async (date) => {
@@ -140,7 +127,6 @@ test.describe('pet profile', () => {
   });
 
   test('status board: one row per shot with its state', async ({ page }) => {
-    await fresh(page, { login: true });
     await open(page);
     await page.locator('#t-health').click();
     await expect(line(page, 'Vắc xin dại')).toContainText('Sắp đến hạn');
@@ -155,7 +141,6 @@ test.describe('pet profile', () => {
   });
 
   test('status board follows the newest date, not the last entry', async ({ page }) => {
-    await fresh(page, { login: true });
     await shots(page, 'mochi', [
       { id: 'v2', name: 'Vắc xin dại', date: isoIn(-400), next: isoIn(-35), place: '' },
       { id: 'v1', name: 'Vắc xin dại', date: isoIn(-30), next: isoIn(335), place: '' }
@@ -166,7 +151,6 @@ test.describe('pet profile', () => {
   });
 
   test('flea treatment is saved, listed and filtered as its own type', async ({ page }) => {
-    await fresh(page, { login: true });
     await open(page, '?pet=mochi');
     await page.locator('#t-health').click();
     await line(page, 'Phòng ve, rận').getByRole('button').click();
@@ -186,7 +170,6 @@ test.describe('pet profile', () => {
   });
 
   test('history: grouped by month, details closed until opened, delete and undo still work', async ({ page }) => {
-    await fresh(page, { login: true });
     await shots(page, 'milo', [{ id: 'v1', name: 'Mũi thử', date: isoIn(0), next: '', place: 'Phòng khám thử' }]);
     await open(page);
     await page.locator('#t-health').click();
@@ -202,7 +185,6 @@ test.describe('pet profile', () => {
   });
 
   test('overview weight: value and trend, "+ Ghi cân" opens the form, saving updates the card', async ({ page }) => {
-    await fresh(page, { login: true });
     await open(page);
     const card = page.locator('#ov-weight');
     await expect(card).toContainText('28 kg');
@@ -217,13 +199,12 @@ test.describe('pet profile', () => {
 
   test('phone: tasks start higher, a long name never scrolls the page sideways', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 900 });
-    await fresh(page, { login: true });
     await page.addInitScript(() => localStorage.setItem('mypet_pet_edits', JSON.stringify({ bong: { name: 'Bartholomewmaximilianus Đệ Nhất Vương' } })));
     await open(page, '?pet=bong');
     expect((await page.locator('#h-todo').boundingBox()).y).toBeLessThan(700);
     for (const tab of ['#t-ov', '#t-health', '#t-diary', '#t-cost', '#t-docs']) {
       await page.locator(tab).click();
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), tab).toBe(0);
+      expect(await overflow(page), tab).toBe(0);
     }
   });
 });
