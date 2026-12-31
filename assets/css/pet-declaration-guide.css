@@ -1,0 +1,41 @@
+/* Ward / commune declaration guide (pet-declaration-guide.html). Used with style.css and pet-common.css. */
+.side-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.side-card h2 { font-size: calc(17px * var(--fs)); color: var(--navy); }
+.side-card .muted { font-size: calc(13px * var(--fs)); }
+.row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+.progress { display: flex; flex-direction: column; gap: 6px; font-size: calc(12px * var(--fs)); }
+.progress strong { color: var(--navy); }
+.progress__bar { display: block; height: 6px; border-radius: 999px; background: var(--tint); overflow: hidden; }
+.progress__bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+
+.gd-intro { display: flex; flex-direction: column; gap: 10px; max-width: 860px; }
+.gd-intro .muted { font-size: calc(16px * var(--fs)); line-height: 1.6; }
+.gd-step { padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
+.gd-step__head { display: flex; gap: 14px; align-items: flex-start; }
+.gd-num { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--btn); color: var(--white); display: grid; place-items: center; font-size: calc(15px * var(--fs)); font-weight: 800; }
+.gd-step h2 { font-size: calc(19px * var(--fs)); color: var(--navy); }
+.gd-step__head p { margin-top: 4px; font-size: calc(15px * var(--fs)); line-height: 1.6; color: var(--text-2); }
+.gd-step details { margin-left: 50px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); }   /* step number 36 + gap 14 */
+.gd-step summary { cursor: pointer; font-size: calc(14.5px * var(--fs)); font-weight: 700; color: var(--green-darker); }
+.gd-step ul { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: calc(14.5px * var(--fs)); line-height: 1.55; color: var(--text); }
+.gd-link { margin-left: 50px; font-size: calc(14px * var(--fs)); color: var(--text-2); }
+.gd-link a { font-weight: 700; }
+.gd-side { position: sticky; top: calc(var(--header-h, 130px) + 16px); }
+.gd-list { display: flex; flex-direction: column; gap: 8px; }
+.gd-item { align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; line-height: 1.45; }
+.gd-item input { margin-top: 1px; }
+.gd-item:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
+.gd-btns { margin-top: 2px; }
+@media (max-width: 760px) {
+  .gd-step { padding: 16px; }
+  .gd-step details, .gd-link { margin-left: 0; }
+  .gd-side { position: static; }
+}
+/* Print only the documents box */
+@media print {
+  body:has(.gd-print) * { visibility: hidden; }
+  body:has(.gd-print) .gd-print, body:has(.gd-print) .gd-print * { visibility: visible; }
+  .gd-print { position: absolute; left: 0; top: 0; width: 100%; border: 0; }
+  .gd-print .gd-btns { display: none; }
+  .gd-item { break-inside: avoid; }
+}
