@@ -33,6 +33,8 @@ test('a bad code, an unknown code and chips outside MyPet each get their own ans
   await expect(state(page)).toHaveAttribute('data-state', 'idle');
   await look('MP-' + '0'.repeat(32));
   await expect(page.locator('#lookup-status')).toContainText('Không tìm thấy mã PetID');
+  await expect(page.locator('.petid-lookup__tips')).toBeVisible();   // where to find the right code
+  expect(await axe(page)).toEqual([]);
   await look('123456789012345');
   await expect(page.locator('#lookup-status').getByRole('link')).toHaveAttribute('href', /aaha/);
   await look('956000012345678');

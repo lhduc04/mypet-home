@@ -7,7 +7,7 @@
 .petid-lookup__cols { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; padding-top: 32px; padding-bottom: 32px; }
 
 /* Left: search */
-.petid-lookup__card, .petid-lookup:not([data-state="idle"]) .petid-lookup__out { padding: 26px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
+.petid-lookup__card, .petid-lookup[data-state="result"] .petid-lookup__out { padding: 26px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }
 .petid-lookup__search { display: flex; flex-direction: column; gap: 15px; min-width: 0; }
 .petid-lookup__search--drag { outline: 2px dashed var(--green-dark); outline-offset: 2px; }
 .petid-lookup__intro { margin-top: 6px; color: var(--text-2); }
@@ -25,10 +25,13 @@
 /* Right: tips, then the result in the same place */
 .petid-lookup__out { position: relative; min-width: 0; display: flex; flex-direction: column; justify-content: center; overflow-wrap: anywhere; }
 #result-title:focus { outline: none; }   /* focused by JS for screen readers */
-.petid-lookup__status { color: var(--text-2); text-align: center; }
+.petid-lookup__status { margin-left: 32px; color: var(--text-2); }
+.petid-lookup__status:not(:empty) { margin-bottom: 20px; }
+.petid-lookup[data-state="note"] .petid-lookup__status { padding: 14px 18px; border: 1px solid var(--warn-line); border-radius: 14px; background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
+.petid-lookup__status a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .petid-lookup[data-state="result"] .petid-lookup__status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* read aloud only: the result says it on screen */
 .petid-lookup__tips { padding-left: 32px; }
-.petid-lookup:not([data-state="idle"]) .petid-lookup__tips { display: none; }
+.petid-lookup[data-state="result"] .petid-lookup__tips { display: none; }
 .petid-lookup__tips h2 { margin-bottom: 20px; font-size: calc(var(--fs-h2) * var(--fs)); color: var(--navy); }
 .petid-lookup__tips ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
 .petid-lookup__tips li { display: flex; gap: 16px; }
@@ -94,8 +97,9 @@
 /* One column. A result takes the place of the search box, so a scanned tag shows the pet and its owner first. */
 @media (max-width: 900px) {
   .petid-lookup__cols { grid-template-columns: minmax(0, 1fr); padding-top: 20px; padding-bottom: 28px; }
-  .petid-lookup__card, .petid-lookup:not([data-state="idle"]) .petid-lookup__out { padding: 22px 20px; }
+  .petid-lookup__card, .petid-lookup[data-state="result"] .petid-lookup__out { padding: 22px 20px; }
   .petid-lookup__tips { padding-left: 0; }
+  .petid-lookup__status { margin-left: 0; }
   .petid-lookup[data-state="result"] .petid-lookup__search { display: none; }
   .petid-lookup[data-state="result"] .petid-lookup__again { display: inline-flex; margin-top: 18px; }
 }
