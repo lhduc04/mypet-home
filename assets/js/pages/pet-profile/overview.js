@@ -118,7 +118,7 @@ $('#todo-list').addEventListener('click', (e) => {
   const b = e.target.closest('[data-todo-vac]');
   if (!b) return;
   const t = TODOS.find((x) => x.id === Number(b.dataset.todoVac));
-  selectTab($('#t-health'), false);
+  selectTab($('#t-health'));   // focus on the tab: closing the dialog returns there, this button is hidden by then
   openRec(shotType({ name: t.vac }), t.vac, t.id);
 });
 // "Xem việc" on the strip under the name

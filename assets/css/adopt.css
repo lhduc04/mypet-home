@@ -227,6 +227,7 @@
   .cta-bar { display: flex; align-items: center; gap: 12px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -6px 18px rgba(14,46,92,.08); }
   .cta-bar .btn { width: auto; flex: none; height: 46px; margin-left: auto; }
   body.has-cta-bar { padding-bottom: 76px; }
+  body.has-cta-bar :is(main, .site-footer) :focus-visible { scroll-margin-bottom: 84px; }   /* tabbing keeps items above the bar */
   .adock__row .btn { display: none; }   /* already in the sticky bar */
   .adock__row .a-act { flex: 1; height: 46px; }
   .a-gate { padding: 20px; }
