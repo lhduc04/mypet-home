@@ -30,12 +30,17 @@ PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.
 EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
 EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
-const coverPick = (list) => html`<div class="pp-covers__grid">${list.map(([v, t]) => html`
-  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}"><span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span><span lang="en">${t}</span></label>`)}</div>`;
-const coverGroup = (id, title, list) => html`
-  <div role="group" aria-labelledby="${id}"><p class="pp-covers__title" id="${id}">${title}</p>${coverPick(Object.entries(list))}</div>`;
-$('#pe-cover').innerHTML = html`${coverPick([['', 'Default'], ...Object.entries(PetRules.COVER)])}${coverGroup('pe-cover-zodiac', 'Cung hoàng đạo', PetRules.COVER_ZODIAC)}${
-  Account.isAmbassador() && coverGroup('pe-cover-amb', 'Dành riêng cho Đại sứ MyPet', PetRules.COVER_AMB)}`;
+const COVERS = { '': 'Default', ...PetRules.COVER, ...PetRules.COVER_ZODIAC };
+const coverPic = (v) => html`<span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span>`;
+const coverPick = (list) => html`<div class="pp-covers__grid">${Object.entries(list).map(([v, t]) => html`
+  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}">${coverPic(v)}<span lang="en">${t}</span></label>`)}</div>`;
+$('#pe-cover').innerHTML = html`${coverPick(COVERS)}${Account.isAmbassador() && html`
+  <div role="group" aria-labelledby="pe-cover-amb"><p class="pp-covers__title" id="pe-cover-amb">Dành riêng cho Đại sứ MyPet</p>${coverPick(PetRules.COVER_AMB)}</div>`}`;
+// The list stays folded; its summary shows the background picked right now
+const coverBox = $('#pe-cover-box');
+const paintCoverNow = () => { const v = EF.cover.value; $('#pe-cover-now').innerHTML = html`${coverPic(v)}<span lang="en">${COVERS[v] || PetRules.COVER_AMB[v]}</span>`; };
+$('#pe-cover').addEventListener('change', paintCoverNow);
+coverBox.addEventListener('toggle', () => { if (coverBox.open) coverBox.scrollIntoView({ block: 'start' }); });   // it opens below the fold
 // Breed field: list by the pet's fine species code (pet.animal, same
 // keys as BREEDS). Species without a list (reptiles…) get a plain input.
 breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
@@ -59,6 +64,8 @@ function openEdit(focus = 'name') {
   EF.health.value = pet.health || '';
   EF.neutered.value = pet.neutered || '';
   EF.cover.forEach((r) => { r.checked = r.value === shownCover(); });   // .value = '' would check none
+  coverBox.open = false;
+  paintCoverNow();
   PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
   EDIT.clear();
   editDlg.showModal();
