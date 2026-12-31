@@ -32,10 +32,12 @@ PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.
 EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
 EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
-const COVER_SETS = [['Basic', { '': 'Default', ...PetRules.COVER }], ['Stained Glass', PetRules.COVER_GLASS], ['Zodiac', PetRules.COVER_ZODIAC],
+const COVER_SETS = [['Basic', { '': 'Default', ...PetRules.COVER }], ['Stained Glass', PetRules.COVER_GLASS], ['Nostalgic', PetRules.COVER_NOSTALGIC], ['Zodiac', PetRules.COVER_ZODIAC],
   ...(Account.isAmbassador() ? [['Ambassador', PetRules.COVER_AMB]] : [])];
+// Not offered for now. The set stays in the form, so a pet that already has one of these keeps it on save
+const HIDDEN_SET = COVER_SETS.findIndex(([, list]) => list === PetRules.COVER_ZODIAC);
 const coverPic = (v) => html`<span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span>`;
-$('#pe-cover').innerHTML = html`<div class="seg pp-covers__sets" role="group" aria-label="Nhóm nền">${COVER_SETS.map(([t], i) => html`<button type="button" class="seg__btn" lang="en" data-cover-set="${i}">${t}</button>`)}</div>
+$('#pe-cover').innerHTML = html`<div class="seg pp-covers__sets" role="group" aria-label="Nhóm nền">${COVER_SETS.map(([t], i) => html`<button type="button" class="seg__btn" lang="en" data-cover-set="${i}" ${i === HIDDEN_SET && 'hidden'}>${t}</button>`)}</div>
   ${COVER_SETS.map(([, list], i) => html`<div class="pp-covers__grid" data-cover-list="${i}">${Object.entries(list).map(([v, t]) => html`
   <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}">${coverPic(v)}<span lang="en">${t}</span></label>`)}</div>`)}`;
 // One set at a time; the dialog opens on the set of the current background
@@ -74,7 +76,8 @@ function openEdit(focus = 'name') {
   EF.neutered.value = pet.neutered || '';
   EF.cover.forEach((r) => { r.checked = r.value === shownCover(); });   // .value = '' would check none
   coverBox.open = false;
-  showCoverSet(coverSetOf(EF.cover.value));
+  const set = coverSetOf(EF.cover.value);
+  showCoverSet(set === HIDDEN_SET ? 0 : set);
   paintCoverNow();
   PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
   EDIT.clear();
