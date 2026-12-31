@@ -32,8 +32,10 @@ EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v)
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
 const coverPick = (list) => html`<div class="pp-covers__grid">${list.map(([v, t]) => html`
   <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}"><span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span><span lang="en">${t}</span></label>`)}</div>`;
-$('#pe-cover').innerHTML = html`${coverPick([['', 'Default'], ...Object.entries(PetRules.COVER)])}${Account.isAmbassador() && html`
-  <div role="group" aria-labelledby="pe-cover-amb"><p class="pp-covers__amb" id="pe-cover-amb">Dành riêng cho Đại sứ MyPet</p>${coverPick(Object.entries(PetRules.COVER_AMB))}</div>`}`;
+const coverGroup = (id, title, list) => html`
+  <div role="group" aria-labelledby="${id}"><p class="pp-covers__title" id="${id}">${title}</p>${coverPick(Object.entries(list))}</div>`;
+$('#pe-cover').innerHTML = html`${coverPick([['', 'Default'], ...Object.entries(PetRules.COVER)])}${coverGroup('pe-cover-zodiac', 'Cung hoàng đạo', PetRules.COVER_ZODIAC)}${
+  Account.isAmbassador() && coverGroup('pe-cover-amb', 'Dành riêng cho Đại sứ MyPet', PetRules.COVER_AMB)}`;
 // Breed field: list by the pet's fine species code (pet.animal, same
 // keys as BREEDS). Species without a list (reptiles…) get a plain input.
 breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));

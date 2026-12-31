@@ -159,12 +159,33 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .cover-dark[data-cover="argyle"] { --cover-ink: #F3DFCB; --cover-bg: linear-gradient(115deg, #33211A, #5B3D2F 60%, #6B4A3A); --cover-tile: url("../images/covers/argyle.svg") 0 0 / calc(72px * var(--k, 1)) auto; --cover-o: .36; }
 .cover-dark[data-cover="orbit"] { --cover-ink: #BFEAE6; --cover-bg: radial-gradient(circle at 95% 90%, #1B6E70, transparent 60%), linear-gradient(115deg, #05262A, #0B474B); --cover-tile: url("../images/covers/orbit.svg") right bottom / auto 125% no-repeat; }
 .cover-dark[data-cover="stars"] { --cover-ink: #fff; --cover-bg: linear-gradient(120deg, #0E2E5C, #1B4A7E); --cover-tile: url("../images/covers/stars.svg") 0 0 / calc(180px * var(--k, 1)) auto; --cover-o: 1; }
+/* Zodiac: constellation in a star-chart ring. --zr = ring centre from the right edge (left of the buttons), --zy = from the top */
+.cover-dark[data-cover^="zodiac-"] { --zr: 540px; --zy: 84px; --cover-o: .85; --cover-tile: var(--sign) right calc(var(--zr) - 510px * var(--k, 1)) top calc(var(--zy) - 170px * var(--k, 1)) / calc(1020px * var(--k, 1)) auto no-repeat; }
+.pp-cover__pic.cover-dark[data-cover^="zodiac-"] { --cover-o: 1; --cover-tile: var(--sign) center / 420px auto no-repeat; }
+@media (max-width: 1100px) { .pp-head.cover-dark[data-cover^="zodiac-"] { --zr: 170px; } }
+@media (max-width: 600px) { .pp-head.cover-dark[data-cover^="zodiac-"] { --k: .5; --zr: 62px; --zy: 62px; } }
+[data-cover="zodiac-aries"] { --sign: url("../images/covers/zodiac-aries.svg"); }
+[data-cover="zodiac-taurus"] { --sign: url("../images/covers/zodiac-taurus.svg"); }
+[data-cover="zodiac-gemini"] { --sign: url("../images/covers/zodiac-gemini.svg"); }
+[data-cover="zodiac-cancer"] { --sign: url("../images/covers/zodiac-cancer.svg"); }
+[data-cover="zodiac-leo"] { --sign: url("../images/covers/zodiac-leo.svg"); }
+[data-cover="zodiac-virgo"] { --sign: url("../images/covers/zodiac-virgo.svg"); }
+[data-cover="zodiac-libra"] { --sign: url("../images/covers/zodiac-libra.svg"); }
+[data-cover="zodiac-scorpio"] { --sign: url("../images/covers/zodiac-scorpio.svg"); }
+[data-cover="zodiac-sagittarius"] { --sign: url("../images/covers/zodiac-sagittarius.svg"); }
+[data-cover="zodiac-capricorn"] { --sign: url("../images/covers/zodiac-capricorn.svg"); }
+[data-cover="zodiac-aquarius"] { --sign: url("../images/covers/zodiac-aquarius.svg"); }
+[data-cover="zodiac-pisces"] { --sign: url("../images/covers/zodiac-pisces.svg"); }
+.cover-dark:is([data-cover="zodiac-aries"], [data-cover="zodiac-leo"], [data-cover="zodiac-sagittarius"]) { --cover-ink: #F8DCC4; --cover-bg: radial-gradient(circle at 66% 30%, #7E3A2C, transparent 55%), linear-gradient(115deg, #2A1016, #55232A 60%, #6A2F2B); }
+.cover-dark:is([data-cover="zodiac-taurus"], [data-cover="zodiac-virgo"], [data-cover="zodiac-capricorn"]) { --cover-ink: #E3E9CB; --cover-bg: radial-gradient(circle at 66% 30%, #4C5F42, transparent 55%), linear-gradient(115deg, #18211A, #2F3F30 60%, #3B4D38); }
+.cover-dark:is([data-cover="zodiac-gemini"], [data-cover="zodiac-libra"], [data-cover="zodiac-aquarius"]) { --cover-ink: #DDDDF8; --cover-bg: radial-gradient(circle at 66% 30%, #4A4A86, transparent 55%), linear-gradient(115deg, #16172F, #2C2D58 60%, #3A3B6C); }
+.cover-dark:is([data-cover="zodiac-cancer"], [data-cover="zodiac-scorpio"], [data-cover="zodiac-pisces"]) { --cover-ink: #CBE8F2; --cover-bg: radial-gradient(circle at 66% 30%, #1F5C78, transparent 55%), linear-gradient(115deg, #08202F, #113B52 60%, #174B64); }
 .pp-head.cover-dark::before, .pp-cover__pic.cover-dark::before { background: var(--cover-ink); opacity: var(--cover-o, .5); mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
 .pp-head.cover-dark :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
 .pp-head.cover-dark .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .pp-head.cover-dark #pp-edit-open { background: #fff; color: #12305C; }
 .pp-head.cover-dark #pp-edit-open:hover { background: #E8EEF6; }
-.pp-covers__amb { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
+.pp-covers__title { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-covers legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 10px; }
