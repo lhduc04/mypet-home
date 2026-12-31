@@ -66,20 +66,21 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .pp-head.cover-dark::before, .pp-cover__pic.cover-dark::before { background: var(--cover-ink); opacity: var(--cover-o, .5); mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
 /* On phones the pattern runs behind the PetID line: softer, so the small text keeps 4.5:1 */
 @media (max-width: 600px) { .pp-head.cover-dark:is([data-cover="rosette"], [data-cover="drum"], [data-cover="cloud"]) { --cover-o: .28; } }
-/* Stained glass (PetRules.COVER_GLASS): a picture with calm dark glass on the left for the name; phones get their own, with the figure in a band on top.
+/* Stained glass and nostalgic (PetRules.COVER_GLASS, COVER_NOSTALGIC): a picture with a calm dark part on the left for the name; phones get their own, with the figure in a band on top.
    Name and task stay on the dark part, so both have a width limit */
 [data-cover="glass-wisteria"] { --glass: url("../images/covers/glass-wisteria.webp"); --glass-sm: url("../images/covers/glass-wisteria-sm.webp"); --glass-pic: url("../images/covers/glass-wisteria-thumb.webp"); --glass-y: top; --cover-bg: #123A4B; }
 [data-cover="glass-rose"] { --glass: url("../images/covers/glass-rose.webp"); --glass-sm: url("../images/covers/glass-rose-sm.webp"); --glass-pic: url("../images/covers/glass-rose-thumb.webp"); --glass-y: center; --cover-bg: #0A1845; }
 [data-cover="glass-birch"] { --glass: url("../images/covers/glass-birch.webp"); --glass-sm: url("../images/covers/glass-birch-sm.webp"); --glass-pic: url("../images/covers/glass-birch-thumb.webp"); --glass-y: center; --cover-bg: #321C3E; }
-.pp-head.cover-dark[data-cover^="glass-"]::before { opacity: 1; mask: none; background: var(--glass) left var(--glass-y) / cover no-repeat; }
-.pp-cover__pic.cover-dark[data-cover^="glass-"]::before { opacity: 1; mask: none; background: var(--glass-pic) center / cover no-repeat; }
-.pp-head[data-cover^="glass-"] { min-height: 260px; align-content: space-between; }
-.pp-head[data-cover^="glass-"] .pp-head__info { max-width: 300px; }
-.pp-head[data-cover^="glass-"] :is(.pp-next, .share-box) { max-width: 520px; }
+[data-cover="nostalgic-tiles"] { --glass: url("../images/covers/nostalgic-tiles.webp"); --glass-sm: url("../images/covers/nostalgic-tiles-sm.webp"); --glass-pic: url("../images/covers/nostalgic-tiles-thumb.webp"); --glass-y: center; --cover-bg: #2D454E; }
+.pp-head.cover-dark:is([data-cover^="glass-"], [data-cover^="nostalgic-"])::before { opacity: 1; mask: none; background: var(--glass) left var(--glass-y) / cover no-repeat; }
+.pp-cover__pic.cover-dark:is([data-cover^="glass-"], [data-cover^="nostalgic-"])::before { opacity: 1; mask: none; background: var(--glass-pic) center / cover no-repeat; }
+.pp-head:is([data-cover^="glass-"], [data-cover^="nostalgic-"]) { min-height: 260px; align-content: space-between; }
+.pp-head:is([data-cover^="glass-"], [data-cover^="nostalgic-"]) .pp-head__info { max-width: 300px; }
+.pp-head:is([data-cover^="glass-"], [data-cover^="nostalgic-"]) :is(.pp-next, .share-box) { max-width: 520px; }
 @media (max-width: 600px) {
-  .pp-head[data-cover^="glass-"] { min-height: 0; padding-top: 37%; }
-  .pp-head[data-cover^="glass-"] :is(.pp-head__info, .pp-next, .share-box) { max-width: none; }
-  .pp-head.cover-dark[data-cover^="glass-"]::before { background: var(--glass-sm) center top / 100% auto no-repeat; }
+  .pp-head:is([data-cover^="glass-"], [data-cover^="nostalgic-"]) { min-height: 0; padding-top: 37%; }
+  .pp-head:is([data-cover^="glass-"], [data-cover^="nostalgic-"]) :is(.pp-head__info, .pp-next, .share-box) { max-width: none; }
+  .pp-head.cover-dark:is([data-cover^="glass-"], [data-cover^="nostalgic-"])::before { background: var(--glass-sm) center top / 100% auto no-repeat; }
 }
 .pp-head.cover-dark :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
 .pp-head.cover-dark .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
