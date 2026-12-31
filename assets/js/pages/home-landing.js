@@ -12,7 +12,6 @@ import { dmy } from '../data/pet-tasks-data.js';
   if (Account.loggedIn()) return;
   const pet = LANDING_PET;
   const kg = (n) => String(n).replace('.', ',');
-  $('#landing-label').textContent = `Ví dụ: hồ sơ của ${pet.name}`;
 
   const book = pet.book;
   const t = book.task;
