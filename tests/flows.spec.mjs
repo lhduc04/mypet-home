@@ -110,7 +110,7 @@ test.describe('flows', () => {
   test('members: invite, change permissions, deleting a pet drops its permissions, remove', async ({ page }) => {
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_members') || 'null'));
     await page.goto('account.html?section=members');
-    await expect(page.locator('#mb-list')).toContainText('Nguyễn Thu Hà');   // sample member on first visit
+    await expect(page.locator('#mb-list')).toContainText('Lê Hoàng Nam');   // sample member on first visit
     expect(await stored()).toBeNull();
 
     await page.locator('#mb-invite-open').click();
