@@ -28,7 +28,7 @@ if (!cameraSupported) {
 
 function normalizeCode(value) {
   let code = String(value).trim();
-  // The PetID card QR holds petid-lookup.html?code=MP-…: parse the
+  // A PetID QR holds the bare code. QRs printed earlier hold petid-lookup.html?code=MP-…: parse the
   // URL BEFORE upper-casing (the "code" param is case-sensitive)
   if (/^https?:\/\//i.test(code)) {
     const url = new URL(code);

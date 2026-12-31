@@ -1,5 +1,5 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
-import { test, expect, isoIn } from './helpers.mjs';
+import { test, expect, isoIn, qrPath } from './helpers.mjs';
 
 test.describe('flows', () => {
   test.use({ login: true });
@@ -361,15 +361,13 @@ test.describe('flows', () => {
     expect((await rec()).status).toBe('cancelled');
   });
 
-  test('pet card: the back shows a QR for the lookup link', async ({ page }) => {
+  test('pet card: the back shows a QR that holds only the PetID', async ({ page }) => {
     await page.goto('pet-profile.html?pet=milo');
     await page.locator('#pp-card-open').click();
     await expect(page.locator('#petcard-back svg[role=img]')).toHaveAttribute('aria-label', 'Mã QR tra cứu PetID của Milo');
-    // Shared helpers (util.js): the label is a parameter, so other pages can draw a QR too
-    expect(await page.evaluate(async () => {
-      const { makeQr, qrSvg } = await import('/assets/js/core/util.js');
-      return String(qrSvg(makeQr('https://example.com/x'), 'Nhãn thử'));
-    })).toContain('aria-label="Nhãn thử"');
+    const petId = await page.evaluate(async () => (await import('/assets/js/data/data.js')).accountPet('milo').petId);
+    expect(petId).toMatch(/^MP-[0-9A-F]{32}$/);
+    await expect(page.locator('#petcard-back svg path')).toHaveAttribute('d', await qrPath(page, petId));
   });
 });
 

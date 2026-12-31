@@ -186,6 +186,20 @@ Adapter: `lookupPetId(code)` in `data/petid-lookup.js`. Page: `petid-lookup.html
 
 Owner fields follow the owner's QR settings; an empty field means the owner hid it. Never send the chip number, street address, email or health records. Area is ward and province at most. `chip-elsewhere` has no owner info, and registry URLs are https.
 
+### PetID QR
+
+A pet's QR holds its PetID and nothing else:
+
+```
+MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63
+```
+
+- Text: `MP-` + 32 hex digits, upper case. No URL, spaces, name, phone or other data.
+- Error correction M or higher, 4 empty modules on each side, dark modules on white.
+- The code never changes with the owner's details; what a scan shows comes from `GET /petid/{code}`.
+- A phone's own camera shows only the code text. Scanning works in `petid-lookup.html` (camera or photo), so a printed tag should also say where to look the code up.
+- `petid-lookup.html` still reads older QRs that hold a link with `?code=MP-…`. New QRs must not use that form.
+
 ## Vets and Appointments
 
 Adapters: `CLINICS` in `data/data.js`, `Appointments` in `data/appointment-data.js`

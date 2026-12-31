@@ -3,7 +3,7 @@ import { html, makeQr, qrSvg } from '../../core/util.js';
 import { $, showToast, petPic } from '../../core/layout.js';
 import { pet, vnDate, copyText } from './current-pet.js';
 
-// Front = public info, back = QR that opens petid-lookup.html?code=…. The QR
+// Front = public info, back = QR holding the bare PetID (docs/api.md "PetID QR"). The QR
 // is drawn in the browser with qrcode-generator (CDN); if the library fails, the back shows
 // only the code text. The QR is always dark on white (dark mode too) so scanners read it.
 const cardDlg = $('#pp-petcard');
@@ -43,12 +43,12 @@ function openCard() {
   $('#petcard-flip').focus();
 }
 function paintCardBack() {
-  const q = makeQr(lookupUrl());
+  const q = makeQr(pet.petId);
   $('#petcard-back').innerHTML = html`
     <div class="petcard__qr">${q ? qrSvg(q, `Mã QR tra cứu PetID của ${pet.name}`) : html`<span class="petcard__noqr">Không tải được thư viện tạo mã QR. Kiểm tra kết nối mạng rồi mở lại.</span>`}</div>
     <div class="petcard__scan">
       <strong>Quét để xem thông tin của ${pet.name}</strong>
-      <span>Người nhặt được bé quét mã bằng camera điện thoại, hoặc nhập mã tại trang Tra cứu PetID.</span>
+      <span>Người nhặt được bé mở trang Tra cứu PetID của MyPet để quét mã này, hoặc nhập mã bên dưới.</span>
       <span class="petcard__label">Mã PetID</span><code>${pet.petId}</code>
     </div>`;
   $('#petcard-png').disabled = !q;
@@ -66,7 +66,7 @@ export function openCardFromUrl() {
 $('#petcard-flip').addEventListener('click', () => setFlip(!$('#petcard').classList.contains('is-flipped')));
 $('#petcard-link').addEventListener('click', () => copyText(lookupUrl(), 'Đã sao chép link tra cứu PetID.'));
 $('#petcard-png').addEventListener('click', () => {
-  const q = makeQr(lookupUrl());
+  const q = makeQr(pet.petId);
   if (!q) return;
   const n = q.getModuleCount();
   const cell = 12;

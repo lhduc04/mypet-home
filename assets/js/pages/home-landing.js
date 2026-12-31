@@ -38,9 +38,7 @@ import { dmy } from '../data/pet-tasks-data.js';
       <svg viewBox="0 0 140 44" role="img" aria-label="Cân nặng tăng từ ${kg(w[0])} kg lên ${kg(w[w.length - 1])} kg trong ${w.length} tháng"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>`}`;
 
-  const url = new URL(`petid-lookup.html?code=${encodeURIComponent(pet.petId)}`, location.href).href;
   const card = $('#landing-card');
-  card.dataset.url = url;
   card.innerHTML = html`
     <div class="landing-card__top"><span class="landing-card__brand">PetID</span><span class="landing-card__tag">MyPet</span></div>
     <div class="landing-card__qr" id="landing-qr" hidden></div>
@@ -48,11 +46,11 @@ import { dmy } from '../data/pet-tasks-data.js';
       <p class="landing-card__name">${pet.name}</p>
       <p class="landing-card__sub">${[pet.speciesLabel, pet.breed].filter(Boolean).join(' · ')}</p>
       <p class="landing-card__code" title="${pet.petId}">${shortPetId(pet.petId)}</p></div></div>
-    <p class="landing-card__foot">Nhặt được bé? Quét mã để liên lạc với chủ.</p>`;
+    <p class="landing-card__foot">Nhặt được bé? Quét mã tại trang Tra cứu PetID.</p>`;
   // The QR library loads async (index.html #qr-lib) so a slow CDN never holds up the page; the QR comes when it does.
   // Blocked or failed: the card stays without a QR.
   const drawQr = () => {
-    const q = makeQr(url);
+    const q = makeQr(pet.petId);
     if (!q) return;
     const box = $('#landing-qr');
     box.innerHTML = html`${qrSvg(q, `Mã QR tra cứu PetID của ${pet.name}`)}`;

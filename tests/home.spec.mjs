@@ -1,6 +1,6 @@
 // Home page (index.html): guests get the landing (pitch, sample record book and PetID card, lost strip,
 // "MyPet còn giúp bạn"); logged-in users get the owner home (greeting, pet cards, shortcuts, lost near them). Each test starts from empty storage.
-import { test, expect, axe, overflow } from './helpers.mjs';
+import { test, expect, axe, overflow, qrPath } from './helpers.mjs';
 /* global UIPrefs -- prefs.js is a plain script, so its names are global in the page */
 
 const NEW = ['#home-landing', '#home-lost-strip', '#home-more'];
@@ -72,17 +72,17 @@ test.describe('home, guest', () => {
     await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`);
   });
 
-  test('card shows the cat and a QR for its lookup link', async ({ page }) => {
+  test('card shows the cat and a QR that holds only its PetID', async ({ page }) => {
     await page.goto('index.html');
     const card = page.locator('#landing-card');
     await expect(card).toContainText(CAT);
     await expect(card).toContainText('MP-3C7A…5A63');
     await expect(page.locator('#landing-qr svg[role=img]')).toHaveAttribute('aria-label', `Mã QR tra cứu PetID của ${CAT}`);
-    const want = await page.evaluate((id) => new URL(`petid-lookup.html?code=${id}`, location.href).href, CAT_ID);
-    await expect(card).toHaveAttribute('data-url', want);
+    const want = await qrPath(page, CAT_ID);
+    await expect(page.locator('#landing-qr svg path')).toHaveAttribute('d', want);
   });
 
-  test('scanning the sample QR finds the cat on the lookup page', async ({ page }) => {
+  test('the sample PetID finds the cat on the lookup page', async ({ page }) => {
     await page.goto(`petid-lookup.html?code=${CAT_ID}`);
     await expect(page.locator('main')).toContainText(CAT);
     await expect(page.locator('main')).toContainText('Ba Đình, Hà Nội');
