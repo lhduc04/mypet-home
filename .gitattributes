@@ -1,0 +1,2 @@
+# Third-party libraries: keep them byte for byte, so the integrity hashes in the HTML still match after a Windows checkout
+assets/vendor/*.js -text

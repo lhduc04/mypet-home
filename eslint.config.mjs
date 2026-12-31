@@ -3,7 +3,7 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-// CDN libraries, loaded with a plain <script>: qrcode-generator (index.html, pet-profile.html), html5-qrcode (petid-lookup.html)
+// QR libraries in assets/vendor, loaded with a plain <script>: qrcode-generator (index.html, pet-profile.html), html5-qrcode (petid-lookup.html)
 const LIBS = { qrcode: 'readonly', Html5Qrcode: 'readonly', Html5QrcodeSupportedFormats: 'readonly' };
 // prefs.js runs as a plain <script> in <head>, before the first paint, so its names stay global
 const PREFS = { UIPrefs: 'readonly', DemoMode: 'readonly' };
@@ -22,7 +22,7 @@ const UNSAFE = [
 ].map(([selector, what]) => ({ selector, message: `HTML sink gets ${what}: build the markup with html\`\` (util.js) so values are escaped.` }));
 
 export default [
-  { ignores: ['node_modules/**', 'images/**', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['node_modules/**', 'images/**', 'assets/vendor/**', 'playwright-report/**', 'test-results/**'] },
   js.configs.recommended,
   {
     files: ['assets/js/**/*.js'],

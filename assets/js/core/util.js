@@ -55,7 +55,7 @@ export function writeJSON(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
 }
 
-// PetID QR (pet card, home page). Pass the bare PetID, never a link: docs/api.md "PetID QR". Needs qrcode-generator from the CDN on the page; null when it did not load.
+// PetID QR (pet card, home page). Pass the bare PetID, never a link: docs/api.md "PetID QR". Needs qrcode-generator (assets/vendor) on the page; null when it did not load.
 export function makeQr(text) {
   if (typeof qrcode !== 'function') return null;
   try { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q; } catch (e) { return null; }
