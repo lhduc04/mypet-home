@@ -18,6 +18,15 @@ export function petPic(p, cls, fallback) {
   const text = fallback !== undefined ? fallback : Array.from(String(p.name || '?'))[0];
   return html`<span class="${cls} pet-pic${photo ? ' has-photo' : ''}" style="background:${p.bg || p.backgroundColor || ''}" aria-hidden="true">${photo ? html`<img src="${photo}" alt="" decoding="async">` : text}</span>`;
 }
+// Photo filling a .ph frame of an adoption, lost or stray post; '' without one, so the caller can print its fallback
+// text. A post made from a profile (fromPet) shows that pet's photo. img is for the sample posts only: anything
+// but a file of ours is ignored, because posts also come from localStorage.
+export function postImg(p, alt = '') {
+  const own = p.fromPet && accountPet(p.fromPet);
+  const src = own ? own.photo : p.img;
+  const ok = own ? petPhotoOk(src) : /^assets\/images\/posts\/[a-z-]+\.jpg$/.test(src || '');
+  return ok ? html`<img class="ph-img" src="${src}" alt="${alt}" loading="lazy" decoding="async">` : '';
+}
 export const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
 // auth.js only accepts next values like "page.html?…"
 export const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;

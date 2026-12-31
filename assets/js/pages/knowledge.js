@@ -21,11 +21,13 @@ function ktSpeciesLabel(a) {
   return a.species.map((id, i) => (i ? ktFind(KT_SPECIES, id).label.toLowerCase() : ktFind(KT_SPECIES, id).label)).join(' & ');
 }
 
+// Cover filling its frame; articles without img keep the placeholder text
+const ktCover = (a, fallback) => (a.img ? html`<img class="ph-img" src="${a.img}" alt="" loading="lazy" decoding="async">` : fallback);
 // Article card (hub, list, related)
 function ktCard(a, extraClass = '') {
   return html`
     <article class="card kt-card ${extraClass}">
-      <div class="card__img card__img--warm">Ảnh minh họa</div>
+      <div class="card__img card__img--warm">${ktCover(a, 'Ảnh minh họa')}</div>
       <div class="card__body">
         <div class="kt-card__tags">
           <span class="post-tag">${ktSpeciesLabel(a)}</span>
@@ -248,7 +250,7 @@ if ($('[data-kt="article"]')) {
               <span>${orTodo(a.minutes, '[N]')} phút đọc</span>
             </p>
           </header>
-          <div class="kt-art__cover ph">Ảnh bìa</div>
+          <div class="kt-art__cover ph">${ktCover(a, 'Ảnh bìa')}</div>
           ${toc('kt-toc--inline', false)}
           <div class="kt-art__body">
             ${sections.map((s, i) => html`<h2 id="section-${i + 1}">${s}</h2><p class="kt-todo">[Nội dung đoạn này: MyPet cung cấp]</p>`)}

@@ -7,7 +7,7 @@ import {
 import { ACCOUNT_PETS, accountPet, PET_ORDER_KEY, applyPetOrder } from '../data/data.js';
 import {
   Account, $, loginUrl, paintAccountMe, avatarHTML, paintAccountHeader, showToast, icon, $$, markAccountNav,
-  petPic, askConfirm, Cart
+  petPic, askConfirm, Cart, postImg
 } from '../core/layout.js';
 import { ADOPT_APP_STEPS, adoptPet, ADOPT_POSTERS, ADOPT_APP_CLOSED, AdoptApps } from '../data/adopt-data.js';
 import { bindMyLost, loadMyLost } from '../data/lost-data.js';
@@ -469,7 +469,7 @@ if (!Account.loggedIn()) {
     return html`
       <article class="panel app-card${closed ? ' is-closed' : ''}" aria-labelledby="app-${a.id}">
         <div class="app-card__top">
-          <span class="app-card__img ph" style="background:${p.bg}" aria-hidden="true">Ảnh</span>
+          <span class="app-card__img ph" style="background:${p.bg}" aria-hidden="true">${postImg(p) || 'Ảnh'}</span>
           <div class="app-card__info">
             <h2 id="app-${a.id}"><a href="${url}">${p.name}</a> <span class="muted">· ${p.kind} · ${p.age}</span></h2>
             <p class="muted">Gửi tới ${poster.name} · Nộp ngày ${new Date(a.createdAt).toLocaleDateString('vi-VN')} · Mã đơn ${a.id}</p>

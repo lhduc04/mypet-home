@@ -3,7 +3,7 @@
 import { html, money, isPhone, readList, writeJSON } from '../core/util.js';
 import { ACCOUNT_PETS, accountPet } from '../data/data.js';
 import {
-  $, icon, $$, layoutToggle, showToast, Account, loginUrl, askConfirm, paintSteps, petPic
+  $, icon, $$, layoutToggle, showToast, Account, loginUrl, askConfirm, paintSteps, petPic, postImg
 } from '../core/layout.js';
 import { listFilter } from '../core/list-filter.js';
 import {
@@ -28,7 +28,7 @@ function aCard(p, still = false) {
   const tag = still ? 'div' : 'a';
   return html`
     <${tag} class="acard${still ? ' acard--still' : ''}"${!still && html` href="${detailUrl(p)}"`}>
-      <span class="acard__img ph" style="background:${p.bg}">Ảnh ${p.name}${aBadge(p)}${p.mine && html`<span class="ast ast--mine">Tin của bạn</span>`}</span>
+      <span class="acard__img ph" style="background:${p.bg}">${postImg(p) || `Ảnh ${p.name}`}${aBadge(p)}${p.mine && html`<span class="ast ast--mine">Tin của bạn</span>`}</span>
       <span class="acard__body">
         <strong class="acard__name">${p.name}</strong>
         <span class="acard__meta">${p.kind} · ${p.sex} · ${p.age}</span>
@@ -216,10 +216,9 @@ function setupDetail(p, mine) {
 
     $('#d-title').textContent = `Nhận nuôi ${p.name}`;   // page title for screen readers; the visible name is in the overview tab
 
-    // Placeholders for now; the real gallery swaps the main photo on thumbnail click
+    // One photo per post for now; more photos bring a row of thumbnails here
     $('#d-gallery').innerHTML = html`
-      <div class="agallery__main ph" style="background:${p.bg}">Ảnh ${p.name}<span class="ast ast--${st.cls} ast--lg">${st.label}</span></div>
-      <div class="agallery__thumbs">${['Ảnh 2', 'Ảnh 3', 'Ảnh 4', '▶ Video'].map((t) => html`<span class="ph" style="background:${p.bg}">${t}</span>`)}</div>`;
+      <div class="agallery__main ph" style="background:${p.bg}">${postImg(p, `${p.name}, ${p.kind}`) || `Ảnh ${p.name}`}<span class="ast ast--${st.cls} ast--lg">${st.label}</span></div>`;
 
     // The 6 tab panels (ids match tp-… in adopt-detail.html)
     const fit = (k) => ADOPT_TEMPER[p.temper[k]];
@@ -410,7 +409,7 @@ function setupApply(p) {
 
   /* 4a. Right column: pet card and required conditions (sticky) */
   $('#ap-pet').innerHTML = html`
-    <span class="preview__img ph" style="background:${p.bg}">Ảnh ${p.name}${aBadge(p)}</span>
+    <span class="preview__img ph" style="background:${p.bg}">${postImg(p) || `Ảnh ${p.name}`}${aBadge(p)}</span>
     <h2 class="preview__name">${p.name}</h2>
     <p class="muted">${p.kind} · ${p.sex} · ${p.age} · ${aArea(p)}</p>
     <div class="req-mini"><strong>Điều kiện bắt buộc</strong><ul>${p.reqs.map((r) => html`<li>${REQ[r].text}</li>`)}</ul></div>

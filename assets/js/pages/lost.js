@@ -3,7 +3,7 @@
 import { html, isoDay } from '../core/util.js';
 import { accountPet, ACCOUNT_PETS } from '../data/data.js';
 import {
-  $, Account, loginUrl, icon, $$, showToast, layoutToggle, petPic, paintSteps, canNativeShare, shareLink, copyLink
+  $, Account, loginUrl, icon, $$, showToast, layoutToggle, petPic, paintSteps, canNativeShare, shareLink, copyLink, postImg
 } from '../core/layout.js';
 import { listFilter } from '../core/list-filter.js';
 import {
@@ -310,6 +310,7 @@ if ($('#lost-detail')) {
   fill();
   $('#d-status').innerHTML = statusBadge(post.status);
   $('#d-main').style.background = post.bg;
+  $('#d-main').innerHTML = html`${postImg(post, post.desc) || 'Ảnh bé'}`;
   if (post.petid) $('#d-petid').hidden = false;
   if (found) {   // finder post: wording for that case
     $('#d-time-label').textContent = 'Nhặt được lúc';
@@ -326,17 +327,6 @@ if ($('#lost-detail')) {
       if (saved) { post = lostPost(post.id); fill(); showToast('Đã cập nhật tin.'); }
       $('#btn-edit').focus();
     });
-  });
-
-  // Thumbnails
-  const SHADES = [post.bg, '#E6EEF8', '#EEF3E6', '#FBE7E1'];
-  $('#d-thumbs').innerHTML = html`${SHADES.map((bg, i) =>
-    html`<button type="button" class="thumb" style="background:${bg}" data-i="${i}" aria-label="Ảnh ${i + 1}" aria-pressed="${String(i === 0)}"></button>`)}`;
-  $('#d-thumbs').addEventListener('click', (e) => {
-    const t = e.target.closest('.thumb');
-    if (!t) return;
-    $('#d-main').style.background = SHADES[Number(t.dataset.i)];
-    $$('#d-thumbs .thumb').forEach((x) => x.setAttribute('aria-pressed', String(x === t)));
   });
 
   // Sightings timeline
@@ -438,7 +428,7 @@ if ($('#found-form')) {
     const kind = sp === 'other' ? 'other' : sp;
     const list = allLostPosts().filter((p) => p.status === 'lost' && p.species === kind);
     $('#matches').innerHTML = list.length
-      ? html`${list.map((p) => html`<a class="match" href="lost-detail.html?id=${encodeURIComponent(p.id)}"><span class="match__img" style="background:${p.bg}"></span><span><strong>${p.name} · ${p.desc}</strong>Mất tại ${p.area} · ${lostAgo(p.at)}</span></a>`)}`
+      ? html`${list.map((p) => html`<a class="match" href="lost-detail.html?id=${encodeURIComponent(p.id)}"><span class="match__img" style="background:${p.bg}">${postImg(p)}</span><span><strong>${p.name} · ${p.desc}</strong>Mất tại ${p.area} · ${lostAgo(p.at)}</span></a>`)}`
       : html`<span class="muted">Chưa có tin báo mất phù hợp.</span>`;
   }
   form.addEventListener('input', paint);
@@ -482,6 +472,7 @@ if ($('#stray-detail')) {
   const deadline = strayDeadline(n);
   document.title = `${n.title} – Thông báo thả rông – MyPet`;
   $('#s-main').style.background = n.bg;
+  $('#s-main').innerHTML = html`${postImg(n, n.title) || 'Ảnh bé do đơn vị tiếp nhận chụp'}`;
   $('#s-share [data-share="native"]').hidden = !canNativeShare;
   $('#s-share').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-share]');
