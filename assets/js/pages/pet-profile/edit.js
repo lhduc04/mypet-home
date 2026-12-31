@@ -1,11 +1,12 @@
 /* "Sửa hồ sơ" dialog, and the "+ Thêm" button that opens it from an empty fact. */
 import { html } from '../../core/util.js';
 import { PetRules, VN_PROVINCES, PET_EDIT_FIELDS, applyPetEdit } from '../../data/data.js';
-import { $, showToast } from '../../core/layout.js';
+import { $, showToast, Account } from '../../core/layout.js';
 import { BREEDS } from '../../data/breed-data.js';
 import { neuteredOptions, breedPicker, savePetEdit } from '../pet-common.js';
 import { pet, today, vnNum, parseKg, addLog, rec, saveRec } from './current-pet.js';
 import { dialogForm } from './dialogs.js';
+import { shownCover } from './header.js';
 import { paintRail, paintPet } from './switcher.js';
 import { allWeights } from './weight.js';
 
@@ -29,8 +30,10 @@ PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.
 EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
 EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
-$('#pe-cover').innerHTML = html`${[['', 'Mặc định'], ...Object.entries(PetRules.COVER)].map(([v, t]) => html`
-  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}"><span class="pp-cover__pic" data-cover="${v}" aria-hidden="true"></span><span>${t}</span></label>`)}`;
+const coverPick = (list, cls = '') => html`<div class="pp-covers__grid">${list.map(([v, t]) => html`
+  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}"><span class="pp-cover__pic ${cls}" data-cover="${v}" aria-hidden="true"></span><span>${t}</span></label>`)}</div>`;
+$('#pe-cover').innerHTML = html`${coverPick([['', 'Mặc định'], ...Object.entries(PetRules.COVER)])}${Account.isAmbassador() && html`
+  <div role="group" aria-labelledby="pe-cover-gold"><p class="pp-covers__gold" id="pe-cover-gold">Dành riêng cho Đại sứ MyPet</p>${coverPick(Object.entries(PetRules.COVER_GOLD), 'cover-gold')}</div>`}`;
 // Breed field: list by the pet's fine species code (pet.animal, same
 // keys as BREEDS). Species without a list (reptiles…) get a plain input.
 breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
@@ -53,7 +56,7 @@ function openEdit(focus = 'name') {
   EF.marks.value = pet.marks || '';
   EF.health.value = pet.health || '';
   EF.neutered.value = pet.neutered || '';
-  EF.cover.forEach((r) => { r.checked = r.value === (pet.cover || ''); });   // .value = '' would check none
+  EF.cover.forEach((r) => { r.checked = r.value === shownCover(); });   // .value = '' would check none
   PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
   EDIT.clear();
   editDlg.showModal();

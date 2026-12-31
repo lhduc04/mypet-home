@@ -149,6 +149,21 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .pp-head[data-cover="circles"]::before, .pp-cover__pic[data-cover="circles"]::before { mask: none;
   background: radial-gradient(circle at 100% 0, var(--cover-ink) 0 calc(120px * var(--k, 1)), transparent calc(120px * var(--k, 1) + 1px) calc(170px * var(--k, 1)), var(--cover-ink) calc(170px * var(--k, 1) + 1px) calc(170px * var(--k, 1) + 3px), transparent calc(170px * var(--k, 1) + 4px)); }
 @media (max-width: 600px) { .pp-head[data-cover] { --k: .7; --cover-fade: linear-gradient(90deg, transparent 45%, #000); } }
+/* Gold backgrounds for ambassadors: certificate colours, gold line art, the same in light and dark mode */
+.cover-gold[data-cover="gold-rosette"] { --cover-bg: radial-gradient(circle at 82% 40%, #117049, transparent 55%), linear-gradient(115deg, #063D28, #0F6B47 60%, #07472F); --cover-tile: url("../images/covers/gold-rosette.svg") calc(100% + 70px * var(--k, 1)) 45% / auto 210% no-repeat; }
+.cover-gold[data-cover="gold-sunburst"] { --cover-bg: radial-gradient(circle at 100% 100%, #3A5796, transparent 60%), linear-gradient(115deg, #0D162B, #1B2A4A 55%, #22386B); --cover-tile: url("../images/covers/gold-sunburst.svg") right bottom / auto 118% no-repeat; }
+.cover-gold[data-cover="gold-waves"] { --cover-bg: linear-gradient(115deg, #07304C, #0E4B74 55%, #0E4B74); --cover-tile: url("../images/covers/gold-waves.svg") 0 0 / calc(88px * var(--k, 1)) auto; }
+.cover-gold[data-cover="gold-damask"] { --cover-bg: radial-gradient(circle at 75% 30%, #96294D, transparent 60%), linear-gradient(115deg, #47101F, #7A1F3D 60%, #571429); --cover-tile: url("../images/covers/gold-damask.svg") 0 0 / calc(120px * var(--k, 1)) auto; }
+.pp-head.cover-gold::before, .pp-cover__pic.cover-gold::before { background: var(--cover-tile); opacity: .62; mask: var(--cover-fade); }
+.pp-head.cover-gold::after, .pp-cover__pic.cover-gold::after { content: ''; position: absolute; inset: 7px; z-index: -1; border: 1px solid rgba(235, 213, 147, .6); border-radius: 21px; pointer-events: none; }
+.pp-cover__pic.cover-gold::after { inset: 3px; border-radius: 9px; }
+.pp-head.cover-gold h1 { color: #fff; }
+.pp-head.cover-gold .pp-head__kind, .pp-head.cover-gold .pp-head__id, .pp-head.cover-gold .pp-code { color: #F1EADA; }
+.pp-head.cover-gold .pp-head__id .btn-link { color: #F6E3A8; }
+.pp-head.cover-gold .pp-head__photo { border-color: #E2C67C; }
+.pp-head.cover-gold #pp-edit-open { background: linear-gradient(135deg, #D9B962, #F6E3A8 50%, #D9B962); color: #2E2206; }
+.pp-head.cover-gold #pp-edit-open:hover { background: #F6E3A8; }
+.pp-covers__gold { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-covers legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 10px; }

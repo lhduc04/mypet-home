@@ -236,6 +236,8 @@ export const Account = {
     writeJSON(this.OWNER, data);
     return data;
   },
+  // Set by MyPet when it approves the ambassador application: a group id of AMB_ROLES (ambassador-data.js)
+  isAmbassador() { return this.loggedIn() && ['community', 'expert', 'travel', 'creator'].includes(this.get().ambassador); },
   // "Nguyễn Văn An" → "An"
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
   initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); },
@@ -250,6 +252,9 @@ export const Account = {
 const LOGIN_QS = new URLSearchParams(location.search).get('login');
 if (LOGIN_QS === '1') Account.login();
 if (LOGIN_QS === '0') Account.logout();
+// ?ambassador=community | expert | travel | creator stands in for MyPet's approval, ?ambassador=0 undoes it
+const AMB_QS = new URLSearchParams(location.search).get('ambassador');
+if (AMB_QS !== null) Account.save({ ambassador: AMB_QS === '0' ? '' : AMB_QS });
 
 export function avatarHTML(owner, cls = 'avatar-me') {
   if (owner.ownerAvatar) return html`<span class="${cls}"><img src="${owner.ownerAvatar}" alt=""></span>`;
