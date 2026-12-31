@@ -362,9 +362,9 @@ html[data-theme="dark"] {
 .petcard { display: grid; }
 .petcard__face { grid-area: 1 / 1; min-height: 270px; padding: 20px; border-radius: 20px; display: flex; flex-direction: column; gap: 16px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .55s ease; }
 .petcard__front { transform: perspective(1200px) rotateY(0); color: var(--white); box-shadow: var(--shadow);
-  background: radial-gradient(circle at 100% 0, rgba(255, 255, 255, .14) 0 70px, transparent 71px 100px, rgba(255, 255, 255, .08) 101px 102px, transparent 103px), linear-gradient(135deg, var(--btn-hover), var(--btn)); }
+  background: radial-gradient(circle at 100% 0, rgba(255, 255, 255, .14) 0 42px, transparent 43px 60px, rgba(255, 255, 255, .16) 61px 62px, transparent 63px), linear-gradient(135deg, var(--btn-hover), var(--btn)); }
 .petcard__back { transform: perspective(1200px) rotateY(180deg); color: #0E2E5C;
-  /* Corner pattern of the front, smaller: it must stay clear of the QR and the text */
+  /* Same corner pattern as the front; this size stays clear of the QR and the text */
   background: radial-gradient(circle at 100% 0, var(--back-disc) 0 42px, transparent 43px 60px, var(--back-ring) 61px 62px, transparent 63px), #fff;
   --back-disc: color-mix(in srgb, var(--btn) 12%, #fff); --back-ring: color-mix(in srgb, var(--btn) 22%, #fff); border: 1px solid var(--line); flex-direction: row; align-items: center; }
 .petcard.is-flipped .petcard__front { transform: perspective(1200px) rotateY(-180deg); }
