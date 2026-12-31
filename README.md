@@ -19,7 +19,7 @@ html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still 
 ## Demo shortcuts
 
 - `?login=1` on any URL logs you in, `?login=0` logs you out. You can also log in on `login.html` with any valid phone or email and any password, or with the Google button. Google sign-in is a mock: a dialog lets you pick a sample account or type an email and name. The sample account (`an.nguyen.demo@gmail.com`, `data/demo-account.js`) comes with a full profile, three vet appointments and three shop orders. It only fills fields and lists that are still empty. The real flow needs a Google client ID and a backend endpoint, see the `BACKEND` note in `auth.js`.
-- The logged-in demo owner is an approved ambassador and gets six extra backgrounds in Sửa hồ sơ. `?ambassador=0` on any URL turns that off, `?ambassador=community` (or `expert`, `travel`, `creator`) turns it back on.
+- The logged-in demo owner is an approved ambassador and gets four extra backgrounds in Sửa hồ sơ. `?ambassador=0` on any URL turns that off, `?ambassador=community` (or `expert`, `travel`, `creator`) turns it back on.
 - `?demo=1` on any URL turns on presenter mode until `?demo=0` or the "Tắt" button on the badge. It shows the "Demo: …" buttons that stand in for the other side (a clinic confirming, the shop shipping an order) and the notes on how to drive the mock. Without it they stay hidden, so the site reads like the product. Mark anything presenter-only with `class="demo-only"`.
 - Sample PetID: `MP-6FB9E274928FF98F670CFF6AA342BBB8` (Milo). In presenter mode `petid-lookup.html` has a button that fills it in.
 - Sample microchips:

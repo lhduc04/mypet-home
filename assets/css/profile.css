@@ -149,25 +149,17 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .pp-head[data-cover="circles"]::before, .pp-cover__pic[data-cover="circles"]::before { mask: none;
   background: radial-gradient(circle at 100% 0, var(--cover-ink) 0 calc(120px * var(--k, 1)), transparent calc(120px * var(--k, 1) + 1px) calc(170px * var(--k, 1)), var(--cover-ink) calc(170px * var(--k, 1) + 1px) calc(170px * var(--k, 1) + 3px), transparent calc(170px * var(--k, 1) + 4px)); }
 @media (max-width: 600px) { .pp-head[data-cover] { --k: .7; --cover-fade: linear-gradient(90deg, transparent 45%, #000); } }
-/* Ambassador backgrounds (PetRules.COVER_SCENE): one full picture each, quiet on the left for the name.
-   --shade = the picture's own dark colour, laid behind the text; --cover-x = part of the picture kept when the frame is narrow */
-.cover-scene[data-cover="moon"] { --shade: #0B0E2A; --cover-x: 62%; --cover-bg: url("../images/covers/moon.svg") var(--cover-x) 50% / cover no-repeat var(--shade); }
-.cover-scene[data-cover="sakura"] { --shade: #35123A; --cover-x: 70%; --cover-bg: url("../images/covers/sakura.svg") var(--cover-x) 50% / cover no-repeat var(--shade); }
-.cover-scene[data-cover="koi"] { --shade: #04282F; --cover-x: 58%; --cover-bg: url("../images/covers/koi.svg") var(--cover-x) 50% / cover no-repeat var(--shade); }
-.cover-scene[data-cover="aurora"] { --shade: #06122B; --cover-x: 66%; --cover-bg: url("../images/covers/aurora.svg") var(--cover-x) 50% / cover no-repeat var(--shade); }
-.cover-scene[data-cover="garden"] { --shade: #04211A; --cover-x: 64%; --cover-bg: url("../images/covers/garden.svg") var(--cover-x) 50% / cover no-repeat var(--shade); }
-.cover-scene[data-cover="galaxy"] { --shade: #0E0A28; --cover-x: 62%; --cover-bg: url("../images/covers/galaxy.svg") var(--cover-x) 50% / cover no-repeat var(--shade); }
-.pp-head.cover-scene::before, .pp-cover__pic.cover-scene::before { mask: none; background: linear-gradient(90deg, var(--shade), transparent 55%); opacity: .6; }
-.pp-cover__pic.cover-scene::before { content: none; }
-.pp-head.cover-scene :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
-.pp-head.cover-scene .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-/* Narrow: keep the subject right of the name. Phones: the picture is a band above the name and fades into --shade */
-@media (max-width: 1100px) { .pp-head.cover-scene { background-position-x: 38%; } }
-@media (max-width: 600px) {
-  .pp-head.cover-scene { padding-top: 104px; background: var(--cover-bg); background-size: auto 176px; background-position: var(--cover-x) 0; }
-  .pp-head.cover-scene::before { background: linear-gradient(transparent 48px, var(--shade) 150px); opacity: 1; }
-}
-.pp-covers__scene { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
+/* Ambassador backgrounds (PetRules.COVER_AMB): deep colour with a pale line pattern in the same family, the same in light and dark mode */
+.cover-amb[data-cover="rosette"] { --cover-ink: #BFE8D2; --cover-bg: radial-gradient(circle at 82% 40%, #117049, transparent 55%), linear-gradient(115deg, #063D28, #0F6B47 60%, #07472F); --cover-tile: url("../images/covers/rosette.svg") calc(100% + 70px * var(--k, 1)) 45% / auto 210% no-repeat; }
+.cover-amb[data-cover="sunburst"] { --cover-ink: #EBD9A6; --cover-bg: radial-gradient(circle at 100% 100%, #3A5796, transparent 60%), linear-gradient(115deg, #0D162B, #1B2A4A 55%, #22386B); --cover-tile: url("../images/covers/sunburst.svg") right bottom / auto 118% no-repeat; }
+.cover-amb[data-cover="waves"] { --cover-ink: #BFE3F5; --cover-bg: linear-gradient(115deg, #07304C, #0E4B74 55%, #0E4B74); --cover-tile: url("../images/covers/waves.svg") 0 0 / calc(88px * var(--k, 1)) auto luminance; }   /* black discs hide the rings behind them */
+.cover-amb[data-cover="damask"] { --cover-ink: #F5C6D3; --cover-bg: radial-gradient(circle at 75% 30%, #96294D, transparent 60%), linear-gradient(115deg, #47101F, #7A1F3D 60%, #571429); --cover-tile: url("../images/covers/damask.svg") 0 0 / calc(120px * var(--k, 1)) auto; }
+.pp-head.cover-amb::before, .pp-cover__pic.cover-amb::before { background: var(--cover-ink); opacity: .5; mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
+.pp-head.cover-amb :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
+.pp-head.cover-amb .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.pp-head.cover-amb #pp-edit-open { background: #fff; color: #12305C; }
+.pp-head.cover-amb #pp-edit-open:hover { background: #E8EEF6; }
+.pp-covers__amb { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-covers legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 10px; }

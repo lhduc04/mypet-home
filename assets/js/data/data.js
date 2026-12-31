@@ -516,8 +516,8 @@ export const PetRules = {
   NEUTERED: { yes: 'Đã triệt sản', no: 'Chưa triệt sản' },
   // Background of the profile header, the owner's pick; '' = the default dots. Drawn by [data-cover] in profile.css
   COVER: { circles: 'Circles', paws: 'Paws', contour: 'Contour', scales: 'Scales', bubbles: 'Bubbles', treats: 'Treats' },
-  // Only for owners who are MyPet ambassadors (Account.isAmbassador): full scenes, images/covers/<code>.svg
-  COVER_SCENE: { moon: 'Moonlight', sakura: 'Sakura', koi: 'Koi Pond', aurora: 'Aurora', garden: 'Secret Garden', galaxy: 'Galaxy' },
+  // Only for owners who are MyPet ambassadors (Account.isAmbassador): deep colour, pale line pattern
+  COVER_AMB: { rosette: 'Emerald', sunburst: 'Midnight', waves: 'Ocean', damask: 'Velvet' },
   // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
@@ -548,7 +548,7 @@ export const PetRules = {
       case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
       case 'sex': return PetRules.SEX.includes(v);
       case 'neutered': return v === '' || (typeof v === 'string' && Object.hasOwn(PetRules.NEUTERED, v));
-      case 'cover': return v === '' || (typeof v === 'string' && (Object.hasOwn(PetRules.COVER, v) || Object.hasOwn(PetRules.COVER_SCENE, v)));
+      case 'cover': return v === '' || (typeof v === 'string' && (Object.hasOwn(PetRules.COVER, v) || Object.hasOwn(PetRules.COVER_AMB, v)));
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
       case 'weightKg': return v === null || PetRules.kgOk(v);   // null = no weight yet
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);

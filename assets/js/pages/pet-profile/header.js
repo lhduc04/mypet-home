@@ -26,13 +26,13 @@ function paintTransferBar() {
       <button type="button" class="btn-link" data-tr-cancel>Hủy yêu cầu</button>` : '';
   }, () => { if (p === pet) { shownTransfer = null; $('#pp-transfer-bar').hidden = true; } });
 }
-// Header background to show: a scene only while the owner is an ambassador, else the default
-export const shownCover = () => (Object.hasOwn(PetRules.COVER_SCENE, pet.cover || '') && !Account.isAmbassador() ? '' : pet.cover || '');
+// Header background to show: an ambassador one only while the owner is an ambassador, else the default
+export const shownCover = () => (Object.hasOwn(PetRules.COVER_AMB, pet.cover || '') && !Account.isAmbassador() ? '' : pet.cover || '');
 function paintCover() {
   const head = $('.pp-head');
   const cover = shownCover();
   if (cover) head.dataset.cover = cover; else delete head.dataset.cover;
-  head.classList.toggle('cover-scene', Object.hasOwn(PetRules.COVER_SCENE, cover));
+  head.classList.toggle('cover-amb', Object.hasOwn(PetRules.COVER_AMB, cover));
 }
 export function paintHead() {
   const photo = $('#pp-photo');
