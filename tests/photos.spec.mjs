@@ -1,6 +1,7 @@
 // Sample photos on adoption, lost, stray and knowledge pages.
-import { test, expect } from '@playwright/test';
-import { fresh, watchErrors } from './helpers.mjs';
+import { test, expect } from './helpers.mjs';
+
+test.use({ login: true });
 
 // Pages and the frames that must each hold a photo that really loads
 const PAGES = {
@@ -15,8 +16,6 @@ const PAGES = {
 };
 for (const [url, frame] of Object.entries(PAGES)) {
   test(`every frame has a photo: ${url}`, async ({ page }) => {
-    await fresh(page, { login: true });
-    const errors = watchErrors(page);
     await page.goto(url);
     await expect(page.locator(frame).first()).toBeAttached();
     const bad = await page.evaluate(async (sel) => {
@@ -30,12 +29,10 @@ for (const [url, frame] of Object.entries(PAGES)) {
       return out;
     }, frame);
     expect(bad).toEqual([]);
-    expect(errors).toEqual([]);
   });
 }
 
 test('own posts show the pet photo, and never an image path from storage', async ({ page }) => {
-  await fresh(page, { login: true });
   await page.goto('lost.html');
   const base = { status: 'lost', kind: 'lost', species: 'dog', desc: 'x', area: 'Cầu Giấy', at: new Date().toISOString(), bg: '#F4E9D8', x: 5, y: 5, sightings: [] };
   const srcs = await page.evaluate(async (b) => {

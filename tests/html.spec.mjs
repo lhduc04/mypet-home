@@ -1,9 +1,7 @@
 // The html`` tag (assets/js/core/util.js): every value is escaped unless it is markup html`` built.
-import { test, expect } from '@playwright/test';
-import { fresh } from './helpers.mjs';
+import { test, expect } from './helpers.mjs';
 
 test('html`` escapes values, keeps nested markup, prints lists and skips empty values', async ({ page }) => {
-  await fresh(page);
   await page.goto('login.html');   // an auth page: util.js without layout.js
   const out = await page.evaluate(async () => {
     const { html } = await import('/assets/js/core/util.js');

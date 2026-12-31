@@ -1,18 +1,13 @@
 // The filter bar shared by the list pages (assets/js/core/list-filter.js).
-import { test, expect } from '@playwright/test';
-import { fresh, watchErrors } from './helpers.mjs';
+import { test, expect } from './helpers.mjs';
 
-const open = async (page, url, opts) => {
-  await fresh(page, { login: true, ...opts });
-  const errors = watchErrors(page);
-  await page.goto(url);
-  return errors;
-};
+test.use({ login: true });
+
 const pressed = (page, name) => page.locator('.lbar__row--quick').getByRole('button', { name, exact: true });
 const chips = (page) => page.locator('#lf-active [data-drop]');
 
 test('vets: chips, dialog, count, removing and clearing', async ({ page }) => {
-  const errors = await open(page, 'vets.html');
+  await page.goto('vets.html');
   await expect(page.locator('#vgrid .card').first()).toBeVisible();
   await pressed(page, 'Bệnh viện thú y').click();
   await expect(pressed(page, 'Bệnh viện thú y')).toHaveAttribute('aria-pressed', 'true');
@@ -46,11 +41,10 @@ test('vets: chips, dialog, count, removing and clearing', async ({ page }) => {
   await expect(pressed(page, 'Bệnh viện thú y')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('#lf-active')).toBeEmpty();
   expect(new URL(page.url()).search).toBe('');
-  expect(errors).toEqual([]);
 });
 
 test('vets: the province select in the bar changes the list and the districts', async ({ page }) => {
-  await open(page, 'vets.html');
+  await page.goto('vets.html');
   await expect(page.locator('#vgrid .card').first()).toBeVisible();
   const before = await page.locator('#vf-district').innerHTML();
   await page.locator('#vf-province').selectOption({ index: 1 });
@@ -59,7 +53,7 @@ test('vets: the province select in the bar changes the list and the districts', 
 });
 
 test('adopt: species chip, area, dialog filters and the keep-all status', async ({ page }) => {
-  const errors = await open(page, 'adopt.html');
+  await page.goto('adopt.html');
   const count = async () => parseInt(await page.locator('#a-count').textContent(), 10);
   const all = await count();
   await pressed(page, 'Mèo').click();
@@ -73,11 +67,10 @@ test('adopt: species chip, area, dialog filters and the keep-all status', async 
   await expect(chips(page)).toHaveCount(1);
   await page.locator('#lf-active [data-lf-clear]').click();
   expect(await count()).toBe(all);
-  expect(errors).toEqual([]);
 });
 
 test('lost: status in the dialog, only on its tab', async ({ page }) => {
-  const errors = await open(page, 'lost.html?status=home');
+  await page.goto('lost.html?status=home');
   await expect(chips(page)).toHaveText(/Đã đoàn tụ/);
   await page.locator('#lf-open').click();
   await expect(page.locator('#f-status')).toHaveValue('home');
@@ -93,11 +86,10 @@ test('lost: status in the dialog, only on its tab', async ({ page }) => {
   await expect(page.locator('#lf-open')).toBeHidden();
   await page.locator('#lf-active [data-lf-clear]').click();
   await expect(pressed(page, 'Tất cả')).toBeFocused();
-  expect(errors).toEqual([]);
 });
 
 test('knowledge list: topic chips and the species from the URL', async ({ page }) => {
-  const errors = await open(page, 'knowledge-list.html?species=cat');
+  await page.goto('knowledge-list.html?species=cat');
   await expect(chips(page)).toHaveText(/Loài: Mèo/);
   const topic = page.locator('#kt-topics [data-topic]:not([data-topic=""])').first();
   await topic.click();
@@ -106,11 +98,10 @@ test('knowledge list: topic chips and the species from the URL', async ({ page }
   await expect(chips(page)).toHaveCount(0);
   await topic.click();
   await expect(page.locator('#kt-topics [data-topic=""]')).toHaveAttribute('aria-pressed', 'true');
-  expect(errors).toEqual([]);
 });
 
 test('petshop list: category, price error inside the dialog, sort and paging', async ({ page }) => {
-  const errors = await open(page, 'petshop-list.html');
+  await page.goto('petshop-list.html');
   const cards = page.locator('#list-grid .product-card');
   await expect(cards).toHaveCount(12);
   await page.locator('#lf-open').click();
@@ -129,12 +120,11 @@ test('petshop list: category, price error inside the dialog, sort and paging', a
   await expect(cat).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#lf-active [data-lf-clear]').click();
   await expect(cards).toHaveCount(12);
-  expect(errors).toEqual([]);
 });
 
 test('petshop list: categories stay on one row, the rest opens with "Thêm"', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  const errors = await open(page, 'petshop-list.html?category=carriers');
+  await page.goto('petshop-list.html?category=carriers');
   const cats = page.locator('#list-cats [data-cat]'), more = page.locator('#list-cats .lbar__more');
   const rows = () => page.evaluate(() => new Set([...document.querySelectorAll('#list-cats .chip:not([hidden])')].map((c) => Math.round(c.getBoundingClientRect().top))).size);
   await expect(more).toHaveText(/^Thêm \d+$/);
@@ -155,12 +145,11 @@ test('petshop list: categories stay on one row, the rest opens with "Thêm"', as
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(more).toBeHidden();
   expect(await cats.evaluateAll((l) => l.every((c) => !c.hidden))).toBe(true);
-  expect(errors).toEqual([]);
 });
 
 test('knowledge list: topics stay on one row, a folded topic from the URL shows', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 900 });
-  const errors = await open(page, 'knowledge-list.html?topic=travel');
+  await page.goto('knowledge-list.html?topic=travel');
   const more = page.locator('#kt-topics .lbar__more');
   await expect(more).toHaveText(/^Thêm \d+$/);
   await expect(page.locator('#kt-topics [data-topic="travel"]')).toBeVisible();
@@ -172,14 +161,12 @@ test('knowledge list: topics stay on one row, a folded topic from the URL shows'
   await more.click();
   expect(await rows()).toBe(1);
   await expect(page.locator('#kt-topics [data-topic="travel"]')).toBeHidden();
-  expect(errors).toEqual([]);
 });
 
 for (const w of [320, 390, 1888]) {
   test(`the filter bar does not widen the page at ${w}px`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 844 });
     await page.emulateMedia({ reducedMotion: 'reduce' });   // the panel slides in, measure it at rest
-    await fresh(page, { login: true });
     for (const url of ['vets.html?online=1&service=vaccination', 'adopt.html?all=1', 'lost.html?status=home', 'knowledge-list.html?species=cat', 'petshop-list.html']) {
       await page.goto(url);
       await expect(page.locator('.lbar')).toBeVisible();

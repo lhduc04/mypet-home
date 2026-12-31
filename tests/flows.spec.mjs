@@ -1,14 +1,10 @@
 // Main user journeys, end to end on the sample data. Each test starts from empty storage.
-import { test, expect } from '@playwright/test';
-import { fresh, watchErrors, isoIn } from './helpers.mjs';
+import { test, expect, isoIn } from './helpers.mjs';
 
 test.describe('flows', () => {
-  let errors;
-  test.afterEach(() => expect(errors, 'script errors').toEqual([]));
+  test.use({ login: true });
 
   test('add a pet: two steps, saved with its record, then shown on the profile', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('add-pet.html');
     const form = page.locator('#pet-form');
     await form.locator('[name=petName]').fill('Na');
@@ -32,8 +28,6 @@ test.describe('flows', () => {
   });
 
   test('expenses: add an entry, delete it, undo brings it back', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('pet-expenses.html?pet=milo');
     await expect(page.locator('[data-profile="expenses"]')).not.toHaveAttribute('aria-busy', 'true');
     const own = () => page.evaluate(() => (JSON.parse(localStorage.getItem('mypet_expenses') || '{}').items || []).map((x) => x.title));
@@ -69,8 +63,6 @@ test.describe('flows', () => {
   });
 
   test('transfer: send a request, the profile shows it and blocks delete, cancel clears both', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_transfers') || '[]').map((t) => t.pet));
     await page.goto('pet-transfer.html?pet=milo');
     await page.locator('#tr-next').click();
@@ -102,8 +94,6 @@ test.describe('flows', () => {
   });
 
   test('transfer: cancel right from the done screen', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('pet-transfer.html?pet=milo');
     await page.locator('#tr-next').click();
     await page.locator('#tr-name').fill('Lê Văn Bình');
@@ -118,8 +108,6 @@ test.describe('flows', () => {
   });
 
   test('members: invite, change permissions, deleting a pet drops its permissions, remove', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_members') || 'null'));
     await page.goto('account.html?section=members');
     await expect(page.locator('#mb-list')).toContainText('[Người cùng chăm]');   // sample member on first visit
@@ -164,8 +152,6 @@ test.describe('flows', () => {
   });
 
   test('orders: checkout by transfer and COD, then demo payment, next step and cancel in the account', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_orders') || '[]'));
     async function checkout(pay) {
       await page.goto('petshop.html');
@@ -211,8 +197,6 @@ test.describe('flows', () => {
   });
 
   test('adoption: own post locks the pet and blocks delete until removed', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('adopt.html');
     // Seed a post through the store, shaped like a sample ready pet (the 3-step post form has its own checks)
     expect(await page.evaluate(async () => {
@@ -238,8 +222,6 @@ test.describe('flows', () => {
   });
 
   test('adoption: an open application shows on detail and apply, then moves on and is withdrawn', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('adopt.html');
     const petId = await page.evaluate(async () => {
       const { ADOPT_PETS, AdoptApps } = await import('/assets/js/data/adopt-data.js');
@@ -265,8 +247,6 @@ test.describe('flows', () => {
   });
 
   test('lost: own post in Tin của tôi blocks delete, is edited, marked home and removed', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('lost.html');
     // Seed through the store, the shape lost-report.js writes (the 4-step form has its own checks)
     expect(await page.evaluate(async () => {
@@ -305,8 +285,6 @@ test.describe('flows', () => {
   });
 
   test('lost: stray claim is sent once, then moves on and is withdrawn in the account', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('lost.html');
     const id = await page.evaluate(async () => {
       const { STRAY_NOTICES, strayStatus } = await import('/assets/js/data/lost-data.js');
@@ -340,8 +318,6 @@ test.describe('flows', () => {
   });
 
   test('vet booking request at a partner clinic is saved and listed in the account', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('vet-booking.html?id=130&pet=milo');
     await page.locator('input[name=reason][value=sick]').check();
     await page.locator('#btn-next').click();
@@ -385,18 +361,7 @@ test.describe('flows', () => {
     expect((await rec()).status).toBe('cancelled');
   });
 
-  test('vet booking at a clinic that is not a partner shows its own channel, not the form', async ({ page }) => {
-    await fresh(page);
-    errors = watchErrors(page);
-    await page.goto('vet-booking.html?id=1');
-    await expect(page.locator('#booking-layout')).toBeHidden();
-    await expect(page.locator('#vb-elsewhere')).toBeVisible();
-    await expect(page.locator('#vb-else-actions .btn--primary')).toHaveAttribute('href', /^tel:/);
-  });
-
   test('pet card: the back shows a QR for the lookup link', async ({ page }) => {
-    await fresh(page, { login: true });
-    errors = watchErrors(page);
     await page.goto('pet-profile.html?pet=milo');
     await page.locator('#pp-card-open').click();
     await expect(page.locator('#petcard-back svg[role=img]')).toHaveAttribute('aria-label', 'Mã QR tra cứu PetID của Milo');
@@ -406,4 +371,11 @@ test.describe('flows', () => {
       return String(qrSvg(makeQr('https://example.com/x'), 'Nhãn thử'));
     })).toContain('aria-label="Nhãn thử"');
   });
+});
+
+test('vet booking at a clinic that is not a partner shows its own channel, not the form', async ({ page }) => {
+  await page.goto('vet-booking.html?id=1');
+  await expect(page.locator('#booking-layout')).toBeHidden();
+  await expect(page.locator('#vb-elsewhere')).toBeVisible();
+  await expect(page.locator('#vb-else-actions .btn--primary')).toHaveAttribute('href', /^tel:/);
 });

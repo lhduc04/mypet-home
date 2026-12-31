@@ -1,19 +1,17 @@
 // The header at 900px and below: two rows and a menu dialog (assets/js/core/layout.js).
-import { test, expect } from '@playwright/test';
-import { fresh, watchErrors } from './helpers.mjs';
+import { test, expect, overflow } from './helpers.mjs';
 
-const open = async (page, url, { width = 390, login = true } = {}) => {
+test.use({ login: true });
+
+const open = async (page, url, { width = 390 } = {}) => {
   await page.setViewportSize({ width, height: 844 });
-  await fresh(page, { login });
-  const errors = watchErrors(page);
   await page.goto(url);
   await expect(page.locator('#btn-menu')).toBeAttached();
-  return errors;
 };
 const menu = (page) => page.getByRole('dialog', { name: 'Menu' });
 
 test('phone: the menu opens, marks the section, closes and gives the focus back', async ({ page }) => {
-  const errors = await open(page, 'vets.html');
+  await open(page, 'vets.html');
   await expect(page.locator('.main-nav')).toBeHidden();
   const btn = page.getByRole('button', { name: 'Menu', exact: true });
   await btn.click();
@@ -28,7 +26,6 @@ test('phone: the menu opens, marks the section, closes and gives the focus back'
   await btn.click();
   await page.mouse.click(10, 400);   // the backdrop, left of the panel
   await expect(menu(page)).toBeHidden();
-  expect(errors).toEqual([]);
 });
 
 test('phone: log out from the menu, then it offers to log in', async ({ page }) => {
@@ -54,7 +51,7 @@ test('crossing 900px closes the menu and brings the nav row back', async ({ page
 for (const width of [320, 360, 390, 768, 1100, 1280]) {
   test(`header at ${width}px: reserved height is right, nothing sticks out`, async ({ page }) => {
     await open(page, 'petshop.html', { width });
-    const r = await page.evaluate(() => {
+    const diff = await page.evaluate(() => {
       const box = document.querySelector('#site-header');
       const real = box.offsetHeight;
       const probe = document.createElement('div');
@@ -62,9 +59,9 @@ for (const width of [320, 360, 390, 768, 1100, 1280]) {
       box.replaceWith(probe);
       const reserved = probe.offsetHeight;
       probe.replaceWith(box);
-      return { diff: Math.abs(real - reserved), over: document.documentElement.scrollWidth - innerWidth };
+      return Math.abs(real - reserved);
     });
-    expect(r.diff).toBeLessThanOrEqual(1);
-    expect(r.over).toBeLessThanOrEqual(0);
+    expect(diff).toBeLessThanOrEqual(1);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
   });
 }
