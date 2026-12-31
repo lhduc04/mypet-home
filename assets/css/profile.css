@@ -277,6 +277,7 @@ button.pp-head__photo:hover { border-color: var(--btn); }
 .pp-dialog__close:hover { background: var(--line); }
 .pp-dialog__body { padding: 18px 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
 .pp-f--wide { grid-column: 1 / -1; }
+@media (min-width: 761px) { #pp-edit .field :is(input, select) { height: 38px; } #pp-edit .field :is(input, select, textarea) { padding-inline: 12px; font-size: calc(14.5px * var(--fs)); } #pp-edit .bp input { padding-right: 42px; } }   /* phones keep 40px and 16px */
 .pp-dialog__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 22px 18px; border-top: 1px solid var(--line); }
 .pp-dialog .req { color: var(--danger); }
 .pp-dialog .f-err { margin: 4px 0 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
