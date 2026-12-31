@@ -1,4 +1,5 @@
-import { petPhotoOk, ACCOUNT_PETS, accountPet } from '../data/data.js';
+import { petPhotoOk } from '../data/pet-rules.js';
+import { ACCOUNT_PETS, accountPet } from '../data/account-pets.js';
 import { showToast } from '../core/layout.js';
 import { shortPetId } from '../core/util.js';
 import { lookupPetId, CHIP_LOOKUP_TOOL, DEMO_CHIP_TRIES, DEMO_CHIPS } from '../data/petid-lookup.js';
@@ -251,7 +252,7 @@ function resetLookup() {
 const txt = (v) => (typeof v === 'string' ? v.trim() : '');
 function showPet(pet) {
   if (!pet || !txt(pet.name)) throw new Error('Dữ liệu PetID không hợp lệ');
-  // Photo: only built-in images or JPEG data URLs (petPhotoOk in data.js), otherwise the initial
+  // Photo: only built-in images or JPEG data URLs (petPhotoOk in pet-rules.js), otherwise the initial
   const photo = document.querySelector('#result-photo');
   const pic = petPhotoOk(pet.photo) ? pet.photo : '';
   photo.replaceChildren();

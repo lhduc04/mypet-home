@@ -20,7 +20,7 @@ async function sameFont(page, sels) {
 }
 
 test.describe('home, guest', () => {
-  // Sample record book and PetID card (home-landing.js): the landing's own sample pet (LANDING_PET, data.js),
+  // Sample record book and PetID card (home-landing.js): the landing's own sample pet (LANDING_PET, account-pets.js),
   // never one of the account's pets, so it looks the same in every demo browser
   const CAT_ID = 'MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63';
   const CAT = 'Tequila Sunset';
@@ -66,7 +66,7 @@ test.describe('home, guest', () => {
     await store(page, { mypet_pets_deleted: ['milo', 'mochi', 'bong'] });
     await page.goto('index.html');
     expect(await page.evaluate(async () => {
-      const { ACCOUNT_PETS, LANDING_PET } = await import('/assets/js/data/data.js');
+      const { ACCOUNT_PETS, LANDING_PET } = await import('/assets/js/data/account-pets.js');
       return ACCOUNT_PETS.some((p) => p.id === LANDING_PET.id);
     })).toBe(false);
     await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`);
@@ -154,7 +154,7 @@ test.describe('home, guest', () => {
   test('clinic count comes from the data', async ({ page }) => {
     await page.goto('index.html');
     const n = await page.evaluate(async () => {
-      const { CLINICS } = await import('/assets/js/data/data.js');
+      const { CLINICS } = await import('/assets/js/data/clinic-data.js');
       return CLINICS.length;
     });
     await expect(page.locator('#more-vets-count')).toHaveText(String(n));
@@ -205,7 +205,7 @@ test.describe('home, owner', () => {
   test('pets: no task, markup in names, more than 6 pets', async ({ page }) => {
     await page.goto('index.html');
     await page.evaluate(async () => {
-      const { ACCOUNT_PETS } = await import('/assets/js/data/data.js');
+      const { ACCOUNT_PETS } = await import('/assets/js/data/account-pets.js');
       const { loadPets } = await import('/assets/js/pages/home.js');
       for (let i = 0; i < 4; i++) ACCOUNT_PETS.push({ ...ACCOUNT_PETS[0], id: `t${i}`, name: i ? `Bé ${i}` : '<b>Bơ & Na</b>', petId: `MP-${'A'.repeat(31)}${i}` });
       return loadPets();
@@ -223,7 +223,7 @@ test.describe('home, owner', () => {
   test('pets: no pets → first-profile panel', async ({ page }) => {
     await page.goto('index.html');
     await page.evaluate(async () => {
-      const { ACCOUNT_PETS } = await import('/assets/js/data/data.js');
+      const { ACCOUNT_PETS } = await import('/assets/js/data/account-pets.js');
       const { loadPets } = await import('/assets/js/pages/home.js');
       ACCOUNT_PETS.length = 0; return loadPets();
     });

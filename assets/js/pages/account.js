@@ -4,7 +4,7 @@
 import {
   html, isoDay, isEmail, phoneDigits, isPhone, PHONE_MSG, prettyPhone, foldText, writeJSON, money
 } from '../core/util.js';
-import { ACCOUNT_PETS, accountPet, PET_ORDER_KEY, applyPetOrder } from '../data/data.js';
+import { ACCOUNT_PETS, accountPet, PET_ORDER_KEY, applyPetOrder } from '../data/account-pets.js';
 import {
   Account, $, loginUrl, paintAccountMe, avatarHTML, paintAccountHeader, showToast, icon, $$, markAccountNav,
   petPic, askConfirm, Cart, postImg
@@ -368,7 +368,7 @@ if (!Account.loggedIn()) {
     $('#pets-none').hidden = shown > 0;
   });
   // Reorder the pets on the list itself: "Sắp xếp" swaps the list for rows with a ⠿ handle (mouse or finger) and
-  // ↑ ↓ buttons (keyboards) until Lưu or Hủy. Saved in mypet_pet_order; data.js applies the order on every page.
+  // ↑ ↓ buttons (keyboards) until Lưu or Hủy. Saved in mypet_pet_order; account-pets.js applies the order on every page.
   const sortForm = $('#pets-sort');
   const sortList = $('#pets-sort-list');
   const sortOpen = $('#pets-sort-open');

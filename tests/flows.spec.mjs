@@ -365,7 +365,7 @@ test.describe('flows', () => {
     await page.goto('pet-profile.html?pet=milo');
     await page.locator('#pp-card-open').click();
     await expect(page.locator('#petcard-back svg[role=img]')).toHaveAttribute('aria-label', 'Mã QR tra cứu PetID của Milo');
-    const petId = await page.evaluate(async () => (await import('/assets/js/data/data.js')).accountPet('milo').petId);
+    const petId = await page.evaluate(async () => (await import('/assets/js/data/account-pets.js')).accountPet('milo').petId);
     expect(petId).toMatch(/^MP-[0-9A-F]{32}$/);
     await expect(page.locator('#petcard-back svg path')).toHaveAttribute('d', await qrPath(page, petId));
   });

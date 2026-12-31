@@ -1,6 +1,6 @@
 /* Weight, at the end of the health book tab. */
 import { isoDay, html, byIso } from '../../core/util.js';
-import { applyPetEdit } from '../../data/data.js';
+import { applyPetEdit } from '../../data/account-pets.js';
 import { $ } from '../../core/layout.js';
 import { ddmm } from '../../data/pet-tasks-data.js';
 import { savePetEdit } from '../pet-common.js';

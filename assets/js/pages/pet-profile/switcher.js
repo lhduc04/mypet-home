@@ -1,6 +1,6 @@
 /* Pet chips above the profile and switching to another pet. */
 import { html } from '../../core/util.js';
-import { ACCOUNT_PETS, accountPet } from '../../data/data.js';
+import { ACCOUNT_PETS, accountPet } from '../../data/account-pets.js';
 import { $, petPic, $$, showToast } from '../../core/layout.js';
 import { PetData } from '../../data/pet-data.js';
 import { pet, setOpenPet, rememberPet } from './current-pet.js';

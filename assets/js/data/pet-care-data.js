@@ -1,7 +1,7 @@
 /* Shared pet care data, stored in the browser for the demo. Used by pet-profile (diary, health book, reminders, PetID card, costs) and pet-expenses.
    1 Storage · 2 Diary, reminders, health book (per pet) · 3 Expenses */
 import { isoDay, readObj, writeJSON, isoDayIn } from '../core/util.js';
-import { accountPet } from './data.js';
+import { accountPet } from './account-pets.js';
 
 /* 1. Storage */
 export const CARE_KEY = 'mypet_pet_care';      // { milo: { diary, reminders, health } }
@@ -71,7 +71,7 @@ const CARE_SAMPLE = {
 };
 export const careSample = (id) => CARE_SAMPLE[id] || { diary: [], health: [] };
 
-/* 3. Expenses (all pets). item { id, pet, date, cat, amount (whole VND), title, note }. Colours follow a fixed category order (--cat-1 … --cat-6 in profile.css).
+/* 3. Expenses (all pets). item { id, pet, date, cat, amount (whole VND), title, note }. Colours follow a fixed category order (--cat-1 … --cat-6 in pet-common.css).
    BACKEND: docs/api.md#expenses */
 export const EXPENSE_CATS = [
   { id: 'food', label: 'Thức ăn & đồ ăn vặt' },

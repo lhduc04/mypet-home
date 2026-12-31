@@ -2,7 +2,7 @@
    in data/pet-tasks-data.js 3b), filtered by pet; clicking a day shows its details on the right. ?view=week|month ·
    ?day=yyyy-mm-dd · ?pet=milo. View only: tasks are added and edited on each pet's profile. */
 import { isoDay, html } from '../core/util.js';
-import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { accountPet, ACCOUNT_PETS } from '../data/account-pets.js';
 import { $, $$, petPic } from '../core/layout.js';
 import { ISO_DAY } from '../data/pet-care-data.js';
 import { careEvents, dmy, dueText, daysFromToday, ddmm } from '../data/pet-tasks-data.js';

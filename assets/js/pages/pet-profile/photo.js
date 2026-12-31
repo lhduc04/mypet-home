@@ -1,6 +1,7 @@
 /* "Ảnh của bé" dialog. */
 import { html, readObj } from '../../core/util.js';
-import { PET_STOCK, petPhotoOk, PET_EDITS_KEY, applyPetEdit } from '../../data/data.js';
+import { PET_STOCK, petPhotoOk } from '../../data/pet-rules.js';
+import { PET_EDITS_KEY, applyPetEdit } from '../../data/account-pets.js';
 import { $, petPic, $$, showToast } from '../../core/layout.js';
 import { squareJpeg, savePetEdit } from '../pet-common.js';
 import { pet, addLog, saveRec } from './current-pet.js';
@@ -8,7 +9,7 @@ import { paintRail, paintPet } from './switcher.js';
 
 // Opened from the header photo: upload or pick a built-in image (same
 // species first); "Bỏ ảnh" goes back to the colour box. Saved in mypet_pet_edits[id].photo;
-// data.js re-checks it on read (petPhotoOk), so every page drawing with petPic() sees it.
+// account-pets.js re-checks it on read (petPhotoOk), so every page drawing with petPic() sees it.
 const picDlg = $('#pp-pic');
 let picDraft = '';
 function paintPicDraft() {

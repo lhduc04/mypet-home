@@ -9,7 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/profile.css">
+  <link rel="stylesheet" href="assets/css/pet-common.css">
+  <link rel="stylesheet" href="assets/css/pet-expenses.css">
 </head>
 <body data-page="profile">
 
@@ -18,7 +19,7 @@
 
 <!-- Pet expenses: every account pet (ACCOUNT_PETS), by month or all time, pet filter. ?pet=milo preselects a
      pet · ?month=2026-12 a month · ?add=1 opens the add dialog. Data: pet-care-data.js section 3 (samples +
-     own entries in mypet_expenses). Behaviour: pages/pet-expenses.js. CSS: profile.css "Chi phí nuôi". -->
+     own entries in mypet_expenses). Behaviour: pages/pet-expenses.js. CSS: pet-expenses.css. -->
 <main id="main" class="container page-main" data-profile="expenses">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Chi phí nuôi</span></nav>
 
@@ -96,7 +97,10 @@
 
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/provinces.js">
-<link rel="modulepreload" href="assets/js/data/data.js">
+<link rel="modulepreload" href="assets/js/data/pet-rules.js">
+<link rel="modulepreload" href="assets/js/data/account-pets.js">
+<link rel="modulepreload" href="assets/js/data/site-data.js">
+<link rel="modulepreload" href="assets/js/data/clinic-data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
 <link rel="modulepreload" href="assets/js/data/pet-care-data.js">
 <script type="module" src="assets/js/pages/pet-expenses.js"></script>

@@ -4,7 +4,10 @@
 import {
   html, readObj, writeJSON, isoDayIn, readJSON, phoneDigits, readList, foldText, shortPetId, isEmail
 } from './util.js';
-import { accountPet, petPhotoOk, SITE_CONTACT, NAV_ITEMS, MEGA_MENUS, ACCOUNT_PETS, CLINICS } from '../data/data.js';
+import { SITE_CONTACT, NAV_ITEMS, MEGA_MENUS } from '../data/site-data.js';
+import { CLINICS } from '../data/clinic-data.js';
+import { petPhotoOk } from '../data/pet-rules.js';
+import { accountPet, ACCOUNT_PETS } from '../data/account-pets.js';
 
 /* 1. Utilities */
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -514,7 +517,7 @@ const HEADER_HTML = html`
     </div>
   </div>
 
-  <!-- Row 2, wider than 900px: main menu (JS builds the buttons from NAV_ITEMS in data.js) -->
+  <!-- Row 2, wider than 900px: main menu (JS builds the buttons from NAV_ITEMS in site-data.js) -->
   <nav class="main-nav" aria-label="Danh mục chính">
     <div class="container main-nav__inner">
       <div class="main-nav__list" id="nav-list"></div>
@@ -885,7 +888,7 @@ window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) Cart.render(
 // Pages that handle Enter in the header search set this (e.g. vets.js filters the list)
 export const SiteSearch = { onSearch: null };
 
-/* Search panel, matching the app's search screen. Empty: my pets, recent, 8 service tiles. Typing: code lookup (PetID / 15-digit chip), pets, clinics, tiles. Accent-insensitive. ↑↓ Enter Esc. Uses data.js only.
+/* Search panel, matching the app's search screen. Empty: my pets, recent, 8 service tiles. Typing: code lookup (PetID / 15-digit chip), pets, clinics, tiles. Accent-insensitive. ↑↓ Enter Esc. Uses account-pets.js and clinic-data.js only.
    Enter with nothing selected: SiteSearch.onSearch if the page set it, else the first row. */
 // Same order as the app. Missing pages point to the closest one; Pet Cafe is "Sắp có".
 const SEARCH_TILES = [

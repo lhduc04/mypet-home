@@ -3,7 +3,8 @@
    Sample tasks, shots and visits, petRecord() and careEvents() live in data/pet-tasks-data.js (the home page reads them too).
    1 Labels · 2 Browser storage · 3 Upcoming task rows · Breed picker */
 import { html, readList, writeJSON, readObj, isoDayIn, foldText } from '../core/util.js';
-import { PetRules, PET_EDITS_KEY } from '../data/data.js';
+import { PetRules } from '../data/pet-rules.js';
+import { PET_EDITS_KEY } from '../data/account-pets.js';
 import { askConfirm, showToast, $, $$ } from '../core/layout.js';
 import { dueText, ddmm } from '../data/pet-tasks-data.js';
 import { BREEDS, BREED_EXTRA } from '../data/breed-data.js';
@@ -24,8 +25,8 @@ export const neuteredOptions = () => html`${Object.entries(PetRules.NEUTERED).ma
 export const VAC_STATUS = { late: ['Quá hạn', 'tag--orange'], soon: ['Sắp đến hạn', 'tag--orange'], ok: ['Còn hiệu lực', 'tag--mint'], done: ['Đã xong', 'tag--grey'] };
 
 /* 2. Browser storage (demo, no server).
-   mypet_pets_created: pets made on add-pet.html (PetsCreated in data.js appends them to ACCOUNT_PETS)
-   mypet_pet_edits: edited pet fields (name, breed, weight…), merged into ACCOUNT_PETS in data.js
+   mypet_pets_created: pets made on add-pet.html (PetsCreated in account-pets.js appends them to ACCOUNT_PETS)
+   mypet_pet_edits: edited pet fields (name, breed, weight…), merged into ACCOUNT_PETS in account-pets.js
    mypet_pet_records: read by petRecord(), written by savePetRecord() (both data/pet-tasks-data.js, shape described there).
    The profile page reads and saves records and care through PetData (data/pet-data.js).
    BACKEND: docs/api.md#pet-care */

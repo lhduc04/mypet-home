@@ -1,7 +1,7 @@
 /* Adoption: applicant side and rehoming posts. adopt.html (list), adopt-detail.html, adopt-apply.html (3 steps), adopt-post.html (3 steps). Each part runs only for its <main data-adopt="…">.
    1 Shared · 2 List · 3 Detail · 4 Application · 5 Rehoming post */
 import { html, money, isPhone, readList, writeJSON } from '../core/util.js';
-import { ACCOUNT_PETS, accountPet } from '../data/data.js';
+import { ACCOUNT_PETS, accountPet } from '../data/account-pets.js';
 import {
   $, icon, $$, layoutToggle, showToast, Account, loginUrl, askConfirm, paintSteps, petPic, postImg
 } from '../core/layout.js';

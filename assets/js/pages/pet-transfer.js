@@ -1,6 +1,6 @@
 /* 6. Transfer / gift page (3 steps: pet → new owner → review & send) */
 import { isoDay, html, isPhone, phoneDigits, isEmail, prettyPhone } from '../core/util.js';
-import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { accountPet, ACCOUNT_PETS } from '../data/account-pets.js';
 import { $, $$, Account, loginUrl, petPic, showToast, paintSteps } from '../core/layout.js';
 import { Transfers, cancelTransfer } from './pet-common.js';
 
@@ -176,7 +176,7 @@ if ($('[data-profile="transfer"]')) {
       : 'Số này chưa có tài khoản MyPet. MyPet sẽ nhắn lời mời tạo tài khoản tới số này.';
     const img = $('#tr-pv-img');
     img.style.backgroundColor = d.pet ? d.pet.bg : '';
-    img.innerHTML = html`${d.pet && d.pet.photo ? html`<img src="${d.pet.photo}" alt="">` : d.pet ? Array.from(d.pet.name)[0] : 'Ảnh'}`;   // photo already checked in data.js
+    img.innerHTML = html`${d.pet && d.pet.photo ? html`<img src="${d.pet.photo}" alt="">` : d.pet ? Array.from(d.pet.name)[0] : 'Ảnh'}`;   // photo already checked in account-pets.js
     img.classList.toggle('has-pet', !!d.pet);
     img.classList.toggle('has-photo', !!(d.pet && d.pet.photo));
     $('#tr-pv-name').textContent = d.pet ? d.pet.name : 'Chưa chọn bé';

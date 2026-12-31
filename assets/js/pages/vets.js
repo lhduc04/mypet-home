@@ -1,7 +1,8 @@
 /* Vet pages: vets.html (list and map), vet-detail.html (one clinic), vet-booking.html (booking request). Each part runs only for its <main data-vets="...">.
    1 Shared · 2 List · 3 Detail · 4 Booking request */
 import { foldText, html, isoDay, isPhone, PHONE_MSG, prettyPhone } from '../core/util.js';
-import { FILTER_OPTIONS, CLINICS, ACCOUNT_PETS, accountPet } from '../data/data.js';
+import { FILTER_OPTIONS, CLINICS } from '../data/clinic-data.js';
+import { ACCOUNT_PETS, accountPet } from '../data/account-pets.js';
 import {
   showToast, $, layoutToggle, icon, $$, SiteSearch, petPic, Account, paintSteps, loginUrl
 } from '../core/layout.js';
@@ -387,7 +388,7 @@ if ($('[data-vets="detail"]')) {
     $('#vd-doctors').parentElement.hidden = !has(c.doctors);
     $('#vd-equipment').parentElement.hidden = !has(c.equipment);
     $('#vd-team').hidden = !has(c.doctors) && !has(c.equipment);
-    // c.sourceUrl stays in the data (data.js) but is not shown (user, 2026-12-30: no source notes)
+    // c.sourceUrl stays in the data (clinic-data.js) but is not shown (user, 2026-12-30: no source notes)
 
     // Services by group (without groups, the known services as one list)
     const groups = c.serviceGroups || (c.services.length ? [{ group: 'Dịch vụ', items: c.services }] : []);

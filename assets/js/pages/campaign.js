@@ -4,7 +4,7 @@
    Shown count = snapshot (campaign.count) + 1 if this browser took part.
    BACKEND: docs/api.md#community */
 import { readObj, writeJSON, html, isEmail, isPhone, PHONE_MSG, phoneDigits } from '../core/util.js';
-import { VN_PROVINCES } from '../data/data.js';
+import { VN_PROVINCES } from '../data/provinces.js';
 import { $, showToast, $$, Account, loginUrl, shareLink } from '../core/layout.js';
 import {
   CAMPAIGN_VOTE_OPTIONS, CAMPAIGN_COUNT_AT, CAMPAIGNS, CAMPAIGN_POLICY, CAMPAIGN_FAQ

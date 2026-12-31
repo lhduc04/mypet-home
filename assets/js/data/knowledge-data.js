@@ -1,6 +1,18 @@
 /* Sample knowledge data. Medical text must come from MyPet vets, so it stays null and the page leaves that part out.
    BACKEND: docs/api.md#content */
-import { POSTS } from './data.js';
+
+/* Articles from the mypet.com.vn home page, shared with Knowledge.
+   species 'dog' | 'cat' | 'other' · topic (KT_TOPICS) · ages (KT_AGES, [] = all) · sections: headings · body: one text per section, no article has it yet · products: related PRODUCTS ids */
+const POSTS = [
+  { id: 1, img: 'assets/images/knowledge/grooming.webp', tag: 'Chó & mèo', title: 'Chải lông cho chó mèo: xây dựng thói quen dễ chịu', desc: 'Bắt đầu nhẹ nhàng, chọn dụng cụ phù hợp và chia buổi chải ngắn.',
+    species: ['dog', 'cat'], topic: 'behavior', ages: [], sections: ['Bắt đầu nhẹ nhàng', 'Chọn dụng cụ phù hợp', 'Chia buổi chải ngắn'], products: [8] },
+  { id: 2, img: 'assets/images/knowledge/new-puppy.webp', tag: 'Chó', title: 'Đón chó con về nhà: chuẩn bị gì trong tuần đầu?', desc: 'Góc nghỉ riêng, đồ dùng cơ bản và lịch sinh hoạt cho tuần đầu.',
+    species: ['dog'], topic: 'new-pet', ages: ['young'], sections: ['Góc nghỉ riêng', 'Đồ dùng cơ bản', 'Lịch sinh hoạt tuần đầu'], products: [7, 12] },
+  { id: 3, img: 'assets/images/knowledge/sleeping-spot.webp', tag: 'Chó & mèo', title: 'Góc ngủ an toàn và thoải mái cho thú cưng', desc: 'Vị trí yên tĩnh, bề mặt dễ vệ sinh và kích thước vừa với cơ thể.',
+    species: ['dog', 'cat'], topic: 'new-pet', ages: [], sections: ['Vị trí yên tĩnh', 'Bề mặt dễ vệ sinh', 'Kích thước vừa với cơ thể'], products: [7] },
+  { id: 4, img: 'assets/images/knowledge/new-cat.webp', tag: 'Mèo', title: 'Mèo mới về nhà: giúp bé làm quen nhẹ nhàng', desc: 'Một căn phòng yên tĩnh và quyền tự khám phá là điểm khởi đầu tốt.',
+    species: ['cat'], topic: 'new-pet', ages: [], sections: ['Một căn phòng yên tĩnh', 'Để bé tự khám phá'], products: [3, 10] }
+];
 
 // Species chips (?species=dog). The hub rail is dog, cat and the 4 KT_GROUPS. img null
 // shows bg + "Ảnh …". Article covers (img) are 960px wide, 3:2.

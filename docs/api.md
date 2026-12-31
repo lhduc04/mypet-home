@@ -73,7 +73,7 @@ A notification about a pet carries its `pet` id; the header drops the ones whose
 
 ## Pets
 
-Adapters: `ACCOUNT_PETS`, `PetsCreated`, `PetsDeleted`, `applyPetEdit` in `data/data.js`; `PetData.nextTasks()` and the `summary` part of `PetData.get()` in `data/pet-data.js`
+Adapters: `ACCOUNT_PETS`, `PetsCreated`, `PetsDeleted`, `applyPetEdit` in `data/account-pets.js`; `PetData.nextTasks()` and the `summary` part of `PetData.get()` in `data/pet-data.js`
 Pages: `pet-profile.html`, `add-pet.html`, `index.html` and `account.html?section=pets` (next task per pet), and every pet picker (booking, adoption, lost report, stray claim, knowledge, PetID lookup)
 
 | Method | Path | Body | Returns |
@@ -204,7 +204,7 @@ MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63
 
 ## Vets and Appointments
 
-Adapters: `CLINICS` in `data/data.js`, `Appointments` in `data/appointment-data.js`
+Adapters: `CLINICS` in `data/clinic-data.js`, `Appointments` in `data/appointment-data.js`
 Pages: `vets.html`, `vet-detail.html`, `vet-booking.html`, `account.html?section=appointments`; `pet-profile.html` reads the list to block deleting a pet with an upcoming appointment
 
 | Method | Path | Body | Returns |

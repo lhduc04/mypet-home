@@ -1,7 +1,9 @@
 /* 5. Create page (2 steps: info → health & PetID). Every
    pet gets a PetID on create; there is no "Để sau" option. */
 import { html, foldText, isoDay, money, isoDayIn } from '../core/util.js';
-import { PET_SPECIES, petSpecies, PetRules, VN_PROVINCES, PetsCreated } from '../data/data.js';
+import { VN_PROVINCES } from '../data/provinces.js';
+import { PET_SPECIES, petSpecies, PetRules } from '../data/pet-rules.js';
+import { PetsCreated } from '../data/account-pets.js';
 import { $, $$, icon, Account, paintSteps, showToast, Cart } from '../core/layout.js';
 import { shopProduct } from '../data/shop-data.js';
 import { savePetRecord } from '../data/pet-tasks-data.js';
@@ -45,11 +47,11 @@ if ($('[data-profile="add"]')) {
     window.scrollTo({ top: 0, behavior: UIPrefs.scroll() });
     paint();
   }
-  // Field rules: PetRules in data.js (shared with the edit
+  // Field rules: PetRules in pet-rules.js (shared with the edit
   // dialog). Max lengths are set here, not in the HTML.
   PetRules.limit({ name: form.petName, breed: form.breed, speciesLabel: form.wildName, color: form.color,
     microchip: form.chip, marks: form.marks, health: form.allergy, placeWard: form.placeWard, placeAddress: form.placeAddress });
-  // "Nơi đang nuôi": options from VN_PROVINCES + PetRules.PLACE_KINDS (data.js)
+  // "Nơi đang nuôi": options from VN_PROVINCES + PetRules.PLACE_KINDS (pet-rules.js)
   const optionsHTML = (list) => html`${list.map((v) => html`<option>${v}</option>`)}`;
   form.placeProvince.insertAdjacentHTML('beforeend', optionsHTML(VN_PROVINCES));
   form.placeKind.insertAdjacentHTML('beforeend', optionsHTML(PetRules.PLACE_KINDS));
@@ -135,7 +137,7 @@ if ($('[data-profile="add"]')) {
   form.addEventListener('input', paint);
   form.addEventListener('change', paint);
 
-  // Create: save the pet (PetsCreated in data.js, so it shows on pet-profile.html and every
+  // Create: save the pet (PetsCreated in account-pets.js, so it shows on pet-profile.html and every
   // page using ACCOUNT_PETS, and can be looked up by PetID) plus shots and the first weight
   // in mypet_pet_records. If saving fails (storage full), show an error and keep the form.
   const made = [];   // pets created during this visit (listed on the done screen)
@@ -148,7 +150,7 @@ if ($('[data-profile="add"]')) {
     const pet = {
       id: `p-${Date.now().toString(36)}${hex.slice(0, 4).toLowerCase()}`,
       name: form.petName.value.trim(),   // required, so never empty here
-      animal: sp.id,   // filter group (species) and background come from PET_SPECIES on load (data.js)
+      animal: sp.id,   // filter group (species) and background come from PET_SPECIES on load (pet-rules.js)
       speciesLabel: (sp.wild && form.wildName.value.trim()) || sp.label,
       breed: (!sp.wild && form.breed.value.trim()) || 'Chưa rõ',
       sex: form.gender.value || 'Chưa rõ',

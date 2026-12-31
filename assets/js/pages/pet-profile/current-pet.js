@@ -2,7 +2,8 @@
    formatting helpers. The three are live bindings: other files import and read them, and change what is inside rec
    and care, but only setOpenPet() (called by selectPet in switcher.js) swaps the pet. */
 import { isoDay } from '../../core/util.js';
-import { accountPet, ACCOUNT_PETS, PetRules } from '../../data/data.js';
+import { PetRules } from '../../data/pet-rules.js';
+import { accountPet, ACCOUNT_PETS } from '../../data/account-pets.js';
 import { showToast } from '../../core/layout.js';
 import { PET_SAMPLE, petVaccines, petTodos } from '../../data/pet-tasks-data.js';
 import { PetData } from '../../data/pet-data.js';
@@ -29,7 +30,7 @@ export const today = () => isoDay();
 export const vnDate = (iso) => iso.split('-').reverse().join('/');
 export const vnNum = (n) => String(n).replace('.', ',');
 export const stamp = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : `${vnDate(isoDay(d))} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-export const parseKg = PetRules.kg;   // data.js: '28,2' → 28.2, bad input → 0
+export const parseKg = PetRules.kg;   // pet-rules.js: '28,2' → 28.2, bad input → 0
 export const copyText = (text, okMsg) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
   .then(() => showToast(okMsg)).catch(() => showToast(text));
 

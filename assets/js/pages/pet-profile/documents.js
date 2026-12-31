@@ -1,6 +1,6 @@
 /* Documents tab: identity (colour and marks are on the overview), documents, profile history. */
 import { html } from '../../core/util.js';
-import { PetRules } from '../../data/data.js';
+import { PetRules } from '../../data/pet-rules.js';
 import { $, $$ } from '../../core/layout.js';
 import { pet, sample, vnDate, rec, stamp } from './current-pet.js';
 import { definePanel } from './tabs.js';

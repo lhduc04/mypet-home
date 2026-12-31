@@ -1,7 +1,8 @@
 /* Shop pages: petshop.html (home), petshop-list.html (list), product.html?id=… (detail). Each part runs only when its element exists.
    1 Shared product card · 2 Shop home · 3 List · 4 Detail */
 import { html, money, foldText } from '../core/util.js';
-import { accountPet, ACCOUNT_PETS, SITE_CONTACT } from '../data/data.js';
+import { SITE_CONTACT } from '../data/site-data.js';
+import { accountPet, ACCOUNT_PETS } from '../data/account-pets.js';
 import { Account, $, $$, layoutToggle, showToast, Cart, loginUrl } from '../core/layout.js';
 import { listFilter, foldChips } from '../core/list-filter.js';
 import {
@@ -373,7 +374,7 @@ if ($('#product-page') && !pdProduct) {
   $('#pd-crumb').insertAdjacentHTML('beforeend', html` › <span aria-current="page">Không tìm thấy</span>`);
   document.title = 'Không tìm thấy sản phẩm – MyPet Petshop';
 }
-// "Tư vấn qua Zalo" shows only once SITE_CONTACT.zalo (data.js) has a Zalo OA link
+// "Tư vấn qua Zalo" shows only once SITE_CONTACT.zalo (site-data.js) has a Zalo OA link
 if ($('#pd-zalo') && SITE_CONTACT.zalo) {
   $('#pd-zalo').href = SITE_CONTACT.zalo;
   $('#pd-zalo').hidden = false;

@@ -4,7 +4,7 @@
    Each block that needs data makes one call and has its own loading, empty and error state.
    3 Who sees what · 4 Greeting · 5 Pet cards · 6 Lost posts near the owner */
 import { html } from '../core/util.js';
-import { ACCOUNT_PETS } from '../data/data.js';
+import { ACCOUNT_PETS } from '../data/account-pets.js';
 import { Account, $, icon, petPic } from '../core/layout.js';
 import { LostNear, lostAgo } from '../data/lost-data.js';
 import { dmy } from '../data/pet-tasks-data.js';

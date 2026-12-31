@@ -10,7 +10,9 @@
   <script src="assets/js/core/prefs.js"></script>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/lost.css">
-  <link rel="stylesheet" href="assets/css/profile.css">
+  <link rel="stylesheet" href="assets/css/pet-common.css">
+  <link rel="stylesheet" href="assets/css/pet-profile.css">
+  <link rel="stylesheet" href="assets/css/pet-covers.css">
 </head>
 <body data-page="profile">
 
@@ -19,7 +21,7 @@
 
 <!-- Pet profile: one pet at a time (?pet=milo | mochi | bong). The chips on top
      (#pp-rail) switch pets. Pets come from ACCOUNT_PETS; each
-     pet's content is drawn by pages/pet-profile.js and the files in pages/pet-profile/. CSS: profile.css "Hồ sơ thú cưng". -->
+     pet's content is drawn by pages/pet-profile.js and the files in pages/pet-profile/. CSS: pet-profile.css, pet-covers.css. -->
 <main id="main" class="container container--mid page-main" data-profile="detail">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="account.html">Tài khoản</a> › <a href="account.html?section=pets">Thú cưng của tôi</a> › <span aria-current="page" id="pp-crumb"></span></nav>
 
@@ -37,7 +39,7 @@
              pick a built-in image). Drawn by pet-profile/header.js (petPic). -->
         <button type="button" class="pp-head__photo" id="pp-photo" aria-label="Đổi ảnh của bé" title="Đổi ảnh"></button>
         <div class="pp-head__info">
-          <!-- Empty until the open pet is known: a grey bar holds the place (profile.css), so no other pet's name flashes -->
+          <!-- Empty until the open pet is known: a grey bar holds the place (pet-profile.css), so no other pet's name flashes -->
           <h1 id="pp-name" tabindex="-1"></h1>
           <p class="pp-head__kind" id="pp-kind"></p>
           <p class="pp-head__id" id="pp-id"></p>
@@ -292,7 +294,7 @@
 </dialog>
 
 <!-- "Ảnh của bé" dialog: upload (square 320 × 320 JPEG, stored in
-     the browser) or pick a built-in image (PET_STOCK in data.js) -->
+     the browser) or pick a built-in image (PET_STOCK in pet-rules.js) -->
 <dialog class="pp-dialog pp-dialog--sm" id="pp-pic" aria-labelledby="pp-pic-title">
   <form id="pp-pic-form" novalidate>
     <div class="pp-dialog__head"><h2 id="pp-pic-title">Ảnh của bé</h2><button type="button" class="pp-dialog__close" data-close aria-label="Đóng">×</button></div>
@@ -340,8 +342,11 @@
      If it fails to load, the card shows only the code text. -->
 <script async id="qr-lib" src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <link rel="modulepreload" href="assets/js/core/util.js">
+<link rel="modulepreload" href="assets/js/data/site-data.js">
+<link rel="modulepreload" href="assets/js/data/clinic-data.js">
 <link rel="modulepreload" href="assets/js/data/provinces.js">
-<link rel="modulepreload" href="assets/js/data/data.js">
+<link rel="modulepreload" href="assets/js/data/pet-rules.js">
+<link rel="modulepreload" href="assets/js/data/account-pets.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
 <link rel="modulepreload" href="assets/js/data/pet-care-data.js">
 <link rel="modulepreload" href="assets/js/data/pet-tasks-data.js">

@@ -1,0 +1,111 @@
+/* Shared by the pet pages (pet-profile, pet-calendar, pet-expenses, add-pet, pet-transfer, pet-declaration-guide).
+   Loaded after style.css (and lost.css where a page has it), before the page's own file:
+   pet-profile.css + pet-covers.css · pet-expenses.css · pet-calendar.css · pet-form.css (add-pet, pet-transfer) ·
+   pet-declaration-guide.css. A rule used by one page only belongs in that page's file. */
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.privacy-note { padding: 16px; border: 1px dashed var(--disabled); border-radius: 16px; background: var(--surface); font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-2); }
+.privacy-note strong { color: var(--navy); }
+.btn--soft-orange { background: var(--orange-bg); color: var(--orange-text); font-weight: 800; }
+.btn-link { background: none; border: 0; color: var(--green-dark); font: inherit; font-weight: 700; cursor: pointer; padding: 0 8px; }
+.tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: calc(12px * var(--fs)); font-weight: 800; }
+.tag--mint { background: var(--mint); color: var(--green-darker); }
+.tag--orange { background: var(--orange-bg); color: var(--orange-text); }
+.tag--grey { background: var(--surface-2); color: var(--text-2); font-weight: 700; }
+.note { margin: 0; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: calc(13px * var(--fs)); line-height: 1.5; color: var(--text-2); }
+.pp-code { font-family: ui-monospace, Consolas, monospace; font-size: calc(12.5px * var(--fs)); color: var(--text-2); overflow-wrap: anywhere; }
+.pp-small { font-size: calc(13px * var(--fs)); line-height: 1.5; }
+.pp-empty { margin: 0; padding: 14px 16px; border-radius: 12px; background: var(--surface-2); list-style: none; font-size: calc(14px * var(--fs)); line-height: 1.5; color: var(--text-2); }
+.legal-box, .phone-warn { margin: 0; padding: 14px 16px; border-radius: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line); font-size: calc(14px * var(--fs)); line-height: 1.55; color: var(--warn-text); }
+.field .muted { font-weight: 400; font-size: calc(13px * var(--fs)); }
+
+/* To-do rows (todoRow in pet-common.js) */
+.todo { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+.todo__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.todo__head h2 { font-size: calc(var(--fs-h3) * var(--fs)); color: var(--navy); }
+.todo__head .muted { font-weight: 600; }
+.todo__head .seg__btn { height: 36px; font-size: calc(13px * var(--fs)); padding: 0 14px; }
+.todo__list { list-style: none; margin: 0; padding: 0; }
+.todo-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line-soft); }
+.todo-item input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--green-dark); cursor: pointer; }
+.todo-item .todo-item__kind { width: 40px; height: 26px; border-radius: 8px; font-size: calc(10px * var(--fs)); }
+.todo-item__meta { overflow-wrap: anywhere; }
+.todo-more { padding: 8px 0 2px; border-top: 1px solid var(--line-soft); }
+.todo-more .btn-link { font-size: calc(13px * var(--fs)); }
+.todo-item__kind { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: calc(11px * var(--fs)); font-weight: 800; }
+.todo-item__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: calc(12.5px * var(--fs)); color: var(--muted); }
+.todo-item__text strong { font-size: calc(14px * var(--fs)); color: var(--navy); }
+.todo-item.is-done { opacity: .55; }
+.todo-item.is-done strong { text-decoration: line-through; }
+.todo-item__due { font-weight: 800; }   /* colour comes from an inline style */
+.todo-item__act { flex: none; height: 36px; padding: 0 12px; border-radius: 9px; border: 1.5px solid var(--line-2); background: var(--surface); color: var(--navy); display: flex; align-items: center; font-family: inherit; font-size: calc(13px * var(--fs)); font-weight: 700; text-decoration: none; cursor: pointer; }
+
+/* Dialogs */
+.pp-dialog { width: min(640px, calc(100% - 32px)); max-height: calc(100svh - 32px); padding: 0; border: 0; border-radius: 20px; background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; scroll-padding: 72px 0 84px; }   /* keeps a focused field clear of the fixed title and buttons */
+.pp-dialog--sm { width: min(520px, calc(100% - 32px)); }
+.pp-dialog::backdrop { background: rgba(14, 46, 92, .45); }
+.pp-dialog__head { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px 12px 22px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.pp-dialog__head h2 { font-size: calc(18px * var(--fs)); color: var(--navy); }
+.pp-dialog__close { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--bg); color: var(--text); font-size: calc(22px * var(--fs)); line-height: 1; cursor: pointer; }
+.pp-dialog__close:hover { background: var(--line); }
+.pp-dialog__body { padding: 18px 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.pp-f--wide { grid-column: 1 / -1; }
+.pp-dialog__foot { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 22px; border-top: 1px solid var(--line); position: sticky; bottom: 0; z-index: 1; background: var(--surface); }
+.pp-dialog .req { color: var(--danger); }
+.pp-dialog .f-err { margin: 4px 0 0; font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--danger); }
+.pp-dialog .f-err:empty { display: none; }
+.pp-dialog [aria-invalid="true"], #weight-input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.pp-foot-left { margin-right: auto; }
+@media (max-width: 600px) {
+  .pp-dialog__body { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .pp-dialog__foot { flex-wrap: wrap; }
+}
+
+/* Expense colours follow a fixed category order (EXPENSE_CATS in pet-care-data.js), so filtering never changes a colour. They ignore the accent and have their own dark set. Every coloured item also shows a name and amount. */
+:root {
+  --cat-1: #257de0; --cat-2: #f47230; --cat-3: #00b894; --cat-4: #f2a600; --cat-5: #ee7fac; --cat-6: #008a17;
+}
+html[data-theme="dark"] {
+  --cat-1: #338ced; --cat-2: #e76624; --cat-3: #00a888; --cat-4: #d28e05; --cat-5: #e24d8b; --cat-6: #0aac23;
+}
+.seg-bar { display: flex; gap: 2px; height: 10px; margin: 12px 0 4px; border-radius: 4px; overflow: hidden; background: var(--surface); }
+.seg-bar i { min-width: 3px; }
+.cost-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.cost-legend li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line-soft); font-size: calc(14px * var(--fs)); color: var(--text); }
+.cost-legend li:first-child { border-top: 0; }
+.cost-legend i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+.cost-legend span { flex: 1; min-width: 0; }
+.cost-legend strong { color: var(--navy); font-variant-numeric: tabular-nums; }
+
+/* Page head, filter bar and pet chips of the expenses page and the calendar */
+.ex-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 20px; margin-bottom: 16px; }
+.ex-head p { margin: 6px 0 0; }
+.ex-bar { padding: 12px 14px; margin-bottom: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.ex-bar .chip { cursor: pointer; font-family: inherit; }
+.ex-months__arrow { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: var(--navy); font: inherit; font-size: calc(22px * var(--fs)); line-height: 1; cursor: pointer; }
+.ex-months__arrow:hover:not(:disabled), .ex-months__btn:hover:not([aria-pressed="true"]) { background: var(--surface); }
+.ex-months__arrow:disabled { color: var(--disabled); cursor: default; }
+.ex-pets { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.ex-pet-chip { padding-left: 6px; }
+.ex-dot { flex: none; width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; color: #6B5A2E; font-size: calc(13px * var(--fs)); font-weight: 800; }
+.ex-card__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; }
+.ex-card__h { font-size: calc(var(--fs-h3) * var(--fs)); color: var(--navy); }
+@media (max-width: 760px) {
+  .ex-months__arrow { flex: none; }
+  .ex-pets { margin-left: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .ex-pets::-webkit-scrollbar { display: none; }
+  .ex-pets .chip { flex: none; }
+}
+
+/* Breed combobox */
+.bp { position: relative; }
+.bp input { width: 100%; padding-right: 44px; }
+.bp__toggle { position: absolute; top: 1px; bottom: 1px; right: 1px; width: 42px; border: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: none; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+.bp input[aria-expanded="true"] + .bp__toggle .icon { transform: rotate(180deg); }
+.bp__list { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: 0; max-height: 320px; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-lg); font-weight: 400; }
+.bp__group { padding: 10px 10px 4px; font-size: calc(11px * var(--fs)); font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.bp__opt { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 9px 10px; border-radius: 9px; cursor: pointer; font-size: calc(15px * var(--fs)); color: var(--text); }
+.bp__opt em { flex: none; max-width: 55%; font-style: normal; font-size: calc(12.5px * var(--fs)); color: var(--muted); text-align: right; }
+.bp__opt.is-active { background: var(--mint); }
+.bp__opt[aria-selected="true"] span { font-weight: 700; color: var(--green-dark); }
+.bp__opt[aria-selected="true"] span::after { content: " ✓"; }
+.bp__none { margin: 0; padding: 12px 10px; font-size: calc(14px * var(--fs)); color: var(--muted); }
