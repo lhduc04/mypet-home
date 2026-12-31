@@ -29,6 +29,7 @@ export function paintHead() {
   const photo = $('#pp-photo');
   photo.innerHTML = html`${petPic(pet, 'pp-head__pic')}<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
   photo.setAttribute('aria-label', `Đổi ảnh của ${pet.name}`);
+  if (pet.cover) $('.pp-head').dataset.cover = pet.cover; else delete $('.pp-head').dataset.cover;
   $('#pp-name').textContent = pet.name;
   $('#pp-kind').innerHTML = html.join([pet.speciesLabel, pet.breed, html`<span>${pet.age}</span>`], ' · ');   // the age span never breaks mid-phrase
   // Last update: the newest own change, else the newest sample history entry

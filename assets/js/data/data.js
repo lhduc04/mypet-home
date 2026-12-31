@@ -514,6 +514,8 @@ export const PetRules = {
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
   // Neutered status, owner-declared; '' = Chưa rõ (also every pet created before the field existed)
   NEUTERED: { yes: 'Đã triệt sản', no: 'Chưa triệt sản' },
+  // Background of the profile header, the owner's pick; '' = the default dots. Drawn by [data-cover] in profile.css
+  COVER: { circles: 'Vòng tròn', paws: 'Dấu chân', contour: 'Đường cong', scales: 'Vảy cá', bubbles: 'Bong bóng', treats: 'Xương và cá' },
   // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
@@ -544,6 +546,7 @@ export const PetRules = {
       case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
       case 'sex': return PetRules.SEX.includes(v);
       case 'neutered': return v === '' || (typeof v === 'string' && Object.hasOwn(PetRules.NEUTERED, v));
+      case 'cover': return v === '' || (typeof v === 'string' && Object.hasOwn(PetRules.COVER, v));
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
       case 'weightKg': return v === null || PetRules.kgOk(v);   // null = no weight yet
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
@@ -564,7 +567,7 @@ export const PetRules = {
 // Profile edits stored in the browser: mypet_pet_edits = { milo: { name, breed, …, photo } } (photo ''
 // = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: docs/api.md#pets
 export const PET_EDITS_KEY = 'mypet_pet_edits';
-export const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
+export const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', 'cover', ...PetRules.PLACE];
 export function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];
