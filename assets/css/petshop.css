@@ -240,6 +240,7 @@ fieldset.co-sec { border: 1px solid var(--line); }
     flex-wrap: nowrap; gap: 10px; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -4px 14px rgba(14,46,92,.08); }
   .pd-buy .btn { flex: 1; justify-content: center; min-width: 0; padding-inline: 12px; }
   body:has(.pd-buy) { padding-bottom: 88px; }
+  body:has(.pd-buy) :is(main, .site-footer) :focus-visible { scroll-margin-bottom: 96px; }   /* tabbing keeps items above the bar */
   body:has(.pd-buy) .toast { bottom: 88px; }
   body:has(#product-page[hidden]) { padding-bottom: 0; }
   .product-grid:not(.product-grid--list), .product-grid--list { grid-template-columns: repeat(2, minmax(0, 1fr)); }

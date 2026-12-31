@@ -76,7 +76,7 @@
 .pp-rail__img { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #6B5A2E; font-size: calc(12px * var(--fs)); font-weight: 800; }
 .pp-rail__name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-rail__more { padding: 0 14px; color: var(--green-dark); font-weight: 700; }
-.pp-rail__add { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 6px; white-space: nowrap; font-size: calc(14px * var(--fs)); }
+.pp-rail__add { position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 6px; white-space: nowrap; font-size: calc(14px * var(--fs)); }
 
 .pp-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
 /* Loading a pet (pet-profile/switcher.js selectPet): panels fade only if the wait passes 0.2s, so a fast load never flickers */

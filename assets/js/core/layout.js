@@ -108,6 +108,7 @@ export function askConfirm(message, { ok = 'Đồng ý', cancel = 'Hủy', dange
   const yes = dlg.querySelector('[data-ask="yes"]');
   const no = dlg.querySelector('[data-ask="no"]');
   dlg.querySelector('#ask-msg').textContent = message;
+  dlg.setAttribute('aria-label', cancel === null ? 'Thông báo' : 'Xác nhận');
   yes.textContent = ok;
   no.textContent = cancel;
   yes.className = `btn btn--sm ${danger ? 'btn--danger' : 'btn--primary'}`;

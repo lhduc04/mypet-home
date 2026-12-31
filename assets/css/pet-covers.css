@@ -64,6 +64,8 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .cover-dark[data-cover="cloud"] { --cover-ink: #EAF1EC; --cover-bg: linear-gradient(115deg, #222F32, #41555A 60%, #4C6267); --cover-tile: url("../images/covers/cloud.svg") 0 0 / calc(200px * var(--k, 1)) auto; }
 .cover-dark[data-cover="ripple"] { --cover-ink: #F3D0AC; --cover-o: .4; --cover-bg: linear-gradient(115deg, #260B0D, #571A1C 60%, #682224); --cover-tile: url("../images/covers/ripple.svg") 0 0 / calc(120px * var(--k, 1)) auto luminance; }
 .pp-head.cover-dark::before, .pp-cover__pic.cover-dark::before { background: var(--cover-ink); opacity: var(--cover-o, .5); mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
+/* On phones the pattern runs behind the PetID line: softer, so the small text keeps 4.5:1 */
+@media (max-width: 600px) { .pp-head.cover-dark:is([data-cover="rosette"], [data-cover="drum"], [data-cover="cloud"]) { --cover-o: .28; } }
 /* Stained glass (PetRules.COVER_GLASS): a picture with calm dark glass on the left for the name; phones get their own, with the figure in a band on top.
    Name and task stay on the dark part, so both have a width limit */
 [data-cover="glass-wisteria"] { --glass: url("../images/covers/glass-wisteria.webp"); --glass-sm: url("../images/covers/glass-wisteria-sm.webp"); --glass-pic: url("../images/covers/glass-wisteria-thumb.webp"); --glass-y: top; --cover-bg: #123A4B; }

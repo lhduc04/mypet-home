@@ -46,6 +46,7 @@
 #btn-submit:disabled { background: var(--disabled); cursor: not-allowed; }
 .pv-pet { display: flex; gap: 14px; align-items: center; }
 .pv-pet__img { flex: none; width: 72px; height: 72px; border-radius: 50%; font-size: calc(12px * var(--fs)); background: var(--ph) center / cover no-repeat; }
+#pv-img { color: #4B5563; }   /* fixed colour: the species background is light in both themes */
 .pv-pet strong { display: block; font-size: calc(20px * var(--fs)); color: var(--navy); }
 .pv-pet span span { font-size: calc(14px * var(--fs)); color: var(--text-2); }
 .pv-id { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; background: var(--navy-bg); color: var(--white); font-size: calc(13px * var(--fs)); }
