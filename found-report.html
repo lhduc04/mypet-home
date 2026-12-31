@@ -67,7 +67,7 @@
       <fieldset class="rstep" hidden>
         <legend>Bé đang ở đâu và liên hệ bạn thế nào?</legend>
         <div class="choice-grid"><label class="choice choice--text"><input type="radio" name="keep" value="me" checked><span><strong>Bé đang ở với tôi</strong><em>Tôi tạm giữ và chăm bé</em></span></label><label class="choice choice--text"><input type="radio" name="keep" value="clinic"><span><strong>Đã gửi cơ sở thú y</strong><em>Chọn cơ sở đang giữ bé</em></span></label><label class="choice choice--text"><input type="radio" name="keep" value="seen"><span><strong>Chỉ nhìn thấy</strong><em>Không giữ được, bé vẫn ở ngoài</em></span></label></div>
-        <label class="field" id="clinic-field" hidden>Cơ sở thú y đang giữ bé<select name="clinic"><option>[Tên cơ sở thú y]</option><option>[Tên cơ sở thú y]</option></select></label>
+        <label class="field" id="clinic-field" hidden>Cơ sở thú y đang giữ bé<select name="clinic"><option value="">Chọn cơ sở</option></select></label>
         <div class="grid-2">
           <label class="field">Số điện thoại<input type="tel" name="phone" required placeholder="09xx xxx xxx" pattern="[0-9 +]{9,14}"></label>
           <label class="field">Email<input type="email" name="email" placeholder="ban@email.com"></label>
@@ -107,7 +107,7 @@
         <div class="preview__img ph" style="background:#E6EEF8">Ảnh bé<span class="st st--found">Được tìm thấy</span></div>
         <strong class="preview__name" id="pv-title">Chó chưa rõ tên</strong>
         <dl>
-          <dt>Nơi nhặt</dt><dd id="pv-place">[Phường, Quận]</dd>
+          <dt>Nơi nhặt</dt><dd id="pv-place"></dd>
           <dt>Bé đang</dt><dd id="pv-keep"></dd>
           <dt>Liên hệ</dt><dd id="pv-contact"></dd>
         </dl>
@@ -124,6 +124,7 @@
 <div id="site-footer"></div>
 
 <link rel="modulepreload" href="assets/js/core/util.js">
+<link rel="modulepreload" href="assets/js/data/provinces.js">
 <link rel="modulepreload" href="assets/js/data/data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
 <link rel="modulepreload" href="assets/js/core/list-filter.js">

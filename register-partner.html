@@ -46,7 +46,7 @@
         <legend>Thông tin cơ sở</legend>
         <div class="grid-2">
           <label class="f" for="p-name"><span>Họ và tên người liên hệ <span class="req" aria-hidden="true">*</span></span><input id="p-name" autocomplete="name" placeholder="VD: Nguyễn Văn An" required></label>
-          <label class="f" for="p-org"><span>Tên cơ sở / doanh nghiệp <span class="req" aria-hidden="true">*</span></span><input id="p-org" autocomplete="organization" placeholder="VD: Phòng khám thú y [Tên]" required></label>
+          <label class="f" for="p-org"><span>Tên cơ sở / doanh nghiệp <span class="req" aria-hidden="true">*</span></span><input id="p-org" autocomplete="organization" placeholder="VD: Phòng khám thú y của bạn" required></label>
           <label class="f" for="p-tax">Mã số thuế<input id="p-tax" inputmode="numeric" placeholder="10 hoặc 13 chữ số"></label>
           <label class="f" for="p-phone"><span>Số điện thoại <span class="req" aria-hidden="true">*</span></span><input id="p-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="VD: 0912 345 678" required></label>
           <label class="f" for="p-email"><span>Email <span class="req" aria-hidden="true">*</span></span><input id="p-email" type="email" autocomplete="email" placeholder="VD: lienhe@coso.vn" required></label>
@@ -55,10 +55,9 @@
             <select id="p-province" required><option value="" selected disabled>Chọn tỉnh / thành phố</option></select>
           </label>
           <label class="f" for="p-ward"><span>Phường / Xã <span class="req" aria-hidden="true">*</span></span>
-            <select id="p-ward" required disabled><option value="" selected disabled>Chọn tỉnh / thành phố trước</option></select>
+            <input id="p-ward" required maxlength="60" placeholder="VD: Phường Cầu Giấy">
           </label>
         </div>
-        <span class="hint">Địa giới dùng chung từ IOC.</span>
       </fieldset>
 
       <fieldset class="block">
@@ -83,7 +82,7 @@
     <div class="done" id="partner-done" hidden>
       <span class="done__icon" aria-hidden="true">✓</span>
       <h1 tabindex="-1">Đã gửi đăng ký đối tác</h1>
-      <p>MyPet sẽ xét duyệt thông tin cơ sở và báo kết quả qua số điện thoại, email bạn đã đăng ký trong [X] ngày làm việc.</p>
+      <p>MyPet sẽ xét duyệt thông tin cơ sở và báo kết quả qua số điện thoại, email bạn đã đăng ký.</p>
       <a class="btn btn--primary" href="index.html">Về trang chủ</a>
     </div>
   </section>
@@ -91,6 +90,7 @@
 </main>
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/demo-account.js">
+<link rel="modulepreload" href="assets/js/data/provinces.js">
 <script type="module" src="assets/js/pages/auth.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
    1 Shared · 2 Login · 3 OTP boxes · 4 Owner sign-up · 5 Partner sign-up · 6 Forgot password */
 import { readObj, html, isEmail, isPhone, PHONE_MSG, prettyPhone } from '../core/util.js';
 import { DemoAccount } from '../data/demo-account.js';
+import { VN_PROVINCES } from '../data/provinces.js';
 
 /* 1. Shared */
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -334,24 +335,13 @@ if (PAGE === 'register') {
     $('#reg-done h1').focus();
   });
   showStep(0);
+  $('#reg-city').insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((p) => html`<option>${p}</option>`)}`);
   phone.blur();
 }
 
 /* 5. Partner sign-up */
 if (PAGE === 'partner') {
-  // Province → wards. BACKEND: replace with shared administrative area data.
-  const AREAS = {
-    'Hà Nội': ['[Phường / xã 1]', '[Phường / xã 2]', '[Phường / xã 3]'],
-    'TP. Hồ Chí Minh': ['[Phường / xã 1]', '[Phường / xã 2]'],
-    'Đà Nẵng': ['[Phường / xã 1]', '[Phường / xã 2]']
-  };
-  const province = $('#p-province');
-  const ward = $('#p-ward');
-  province.insertAdjacentHTML('beforeend', html`${Object.keys(AREAS).map((p) => html`<option>${p}</option>`)}`);
-  province.addEventListener('change', () => {
-    ward.disabled = false;
-    ward.innerHTML = html`<option value="" selected disabled>Chọn phường / xã</option>${AREAS[province.value].map((w) => html`<option>${w}</option>`)}`;
-  });
+  $('#p-province').insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((p) => html`<option>${p}</option>`)}`);
 
   // Preview the picked image in the upload box
   $$('[data-preview]').forEach((input) => {

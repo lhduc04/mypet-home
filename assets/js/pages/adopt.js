@@ -621,7 +621,7 @@ function setupPost(myPosts) {
     return {
       id, fromPet: x.id, name: x.name, species: x.species, kind: `${x.speciesLabel} ${x.breed}`,
       sex: x.sex, age: x.age, ageMonths: x.ageMonths, weight: x.weight,
-      status: 'ready', province: F.province.value || '[Tỉnh / thành]', ward: F.ward.value.trim() || '[Phường / xã]', bg: x.bg,
+      status: 'ready', province: F.province.value || 'Chưa chọn tỉnh / thành', ward: F.ward.value.trim() || 'Chưa nhập phường / xã', bg: x.bg,
       vaccinated: vacc, neutered: neut, petid: !!x.petId,
       medical: [F.vaccinated.value ? (vacc ? 'Đã tiêm phòng đủ theo tuổi' : 'Chưa tiêm phòng đủ') : '', F.neutered.value ? (neut ? 'Đã triệt sản' : 'Chưa triệt sản') : '', ...lines(F.medical.value, 6)].filter(Boolean),
       // "Thức ăn hạt – 200–250k" → ['Thức ăn hạt', '200–250k'] (split on a spaced dash or a colon)

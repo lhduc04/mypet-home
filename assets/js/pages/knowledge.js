@@ -2,7 +2,7 @@
    1 Shared · 2 Hub · 3 List · 4 Article */
 import { html, money } from '../core/util.js';
 import { ACCOUNT_PETS } from '../data/data.js';
-import { orTodo, $, circleRail, Account, icon, layoutToggle, petPic, $$ } from '../core/layout.js';
+import { $, circleRail, Account, icon, layoutToggle, petPic, $$ } from '../core/layout.js';
 import { listFilter, foldChips } from '../core/list-filter.js';
 import { PRODUCTS, shopImg } from '../data/shop-data.js';
 import {
@@ -33,7 +33,7 @@ function ktCard(a, extraClass = '') {
           <span class="post-tag">${ktSpeciesLabel(a)}</span>
         </div>
         <h3 class="card__title"><a class="kt-card__link" href="${ktUrl(a)}">${a.title}</a></h3>
-        <p class="post-desc">${orTodo(a.desc, '[Mô tả ngắn]')}</p>
+        ${a.desc && html`<p class="post-desc">${a.desc}</p>`}
         <span class="card__meta">${ktTopicLabel(a)}</span>
       </div>
     </article>`;
@@ -97,10 +97,12 @@ if ($('[data-kt="hub"]')) {
     .map((a, i) => ktCard(a, i === 0 ? 'kt-card--big' : 'kt-card--small'))}`;
 
   /* 2d. FAQ */
-  $('#kt-faq').innerHTML = html`${KT_FAQ.map((f) => html`
+  const answered = KT_FAQ.filter((f) => f.a);
+  $('#kt-faq').closest('section').hidden = !answered.length;
+  $('#kt-faq').innerHTML = html`${answered.map((f) => html`
     <details class="kt-faq__item">
       <summary>${f.q}${icon('i-chev', 'icon icon--sm')}</summary>
-      <p>${orTodo(f.a, '[Câu trả lời: bác sĩ thú y MyPet cung cấp]')}</p>
+      <p>${f.a}</p>
     </details>`)}`;
 }
 
@@ -219,8 +221,10 @@ if ($('[data-kt="article"]')) {
     const topicHref = `knowledge-list.html?${oneSpecies ? `species=${oneSpecies}&` : ''}topic=${a.topic}`;
     $('#kt-crumb').insertAdjacentHTML('beforeend', html`${speciesCrumb} › <a href="${topicHref}">${topic.label}</a> › <span aria-current="page">${a.title}</span>`);
 
-    // Sections: real articles use sections; samples without them show placeholder headings
-    const sections = a.sections || ['[Tiêu đề mục 1]', '[Tiêu đề mục 2]', '[Tiêu đề mục 3]'];
+    // Until MyPet sends the text (a.body), the page says so and lists the planned sections;
+    // the table of contents and "Bài này có hữu ích?" wait for it too
+    const sections = a.sections || [];
+    const ready = Boolean(a.body);
     const tocList = html`<ol>${sections.map((s, i) => html`<li><a href="#section-${i + 1}">${s}</a></li>`)}</ol>`;
     // Two tables of contents: right column (desktop, open) and top of
     // the article (narrow screens, collapsed). CSS hides the unused one.
@@ -243,34 +247,35 @@ if ($('[data-kt="article"]')) {
               <span class="tag">${topic.label}</span>
             </div>
             <h1 class="kt-art__title" id="kt-art-title">${a.title}</h1>
-            <p class="kt-art__lead">${orTodo(a.desc, '[Mô tả ngắn]')}</p>
-            <p class="kt-art__meta">
-              <span>${icon('i-check', 'icon icon--sm')}Thẩm định: BS thú y ${orTodo(a.reviewer, '[Tên bác sĩ]')}</span>
-              <span>Cập nhật ${orTodo(a.updated, '[Ngày]')}</span>
-              <span>${orTodo(a.minutes, '[N]')} phút đọc</span>
-            </p>
+            ${a.desc && html`<p class="kt-art__lead">${a.desc}</p>`}
+            ${(a.reviewer || a.updated || a.minutes) && html`<p class="kt-art__meta">
+              ${a.reviewer && html`<span>${icon('i-check', 'icon icon--sm')}Thẩm định: BS thú y ${a.reviewer}</span>`}
+              ${a.updated && html`<span>Cập nhật ${a.updated}</span>`}
+              ${a.minutes && html`<span>${a.minutes} phút đọc</span>`}
+            </p>`}
           </header>
           <div class="kt-art__cover ph">${ktCover(a, 'Ảnh bìa')}</div>
-          ${toc('kt-toc--inline', false)}
+          ${ready && toc('kt-toc--inline', false)}
           <div class="kt-art__body">
-            ${sections.map((s, i) => html`<h2 id="section-${i + 1}">${s}</h2><p class="kt-todo">[Nội dung đoạn này: MyPet cung cấp]</p>`)}
+            ${ready ? sections.map((s, i) => html`<h2 id="section-${i + 1}">${s}</h2><p>${a.body[i]}</p>`)
+              : html`<div class="kt-todo"><p>Bài viết đang được biên soạn.${sections.length > 0 && ' Các phần sẽ có:'}</p>${sections.length > 0 && html`<ul>${sections.map((s) => html`<li>${s}</li>`)}</ul>`}</div>`}
           </div>
           <div class="kt-note" role="note">
             ${icon('i-steth')}
             <p><strong>Lưu ý:</strong> bài viết chỉ để tham khảo, không thay thế việc khám thú y. Nếu bé có dấu hiệu lạ, hãy <a href="vet-booking.html">đặt lịch khám</a> hoặc tìm <a href="vets.html?emergency=1">cấp cứu 24/7</a>.</p>
           </div>
-          <div class="kt-helpful">
+          ${ready && html`<div class="kt-helpful">
             <span class="kt-helpful__q" id="kt-helpful-q">Bài này có hữu ích?</span>
             <div class="kt-helpful__btns" role="group" aria-labelledby="kt-helpful-q">
               <button type="button" class="chip" data-vote="yes" aria-pressed="false">Có</button>
               <button type="button" class="chip" data-vote="no" aria-pressed="false">Không</button>
             </div>
             <p class="muted" id="kt-thanks" role="status"></p>
-          </div>
+          </div>`}
         </article>
 
-        <aside class="kt-art__side" aria-label="Mục lục và sản phẩm liên quan">
-          ${toc('kt-toc--side', true)}
+        <aside class="kt-art__side" aria-label="${ready ? 'Mục lục và sản phẩm liên quan' : 'Sản phẩm liên quan'}">
+          ${ready && toc('kt-toc--side', true)}
           <div class="panel kt-products">
             <h2>Sản phẩm liên quan</h2>
             ${products.map((p) => html`

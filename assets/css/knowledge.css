@@ -103,6 +103,7 @@
 .kt-art__cover { aspect-ratio: 16 / 9; border-radius: var(--radius); background: var(--ph-warm); color: var(--ph-warm-text); }
 .kt-art__body { display: flex; flex-direction: column; gap: 12px; font-size: calc(17px * var(--fs)); line-height: 1.7; }
 .kt-art__body h2 { margin-top: 16px; font-size: calc(24px * var(--fs)); }
+.kt-todo ul { margin-top: 6px; padding-left: 20px; list-style: disc; }
 .kt-todo { padding: 14px 16px; border: 1px dashed var(--disabled); border-radius: var(--radius-sm); font-size: calc(15px * var(--fs)); color: var(--text-2); }
 .kt-note { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px; border-radius: var(--radius-sm); background: var(--warn-bg); font-size: calc(15px * var(--fs)); }
 .kt-note .icon { flex: none; margin-top: 2px; color: var(--warn-text); }

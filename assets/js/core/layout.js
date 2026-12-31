@@ -27,7 +27,6 @@ export function postImg(p, alt = '') {
   const ok = own ? petPhotoOk(src) : /^assets\/images\/posts\/[a-z-]+\.jpg$/.test(src || '');
   return ok ? html`<img class="ph-img" src="${src}" alt="${alt}" loading="lazy" decoding="async">` : '';
 }
-export const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
 // auth.js only accepts next values like "page.html?…"
 export const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';
@@ -326,7 +325,7 @@ function notifList() {
     { id: 'c-milo-rabies', pet: 'milo', group: 'care', icon: 'i-calendar', title: 'Tiêm nhắc lại vắc xin dại', sub: `Milo · ${notifDue(6)}`, ago: 0, at: '08:00', href: `pet-calendar.html?day=${isoDayIn(6)}&pet=milo` },
     { id: 'c-mochi-deworm', pet: 'mochi', group: 'care', icon: 'i-calendar', title: 'Tẩy giun định kỳ', sub: `Mochi · ${notifDue(12)}`, ago: 0, at: '08:00', href: `pet-calendar.html?day=${isoDayIn(12)}&pet=mochi` },
     { id: 'c-bong-checkup', pet: 'bong', group: 'care', icon: 'i-calendar', title: 'Khám sức khỏe lần đầu', sub: `Bông · ${notifDue(14)}`, ago: 1, at: '08:00', href: `pet-calendar.html?day=${isoDayIn(14)}&pet=bong` },
-    { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Người cùng chăm giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?section=members' },
+    { id: 'u-member', group: 'update', icon: 'i-user', title: 'Đã chấp nhận lời mời cùng chăm', sub: 'Lê Hoàng Nam giờ xem được hồ sơ Milo và Mochi', ago: 2, at: '19:42', href: 'account.html?section=members' },
     { id: 'u-lost', group: 'update', icon: 'i-alert', title: 'Có bé thất lạc gần bạn', sub: 'Chó Poodle nâu, vòng cổ đỏ · Cầu Giấy', ago: 3, at: '07:15', href: 'lost.html' },
     { id: 'u-health', pet: 'milo', group: 'update', icon: 'i-check', title: 'Đơn thuốc đã vào sổ sức khỏe', sub: 'Milo · khám da tại Phòng khám Thú y An Bình (mẫu)', ago: 20, at: '16:30', href: 'pet-profile.html?pet=milo' },
     { id: 'u-petid', pet: 'milo', group: 'update', icon: 'i-shield', title: 'PetID của Milo đã được kích hoạt', sub: 'Người nhặt được bé quét mã QR là liên hệ được bạn', ago: 400, at: '10:05', href: 'pet-profile.html?pet=milo' }

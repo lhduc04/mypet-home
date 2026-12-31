@@ -1,7 +1,7 @@
 /* Lost & found pages: lost.html (3 tabs), lost-report.html (lost report, 4 steps), lost-detail.html, found-report.html (finder), stray-detail.html (stray notice and claim). Cards, the "Tin của tôi" list and the LostMine store live in lost-data.js (also used by account.html).
    2 List · 3 Lost report · 4 Detail · 5 Finder form · 6 Stray notice and claim */
 import { html, isoDay } from '../core/util.js';
-import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { accountPet, ACCOUNT_PETS, CLINICS, FILTER_OPTIONS } from '../data/data.js';
 import {
   $, Account, loginUrl, icon, $$, showToast, layoutToggle, petPic, paintSteps, canNativeShare, shareLink, copyLink, postImg
 } from '../core/layout.js';
@@ -316,6 +316,9 @@ if ($('#lost-detail')) {
     $('#d-time-label').textContent = 'Nhặt được lúc';
     $('#d-wear-label').textContent = 'Đồ bé đang đeo';
     $('#d-map-title').textContent = 'Nơi bé được tìm thấy';
+    const clinic = CLINICS.find((c) => c.id === post.clinicId);
+    $('#d-kept-label').hidden = $('#d-kept').hidden = !clinic;
+    if (clinic) $('#d-kept').innerHTML = html`<a href="vet-detail.html?id=${clinic.id}">${clinic.name}</a>`;
   }
   // "Chỉ chủ tin thấy" part: own posts only
   $('#d-owner').hidden = !post.mine;
@@ -414,15 +417,21 @@ if ($('#found-form')) {
     $('#photo-note').textContent = e.target.files.length ? `Đã chọn ${e.target.files.length} ảnh` : 'Chưa chọn ảnh';
   });
 
+  // Clinic keeping the pet: grouped by province. "other" = a clinic MyPet does not list
+  form.clinic.insertAdjacentHTML('beforeend', html`${FILTER_OPTIONS.provinces.map((p) => html`<optgroup label="${p}">${CLINICS.filter((c) => c.province === p).map((c) => html`<option value="${c.id}">${c.name}${c.district && ` (${c.district})`}</option>`)}</optgroup>`)}<option value="other">Cơ sở khác (chưa có trong danh sách)</option>`);
+  const keptAt = () => (form.keep.value === 'clinic' && CLINICS.find((c) => String(c.id) === form.clinic.value)) || null;
+
   // Update from the choices, preview and matching posts
   function paint() {
     paintTag();
     $('#hurt-note').hidden = form.health.value === 'ok';
-    $('#clinic-field').hidden = form.keep.value !== 'clinic';
+    const atClinic = form.keep.value === 'clinic';
+    $('#clinic-field').hidden = !atClinic;
+    form.clinic.required = atClinic;
     const sp = form.species.value;
     $('#pv-title').textContent = `${SPECIES[sp]} chưa rõ tên`;
     $('#pv-place').textContent = form.place.value.trim() || 'Chưa nhập (bước 2)';
-    $('#pv-keep').textContent = $(`input[name="keep"]:checked`).closest('label').querySelector('strong').textContent;
+    $('#pv-keep').textContent = $(`input[name="keep"]:checked`).closest('label').querySelector('strong').textContent + (keptAt() ? `: ${keptAt().name}` : '');
     const ch = $$('input[name="channel"]:checked').map((c) => c.nextElementSibling.nextElementSibling.textContent.replace('Tin nhắn ', '').replace('Gọi điện thoại', 'Gọi điện'));
     $('#pv-contact').textContent = (ch.join(' · ') || 'chưa chọn') + (form.hideContact.checked ? ' (ẩn số, ẩn email)' : '');
     const kind = sp === 'other' ? 'other' : sp;
@@ -446,6 +455,7 @@ if ($('#found-form')) {
       name: `${SPECIES[sp]} chưa rõ tên`,
       desc: (breed || color ? [breed || SPECIES[sp], color].filter(Boolean).join(' ') : `${SPECIES[sp]} chưa rõ giống`) + (form.tag.value === 'collar' ? ', có vòng cổ' : ''),
       area: form.place.value.trim(), at: lostAt(form.foundDate.value, form.foundTime.value), createdAt: new Date().toISOString(),
+      ...(keptAt() && { clinicId: keptAt().id }),
       petid: form.tag.value === 'yes', breed: breed || 'Chưa rõ', color: color || 'Chưa rõ',
       marks: form.desc.value.trim() || 'Người nhặt chưa nhập thêm', wear: form.tag.value === 'no' ? 'Không đeo gì' : 'Có vòng cổ / thẻ (xem mô tả)',
       bg: LOST_COLORS[Math.floor(Math.random() * LOST_COLORS.length)],

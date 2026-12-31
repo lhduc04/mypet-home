@@ -1,4 +1,4 @@
-/* Sample adoption data. Poster names are [placeholders]. Posts made by the user live in AdoptPosts at the end.
+/* Sample adoption data. Poster names are made up ("mẫu"). Posts made by the user live in AdoptPosts at the end.
    BACKEND: docs/api.md#adoption */
 import { readList, writeJSON } from '../core/util.js';
 import { Account } from '../core/layout.js';
@@ -35,10 +35,10 @@ export const REQ = {
 };
 
 export const ADOPT_POSTERS = {
-  shelterA: { name: '[Trạm cứu hộ A]', kind: 'Trạm cứu hộ', verified: true, rehomed: '[N]' },
-  shelterB: { name: '[Trạm cứu hộ B]', kind: 'Trạm cứu hộ', verified: true, rehomed: '[N]' },
-  person1: { name: '[Người cho nuôi C]', kind: 'Cá nhân', verified: true, rehomed: '' },
-  person2: { name: '[Người cho nuôi D]', kind: 'Cá nhân', verified: false, rehomed: '' }
+  shelterA: { name: 'Trạm cứu hộ mẫu A', kind: 'Trạm cứu hộ', verified: true, rehomed: '' },
+  shelterB: { name: 'Trạm cứu hộ mẫu B', kind: 'Trạm cứu hộ', verified: true, rehomed: '' },
+  person1: { name: 'Người cho nuôi mẫu C', kind: 'Cá nhân', verified: true, rehomed: '' },
+  person2: { name: 'Người cho nuôi mẫu D', kind: 'Cá nhân', verified: false, rehomed: '' }
 };
 
 /* species: cho | meo | khac · ageMonths drives the age filter · fee: suggested fee (0 =

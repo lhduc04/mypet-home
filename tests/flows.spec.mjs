@@ -110,7 +110,7 @@ test.describe('flows', () => {
   test('members: invite, change permissions, deleting a pet drops its permissions, remove', async ({ page }) => {
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('mypet_members') || 'null'));
     await page.goto('account.html?section=members');
-    await expect(page.locator('#mb-list')).toContainText('[Người cùng chăm]');   // sample member on first visit
+    await expect(page.locator('#mb-list')).toContainText('Lê Hoàng Nam');   // sample member on first visit
     expect(await stored()).toBeNull();
 
     await page.locator('#mb-invite-open').click();
@@ -376,4 +376,33 @@ test('vet booking at a clinic that is not a partner shows its own channel, not t
   await expect(page.locator('#booking-layout')).toBeHidden();
   await expect(page.locator('#vb-elsewhere')).toBeVisible();
   await expect(page.locator('#vb-else-actions .btn--primary')).toHaveAttribute('href', /^tel:/);
+});
+
+test('found report: the clinic keeping the pet is required, picked from the real list and shown on the post', async ({ page }) => {
+  await page.goto('found-report.html');
+  const next = page.locator('#btn-next');
+  await next.click();
+  await page.locator('[name="place"]').fill('Công viên Nghĩa Đô');
+  await page.locator('[name="foundDate"]').fill(isoIn(0));
+  await next.click();
+  await next.click();
+  await page.locator('[name="phone"]').fill('0912345678');
+  await page.locator('[name="consent"]').check();
+  const clinic = page.locator('[name="clinic"]');
+  await expect(clinic).toBeHidden();
+  await page.locator('.choice', { hasText: 'Đã gửi cơ sở thú y' }).click();
+  await page.locator('#btn-submit').click();
+  await expect(page.locator('#report-done')).toBeHidden();   // no clinic picked yet
+  await clinic.selectOption('1');
+  await expect(page.locator('#pv-keep')).toHaveText('Đã gửi cơ sở thú y: Bệnh viện thú y PetHealth Cầu Giấy');
+  await page.locator('#btn-submit').click();
+  await page.locator('#done-view').click();
+  await expect(page.locator('#d-kept a')).toHaveAttribute('href', 'vet-detail.html?id=1');
+});
+
+test('sign-up pages list all 34 provinces', async ({ page }) => {
+  for (const [url, sel] of [['register.html', '#reg-city'], ['register-partner.html', '#p-province']]) {
+    await page.goto(url);
+    await expect(page.locator(`${sel} option`)).toHaveCount(35);   // plus "Chọn tỉnh / thành phố"
+  }
 });

@@ -1,7 +1,7 @@
 /* Help centre (help.html).
    1 Topics and questions (HELP_TOPICS) · 2 Search box: text filter ignoring diacritics (?q= in the URL) · 3 #<question id> opens that question and scrolls to it */
 import { html, foldText } from '../core/util.js';
-import { $, icon, orTodo, $$ } from '../core/layout.js';
+import { $, icon, $$ } from '../core/layout.js';
 import { HELP_TOPICS } from '../data/help-data.js';
 
 if ($('#help-groups')) {
@@ -9,16 +9,19 @@ if ($('#help-groups')) {
   const input = $('#help-q');
   // "Đổi lịch" and "doi lich" find the same question (foldText in util.js)
 
+  // Questions without an answer or a page to go to wait for MyPet's text
+  const TOPICS = HELP_TOPICS.map((t) => ({ ...t, items: t.items.filter((it) => it.a || it.link) })).filter((t) => t.items.length);
+
   /* 1. Render */
-  $('#help-topics').innerHTML = html`${HELP_TOPICS.map((t) => html`<a class="chip" href="#topic-${t.id}">${t.label}</a>`)}`;
-  groups.innerHTML = html`${HELP_TOPICS.map((t) => html`
+  $('#help-topics').innerHTML = html`${TOPICS.map((t) => html`<a class="chip" href="#topic-${t.id}">${t.label}</a>`)}`;
+  groups.innerHTML = html`${TOPICS.map((t) => html`
     <section class="help-group" id="topic-${t.id}" aria-labelledby="h-${t.id}">
       <h2 class="help-group__title" id="h-${t.id}">${t.label}</h2>
       ${t.items.map((it) => html`
       <details class="help-item" id="${it.id}" data-text="${foldText(`${it.q} ${t.label}`)}">
         <summary>${it.q}${icon('i-chev', 'icon icon--sm')}</summary>
         <div class="help-item__body">
-          <p>${orTodo(it.a, '[Câu trả lời: MyPet cung cấp]')}</p>
+          ${it.a && html`<p>${it.a}</p>`}
           ${it.link ? html`<a class="link-strong" href="${it.link.href}">${it.link.label} →</a>` : ''}
         </div>
       </details>`)}
