@@ -1,7 +1,7 @@
 /* "Sửa hồ sơ" dialog, and the "+ Thêm" button that opens it from an empty fact. */
 import { html } from '../../core/util.js';
 import { PetRules, VN_PROVINCES, PET_EDIT_FIELDS, applyPetEdit } from '../../data/data.js';
-import { $, showToast, Account } from '../../core/layout.js';
+import { $, $$, showToast, Account } from '../../core/layout.js';
 import { BREEDS } from '../../data/breed-data.js';
 import { neuteredOptions, breedPicker, savePetEdit } from '../pet-common.js';
 import { pet, today, vnNum, parseKg, addLog, rec, saveRec } from './current-pet.js';
@@ -30,15 +30,22 @@ PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.
 EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
 EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
-const COVERS = { '': 'Default', ...PetRules.COVER, ...PetRules.COVER_ZODIAC };
+const COVER_SETS = [['Cơ bản', { '': 'Default', ...PetRules.COVER }], ['Cung hoàng đạo', PetRules.COVER_ZODIAC], ['Con giáp', PetRules.COVER_LUNAR],
+  ...(Account.isAmbassador() ? [['Đại sứ', PetRules.COVER_AMB]] : [])];
 const coverPic = (v) => html`<span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span>`;
-const coverPick = (list) => html`<div class="pp-covers__grid">${Object.entries(list).map(([v, t]) => html`
-  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}">${coverPic(v)}<span lang="en">${t}</span></label>`)}</div>`;
-$('#pe-cover').innerHTML = html`${coverPick(COVERS)}${Account.isAmbassador() && html`
-  <div role="group" aria-labelledby="pe-cover-amb"><p class="pp-covers__title" id="pe-cover-amb">Dành riêng cho Đại sứ MyPet</p>${coverPick(PetRules.COVER_AMB)}</div>`}`;
+$('#pe-cover').innerHTML = html`<div class="seg pp-covers__sets" role="group" aria-label="Nhóm nền">${COVER_SETS.map(([t], i) => html`<button type="button" class="seg__btn" data-cover-set="${i}">${t}</button>`)}</div>
+  ${COVER_SETS.map(([, list], i) => html`<div class="pp-covers__grid" data-cover-list="${i}">${Object.entries(list).map(([v, t]) => html`
+  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}">${coverPic(v)}<span lang="en">${t}</span></label>`)}</div>`)}`;
+// One set at a time; the dialog opens on the set of the current background
+function showCoverSet(i) {
+  $$('[data-cover-set]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.coverSet === i)));
+  $$('[data-cover-list]').forEach((l) => { l.hidden = +l.dataset.coverList !== i; });
+}
+$('.pp-covers__sets').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cover-set]'); if (b) showCoverSet(+b.dataset.coverSet); });
 // The list stays folded; its summary shows the background picked right now
 const coverBox = $('#pe-cover-box');
-const paintCoverNow = () => { const v = EF.cover.value; $('#pe-cover-now').innerHTML = html`${coverPic(v)}<span lang="en">${COVERS[v] || PetRules.COVER_AMB[v]}</span>`; };
+const coverSetOf = (v) => COVER_SETS.findIndex(([, list]) => Object.hasOwn(list, v));
+const paintCoverNow = () => { const v = EF.cover.value; $('#pe-cover-now').innerHTML = html`${coverPic(v)}<span lang="en">${COVER_SETS[coverSetOf(v)][1][v]}</span>`; };
 $('#pe-cover').addEventListener('change', paintCoverNow);
 coverBox.addEventListener('toggle', () => { if (coverBox.open) coverBox.scrollIntoView({ block: 'start' }); });   // it opens below the fold
 // Breed field: list by the pet's fine species code (pet.animal, same
@@ -65,6 +72,7 @@ function openEdit(focus = 'name') {
   EF.neutered.value = pet.neutered || '';
   EF.cover.forEach((r) => { r.checked = r.value === shownCover(); });   // .value = '' would check none
   coverBox.open = false;
+  showCoverSet(coverSetOf(EF.cover.value));
   paintCoverNow();
   PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
   EDIT.clear();

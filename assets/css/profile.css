@@ -159,11 +159,12 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .cover-dark[data-cover="argyle"] { --cover-ink: #F3DFCB; --cover-bg: linear-gradient(115deg, #33211A, #5B3D2F 60%, #6B4A3A); --cover-tile: url("../images/covers/argyle.svg") 0 0 / calc(72px * var(--k, 1)) auto; --cover-o: .36; }
 .cover-dark[data-cover="orbit"] { --cover-ink: #BFEAE6; --cover-bg: radial-gradient(circle at 95% 90%, #1B6E70, transparent 60%), linear-gradient(115deg, #05262A, #0B474B); --cover-tile: url("../images/covers/orbit.svg") right bottom / auto 125% no-repeat; }
 .cover-dark[data-cover="stars"] { --cover-ink: #fff; --cover-bg: linear-gradient(120deg, #0E2E5C, #1B4A7E); --cover-tile: url("../images/covers/stars.svg") 0 0 / calc(180px * var(--k, 1)) auto; --cover-o: 1; }
-/* Zodiac: constellation in a star-chart ring. --zr = ring centre from the right edge (left of the buttons), --zy = from the top */
-.cover-dark[data-cover^="zodiac-"] { --zr: 540px; --zy: 84px; --cover-o: .85; --cover-tile: var(--sign) right calc(var(--zr) - 510px * var(--k, 1)) top calc(var(--zy) - 170px * var(--k, 1)) / calc(1020px * var(--k, 1)) auto no-repeat; }
-.pp-cover__pic.cover-dark[data-cover^="zodiac-"] { --cover-o: 1; --cover-tile: var(--sign) center / 420px auto no-repeat; }
-@media (max-width: 1100px) { .pp-head.cover-dark[data-cover^="zodiac-"] { --zr: 170px; } }
-@media (max-width: 600px) { .pp-head.cover-dark[data-cover^="zodiac-"] { --k: .5; --zr: 62px; --zy: 62px; } }
+/* Zodiac, lunar signs, moon phases and the lotus: one figure in a ring. --zr = ring centre from the right edge (left of the buttons), --zy = from the top */
+.cover-dark:is([data-cover^="zodiac-"], [data-cover^="lunar-"], [data-cover^="moon-"], [data-cover="lotus"]) { --zr: 540px; --zy: 84px; --cover-o: .85; --cover-tile: var(--sign) right calc(var(--zr) - 510px * var(--k, 1)) top calc(var(--zy) - 170px * var(--k, 1)) / calc(1020px * var(--k, 1)) auto no-repeat; }
+.pp-cover__pic.cover-dark:is([data-cover^="zodiac-"], [data-cover^="lunar-"], [data-cover^="moon-"], [data-cover="lotus"]) { --cover-o: 1; --cover-tile: var(--sign) center / 420px auto no-repeat; }
+@media (max-width: 1100px) { .pp-head.cover-dark:is([data-cover^="zodiac-"], [data-cover^="lunar-"], [data-cover^="moon-"], [data-cover="lotus"]) { --zr: 170px; } }
+@media (max-width: 600px) { .pp-head.cover-dark:is([data-cover^="zodiac-"], [data-cover^="lunar-"], [data-cover^="moon-"], [data-cover="lotus"]) { --k: .5; --zr: 62px; --zy: 62px; } }
+@media (max-width: 600px) { .pp-head.cover-dark:is([data-cover^="lunar-"], [data-cover="lotus"]) { --k: .4; --zr: 50px; } }   /* wider figures: keep them off the breed line */
 [data-cover="zodiac-aries"] { --sign: url("../images/covers/zodiac-aries.svg"); }
 [data-cover="zodiac-taurus"] { --sign: url("../images/covers/zodiac-taurus.svg"); }
 [data-cover="zodiac-gemini"] { --sign: url("../images/covers/zodiac-gemini.svg"); }
@@ -180,12 +181,38 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .cover-dark:is([data-cover="zodiac-taurus"], [data-cover="zodiac-virgo"], [data-cover="zodiac-capricorn"]) { --cover-ink: #E3E9CB; --cover-bg: radial-gradient(circle at 66% 30%, #4C5F42, transparent 55%), linear-gradient(115deg, #18211A, #2F3F30 60%, #3B4D38); }
 .cover-dark:is([data-cover="zodiac-gemini"], [data-cover="zodiac-libra"], [data-cover="zodiac-aquarius"]) { --cover-ink: #DDDDF8; --cover-bg: radial-gradient(circle at 66% 30%, #4A4A86, transparent 55%), linear-gradient(115deg, #16172F, #2C2D58 60%, #3A3B6C); }
 .cover-dark:is([data-cover="zodiac-cancer"], [data-cover="zodiac-scorpio"], [data-cover="zodiac-pisces"]) { --cover-ink: #CBE8F2; --cover-bg: radial-gradient(circle at 66% 30%, #1F5C78, transparent 55%), linear-gradient(115deg, #08202F, #113B52 60%, #174B64); }
+[data-cover="lunar-rat"] { --sign: url("../images/covers/lunar-rat.svg"); }
+[data-cover="lunar-buffalo"] { --sign: url("../images/covers/lunar-buffalo.svg"); }
+[data-cover="lunar-tiger"] { --sign: url("../images/covers/lunar-tiger.svg"); }
+[data-cover="lunar-cat"] { --sign: url("../images/covers/lunar-cat.svg"); }
+[data-cover="lunar-dragon"] { --sign: url("../images/covers/lunar-dragon.svg"); }
+[data-cover="lunar-snake"] { --sign: url("../images/covers/lunar-snake.svg"); }
+[data-cover="lunar-horse"] { --sign: url("../images/covers/lunar-horse.svg"); }
+[data-cover="lunar-goat"] { --sign: url("../images/covers/lunar-goat.svg"); }
+[data-cover="lunar-monkey"] { --sign: url("../images/covers/lunar-monkey.svg"); }
+[data-cover="lunar-rooster"] { --sign: url("../images/covers/lunar-rooster.svg"); }
+[data-cover="lunar-dog"] { --sign: url("../images/covers/lunar-dog.svg"); }
+[data-cover="lunar-pig"] { --sign: url("../images/covers/lunar-pig.svg"); }
+.cover-dark:is([data-cover="lunar-rat"], [data-cover="lunar-dragon"], [data-cover="lunar-monkey"]) { --cover-ink: #CFE0F5; --cover-bg: radial-gradient(circle at 66% 30%, #2F5480, transparent 55%), linear-gradient(115deg, #0B1628, #1B3150 60%, #223E62); }
+.cover-dark:is([data-cover="lunar-buffalo"], [data-cover="lunar-snake"], [data-cover="lunar-rooster"]) { --cover-ink: #EFE3C9; --cover-bg: radial-gradient(circle at 66% 30%, #5E564A, transparent 55%), linear-gradient(115deg, #1A1917, #35312B 60%, #454037); }
+.cover-dark:is([data-cover="lunar-tiger"], [data-cover="lunar-horse"], [data-cover="lunar-dog"]) { --cover-ink: #FAD9C4; --cover-bg: radial-gradient(circle at 66% 30%, #8E3630, transparent 55%), linear-gradient(115deg, #300C10, #611F22 60%, #742A29); }
+.cover-dark:is([data-cover="lunar-cat"], [data-cover="lunar-goat"], [data-cover="lunar-pig"]) { --cover-ink: #D3EBD8; --cover-bg: radial-gradient(circle at 66% 30%, #2F6A54, transparent 55%), linear-gradient(115deg, #0A221B, #1B4537 60%, #235344); }
+[data-cover="moon-crescent"] { --sign: url("../images/covers/moon-crescent.svg"); }
+[data-cover="moon-half"] { --sign: url("../images/covers/moon-half.svg"); }
+[data-cover="moon-full"] { --sign: url("../images/covers/moon-full.svg"); }
+[data-cover="moon-waning"] { --sign: url("../images/covers/moon-waning.svg"); }
+.cover-dark[data-cover^="moon-"] { --cover-ink: #F6EFDC; --cover-bg: radial-gradient(circle at 66% 30%, #3E4A66, transparent 55%), linear-gradient(115deg, #0E131E, #212A3C 60%, #2B364B); }
+.cover-dark[data-cover="lotus"] { --sign: url("../images/covers/lotus.svg") luminance; --cover-ink: #F9D3DE; --cover-bg: radial-gradient(circle at 66% 30%, #2E6A62, transparent 55%), linear-gradient(115deg, #0B2524, #1A4543 60%, #22544F); }
+.cover-dark[data-cover="drum"] { --cover-ink: #EBD3A2; --cover-bg: radial-gradient(circle at 82% 40%, #40594E, transparent 55%), linear-gradient(115deg, #111D1A, #283C35 60%, #2C433B); --cover-tile: url("../images/covers/drum.svg") calc(100% + 70px * var(--k, 1)) 45% / auto 210% no-repeat; }
+.cover-dark[data-cover="tile"] { --cover-ink: #F3E4C8; --cover-o: .4; --cover-bg: linear-gradient(115deg, #16263D, #2C4768 60%, #365577); --cover-tile: url("../images/covers/tile.svg") 0 0 / calc(96px * var(--k, 1)) auto; }
+.cover-dark[data-cover="cloud"] { --cover-ink: #EAF1EC; --cover-bg: linear-gradient(115deg, #222F32, #41555A 60%, #4C6267); --cover-tile: url("../images/covers/cloud.svg") 0 0 / calc(200px * var(--k, 1)) auto; }
+.cover-dark[data-cover="ripple"] { --cover-ink: #F3D0AC; --cover-o: .4; --cover-bg: linear-gradient(115deg, #260B0D, #571A1C 60%, #682224); --cover-tile: url("../images/covers/ripple.svg") 0 0 / calc(120px * var(--k, 1)) auto luminance; }
 .pp-head.cover-dark::before, .pp-cover__pic.cover-dark::before { background: var(--cover-ink); opacity: var(--cover-o, .5); mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
 .pp-head.cover-dark :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
 .pp-head.cover-dark .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .pp-head.cover-dark #pp-edit-open { background: #fff; color: #12305C; }
 .pp-head.cover-dark #pp-edit-open:hover { background: #E8EEF6; }
-.pp-covers__title { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
+.pp-covers__sets { margin-bottom: 14px; }
 .pp-covers { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-covers legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 #pe-cover-box { scroll-margin-top: 40px; }

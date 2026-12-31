@@ -515,15 +515,20 @@ export const PetRules = {
   // Neutered status, owner-declared; '' = Chưa rõ (also every pet created before the field existed)
   NEUTERED: { yes: 'Đã triệt sản', no: 'Chưa triệt sản' },
   // Background of the profile header, the owner's pick; '' = the default dots. Drawn by [data-cover] in profile.css
-  COVER: { circles: 'Circles', paws: 'Paws', contour: 'Contour', scales: 'Scales', bubbles: 'Bubbles', treats: 'Treats', stars: 'Starry Night' },
+  COVER: { circles: 'Circles', paws: 'Paws', contour: 'Contour', scales: 'Scales', bubbles: 'Bubbles', treats: 'Treats', stars: 'Starry Night',
+    'moon-crescent': 'Crescent', 'moon-half': 'Half Moon', 'moon-full': 'Full Moon', 'moon-waning': 'Waning Moon' },
   // The 12 constellations, for every owner; one colour per element (fire, earth, air, water)
   COVER_ZODIAC: { 'zodiac-aries': 'Aries', 'zodiac-taurus': 'Taurus', 'zodiac-gemini': 'Gemini', 'zodiac-cancer': 'Cancer',
     'zodiac-leo': 'Leo', 'zodiac-virgo': 'Virgo', 'zodiac-libra': 'Libra', 'zodiac-scorpio': 'Scorpio',
     'zodiac-sagittarius': 'Sagittarius', 'zodiac-capricorn': 'Capricorn', 'zodiac-aquarius': 'Aquarius', 'zodiac-pisces': 'Pisces' },
+  // The 12 Vietnamese lunar signs, for every owner; one colour per tam hợp group
+  COVER_LUNAR: { 'lunar-rat': 'Rat', 'lunar-buffalo': 'Buffalo', 'lunar-tiger': 'Tiger', 'lunar-cat': 'Cat', 'lunar-dragon': 'Dragon', 'lunar-snake': 'Snake',
+    'lunar-horse': 'Horse', 'lunar-goat': 'Goat', 'lunar-monkey': 'Monkey', 'lunar-rooster': 'Rooster', 'lunar-dog': 'Dog', 'lunar-pig': 'Pig' },
   // Only for owners who are MyPet ambassadors (Account.isAmbassador): deep colour, pale line pattern
   COVER_AMB: { rosette: 'Emerald', sunburst: 'Midnight', waves: 'Ocean', damask: 'Velvet',
-    silk: 'Silk', deco: 'Deco', argyle: 'Argyle', orbit: 'Orbit' },
-  coverDark: (v) => v === 'stars' || Object.hasOwn(PetRules.COVER_ZODIAC, v) || Object.hasOwn(PetRules.COVER_AMB, v),   // white text on these
+    silk: 'Silk', deco: 'Deco', argyle: 'Argyle', orbit: 'Orbit',
+    drum: 'Bronze Drum', lotus: 'Lotus', tile: 'Cement Tile', cloud: 'Cloud Scroll', ripple: 'Ripples' },
+  coverDark: (v) => /^(stars$|moon-|zodiac-|lunar-)/.test(v) || Object.hasOwn(PetRules.COVER_AMB, v),   // white text on these
   // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
@@ -554,7 +559,7 @@ export const PetRules = {
       case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
       case 'sex': return PetRules.SEX.includes(v);
       case 'neutered': return v === '' || (typeof v === 'string' && Object.hasOwn(PetRules.NEUTERED, v));
-      case 'cover': return v === '' || (typeof v === 'string' && (Object.hasOwn(PetRules.COVER, v) || Object.hasOwn(PetRules.COVER_ZODIAC, v) || Object.hasOwn(PetRules.COVER_AMB, v)));
+      case 'cover': return v === '' || (typeof v === 'string' && [PetRules.COVER, PetRules.COVER_ZODIAC, PetRules.COVER_LUNAR, PetRules.COVER_AMB].some((c) => Object.hasOwn(c, v)));
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
       case 'weightKg': return v === null || PetRules.kgOk(v);   // null = no weight yet
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
