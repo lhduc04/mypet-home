@@ -463,7 +463,7 @@ export const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 /* Sample pet of the guest home page (index.html, home-landing.js). Never one of the account's pets: it is
    not in ACCOUNT_PETS, so it shows in no picker, list or count. The PetID lookup knows it (petid-lookup.js),
    so scanning the sample card's QR opens its public page. publicOwner = what that page shows about the owner
-   (a made-up sample person; no phone, so the finder gets "Báo cho chủ nuôi"). book = the landing's record
+   (a made-up sample person; no phone, so the finder gets "Notify owner"). book = the landing's record
    book, dates counted from today so "còn N ngày" stays right; weights = the last 6 months, one a month. */
 export const LANDING_PET = {
   id: 'landing-cat', name: 'Tequila Sunset', photo: 'assets/images/pets/cat-orange.jpg', animal: 'cat', species: 'cat',

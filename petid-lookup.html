@@ -14,87 +14,103 @@
 </head>
 <body data-page="petid">
 <div id="site-header"></div>
-<main id="main" class="page-main petid-lookup">
-  <nav class="breadcrumb petid-lookup__breadcrumb container container--narrow" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="lost.html">Thất lạc &amp; tìm thấy</a> › <span aria-current="page">Tra cứu PetID</span></nav>
+<!-- data-state (set by JS): idle = code tips on the right · busy | note = a line of text · result = the pet or the chip.
+     On phones a result takes the place of the search box, with #lookup-again to bring it back. -->
+<main id="main" class="page-main petid-lookup" data-state="idle">
   <section class="petid-lookup__hero" aria-labelledby="lookup-title">
-    <div class="container container--narrow petid-lookup__hero-inner">
-    <div class="petid-lookup__form">
-      <span class="eyebrow">PETID · ĐỊNH DANH THÚ CƯNG</span>
-      <h1 id="lookup-title">Bé có thẻ PetID?<br>Hãy tra cứu ngay.</h1>
-      <p class="petid-lookup__intro">Nhập hoặc quét mã trên thẻ, hay nhập số microchip để xem thông tin công khai của bé.</p>
-      <form id="lookup-form" novalidate>
-        <label class="visually-hidden" for="lookup-code">Mã PetID hoặc số microchip</label>
-        <div class="petid-lookup__search">
-          <svg class="icon petid-lookup__search-icon" aria-hidden="true"><use href="#i-qr"></use></svg>
-          <input id="lookup-code" name="code" placeholder="Nhập mã PetID hoặc số microchip" autocomplete="off" autofocus aria-describedby="lookup-help lookup-error" required>
-          <button class="petid-lookup__action" id="camera-button" type="button" aria-controls="camera-panel" aria-expanded="false">
-            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"></use></svg> Quét camera
+    <div class="container petid-lookup__cols">
+      <form class="petid-lookup__card petid-lookup__search" id="lookup-form" novalidate>
+        <div>
+          <h1 class="page-title" id="lookup-title">Tra cứu PetID</h1>
+          <p class="petid-lookup__intro">Xem bé tên gì và cách liên lạc với chủ.</p>
+        </div>
+        <div class="petid-lookup__ways">
+          <button class="petid-lookup__way" id="camera-button" type="button" aria-controls="camera-panel" aria-expanded="false">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg> Quét camera
           </button>
-          <button class="petid-lookup__action" id="image-button" type="button">
-            <svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="2"></circle><path d="m3 17 5-5 4 4 3-3 6 6"></path></svg> Tải ảnh
+          <button class="petid-lookup__way" id="image-button" type="button" title="Cũng có thể dán hoặc kéo thả ảnh vào khung này">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8" cy="8" r="2"></circle><path d="m3 17 5-5 4 4 3-3 6 6"></path></svg> Tải ảnh mã QR
           </button>
-          <button class="btn btn--primary" id="lookup-button" type="submit">Tra cứu</button>
         </div>
         <input id="image-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-        <p class="muted" id="lookup-help">Mã PetID, hoặc số microchip 15 số / 9 số / 10 ký tự (dấu cách, gạch tự bỏ); có thể dán hoặc kéo thả ảnh QR/barcode vào đây.</p>
-        <p class="petid-lookup__error" id="lookup-error" role="status" aria-live="polite"></p>
         <div id="camera-panel" class="petid-lookup__camera" hidden>
           <div id="camera-reader"></div>
-          <button class="petid-lookup__action" id="camera-close" type="button">Đóng camera</button>
+          <button class="btn btn--outline btn--sm" id="camera-close" type="button">Đóng camera</button>
         </div>
         <div id="image-reader" hidden></div>
+        <div class="field">
+          <label for="lookup-code">Hoặc nhập mã PetID, số microchip</label>
+          <input id="lookup-code" name="code" placeholder="VD: MP-3C7A91E05B4D…" autocomplete="off" autofocus aria-describedby="lookup-error" required>
+        </div>
+        <p class="petid-lookup__error" id="lookup-error" role="status" aria-live="polite"></p>
+        <button class="btn btn--primary petid-lookup__submit" id="lookup-button" type="submit">Tra cứu</button>
       </form>
-      <p class="petid-lookup__privacy"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg> Chỉ thông tin công khai được hiển thị khi tra cứu.</p>
-    </div>
-    <aside class="petid-lookup__guide" aria-label="Cách tra cứu">
-      <div class="petid-lookup__guide-icon"><svg class="icon" aria-hidden="true"><use href="#i-qr"></use></svg></div>
-      <div><h2>Tra cứu thật đơn giản</h2><p>Nhập mã hoặc quét thẻ<br>để xem thông tin công khai.</p></div>
-    </aside>
+
+      <div class="petid-lookup__out">
+        <h2 class="visually-hidden" id="result-title" tabindex="-1">Kết quả tra cứu</h2>
+        <p id="lookup-status" class="petid-lookup__status" role="status" aria-live="polite"></p>
+        <section class="petid-lookup__tips" aria-labelledby="tips-title">
+          <h2 id="tips-title">Tìm mã ở đâu?</h2>
+          <ul>
+            <li><span class="petid-lookup__tip-icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"></use></svg></span><div><strong>Mã QR</strong><p>In trên thẻ đeo cổ. Quét hoặc chụp lại là nhanh nhất.</p></div></li>
+            <li><span class="petid-lookup__tip-icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-card"></use></svg></span><div><strong>Mã PetID</strong><p>Bắt đầu bằng MP-, dùng khi mã QR bị mờ.</p></div></li>
+            <li><span class="petid-lookup__tip-icon"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-steth"></use></svg></span><div><strong>Số microchip</strong><p>Có 9, 10 hoặc 15 ký tự, đọc bằng máy quét ở phòng khám.</p></div></li>
+          </ul>
+        </section>
+        <!-- The pet's public info and owner (filtered by the owner's QR settings). JS: pages/petid-lookup.js showPet() -->
+        <article id="lookup-result" hidden>
+          <div class="petid-lookup__pet">
+            <span class="petid-lookup__photo ph pet-pic" id="result-photo" aria-hidden="true"></span>
+            <div>
+              <p class="petid-lookup__flags" id="result-flags"></p>
+              <h3 id="result-name"></h3>
+              <p id="result-details"></p>
+            </div>
+          </div>
+          <dl class="petid-lookup__dl" id="result-info"></dl>
+          <div class="petid-lookup__owner" id="result-owner" hidden>
+            <span class="petid-lookup__owner-pic" id="owner-initial" aria-hidden="true"></span>
+            <div class="petid-lookup__owner-who"><strong id="owner-name"></strong><p id="owner-area"></p></div>
+            <div class="petid-lookup__owner-acts">
+              <button type="button" class="btn btn--primary btn--sm" id="notify-owner" lang="en"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-bell"></use></svg> Notify owner</button>
+              <a class="btn btn--outline btn--sm" id="call-owner" href="#" hidden>Gọi chủ nuôi</a>
+            </div>
+            <p class="petid-lookup__owner-note" id="owner-note"></p>
+          </div>
+        </article>
+        <!-- Microchip result outside MyPet: chip registered elsewhere (one or more registries)
+             or unregistered (maker only). No owner info. JS: pages/petid-lookup.js showChip() -->
+        <article id="chip-result" class="chip-res" hidden>
+          <p class="chip-res__num"><span>Số microchip</span><code id="chip-num"></code><span class="chip-res__fmt" id="chip-format"></span></p>
+          <h3 id="chip-head"></h3>
+          <p id="chip-text"></p>
+          <ul class="chip-res__regs" id="chip-regs"></ul>
+          <ol class="chip-res__steps" id="chip-steps" hidden></ol>
+          <div class="btn-row" id="chip-actions"></div>
+          <p class="muted">MyPet chỉ cho biết nơi giữ hồ sơ chip. Thông tin chủ nuôi do nơi đó quản lý và chỉ họ liên hệ chủ nuôi.</p>
+        </article>
+        <button type="button" class="btn btn--outline petid-lookup__again" id="lookup-again">Tra mã khác</button>
+      </div>
     </div>
   </section>
-  <div class="container container--narrow petid-lookup__content">
-    <section class="panel petid-lookup__result" aria-labelledby="result-title">
-      <div class="petid-lookup__result-heading">
-        <div><span class="eyebrow">THÔNG TIN PETID</span><h2 id="result-title" tabindex="-1">Kết quả tra cứu</h2></div>
-        <div class="petid-lookup__result-icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"></use></svg></div>
+
+  <div class="container petid-lookup__below">
+    <div class="petid-lookup__demo demo-only">
+      <p>Bản demo: chưa kết nối dữ liệu thật, chỉ tra được mã PetID của các bé trong tài khoản demo và vài số chip mẫu bên dưới. Việc tra cứu không tự động báo cho chủ nuôi.</p>
+      <button class="petid-lookup__example" id="show-example" type="button">Thử mã mẫu của <span id="example-name">Milo</span> <span aria-hidden="true">→</span></button>
+      <div class="petid-lookup__tries" id="chip-tries" role="group" aria-label="Thử số microchip mẫu"></div>
+    </div>
+    <section class="petid-lookup__found" aria-labelledby="found-title">
+      <div>
+        <h2 id="found-title">Bé không có thẻ, hoặc mã không ra kết quả?</h2>
+        <p>Đăng tin tìm thấy để chủ của bé nhìn thấy. Không cần tài khoản.</p>
       </div>
-      <div id="lookup-status" class="petid-lookup__status" role="status" aria-live="polite">Nhập mã PetID để bắt đầu.</div>
-      <!-- Result: the pet's public info and owner (filtered by the
-           owner's QR settings). JS: pages/petid-lookup.js showPet() -->
-      <article id="lookup-result" hidden>
-        <div class="petid-lookup__pet">
-          <span class="petid-lookup__photo ph pet-pic" id="result-photo" aria-hidden="true">Ảnh</span>
-          <div><h3 id="result-name"></h3><p id="result-details"></p><p class="petid-lookup__flags" id="result-flags"></p></div>
-        </div>
-        <dl class="petid-lookup__dl" id="result-info"></dl>
-        <div class="petid-lookup__owner" id="result-owner" hidden>
-          <span class="petid-lookup__owner-label">Chủ nuôi</span>
-          <p id="result-owner-text"></p>
-          <div class="btn-row">
-            <button type="button" class="btn btn--primary btn--sm" id="notify-owner">Báo cho chủ nuôi</button>
-            <a class="btn btn--outline btn--sm" id="call-owner" href="#" hidden>Gọi chủ nuôi</a>
-          </div>
-        </div>
-        <p class="muted">Chỉ thông tin chủ nuôi cho phép công khai mới hiện tại đây. Số microchip, số nhà và email không bao giờ hiện. <a href="found-report.html">Khai báo tìm thấy thú cưng</a></p>
-      </article>
-      <!-- Microchip result outside MyPet: chip registered elsewhere (one or more registries)
-           or unregistered (maker only). No owner info. JS: pages/petid-lookup.js showChip() -->
-      <article id="chip-result" class="chip-res" hidden>
-        <p class="chip-res__num"><span>Số microchip</span><code id="chip-num"></code><span class="chip-res__fmt" id="chip-format"></span></p>
-        <h3 id="chip-head"></h3>
-        <p id="chip-text"></p>
-        <ul class="chip-res__regs" id="chip-regs"></ul>
-        <ol class="chip-res__steps" id="chip-steps" hidden></ol>
-        <div class="btn-row" id="chip-actions"></div>
-        <p class="muted">MyPet chỉ cho biết nơi giữ hồ sơ chip. Thông tin chủ nuôi do nơi đó quản lý và chỉ họ liên hệ chủ nuôi.</p>
-      </article>
-      <div class="petid-lookup__demo demo-only">
-        <p>Bản demo: chưa kết nối dữ liệu thật, chỉ tra được mã PetID của các bé trong tài khoản demo và vài số chip mẫu bên dưới. Việc tra cứu không tự động báo cho chủ nuôi.</p>
-        <button class="petid-lookup__example" id="show-example" type="button">Thử mã mẫu của <span id="example-name">Milo</span> <span aria-hidden="true">→</span></button>
-        <div class="petid-lookup__tries" id="chip-tries" role="group" aria-label="Thử số microchip mẫu"></div>
+      <div class="petid-lookup__found-acts">
+        <a class="btn btn--danger btn--sm" href="found-report.html">Đăng tin tìm thấy</a>
+        <a class="petid-lookup__found-link" href="lost.html">Xem tin thất lạc</a>
       </div>
     </section>
-    <p class="petid-lookup__next">Nhặt được thú cưng đi lạc? <a href="found-report.html">Xem biểu mẫu tìm chủ</a> · <a href="lost.html">Xem tin thất lạc</a></p>
+    <p class="petid-lookup__privacy"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg> Chỉ hiện những gì chủ nuôi cho phép công khai. Số microchip, số nhà và email không bao giờ hiện.</p>
   </div>
 </main>
 <div id="site-footer"></div>
