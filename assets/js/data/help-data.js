@@ -1,4 +1,4 @@
-/* Help centre FAQ. a: null shows a [placeholder] for MyPet to fill in. The question id is the URL hash (help.html#what-is-petid); the PetID mega menu links to them. link: optional page that does the task.
+/* Help centre FAQ. a: null = MyPet has not written the answer: the page then shows only the link, and leaves out a question with neither. The question id is the URL hash (help.html#what-is-petid); the PetID mega menu links to them. link: optional page that does the task.
    BACKEND: docs/api.md#content */
 export const HELP_TOPICS = [
   {

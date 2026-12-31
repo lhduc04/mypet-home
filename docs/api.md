@@ -282,7 +282,7 @@ Pages: `lost.html`, `lost-detail.html`, `lost-report.html`, `found-report.html`,
 |---|---|---|
 | GET | /lost-posts | |
 | POST | /lost-posts | lost post. Needs login. Users in the chosen radius get an alert |
-| POST | /found-posts | found post. No login needed. Matched against lost posts, owners notified |
+| POST | /found-posts | found post. No login needed. Matched against lost posts, owners notified. `clinicId` when the pet was left at a listed clinic |
 | GET | /me/lost-posts | |
 | PATCH | /me/lost-posts/{id} | `{ status: 'home' }` when the pet is back, or an edit ("Sửa tin") of an open post: `{ desc, area, at, marks, wear }`, plus `breed, color` when there is no `fromPet`, plus `name` for a lost post without `fromPet`. Reunited posts are not edited |
 | GET | /lost-posts?status= | list filter: `open` (lost + found, default), `lost`, `found`, `home`, `all` |

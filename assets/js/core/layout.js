@@ -27,7 +27,6 @@ export function postImg(p, alt = '') {
   const ok = own ? petPhotoOk(src) : /^assets\/images\/posts\/[a-z-]+\.jpg$/.test(src || '');
   return ok ? html`<img class="ph-img" src="${src}" alt="${alt}" loading="lazy" decoding="async">` : '';
 }
-export const orTodo = (value, placeholder) => (value === null || value === undefined ? placeholder : value);
 // auth.js only accepts next values like "page.html?…"
 export const loginUrl = (next) => `login.html?next=${encodeURIComponent(next)}`;
 const PAGE = document.body.dataset.page || 'home';

@@ -1,5 +1,6 @@
 /* Sample data. Replace with API calls once a backend exists.
-   null = no real data yet; the UI shows a [placeholder]. */
+   null = no real data yet; the UI leaves that part out. */
+import { VN_PROVINCES } from './provinces.js';
 import { isoDayIn, isoDay, readList, writeJSON, readObj } from '../core/util.js';
 
 /* MyPet contact and legal info. null hides the row (footer, help menu, help.html, shop
@@ -408,16 +409,12 @@ export const FILTER_OPTIONS = {
     'Hưng Yên', 'Khánh Hòa', 'Quảng Trị', 'Tây Ninh', 'Tuyên Quang', 'Vĩnh Long']
 };
 
-// All 34 provinces (after the 2025-07-01 merger), for the pet's "Nơi đang
-// nuôi". FILTER_OPTIONS.provinces only lists provinces with a clinic.
-export const VN_PROVINCES = ['Hà Nội', 'TP. Hồ Chí Minh', 'Hải Phòng', 'Đà Nẵng', 'Cần Thơ', 'Huế',
-  'An Giang', 'Bắc Ninh', 'Cà Mau', 'Cao Bằng', 'Đắk Lắk', 'Điện Biên', 'Đồng Nai', 'Đồng Tháp', 'Gia Lai', 'Hà Tĩnh',
-  'Hưng Yên', 'Khánh Hòa', 'Lai Châu', 'Lâm Đồng', 'Lạng Sơn', 'Lào Cai', 'Nghệ An', 'Ninh Bình', 'Phú Thọ', 'Quảng Ngãi',
-  'Quảng Ninh', 'Quảng Trị', 'Sơn La', 'Tây Ninh', 'Thái Nguyên', 'Thanh Hóa', 'Tuyên Quang', 'Vĩnh Long'];
+// All 34 provinces live in provinces.js. FILTER_OPTIONS.provinces only lists provinces with a clinic.
+export { VN_PROVINCES };
 
 
 /* Articles from the mypet.com.vn home page, shared with Knowledge (knowledge-data.js adds samples).
-   species 'dog' | 'cat' | 'other' · topic (KT_TOPICS) · ages (KT_AGES, [] = all) · sections: headings only, body not available yet · products: related PRODUCTS ids */
+   species 'dog' | 'cat' | 'other' · topic (KT_TOPICS) · ages (KT_AGES, [] = all) · sections: headings · body: one text per section, no article has it yet · products: related PRODUCTS ids */
 export const POSTS = [
   { id: 1, img: 'assets/images/knowledge/grooming.webp', tag: 'Chó & mèo', title: 'Chải lông cho chó mèo: xây dựng thói quen dễ chịu', desc: 'Bắt đầu nhẹ nhàng, chọn dụng cụ phù hợp và chia buổi chải ngắn.',
     species: ['dog', 'cat'], topic: 'behavior', ages: [], sections: ['Bắt đầu nhẹ nhàng', 'Chọn dụng cụ phù hợp', 'Chia buổi chải ngắn'], products: [8] },

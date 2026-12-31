@@ -1,4 +1,4 @@
-/* Sample knowledge data. Medical text must come from MyPet vets, so it stays null and shows a [placeholder].
+/* Sample knowledge data. Medical text must come from MyPet vets, so it stays null and the page leaves that part out.
    BACKEND: docs/api.md#content */
 import { POSTS } from './data.js';
 
@@ -63,7 +63,7 @@ export const KT_ANIMAL_GROUP = { bird: 'bird', reptile: 'reptile', fish: 'fish',
 // age filter. Unknown → '' (matches all-age articles only).
 export const ktAgeOf = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'young' : months <= 84 ? 'adult' : 'senior');
 
-// Answers to come from MyPet vets
+// Answers to come from MyPet vets; a question shows once it has one
 export const KT_FAQ = [
   { q: 'Bao lâu nên tẩy giun cho chó mèo một lần?', a: null },
   { q: 'Mèo bao nhiêu tuổi thì triệt sản được?', a: null },

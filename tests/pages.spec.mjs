@@ -19,14 +19,17 @@ for (const login of [false, true]) {
             const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
               acceptNode: (n) => (n.parentElement.closest('script, style, noscript, template') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT)
             });
-            const bad = [];
+            const bad = { markup: [], todo: [] };
             while (walk.nextNode()) {
               const t = walk.currentNode.nodeValue;
-              if (/<\/?[a-z][\w-]*[\s>/]|&(?:amp|lt|gt|quot|#39);/i.test(t)) bad.push(t.trim().slice(0, 80));
+              if (/<\/?[a-z][\w-]*[\s>/]|&(?:amp|lt|gt|quot|#39);/i.test(t)) bad.markup.push(t.trim().slice(0, 80));
+              if (/\[[^\]]+\]/.test(t)) bad.todo.push(t.trim().slice(0, 80));
             }
             return bad;
           });
-          expect.soft(shown, 'markup shown as text').toEqual([]);
+          expect.soft(shown.markup, 'markup shown as text').toEqual([]);
+          // "[Tên cơ sở]" and the like: text MyPet still has to send is left out of the page instead
+          expect.soft(shown.todo, 'placeholder text').toEqual([]);
           // html`` prints false as nothing, so aria-pressed="${a === b}" comes out empty: pass String(a === b)
           const blank = await page.evaluate(() => [...document.querySelectorAll('[aria-pressed=""], [aria-expanded=""], [aria-selected=""], [aria-checked=""], [aria-current=""], [aria-hidden=""]')]
             .map((el) => el.outerHTML.slice(0, 80)));
