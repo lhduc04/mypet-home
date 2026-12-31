@@ -297,7 +297,7 @@ if (!Account.loggedIn()) {
       s.qrShowArea ? html`Khu vực: <strong>${area || 'chưa có địa chỉ'}</strong>` : '',
       s.qrShowPhone
         ? html`Điện thoại: <strong>${d.ownerPhone || '[chưa có số]'}</strong>`
-        : html`Nút <strong>Báo cho chủ nuôi</strong> (số điện thoại của bạn được ẩn)`
+        : html`Nút <strong lang="en">Notify owner</strong> (số điện thoại của bạn được ẩn)`
     ].filter(Boolean), html`<br>`);
   }
   $$('#qr-opts input').forEach((box) => {

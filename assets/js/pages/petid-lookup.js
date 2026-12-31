@@ -1,7 +1,10 @@
 import { petPhotoOk, ACCOUNT_PETS, accountPet } from '../data/data.js';
 import { showToast } from '../core/layout.js';
+import { shortPetId } from '../core/util.js';
 import { lookupPetId, CHIP_LOOKUP_TOOL, DEMO_CHIP_TRIES, DEMO_CHIPS } from '../data/petid-lookup.js';
 
+const page = document.querySelector('#main');
+const resultTitle = document.querySelector('#result-title');
 const lookupForm = document.querySelector('#lookup-form');
 const lookupCode = document.querySelector('#lookup-code');
 const lookupStatus = document.querySelector('#lookup-status');
@@ -13,7 +16,6 @@ const cameraButton = document.querySelector('#camera-button');
 const cameraPanel = document.querySelector('#camera-panel');
 const imageButton = document.querySelector('#image-button');
 const imageFile = document.querySelector('#image-file');
-const searchBox = document.querySelector('.petid-lookup__search');
 let lookupRequest = 0;
 let scanRequest = 0;
 let cameraSession = null;
@@ -216,24 +218,31 @@ lookupForm.addEventListener('paste', (event) => {
     scanImage(file);
   }
 });
-searchBox.addEventListener('dragover', (event) => {
+lookupForm.addEventListener('dragover', (event) => {
   if (Array.from(event.dataTransfer.types).includes('Files')) {
     event.preventDefault();
-    searchBox.classList.add('petid-lookup__search--drag');
+    lookupForm.classList.add('petid-lookup__search--drag');
   }
 });
-searchBox.addEventListener('dragleave', () => searchBox.classList.remove('petid-lookup__search--drag'));
-searchBox.addEventListener('drop', (event) => {
+lookupForm.addEventListener('dragleave', () => lookupForm.classList.remove('petid-lookup__search--drag'));
+lookupForm.addEventListener('drop', (event) => {
   event.preventDefault();
-  searchBox.classList.remove('petid-lookup__search--drag');
+  lookupForm.classList.remove('petid-lookup__search--drag');
   scanImage(event.dataTransfer.files[0]);
 });
+
+// What the right column shows: idle | busy | note | result (see the comment above <main>)
+function setState(state, text = '') {
+  page.dataset.state = state;
+  lookupStatus.textContent = text;
+}
 
 function resetLookup() {
   lookupRequest += 1;
   lookupButton.disabled = false;
   lookupResult.hidden = true;
   chipResult.hidden = true;
+  setState('idle');
 }
 
 // Render the result. Only string fields are read (missing or wrong types are skipped)
@@ -250,31 +259,31 @@ function showPet(pet) {
   photo.classList.toggle('has-photo', !!pic);
   document.querySelector('#result-name').textContent = pet.name;
   document.querySelector('#result-details').textContent = [pet.species, pet.breed, pet.sex, pet.age].map(txt).filter(Boolean).join(' · ');
-  document.querySelector('#result-flags').textContent = [
-    typeof pet.verified === 'boolean' ? (pet.verified ? '✓ Đã xác minh' : 'Chưa xác minh') : '',
-    typeof pet.lost === 'boolean' ? (pet.lost ? 'Đang báo mất' : 'Không có báo mất') : ''
-  ].filter(Boolean).join(' · ');
+  const flags = document.querySelector('#result-flags');
+  flags.replaceChildren();
+  if (typeof pet.verified === 'boolean') flags.append(el('span', pet.verified ? '✓ Đã xác minh' : 'Chưa xác minh', pet.verified ? 'tag tag--ok' : 'tag'));
+  if (typeof pet.lost === 'boolean') flags.append(el('span', pet.lost ? 'Đang báo mất' : 'Không có báo mất', pet.lost ? 'tag tag--sos' : 'tag'));
   const dl = document.querySelector('#result-info');
   dl.replaceChildren();
-  [['Mã PetID', pet.petId], ['Màu lông', pet.color], ['Đặc điểm nhận dạng', pet.marks]].forEach(([k, v]) => {
+  [['Màu lông', pet.color], ['Đặc điểm nhận dạng', pet.marks], ['Mã PetID', shortPetId(txt(pet.petId))]].forEach(([k, v]) => {
     if (!txt(v)) return;
-    const dt = document.createElement('dt');
-    const dd = document.createElement('dd');
-    dt.textContent = k;
-    dd.textContent = txt(v);
-    dl.append(dt, dd);
+    const row = el('div');
+    row.append(el('dt', k), el('dd', txt(v)));
+    dl.append(row);
   });
   const owner = pet.owner && typeof pet.owner === 'object' ? pet.owner : null;
   document.querySelector('#result-owner').hidden = !owner;
   if (owner) {
-    document.querySelector('#result-owner-text').textContent = [
-      txt(owner.name) || 'Chủ nuôi chưa cập nhật tên',
-      txt(owner.area) ? `Khu vực: ${txt(owner.area)}` : '',
-      txt(owner.phone) ? `Điện thoại: ${txt(owner.phone)}` : 'Chủ nuôi chọn ẩn số điện thoại: bấm "Báo cho chủ nuôi", MyPet sẽ nhắn cho họ.'
-    ].filter(Boolean).join(' · ');
+    const name = txt(owner.name), phone = txt(owner.phone);
+    document.querySelector('#owner-initial').textContent = Array.from(name || '?')[0].toUpperCase();
+    document.querySelector('#owner-name').textContent = name || 'Chủ nuôi chưa cập nhật tên';
+    document.querySelector('#owner-area').textContent = ['Chủ nuôi', txt(owner.area)].filter(Boolean).join(' · ');
+    document.querySelector('#owner-note').textContent = phone
+      ? `Điện thoại: ${phone}`
+      : `${name || 'Chủ nuôi'} chọn ẩn số điện thoại. Bạn bấm nút này, MyPet sẽ nhắn cho ${name || 'họ'}.`;
     const call = document.querySelector('#call-owner');
-    call.hidden = !txt(owner.phone);
-    call.href = txt(owner.phone) ? `tel:${txt(owner.phone).replace(/[^\d+]/g, '')}` : '#';
+    call.hidden = !phone;
+    call.href = phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : '#';
   }
   lookupResult.hidden = false;
 }
@@ -354,7 +363,13 @@ lookupCode.addEventListener('input', () => {
   closeCamera();
   resetLookup();
   lookupError.textContent = '';
-  lookupStatus.textContent = 'Nhập mã PetID để bắt đầu.';
+});
+
+// Phones: the result hides the search box, this brings it back
+document.querySelector('#lookup-again').addEventListener('click', () => {
+  resetLookup();
+  lookupCode.value = '';
+  lookupCode.focus();
 });
 
 lookupForm.addEventListener('submit', async (event) => {
@@ -364,7 +379,6 @@ lookupForm.addEventListener('submit', async (event) => {
   scanRequest += 1;
   closeCamera();
   resetLookup();
-  lookupStatus.textContent = 'Nhập mã PetID để bắt đầu.';
   let code;
   try {
     code = normalizeCode(lookupCode.value);
@@ -377,33 +391,38 @@ lookupForm.addEventListener('submit', async (event) => {
   lookupError.textContent = '';
   const request = lookupRequest;
   lookupButton.disabled = true;
-  lookupStatus.textContent = 'Đang tra cứu…';
+  setState('busy', 'Đang tra cứu…');
   try {
     const result = await lookupPetId(code);
     if (request !== lookupRequest) return;
     const isChip = !code.startsWith('MP-');
     if (result && result.status === 'found') {
       showPet(result.pet);
-      lookupStatus.textContent = result.via === 'chip' ? 'Chip đăng ký trên MyPet. Đây là thông tin công khai của bé.' : 'Đã tìm thấy thông tin công khai.';
+      setState('result', result.via === 'chip' ? 'Chip đăng ký trên MyPet. Đây là thông tin công khai của bé.' : 'Đã tìm thấy thông tin công khai.');
     } else if (result && (result.status === 'chip-elsewhere' || result.status === 'chip-unregistered')) {
       showChip(result.status, result.chip);
-      lookupStatus.textContent = result.status === 'chip-elsewhere' ? 'Chip không đăng ký trên MyPet. Xem nơi đang giữ hồ sơ bên dưới.' : 'Chưa nơi nào giữ hồ sơ của chip này.';
+      setState('result', result.status === 'chip-elsewhere' ? 'Chip không đăng ký trên MyPet. Xem nơi đang giữ hồ sơ bên dưới.' : 'Chưa nơi nào giữ hồ sơ của chip này.');
     } else if (result && result.status === 'not-found') {
-      lookupStatus.replaceChildren(isChip ? 'Không tìm thấy chip này trên MyPet và các nơi MyPet kết nối. Bạn có thể thử ' : 'Không tìm thấy mã PetID. Vui lòng kiểm tra và thử lại.');
+      setState('note', isChip ? 'Không tìm thấy chip này trên MyPet và các nơi MyPet kết nối. Bạn có thể thử ' : 'Không tìm thấy mã PetID. Vui lòng kiểm tra và thử lại.');
       if (isChip) { lookupStatus.append(link(CHIP_LOOKUP_TOOL.name, CHIP_LOOKUP_TOOL.url), '.'); }
     } else if (result && result.status === 'unavailable') {
-      lookupStatus.textContent = 'Chưa thể tra cứu vì hệ thống chưa kết nối dữ liệu PetID.';
+      setState('note', 'Chưa thể tra cứu vì hệ thống chưa kết nối dữ liệu PetID.');
     } else {
       throw new Error('Trạng thái tra cứu PetID không hợp lệ');
     }
   } catch (error) {
     if (request !== lookupRequest) return;
     console.error('Không thể tra cứu PetID:', error);
-    lookupStatus.textContent = 'Không thể tra cứu lúc này. Vui lòng thử lại sau.';
+    lookupResult.hidden = true;
+    chipResult.hidden = true;
+    setState('note', 'Không thể tra cứu lúc này. Vui lòng thử lại sau.');
   } finally {
     if (request === lookupRequest) {
       lookupButton.disabled = false;
-      if (focusResult) document.querySelector('#result-title').focus();
+      // Phones hide the search box behind the result, so focus must move there too
+      const formHidden = !lookupForm.getClientRects().length;
+      if (focusResult || formHidden) resultTitle.focus({ preventScroll: formHidden });
+      if (formHidden) window.scrollTo(0, 0);
     }
   }
 });
