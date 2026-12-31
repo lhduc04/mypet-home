@@ -236,8 +236,9 @@ export const Account = {
     writeJSON(this.OWNER, data);
     return data;
   },
-  // Set by MyPet when it approves the ambassador application: a group id of AMB_ROLES (ambassador-data.js)
-  isAmbassador() { return this.loggedIn() && ['community', 'expert', 'travel', 'creator'].includes(this.get().ambassador); },
+  // Set by MyPet when it approves the ambassador application: a group id of AMB_ROLES (ambassador-data.js).
+  // Demo: an account that never had the field counts as an ambassador
+  isAmbassador() { return this.loggedIn() && ['community', 'expert', 'travel', 'creator'].includes(this.get().ambassador ?? 'community'); },
   // "Nguyễn Văn An" → "An"
   firstName: (name) => (name || '').trim().split(/\s+/).pop() || '',
   initial(name) { return (this.firstName(name)[0] || '').toUpperCase(); },

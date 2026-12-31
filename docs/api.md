@@ -102,7 +102,7 @@ Pages: `pet-profile.html`, `add-pet.html`, `index.html` and `account.html?sectio
 | microchip, health | owner only, never in a lookup |
 | neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
-| cover | background of the profile header: `circles` · `paws` · `contour` · `scales` · `bubbles` · `treats` · `''` (default dots). Owner's pick, never in a lookup. Ambassadors also have `gold-rosette` · `gold-sunburst` · `gold-waves` · `gold-damask`; refuse these from anyone else. The page shows the default when the owner is no longer an ambassador |
+| cover | background of the profile header: `circles` · `paws` · `contour` · `scales` · `bubbles` · `treats` · `''` (default dots). Owner's pick, never in a lookup. Ambassadors also have `moon` · `sakura` · `koi` · `aurora` · `garden` · `galaxy`; refuse these from anyone else. The page shows the default when the owner is no longer an ambassador |
 | photo | URL, or absent |
 | nextTask | `{ title, date: 'yyyy-mm-dd', kind }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date`. `kind` = the care event code (vaccine, deworm, flea, visit, remind, …); the home card picks its action from it |
 
