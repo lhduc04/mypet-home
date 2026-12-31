@@ -5,7 +5,6 @@ import {
   html, readObj, writeJSON, isoDayIn, readJSON, phoneDigits, readList, foldText, shortPetId, isEmail
 } from './util.js';
 import { SITE_CONTACT, NAV_ITEMS, MEGA_MENUS } from '../data/site-data.js';
-import { CLINICS } from '../data/clinic-data.js';
 import { petPhotoOk } from '../data/pet-rules.js';
 import { accountPet, ACCOUNT_PETS } from '../data/account-pets.js';
 
@@ -889,7 +888,8 @@ window.addEventListener('storage', (e) => { if (e.key === Cart.KEY) Cart.render(
 // Pages that handle Enter in the header search set this (e.g. vets.js filters the list)
 export const SiteSearch = { onSearch: null };
 
-/* Search panel, matching the app's search screen. Empty: my pets, recent, 8 service tiles. Typing: code lookup (PetID / 15-digit chip), pets, clinics, tiles. Accent-insensitive. ↑↓ Enter Esc. Uses account-pets.js and clinic-data.js only.
+/* Search panel, matching the app's search screen. Empty: my pets, recent, 8 service tiles. Typing: code lookup (PetID / 15-digit chip), pets, clinics, tiles. Accent-insensitive. ↑↓ Enter Esc. Uses account-pets.js and clinic-data.js only;
+   clinic-data.js (131 clinics, the biggest data file) is fetched when the search box first gets focus, so pages that never search skip it.
    Enter with nothing selected: SiteSearch.onSearch if the page set it, else the first row. */
 // Same order as the app. Missing pages point to the closest one; Pet Cafe is "Sắp có".
 const SEARCH_TILES = [
@@ -919,6 +919,18 @@ function searchCode(q) {
   const d = c.replace(/[.\-:/*_]/g, '');
   if (/^\d{15}$/.test(d)) return { code: d, label: 'Tra cứu số microchip' };
   return null;
+}
+
+// null until loadClinics() has the list; a failed fetch leaves it null and the next focus tries again
+let CLINICS = null;
+let clinicsLoading = null;
+function loadClinics() {
+  if (CLINICS || clinicsLoading) return;
+  clinicsLoading = import('../data/clinic-data.js').then((m) => {
+    CLINICS = m.CLINICS;
+    // the list came in after the user started typing; keep a row they already picked with the arrow keys
+    if (!sPanel.hidden && sActive < 0 && sWords(sInput.value).length) renderSearch();
+  }, () => {}).finally(() => { clinicsLoading = null; });
 }
 
 const sForm = $('#search-form');
@@ -969,7 +981,7 @@ function renderSearch() {
     // 3 characters, so "mi" does not list every "Hồ Chí Minh"
     const byName = (c) => sHit(words, c.name, c.district || '');
     const wide = words.join('').length >= 3;
-    const clinics = CLINICS.filter((c) => byName(c) || (wide && sHit(words, c.name, c.address || '', c.district || '', c.province || '')))
+    const clinics = (CLINICS || []).filter((c) => byName(c) || (wide && sHit(words, c.name, c.address || '', c.district || '', c.province || '')))
       .sort((a, b) => byName(b) - byName(a));
     if (clinics.length) {
       // vets.html filters one province: "Xem tất cả" opens the one with the most matches
@@ -997,6 +1009,7 @@ function placeSearch() {
   Object.assign(sPanel.style, { top: `${top}px`, left: `${Math.round(left)}px`, width: `${Math.round(width)}px`, maxHeight: `${innerHeight - top - 12}px` });
 }
 function openSearch() {
+  loadClinics();
   if (sPanel.hidden) { closeMenu(); closeDropdowns(); renderSearch(); }
   sPanel.hidden = false;
   sInput.setAttribute('aria-expanded', 'true');
@@ -1083,3 +1096,15 @@ document.addEventListener('click', (e) => {
   const name = link.textContent.replace(/\s+/g, ' ').replace('→', '').trim();
   showToast(link.dataset.demo || `"${name}" sắp ra mắt.`);
 });
+
+// Next-page prefetch (Chrome, Edge): a same-site link the pointer rests on, or a finger presses, is fetched before
+// the click lands, so the page opens at once. Only the HTML is fetched, and our pages are static, so a link that is
+// never clicked costs one small download. Browsers without speculation rules skip this.
+if (HTMLScriptElement.supports?.('speculationrules')) {
+  const rules = document.createElement('script');
+  rules.type = 'speculationrules';
+  rules.textContent = JSON.stringify({
+    prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { selector_matches: '[target="_blank"], [download], [href="#"]' } }] }, eagerness: 'moderate' }]
+  });
+  document.head.append(rules);
+}
