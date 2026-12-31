@@ -1,5 +1,5 @@
 /* Ambassadors page (ambassadors.html).
-   1 Ambassador list: group filter chips and "Xem thêm" · 2 Sample certificate in a dialog, one style per group.
+   1 Group cards and the ambassador row (a group card filters the row) · 2 Sample certificate in a dialog, one style per group.
    The sign-up form lives on ambassador-register.html (ambassador-register.js); old #signup links are sent there. */
 import { html } from '../core/util.js';
 import { $, icon, $$, showToast } from '../core/layout.js';
@@ -7,23 +7,24 @@ import { AMB_ROLES, AMBASSADORS } from '../data/ambassador-data.js';
 
 if (location.hash === '#signup') location.replace('ambassador-register.html');
 
-/* 1. Ambassador list */
-const PAGE_SIZE = 6;            // 6 more cards per click (one wide-screen row, two tablet rows)
+/* 1. Group cards, ambassador row */
 let ambRole = 'all';
-let ambShown = PAGE_SIZE;
 
-const ambChips = $('#amb-chips');
+const ambRoles = $('#amb-roles');
 const ambList = $('#amb-list');
-const ambMore = $('#amb-more');
-const roleLabel = (id) => (AMB_ROLES.find((r) => r.id === id) || {}).label || '';
+const ambClear = $('#amb-clear');
+const ambTitle = $('#h-amb');
+const ambStatus = $('#amb-status');
+const roleOf = (id) => AMB_ROLES.find((r) => r.id === id);
+// Emblems are trusted SVG paths from ambassador-data.js
+const emblem = (r) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${html.raw(r.cert.emblem)}</svg>`;
 
-ambChips.innerHTML = html`${[{ id: 'all', label: 'Tất cả' }, ...AMB_ROLES]
-  .map((r) => html`<button type="button" class="chip" data-role="${r.id}" aria-pressed="${String(r.id === ambRole)}">${r.label}</button>`)}`;
-
-// Header stats counted from AMBASSADORS ("Thành phố Hà Nội" and "Hà Nội" count as one province)
-const provinceKey = (s) => String(s || '').replace(/^(Thành phố|Tỉnh|TP\.)\s*/i, '').trim();
-$('#amb-n').textContent = AMBASSADORS.length;
-$('#amb-prov').textContent = new Set(AMBASSADORS.map((a) => provinceKey(a.area)).filter(Boolean)).size;
+ambRoles.innerHTML = html`${AMB_ROLES.map((r) => html`
+  <button type="button" class="amb-role" data-role="${r.id}" aria-pressed="false">
+    <span class="amb-role__icon">${emblem(r)}</span>
+    <strong>${r.label}</strong>
+    <span>${r.desc}</span>
+  </button>`)}`;
 
 // Only https://www.facebook.com/… links pass, since the value goes into href
 const fbUrl = (u) => (/^https:\/\/(www\.)?facebook\.com\//.test(u || '') ? u : '');
@@ -31,13 +32,13 @@ const fbUrl = (u) => (/^https:\/\/(www\.)?facebook\.com\//.test(u || '') ? u : '
 function ambCard(a) {
   const fb = fbUrl(a.facebook);
   return html`
-    <article class="card amb-card">
-      <div class="card__img"><img src="${a.photo}" alt="Ảnh chân dung ${a.name}" loading="lazy" onerror="this.remove()"></div>
-      <div class="card__body">
-        <span class="badge badge--green amb-card__role">${roleLabel(a.role)}</span>
-        <h3 class="card__title">${a.name}</h3>
+    <article class="amb-card" data-role="${a.role}">
+      <div class="amb-card__img"><img src="${a.photo}" alt="Ảnh chân dung ${a.name}" loading="lazy" onerror="this.remove()"></div>
+      <div class="amb-card__body">
+        <span class="amb-card__role">${roleOf(a.role)?.cert.short || ''}</span>
+        <h3 class="amb-card__name">${a.name}</h3>
         <p class="amb-card__headline">${a.headline}</p>
-        <div class="card__meta amb-card__area">${icon('i-pin', 'icon icon--xs')} ${a.area}</div>
+        <p class="amb-card__area">${icon('i-pin', 'icon icon--xs')} ${a.area}</p>
         <p class="amb-card__bio" id="amb-bio-${a.id}">${a.bio}</p>
         <div class="amb-card__foot">
           <button type="button" class="amb-card__more" aria-expanded="false" aria-controls="amb-bio-${a.id}">Đọc thêm</button>
@@ -48,22 +49,36 @@ function ambCard(a) {
 }
 
 function renderAmbassadors() {
-  const list = ambRole === 'all' ? AMBASSADORS : AMBASSADORS.filter((a) => a.role === ambRole);
+  const r = roleOf(ambRole);
+  const list = r ? AMBASSADORS.filter((a) => a.role === ambRole) : AMBASSADORS;
   ambList.innerHTML = list.length
-    ? html`${list.slice(0, ambShown).map((a) => ambCard(a))}`
+    ? html`${list.map((a) => ambCard(a))}`
     : html`<div class="empty-state"><strong>Chưa có đại sứ ở nhóm này</strong><a class="link-strong" href="ambassador-register.html">Đăng ký làm đại sứ →</a></div>`;
-  ambMore.hidden = ambShown >= list.length;
+  ambList.scrollLeft = 0;
+  ambTitle.textContent = r ? r.label : 'Các Đại sứ MyPet';
+  ambClear.textContent = `Xem tất cả ${AMBASSADORS.length} đại sứ`;
+  ambClear.hidden = !r;
+  $$('.amb-role', ambRoles).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === ambRole)));
 }
 
-ambChips.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-role]');
-  if (!btn) return;
-  ambRole = btn.dataset.role;
-  ambShown = PAGE_SIZE;
-  $$('[data-role]', ambChips).forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+function setRole(id, announce) {
+  ambRole = id;
   renderAmbassadors();
+  if (announce) ambStatus.textContent = `${ambTitle.textContent}: ${ambList.querySelectorAll('.amb-card').length} đại sứ`;
+}
+
+// Pressing the selected card again shows everyone
+ambRoles.addEventListener('click', (e) => {
+  const btn = e.target.closest('.amb-role');
+  if (!btn) return;
+  const id = btn.dataset.role === ambRole ? 'all' : btn.dataset.role;
+  setRole(id, true);
+  if (id !== 'all') setCert(id);   // the certificate dialog opens on that group next time
 });
-ambMore.addEventListener('click', () => { ambShown += PAGE_SIZE; renderAmbassadors(); });
+ambClear.addEventListener('click', () => {
+  setRole('all', true);
+  $(`.amb-role[data-role="${AMB_ROLES[0].id}"]`, ambRoles).focus();   // the button itself is now hidden
+});
 // Show / hide the bio (hidden by default; the headline already says what the ambassador does)
 ambList.addEventListener('click', (e) => {
   const btn = e.target.closest('.amb-card__more');
@@ -74,12 +89,11 @@ ambList.addEventListener('click', (e) => {
   document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('is-open', open);
 });
 renderAmbassadors();
-
-/* 2. Sample certificate: lives in #cert-dialog, opened from the perks panel ([data-cert-open])
+/* 2. Sample certificate: lives in #cert-dialog, opened from the hero certificate and the perks box ([data-cert-open])
    or by ambassadors.html#certificate (linked from ambassador-register.html). */
 const certDialog = $('#cert-dialog');
 const certTabs = $('#cert-tabs');
-let certRole = AMB_ROLES[0].id;   // group shown on the sample certificate
+let certRole = 'expert';   // group shown on the sample certificate; the hero image is this one
 
 certTabs.innerHTML = html`${AMB_ROLES
   .map((r) => html`<button type="button" class="chip" data-cert-role="${r.id}" aria-pressed="${String(r.id === certRole)}">${r.cert.short}</button>`)}`;
@@ -111,11 +125,7 @@ certTabs.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-cert-role]');
   if (btn) setCert(btn.dataset.certRole);
 });
-// Filtering the list by a group opens the certificate on that group next time
-ambChips.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-role]');
-  if (btn && btn.dataset.role !== 'all') setCert(btn.dataset.role);
-});
+
 setCert(certRole);
 
 function openCert() {
