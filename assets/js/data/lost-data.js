@@ -22,26 +22,26 @@ export function lostAgo(iso) {
 // status: 'lost' | 'found' | 'home' (reunited). at = when
 // lost / found. x, y: % position on the illustrative map.
 export const LOST_POSTS = [
-  { id: 1, status: 'lost', species: 'dog', name: 'Bơ', desc: 'Chó Poodle nâu, vòng cổ đỏ', area: 'Dịch Vọng Hậu, Cầu Giấy', at: lostHoursAgo(5), petid: true, bg: '#F4E9D8', img: 'assets/images/posts/poodle-brown.jpg', x: 30, y: 40,
+  { id: 1, status: 'lost', species: 'dog', name: 'Bơ', desc: 'Chó Poodle nâu, vòng cổ đỏ', area: 'Dịch Vọng Hậu, Cầu Giấy', at: lostHoursAgo(5), petid: true, bg: '#F4E9D8', img: 'assets/images/posts/poodle-brown.webp', x: 30, y: 40,
     breed: 'Poodle tiny', color: 'Nâu đỏ', marks: 'Lông xoăn cắt kiểu gấu, đuôi cụt, nghe gọi "Bơ" sẽ quay lại', wear: 'Vòng cổ đỏ, thẻ PetID',
     sightings: [
       { at: lostHoursAgo(2), where: 'Gần cổng Công viên Cầu Giấy, đường Duy Tân', note: 'Thấy bé chạy về hướng hồ, có vẻ sợ xe máy.' },
       { at: lostHoursAgo(4), where: 'Ngõ 165 Cầu Giấy', note: 'Bé đứng gần cửa hàng tiện lợi, không cho lại gần.' }
     ] },
-  { id: 2, status: 'found', species: 'cat', name: 'Mèo chưa rõ tên', desc: 'Mèo mướp xám, rất dạn người', area: 'Láng Hạ, Đống Đa', at: lostHoursAgo(9), petid: false, bg: '#E6EEF8', img: 'assets/images/posts/cat-grey-tabby.jpg', x: 55, y: 55,
+  { id: 2, status: 'found', species: 'cat', name: 'Mèo chưa rõ tên', desc: 'Mèo mướp xám, rất dạn người', area: 'Láng Hạ, Đống Đa', at: lostHoursAgo(9), petid: false, bg: '#E6EEF8', img: 'assets/images/posts/cat-grey-tabby.webp', x: 55, y: 55,
     breed: 'Mèo ta', color: 'Mướp xám', marks: 'Mèo đực, khoảng 1 tuổi, đã triệt sản, mắt vàng', wear: 'Không đeo gì', sightings: [] },
-  { id: 3, status: 'lost', species: 'cat', name: 'Su', desc: 'Mèo Anh lông ngắn xám xanh', area: 'Kim Mã, Ba Đình', at: lostHoursAgo(30), petid: true, bg: '#EEF3E6', img: 'assets/images/posts/cat-british-shorthair.jpg', x: 42, y: 30,
+  { id: 3, status: 'lost', species: 'cat', name: 'Su', desc: 'Mèo Anh lông ngắn xám xanh', area: 'Kim Mã, Ba Đình', at: lostHoursAgo(30), petid: true, bg: '#EEF3E6', img: 'assets/images/posts/cat-british-shorthair.webp', x: 42, y: 30,
     breed: 'Anh lông ngắn', color: 'Xám xanh', marks: 'Mắt cam, má bầu, rất nhát người lạ', wear: 'Vòng cổ xanh có chuông',
     sightings: [{ at: lostHoursAgo(20), where: 'Bãi xe chung cư 25 Vạn Phúc', note: 'Một con mèo xám nấp dưới gầm xe, chạy mất khi lại gần.' }] },
-  { id: 4, status: 'home', species: 'dog', name: 'Ki', desc: 'Chó Corgi, đã về nhà sau 3 ngày', area: 'Quảng An, Tây Hồ', at: lostHoursAgo(24 * 6), petid: true, bg: '#DFF2E8', img: 'assets/images/posts/corgi.jpg', x: 38, y: 18,
+  { id: 4, status: 'home', species: 'dog', name: 'Ki', desc: 'Chó Corgi, đã về nhà sau 3 ngày', area: 'Quảng An, Tây Hồ', at: lostHoursAgo(24 * 6), petid: true, bg: '#DFF2E8', img: 'assets/images/posts/corgi.webp', x: 38, y: 18,
     breed: 'Corgi', color: 'Vàng trắng', marks: 'Chân ngắn, không có đuôi', wear: 'Thẻ PetID', sightings: [] },
-  { id: 5, status: 'lost', species: 'dog', name: 'Bông', desc: 'Chó Phốc sóc trắng, nhút nhát', area: 'Nhân Chính, Thanh Xuân', at: lostHoursAgo(50), petid: false, bg: '#FBE7E1', img: 'assets/images/posts/pomeranian-white.jpg', x: 48, y: 72,
+  { id: 5, status: 'lost', species: 'dog', name: 'Bông', desc: 'Chó Phốc sóc trắng, nhút nhát', area: 'Nhân Chính, Thanh Xuân', at: lostHoursAgo(50), petid: false, bg: '#FBE7E1', img: 'assets/images/posts/pomeranian-white.webp', x: 48, y: 72,
     breed: 'Phốc sóc', color: 'Trắng kem', marks: 'Lông dày, tai nhỏ dựng, sủa nhiều khi sợ', wear: 'Áo len hồng', sightings: [] },
-  { id: 6, status: 'found', species: 'dog', name: 'Chó chưa rõ tên', desc: 'Chó ta vàng, có vòng cổ xanh', area: 'Định Công, Hoàng Mai', at: lostHoursAgo(72), petid: false, bg: '#F6EFD9', img: 'assets/images/posts/dog-tan-lying.jpg', x: 66, y: 80,
+  { id: 6, status: 'found', species: 'dog', name: 'Chó chưa rõ tên', desc: 'Chó ta vàng, có vòng cổ xanh', area: 'Định Công, Hoàng Mai', at: lostHoursAgo(72), petid: false, bg: '#F6EFD9', img: 'assets/images/posts/dog-tan-lying.webp', x: 66, y: 80,
     breed: 'Chó ta', color: 'Vàng', marks: 'Chó cái, khoảng 3 tuổi, hiền, biết ngồi khi ra lệnh', wear: 'Vòng cổ xanh, không có thẻ', sightings: [] },
-  { id: 7, status: 'lost', species: 'other', name: 'Kiwi', desc: 'Vẹt xanh lá, biết nói vài từ', area: 'Bạch Đằng, Hai Bà Trưng', at: lostHoursAgo(96), petid: false, bg: '#EAF5E4', img: 'assets/images/posts/parrot-pink-face.jpg', x: 62, y: 60,
+  { id: 7, status: 'lost', species: 'other', name: 'Kiwi', desc: 'Vẹt xanh lá, biết nói vài từ', area: 'Bạch Đằng, Hai Bà Trưng', at: lostHoursAgo(96), petid: false, bg: '#EAF5E4', img: 'assets/images/posts/parrot-pink-face.webp', x: 62, y: 60,
     breed: 'Vẹt ngực hồng', color: 'Xanh lá, ngực hồng', marks: 'Biết nói "xin chào", "Kiwi ăn"; cánh chưa cắt', wear: 'Vòng chân nhôm', sightings: [] },
-  { id: 8, status: 'home', species: 'cat', name: 'Mun', desc: 'Mèo tam thể, đã về nhà nhờ quét PetID', area: 'Bồ Đề, Long Biên', at: lostHoursAgo(24 * 9), petid: true, bg: '#EDE6F5', img: 'assets/images/posts/cat-calico.jpg', x: 78, y: 35,
+  { id: 8, status: 'home', species: 'cat', name: 'Mun', desc: 'Mèo tam thể, đã về nhà nhờ quét PetID', area: 'Bồ Đề, Long Biên', at: lostHoursAgo(24 * 9), petid: true, bg: '#EDE6F5', img: 'assets/images/posts/cat-calico.webp', x: 78, y: 35,
     breed: 'Mèo ta', color: 'Tam thể', marks: 'Đuôi ngắn gấp khúc', wear: 'Thẻ PetID', sightings: [] }
 ];
 
@@ -58,19 +58,19 @@ export const LOST_SPECIES = { dog: 'Chó', cat: 'Mèo', other: 'Khác' };
 export const STRAY_NOTICES = [
   { id: 'tb-1', code: 'TB-0412', species: 'dog', title: 'Chó ta vàng, đực, khoảng 2 tuổi', marks: 'Lông ngắn vàng, tai dựng, vết sẹo nhỏ ở mũi. Hiền, ăn uống bình thường.',
     wear: 'Vòng cổ da nâu, không có thẻ', chip: 'Đã quét: không có microchip', place: 'Vườn hoa Nghĩa Đô', ward: 'Nghĩa Đô', district: 'Cầu Giấy',
-    caught: lostHoursAgo(26), keepDays: 7, bg: '#F6EFD9', img: 'assets/images/posts/dog-tan-street.jpg', x: 26, y: 34 },
+    caught: lostHoursAgo(26), keepDays: 7, bg: '#F6EFD9', img: 'assets/images/posts/dog-tan-street.webp', x: 26, y: 34 },
   { id: 'tb-2', code: 'TB-0409', species: 'cat', title: 'Mèo ta trắng đen, cái, trưởng thành', marks: 'Lông trắng đốm đen ở lưng và đuôi, mắt xanh lá. Có dấu cắt tai trái (đã triệt sản).',
     wear: 'Không đeo gì', chip: 'Chưa quét microchip', place: 'Chợ Thành Công', ward: 'Thành Công', district: 'Ba Đình',
-    caught: lostHoursAgo(60), keepDays: 7, bg: '#EDEFF3', img: 'assets/images/posts/cat-black-white.jpg', x: 40, y: 46 },
+    caught: lostHoursAgo(60), keepDays: 7, bg: '#EDEFF3', img: 'assets/images/posts/cat-black-white.webp', x: 40, y: 46 },
   { id: 'tb-3', code: 'TB-0405', species: 'dog', title: 'Chó Husky xám trắng, đực, khoảng 3 tuổi', marks: 'Mắt hai màu (xanh – nâu), to khỏe, kéo dây mạnh, thân thiện với người.',
     wear: 'Vòng cổ đỏ có thẻ PetID, mã bị mờ', chip: 'Đã quét: có microchip, đang đối chiếu chủ', place: 'Bờ hồ Linh Đàm', ward: 'Hoàng Liệt', district: 'Hoàng Mai',
-    caught: lostHoursAgo(24 * 4), keepDays: 7, petid: true, bg: '#E6EEF8', img: 'assets/images/posts/husky.jpg', x: 58, y: 84 },
+    caught: lostHoursAgo(24 * 4), keepDays: 7, petid: true, bg: '#E6EEF8', img: 'assets/images/posts/husky.webp', x: 58, y: 84 },
   { id: 'tb-4', code: 'TB-0398', species: 'dog', title: 'Chó Phốc hươu đen, cái, nhỏ', marks: 'Khoảng 2 kg, chân thon, run khi lạnh. Đang được giữ ấm.',
     wear: 'Áo len đỏ', chip: 'Đã quét: không có microchip', place: 'Phố Trần Duy Hưng', ward: 'Trung Hòa', district: 'Cầu Giấy',
-    caught: lostHoursAgo(24 * 5), keepDays: 7, claimed: true, bg: '#FBE7E1', img: 'assets/images/posts/miniature-pinscher.jpg', x: 34, y: 58 },
+    caught: lostHoursAgo(24 * 5), keepDays: 7, claimed: true, bg: '#FBE7E1', img: 'assets/images/posts/miniature-pinscher.webp', x: 34, y: 58 },
   { id: 'tb-5', code: 'TB-0381', species: 'dog', title: 'Chó ta đen, đực, khoảng 5 tuổi', marks: 'Lông đen tuyền, ngực có mảng trắng, hơi gầy.',
     wear: 'Không đeo gì', chip: 'Đã quét: không có microchip', place: 'Bãi đất trống ven đê Long Biên', ward: 'Ngọc Thụy', district: 'Long Biên',
-    caught: lostHoursAgo(24 * 11), keepDays: 7, bg: '#ECE7DF', img: 'assets/images/posts/dog-black.jpg', x: 76, y: 26 }
+    caught: lostHoursAgo(24 * 11), keepDays: 7, bg: '#ECE7DF', img: 'assets/images/posts/dog-black.webp', x: 76, y: 26 }
 ];
 const STRAY_STATUS = {
   'awaiting-owner': { label: 'Đang chờ chủ nhận', cls: 'sst--wait' },

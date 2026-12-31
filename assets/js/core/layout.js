@@ -27,7 +27,7 @@ export function petPic(p, cls, fallback) {
 export function postImg(p, alt = '') {
   const own = p.fromPet && accountPet(p.fromPet);
   const src = own ? own.photo : p.img;
-  const ok = own ? petPhotoOk(src) : /^assets\/images\/posts\/[a-z-]+\.jpg$/.test(src || '');
+  const ok = own ? petPhotoOk(src) : /^assets\/images\/posts\/[a-z-]+\.webp$/.test(src || '');
   return ok ? html`<img class="ph-img" src="${src}" alt="${alt}" loading="lazy" decoding="async">` : '';
 }
 // auth.js only accepts next values like "page.html?…"
