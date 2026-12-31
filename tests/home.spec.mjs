@@ -180,7 +180,6 @@ test.describe('home', () => {
     await expect(shots.first()).toContainText('thú y xác nhận');
     await expect(book).toContainText('5,4 kg');
     await expect(book.locator('svg[role=img]')).toHaveAttribute('aria-label', 'Cân nặng tăng từ 4,6 kg lên 5,4 kg trong 6 tháng');
-    await expect(page.locator('#landing-label')).toHaveText(`Ví dụ: hồ sơ của ${CAT}`);
     await expect(book.locator('.pet-pic img')).toHaveAttribute('src', 'assets/images/pets/cat-orange.jpg');
   });
 

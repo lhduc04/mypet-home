@@ -28,7 +28,6 @@
   padding: 28px; overflow: hidden; isolation: isolate; }
 .landing-stage::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .07;
   background-image: radial-gradient(var(--navy) 1.2px, transparent 1.3px); background-size: 14px 14px; }
-.landing-stage__label { font-size: calc(13px * var(--fs)); font-weight: 600; color: var(--ok-darker); margin-bottom: 14px !important; }
 .landing-stage__cards { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 
 .landing-book { flex: 1 1 260px; min-width: 0; background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
