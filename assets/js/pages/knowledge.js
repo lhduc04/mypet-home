@@ -2,7 +2,8 @@
    1 Shared · 2 Hub · 3 List · 4 Article */
 import { html, money } from '../core/util.js';
 import { ACCOUNT_PETS } from '../data/data.js';
-import { orTodo, $, circleRail, Account, icon, quickExpand, layoutToggle, $$ } from '../core/layout.js';
+import { orTodo, $, circleRail, Account, icon, layoutToggle, $$ } from '../core/layout.js';
+import { listFilter, foldChips } from '../core/list-filter.js';
 import { PRODUCTS, shopImg } from '../data/shop-data.js';
 import {
   KT_TOPICS, KT_GROUPS, KT_SPECIES, KT_ANIMAL_GROUP, ktAgeOf, ARTICLES, KT_FAQ
@@ -106,7 +107,7 @@ if ($('[data-kt="list"]')) {
   const PAGE_SIZE = 8;                                   // 2 rows × 4 cards
   // Filters come from the URL, for example ?species=dog&topic=nutrition (unknown
   // values are ignored). Species and group come from the circle clicked on the
-  // hub (this page has no species chips); topic from the 8 topic tiles.
+  // hub (here a removable chip); topic from the topic chips.
   const FILTERS = { species: KT_SPECIES, group: KT_GROUPS, topic: KT_TOPICS };
   const PARAMS = { species: 'species', group: 'group', topic: 'topic' };   // URL names
   const state = {};
@@ -114,7 +115,7 @@ if ($('[data-kt="list"]')) {
   if (state.group) state.species = 'other';                   // groups always belong to "other animals"
   let shown = PAGE_SIZE;
 
-  // Species / group filter without the topic, used to count articles per topic tile
+  // Species / group filter without the topic, used to count articles per topic chip
   const matchesBase = (a) => (!state.species || a.species.includes(state.species))
     && (!state.group || a.group === state.group);
   const matches = (a) => matchesBase(a) && (!state.topic || a.topic === state.topic);
@@ -140,19 +141,18 @@ if ($('[data-kt="list"]')) {
     try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
   }
 
-  // Topics: shortcut bar with an expand arrow (quickExpand() in layout.js), 5 topics shown, the arrow
-  // reveals the rest. Built once; filtering only changes aria-pressed and counts, so keyboard focus is kept.
-  const TOPICS_SHOWN = 5;                                // topics shown in the first row
+  // Topic chips: built once; filtering only changes aria-pressed and counts, so keyboard focus is kept
   const topicBox = $('#kt-topics');
-  const topicBtn = (t) => html`
-    <button type="button" class="quick__item kt-topic" data-topic="${t.id}">
-      <span class="quick__icon">${icon(t.icon)}</span>
-      <span class="kt-topic__text"><span>${t.label}</span><span class="muted" data-count></span></span>
-    </button>`;
-  const openExtraTopics = quickExpand(topicBox, KT_TOPICS.map((t) => topicBtn(t)), { shown: TOPICS_SHOWN, label: 'chủ đề' });
-  // A link whose topic sits in the hidden row (for example
-  // ?topic=travel) opens that row so the selection shows
-  openExtraTopics(KT_TOPICS.slice(TOPICS_SHOWN).some((t) => t.id === state.topic));
+  topicBox.innerHTML = html`${[{ id: '', label: 'Tất cả' }, ...KT_TOPICS].map((t) => html`<button type="button" class="chip" data-topic="${t.id}">${t.label} <span class="lbar__n" data-count></span></button>`)}`;
+  const fitTopics = foldChips(topicBox);
+  function setFilter(change) {
+    Object.assign(state, change);
+    shown = PAGE_SIZE;
+    render();
+  }
+  const paintFilter = listFilter({ onClear: () => setFilter({ species: '', group: '', topic: '' }) });
+  // Phones: the chips are one swipe row, so bring a topic from the URL into view
+  if (state.topic) $('.lbar__row--quick').scrollLeft = Math.max(0, $(`[data-topic="${state.topic}"]`, topicBox).offsetLeft - 16);
 
   const grid = $('#kt-grid');
   const more = $('#kt-more');
@@ -170,28 +170,26 @@ if ($('[data-kt="list"]')) {
     more.hidden = shown >= list.length;
     $$('[data-topic]', topicBox).forEach((b) => {
       b.setAttribute('aria-pressed', String(b.dataset.topic === state.topic));
-      $('[data-count]', b).textContent = `${ARTICLES.filter((a) => matchesBase(a) && a.topic === b.dataset.topic).length} bài viết`;
+      $('[data-count]', b).textContent = ARTICLES.filter((a) => matchesBase(a) && (!b.dataset.topic || a.topic === b.dataset.topic)).length;
     });
+    fitTopics();   // after the counts, they change the chip widths
+    const who = ktFind(KT_GROUPS, state.group) || ktFind(KT_SPECIES, state.species);
+    paintFilter({ items: who ? [{ label: `Loài: ${who.label}`, drop() { setFilter({ species: '', group: '' }); } }] : [], canClear: Boolean(who && state.topic) });
     saveToUrl();
   }
 
-  // Topic tile: click to pick, click the picked one again to clear (quickExpand() handles the arrow)
+  // Topic chip: click to pick, click the picked one again (or "Tất cả") to clear
   topicBox.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-topic]');
     if (!btn) return;
-    state.topic = state.topic === btn.dataset.topic ? '' : btn.dataset.topic;
-    shown = PAGE_SIZE;
-    render();
+    setFilter({ topic: state.topic === btn.dataset.topic ? '' : btn.dataset.topic });
   });
   // "Bỏ chọn chủ đề" (when the picked topic has no articles):
-  // keep the species, clear the topic, focus the cleared tile
+  // keep the species, clear the topic, focus "Tất cả" (the cleared chip may fold away)
   grid.addEventListener('click', (e) => {
     if (!e.target.closest('#kt-clear')) return;
-    const prev = state.topic;
-    state.topic = '';
-    shown = PAGE_SIZE;
-    render();
-    $(`[data-topic="${prev}"]`, topicBox).focus();
+    setFilter({ topic: '' });
+    $('[data-topic=""]', topicBox).focus();
   });
   more.addEventListener('click', () => { shown += PAGE_SIZE; render(); });
   render();

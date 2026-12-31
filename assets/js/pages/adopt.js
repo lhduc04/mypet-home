@@ -5,6 +5,7 @@ import { ACCOUNT_PETS, accountPet } from '../data/data.js';
 import {
   $, icon, $$, layoutToggle, showToast, Account, loginUrl, askConfirm, paintSteps, petPic
 } from '../core/layout.js';
+import { listFilter } from '../core/list-filter.js';
 import {
   ADOPT_PET_STATUS, ADOPT_PETS, adoptPet, AdoptApps, ADOPT_POSTERS, ADOPT_TEMPER, ADOPT_SHED, AdoptPosts, REQ,
   ADOPT_APP_STEPS, ADOPT_AREA_REQ
@@ -96,7 +97,8 @@ function qSetup(form, prefix) {
 if (ADOPT_PAGE === 'list') {
   const panel = $('#f-panel');
   const areaSel = $('#f-area');
-  const state = { species: 'all', area: '', allStatus: false };
+  const allStatus = $('#f-all-status');
+  const state = { species: 'all', area: '' };
   if (['dog', 'cat', 'other'].includes(AQS.get('species'))) state.species = AQS.get('species');
   if ([...areaSel.options].some((o) => o.value && o.value === AQS.get('area'))) state.area = AQS.get('area');
   areaSel.value = state.area;
@@ -106,16 +108,14 @@ if (ADOPT_PAGE === 'list') {
     const want = (AQS.get(key) || '').split(',');
     $$(`input[name="${name}"]`, panel).forEach((i) => { i.checked = want.includes(i.value); });
   });
-  state.allStatus = AQS.get('all') === '1';
-  $('#f-all-status').checked = state.allStatus;
-  if ($$('input:checked', panel).length) { panel.hidden = false; $('#f-more').setAttribute('aria-expanded', 'true'); }
+  allStatus.checked = AQS.get('all') === '1';
 
   const checked = (name) => $$(`input[name="${name}"]:checked`, panel).map((i) => i.value);
   // Unknown age (created pet without a birth date) matches
   // no age group, so it only shows when age is not filtered
   const ageGroup = (months) => (typeof months !== 'number' ? '' : months < 12 ? 'young' : months <= 84 ? 'adult' : 'senior');
   function matches(p) {
-    if (!state.allStatus && p.status !== 'ready') return false;
+    if (!allStatus.checked && p.status !== 'ready') return false;
     if (state.species !== 'all' && p.species !== state.species) return false;
     if (state.area && p.province !== state.area) return false;
     const ages = checked('age');
@@ -136,17 +136,18 @@ if (ADOPT_PAGE === 'list') {
         <p class="muted">Thử bỏ bớt bộ lọc hoặc chọn khu vực khác.</p>
         <button type="button" class="btn btn--outline btn--sm" data-clear>Xóa bộ lọc</button>
       </div>`;
-    $('#a-count').textContent = `${list.length} bé${state.allStatus ? '' : ' đang sẵn sàng tìm chủ'}`;
-    const extra = $$('input:checked', panel).length;
-    $('#f-count').hidden = !extra;
-    $('#f-count').textContent = extra;
-    $('#f-clear').hidden = !(extra || state.species !== 'all' || state.area || state.allStatus);
-    $$('#f-species .seg__btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.species === state.species)));
+    $('#a-count').textContent = `${list.length} bé${allStatus.checked ? '' : ' đang sẵn sàng tìm chủ'}`;
+    const items = $$('input:checked', panel).map((i) => ({
+      label: i === allStatus ? 'Cả bé đang điều trị / đã có chủ' : i.closest('label').textContent.trim(),
+      drop() { i.checked = false; paint(); }
+    }));
+    paintFilter({ items, done: `Xem ${list.length} bé`, canClear: items.length > 0 || state.species !== 'all' || state.area !== '' });
+    $$('#f-species .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.species === state.species)));
     const qs = new URLSearchParams();
     if (state.species !== 'all') qs.set('species', state.species);
     if (state.area) qs.set('area', state.area);
     Object.entries(PANEL_QS).forEach(([name, key]) => { const v = checked(name); if (v.length) qs.set(key, v.join(',')); });
-    if (state.allStatus) qs.set('all', '1');
+    if (allStatus.checked) qs.set('all', '1');
     try { history.replaceState(null, '', qs.toString() ? `?${qs}` : location.pathname); } catch (e) { /* file:// may block it */ }
   }
 
@@ -157,22 +158,15 @@ if (ADOPT_PAGE === 'list') {
     paint();
   });
   areaSel.addEventListener('change', () => { state.area = areaSel.value; paint(); });
-  $('#f-all-status').addEventListener('change', (e) => { state.allStatus = e.target.checked; paint(); });
   panel.addEventListener('change', paint);
-  $('#f-more').addEventListener('click', () => {
-    panel.hidden = !panel.hidden;
-    $('#f-more').setAttribute('aria-expanded', String(!panel.hidden));
-  });
   function clearAll() {
-    Object.assign(state, { species: 'all', area: '', allStatus: false });
+    Object.assign(state, { species: 'all', area: '' });
     areaSel.value = '';
-    $('#f-all-status').checked = false;
     $$('input', panel).forEach((i) => { i.checked = false; });
     paint();
-    $('#f-species .seg__btn').focus();   // the clear button hid
   }
-  $('#f-clear').addEventListener('click', clearAll);
-  $('#a-grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) clearAll(); });
+  const paintFilter = listFilter({ onClear: clearAll });
+  $('#a-grid').addEventListener('click', (e) => { if (e.target.closest('[data-clear]')) { clearAll(); $('#lf-open').focus(); } });
   layoutToggle($('#a-view'), $('#a-grid'), 'adopt');
   if (AQS.get('removed')) showToast('Đã gỡ tin của bạn.');   // just removed a post on the detail page (paint() drops ?removed)
   paint();

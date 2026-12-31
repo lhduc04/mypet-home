@@ -77,8 +77,6 @@
 .kt-faq__item p { padding: 0 18px 16px; color: var(--text-2); }
 
 /* 3. List (knowledge-list.html) */
-.kt-list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; }
-.kt-list-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
 /* List view (layoutToggle() in layout.js) */
 .card-grid.is-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .is-rows .kt-card { flex-direction: row; }
@@ -90,11 +88,6 @@
   .is-rows .kt-card .post-desc { display: none; }
 }
 .kt-more { display: flex; justify-content: center; }
-
-/* Topics use .quick--expand (style.css) and quickExpand() (layout.js):
-   5 topics plus an arrow for the rest. Topics are buttons that filter. */
-.kt-topic__text { display: flex; flex-direction: column; min-width: 0; }
-.kt-topic .muted { font-size: calc(12px * var(--fs)); font-weight: 500; }
 
 /* 4. Article (article.html) */
 .kt-art { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }

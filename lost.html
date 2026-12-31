@@ -19,7 +19,7 @@
 
 <main id="main" class="page-main lost-page">
   <!-- No banner: breadcrumb, then .page-head (title and the two report buttons on one row); the PetID lookup sits in the side column -->
-  <div class="container lost-head">
+  <div class="container container--mid lost-head">
     <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <span>Cộng đồng</span> › <span aria-current="page">Thất lạc &amp; tìm thấy</span></nav>
     <div class="page-head">
       <h1 class="page-title">Thất lạc &amp; tìm thấy</h1>
@@ -30,7 +30,7 @@
     </div>
   </div>
 
-  <div class="container lost-layout" id="lost-page">
+  <div class="container container--mid lost-layout" id="lost-page">
     <section class="lost-main" aria-labelledby="h-posts">
       <h2 class="visually-hidden" id="h-posts">Danh sách tin</h2>
       <!-- 3 tabs; ?tab=stray | mine opens one directly (default: lost = "Mất & tìm thấy": lost, found and reunited posts). JS: lost.js section 2 -->
@@ -44,16 +44,21 @@
         <span class="gov-tag"><svg class="icon icon--xs" aria-hidden="true"><use href="#i-shield"/></svg> Thông báo chính quyền</span>
         <p>Thú nuôi bị thả rông nơi công cộng được đơn vị tiếp nhận (UBND phường, xã) bắt giữ và lưu giữ có thời hạn. Nếu thấy bé của bạn, hãy <strong>gửi đơn nhận lại trước hạn</strong> và mang giấy tờ chứng minh khi đến nhận.</p>
       </div>
-      <div class="panel lfilter" id="lost-filter">
-        <div class="lfilter__row">
-          <label class="field field--inline">Loài<select id="f-species"><option value="all">Tất cả</option><option value="dog">Chó</option><option value="cat">Mèo</option><option value="other">Khác</option></select></label>
-          <!-- Status: only on the "Mất & tìm thấy" tab. Default "Đang tìm" (lost + found) matches the tab count; ?status= keeps another choice -->
-          <label class="field field--inline" id="f-status-field">Trạng thái<select id="f-status"><option value="open">Đang tìm</option><option value="lost">Bé bị mất</option><option value="found">Được tìm thấy</option><option value="home">Đã đoàn tụ</option><option value="all">Tất cả</option></select></label>
-          <label class="field field--inline">Khu vực<select id="f-area"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
-          <label class="field field--inline">Bán kính<select id="f-radius"><option>2 km</option><option selected>5 km</option><option>10 km</option></select></label>
-          <label class="field field--inline">Thời gian<select id="f-time"><option>7 ngày qua</option><option>30 ngày qua</option><option>Tất cả</option></select></label>
+      <!-- Filter bar, the same on every list page (core/list-filter.js) -->
+      <div class="lbar" id="lost-filter">
+        <div class="lbar__row lbar__row--quick">
+          <button type="button" class="chip chip--outline lbar__open" id="lf-open" aria-haspopup="dialog"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-filter"/></svg>Bộ lọc<span class="chip__count" id="lf-count" hidden></span></button>
+          <div class="lbar__chips" id="f-species" role="group" aria-label="Loài">
+            <button type="button" class="chip" data-species="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="chip" data-species="dog" aria-pressed="false">Chó</button>
+            <button type="button" class="chip" data-species="cat" aria-pressed="false">Mèo</button>
+            <button type="button" class="chip" data-species="other" aria-pressed="false">Khác</button>
+          </div>
+        </div>
+        <div class="lbar__row">
+          <p class="lbar__count" id="lost-count" aria-live="polite"></p>
+          <div class="lbar__active" id="lf-active"></div>
           <span class="grow"></span>
-          <!-- View: grid / list (remembered, layoutToggle() in layout.js) or map -->
           <div class="seg seg--view" id="view-toggle" role="group" aria-label="Kiểu xem">
             <button type="button" class="seg__btn" data-view="list" data-layout="grid" aria-pressed="true"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-grid"/></svg>Lưới</button>
             <button type="button" class="seg__btn" data-view="list" data-layout="list" aria-pressed="false"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-rows"/></svg>Hàng</button>
@@ -61,6 +66,28 @@
           </div>
         </div>
       </div>
+      <dialog class="filter-sheet" id="lf-dialog" aria-labelledby="lf-title">
+        <div class="filter-sheet__head">
+          <h2 id="lf-title">Bộ lọc</h2>
+          <button type="button" class="filter-sheet__close" data-close aria-label="Đóng bộ lọc"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <div class="filter-sheet__body">
+          <!-- Status: only on the "Mất & tìm thấy" tab. Default "Đang tìm" (lost + found) matches the tab count; ?status= keeps another choice -->
+          <fieldset class="lf-group" id="f-status-field"><legend>Trạng thái</legend>
+            <label class="field"><span class="visually-hidden">Trạng thái</span><select id="f-status"><option value="open">Đang tìm</option><option value="lost">Bé bị mất</option><option value="found">Được tìm thấy</option><option value="home">Đã đoàn tụ</option><option value="all">Tất cả trạng thái</option></select></label>
+          </fieldset>
+          <fieldset class="lf-group" disabled><legend>Nơi và thời gian</legend>
+            <label class="field">Khu vực<select id="f-area"><option>Hà Nội</option><option>TP. Hồ Chí Minh</option><option>Đà Nẵng</option></select></label>
+            <label class="field">Bán kính<select id="f-radius"><option>2 km</option><option selected>5 km</option><option>10 km</option></select></label>
+            <label class="field">Thời gian<select id="f-time"><option>7 ngày qua</option><option>30 ngày qua</option><option>Tất cả</option></select></label>
+            <p class="muted">Ba mục này sẽ mở khi tin có vị trí thật.</p>
+          </fieldset>
+        </div>
+        <div class="filter-sheet__foot">
+          <button type="button" class="btn btn--outline btn--sm" data-lf-clear>Xóa bộ lọc</button>
+          <button type="button" class="btn btn--primary btn--sm" id="lf-done" data-close>Xem kết quả</button>
+        </div>
+      </dialog>
       <div class="lgrid" id="lost-grid"></div>
       <div class="lmap" id="lost-map" hidden>
         <span class="lmap__label">Bản đồ minh họa</span>
@@ -98,6 +125,7 @@
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
+<link rel="modulepreload" href="assets/js/core/list-filter.js">
 <link rel="modulepreload" href="assets/js/data/lost-data.js">
 <script type="module" src="assets/js/pages/lost.js"></script>
 </body>

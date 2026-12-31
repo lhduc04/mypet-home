@@ -11,6 +11,7 @@ import {
   clinicPhoto, hoursOn, hoursTextLine, WEEKDAYS, weekdayIndex, formatHours, openStatus, bookingAction, formatPhone,
   BOOKING_TEXT, toMinutes
 } from '../core/clinic.js';
+import { listFilter } from '../core/list-filter.js';
 
 /* 1. Shared */
 const QS = new URLSearchParams(location.search);
@@ -28,8 +29,12 @@ function askLocation(onDone) {
 /* 2. List (vets.html) */
 if ($('[data-vets="list"]')) {
   const OPT = FILTER_OPTIONS;
-  const FLAGS = ['open', 'online', 'emergency', 'stay', 'rating4'];          // on / off checkboxes
+  const FLAGS = ['open', 'online', 'emergency', 'stay', 'rating4'];          // on / off filters
   const LISTS = { types: 'type', services: 'service', species: 'species' };   // multi-choice groups → URL names
+  // Quick chips in the bar. The other flags and lists are checkboxes in the dialog
+  const QUICK_FLAGS = { open: 'Đang mở cửa', emergency: 'Cấp cứu 24/7', online: 'Đặt lịch online' };
+  const FORM_FLAGS = { stay: 'Có lưu trú', rating4: 'Từ 4★ trở lên' };
+  const FORM_LISTS = ['services', 'species'];
   const HAS_RATINGS = CLINICS.some((c) => c.rating !== null);       // no real ratings yet: hide the rating filter
   const HAS_KM = CLINICS.some((c) => c.distanceKm !== null);        // no clinic coordinates yet: hide the distance filter (it would give nothing)
   const idsFromUrl = (key, list) => (QS.get(key) || '').split(',').filter((id) => list.some((o) => o.id === id));
@@ -82,8 +87,17 @@ if ($('[data-vets="list"]')) {
     if (state.rating4 && !(c.rating !== null && c.rating >= 4)) return false;
     return true;
   }
-  const filterCount = () => (state.district ? 1 : 0) + (state.km ? 1 : 0)
-    + state.types.length + state.services.length + state.species.length + FLAGS.filter((k) => state[k]).length;
+  // Filters set in the dialog (and the keyword), each with its own removable chip in the bar
+  function filterItems() {
+    const item = (label, change, keyword) => ({ label, keyword, drop() { change(); fillForm(); render(); } });
+    return [
+      state.q && item(`Từ khóa: “${state.q}”`, () => { state.q = ''; searchInput.value = ''; }, true),
+      state.district && item(state.district, () => { state.district = ''; }),
+      state.km && item(`Trong ${state.km} km`, () => { state.km = ''; }),
+      ...FORM_LISTS.flatMap((k) => state[k].map((id) => item(optionLabel(OPT[k], id), () => { state[k] = state[k].filter((x) => x !== id); }))),
+      ...Object.entries(FORM_FLAGS).map(([k, label]) => state[k] && item(label, () => { state[k] = false; }))
+    ].filter(Boolean);
+  }
 
   // Title for the current view (links from the menu, footer, banner)
   const TITLES = { 'clinic': 'Phòng khám thú y', 'hospital': 'Bệnh viện thú y', 'vaccination': 'Dịch vụ tiêm phòng', 'lab-test': 'Xét nghiệm và chẩn đoán' };
@@ -166,13 +180,10 @@ if ($('[data-vets="list"]')) {
     document.title = `${title} – MyPet`;
 
     $('#vres-count').textContent = `${result.length} cơ sở tại ${state.province}`;
-    $('#vf-done-count').textContent = result.length;
-    const n = filterCount();
-    $('#vres-filter-count').hidden = n === 0;
-    $('#vres-filter-count').textContent = n;
-    $('#vres-q').innerHTML = state.q
-      ? html`<button type="button" class="vres-q" data-action="clear-q" aria-label="Xóa từ khóa ${state.q}">Từ khóa: “${state.q}” ${icon('i-x', 'icon')}</button>`
-      : '';
+    const items = filterItems();
+    const quickOn = state.types.length > 0 || Object.keys(QUICK_FLAGS).some((k) => state[k]);
+    paintFilter({ items, done: `Xem ${result.length} cơ sở`, canClear: items.length > 0 || quickOn });
+    paintQuick();
     $('#vres-view [data-view="map"]').setAttribute('aria-pressed', String(state.view === 'map'));
     paintLayout(state.view === 'list');   // map view: clear the grid / list mark
 
@@ -196,7 +207,19 @@ if ($('[data-vets="list"]')) {
   const form = $('#vf-form');
   const checkboxes = (name, list) => html`${list.map((o) =>
     html`<label class="check"><input type="checkbox" name="${name}" value="${o.id}"> ${o.label}</label>`)}`;
-  $('#vf-types').innerHTML = checkboxes('types', OPT.types);
+  $('#vf-quick').innerHTML = html`${Object.entries(QUICK_FLAGS).map(([k, label]) => html`<button type="button" class="chip" data-flag="${k}">${label}</button>`)}${OPT.types.map((t) => html`<button type="button" class="chip" data-type="${t.id}">${t.label}</button>`)}`;
+  function paintQuick() {
+    $$('#vf-quick .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.flag ? state[b.dataset.flag] : state.types.includes(b.dataset.type))));
+  }
+  paintQuick();
+  $('#vf-quick').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    const { flag, type } = b.dataset;
+    if (flag) state[flag] = !state[flag];
+    else state.types = state.types.includes(type) ? state.types.filter((t) => t !== type) : [...state.types, type];
+    if (loaded) render(); else paintQuick();
+  });
   $('#vf-services').innerHTML = checkboxes('services', OPT.services);
   $('#vf-species').innerHTML = checkboxes('species', OPT.species);
   $('#vf-km').innerHTML = html`${[['', 'Mọi khoảng cách']].concat(OPT.distances.map((d) => [String(d), `${d} km`]))
@@ -204,8 +227,8 @@ if ($('[data-vets="list"]')) {
   $('#vf-rating').hidden = !HAS_RATINGS;
   $('#vf-km').closest('fieldset').hidden = !HAS_KM;
 
-  // Area: province select (FILTER_OPTIONS.provinces) + district
-  // / ward select built from the chosen province's clinics
+  // Area: province select in the bar (FILTER_OPTIONS.provinces, tied to the form by its form attribute) +
+  // district / ward select in the dialog, built from the chosen province's clinics
   form.elements.province.innerHTML = html`${OPT.provinces.map((p) => html`<option>${p}</option>`)}`;
   function fillDistricts() {
     const list = [...new Set(CLINICS.filter((c) => c.province === state.province).map((c) => c.district).filter(Boolean))]
@@ -219,21 +242,23 @@ if ($('[data-vets="list"]')) {
     f.province.value = state.province;
     f.district.value = state.district;
     $$('input[name="km"]', form).forEach((r) => { r.checked = r.value === state.km; });
-    Object.keys(LISTS).forEach((k) => $$(`input[name="${k}"]`, form).forEach((i) => { i.checked = state[k].includes(i.value); }));
-    FLAGS.forEach((k) => { f[k].checked = state[k]; });
+    FORM_LISTS.forEach((k) => $$(`input[name="${k}"]`, form).forEach((i) => { i.checked = state[k].includes(i.value); }));
+    Object.keys(FORM_FLAGS).forEach((k) => { f[k].checked = state[k]; });
   }
   // Every change filters at once (no Apply button)
-  form.addEventListener('change', (e) => {
+  function onFormChange(e) {
     const f = form.elements;
     // Province changed: reload its districts / wards (an area that no longer exists goes back to "Tất cả")
     if (e.target.name === 'province') { state.province = f.province.value; fillDistricts(); f.district.value = state.district; }
     state.district = f.district.value;
     state.km = f.km.value;
-    Object.keys(LISTS).forEach((k) => { state[k] = $$(`input[name="${k}"]:checked`, form).map((i) => i.value); });
-    FLAGS.forEach((k) => { state[k] = f[k].checked; });
+    FORM_LISTS.forEach((k) => { state[k] = $$(`input[name="${k}"]:checked`, form).map((i) => i.value); });
+    Object.keys(FORM_FLAGS).forEach((k) => { state[k] = f[k].checked; });
     if (e.target.name === 'km' && state.km && !located) askLocation((ok) => { located = ok; });
     if (loaded) render();
-  });
+  }
+  form.addEventListener('change', onFormChange);
+  form.elements.province.addEventListener('change', onFormChange);   // sits outside the form element
   form.addEventListener('submit', (e) => e.preventDefault());
 
   function clearFilters() {
@@ -242,13 +267,12 @@ if ($('[data-vets="list"]')) {
     fillForm();
     render();
   }
-  $('#vf-clear').addEventListener('click', clearFilters);
+  const paintFilter = listFilter({ onClear: clearFilters });
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
-    if (btn.dataset.action === 'clear') clearFilters();
+    if (btn.dataset.action === 'clear') { clearFilters(); $('#lf-open').focus(); }
     if (btn.dataset.action === 'retry') start();
-    if (btn.dataset.action === 'clear-q') { state.q = ''; $('#search-input').value = ''; render(); }
   });
 
   /* 2d. Grid / list (both data-view="list") or map */
@@ -284,40 +308,7 @@ if ($('[data-vets="list"]')) {
     $('#vresults').scrollIntoView({ behavior: UIPrefs.scroll(), block: 'start' });
   };
 
-
-
-  /* 2f. Bottom-sheet filter (tablets, phones) */
-  const sheet = $('#vfilter');
-  const sheetBtn = $('#vres-filter');
-  const sheetBg = $('#vsheet-backdrop');
-  const isSheet = window.matchMedia('(max-width: 1023px)');
-  function openSheet() {
-    sheet.classList.add('is-open');
-    sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-modal', 'true');
-    sheetBg.hidden = false;
-    sheetBtn.setAttribute('aria-expanded', 'true');
-    document.body.classList.add('no-scroll');
-    $('#vfilter-title').focus();
-  }
-  function closeSheet(returnFocus = true) {
-    if (!sheet.classList.contains('is-open')) return;
-    sheet.classList.remove('is-open');
-    sheet.removeAttribute('role');
-    sheet.removeAttribute('aria-modal');
-    sheetBg.hidden = true;
-    sheetBtn.setAttribute('aria-expanded', 'false');
-    document.body.classList.remove('no-scroll');
-    if (returnFocus) sheetBtn.focus();
-  }
-  sheetBtn.addEventListener('click', openSheet);
-  $('#vf-close').addEventListener('click', () => closeSheet());
-  $('#vf-done').addEventListener('click', () => closeSheet());
-  sheetBg.addEventListener('click', () => closeSheet());
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
-  isSheet.addEventListener('change', () => { if (!isSheet.matches) closeSheet(false); });
-
-  /* 2g. Load data. BACKEND: docs/api.md#vets-and-appointments. The demo waits 0.5 s
+  /* 2f. Load data. BACKEND: docs/api.md#vets-and-appointments. The demo waits 0.5 s
      so the loading skeleton shows. Add ?demo=error to see the error state (Retry then succeeds). */
   let failOnce = QS.get('demo') === 'error';
   const loadClinics = () => new Promise((resolve, reject) => {

@@ -3,6 +3,7 @@
 import { html, money, foldText } from '../core/util.js';
 import { accountPet, ACCOUNT_PETS, SITE_CONTACT } from '../data/data.js';
 import { Account, $, $$, layoutToggle, showToast, Cart, loginUrl } from '../core/layout.js';
+import { listFilter, foldChips } from '../core/list-filter.js';
 import {
   salePct, shopImg, soldText, DOG_FOOD, CAT_SHOP, SHOP_PETS, SHOP_CATEGORIES, PRODUCTS, SHOP_Q_MAX, LIST_FILTERS,
   listSearchUrl, shopProduct, SHOP_SHIPPING, shopOpts
@@ -146,8 +147,8 @@ if ($('#shop-list')) {
   // Species without products (LIST_SOURCE): hide filters, search, sort, pager and say there are none yet
   const source = LIST_SOURCE[pet.id] || [];
   const state = { q: q0, fitOnly: false, checked: {}, sort: 'popular', page: 1, min: null, max: null, cat: cats.some((c) => c.id === qs.get('category')) ? qs.get('category') : '' };
-  const PAGE_SIZE = 8;
-  // Sorting (data-sort buttons). Popular = data order; newest = highest id first
+  const PAGE_SIZE = 12;   // full rows at 6, 4, 3 and 2 columns
+  // Sorting (#sort-select). Popular = data order; newest = highest id first
   const SORTS = {
     'popular': null,
     'newest': (a, b) => b.id - a.id,
@@ -155,39 +156,16 @@ if ($('#shop-list')) {
     'price-asc': (a, b) => a.price - b.price,
     'price-desc': (a, b) => b.price - a.price
   };
-  if (!source.length) {
-    $('#shop-filter').hidden = true;
-    $('#shop-list').classList.add('list-layout--full');
-    $('#sort-wrap').hidden = true;
-  }
+  $('#list-bar').hidden = !source.length;
   layoutToggle($('#list-view'), $('#list-grid'), 'petshop');   // grid / list buttons in the sort bar (layout.js)
 
-  // Category bar: "Tất cả" plus each category. Click to filter, click the
-  // picked one (or "Tất cả") to clear. Drawn twice: #list-cats buttons (phones)
-  // and #side-cats in the filter column (wide screens); CSS hides the other.
+  // Category chips: "Tất cả" plus each category. Click to filter, click the picked one (or "Tất cả") to clear.
   const catBox = $('#list-cats');
-  const sideCats = $('#side-cats');
   const catItems = [{ id: '', label: 'Tất cả' }, ...cats];
-  catBox.hidden = !source.length;
-  catBox.innerHTML = html`${catItems.map((c) => html`<button type="button" class="cat-chip" data-cat="${c.id}">${c.label}</button>`)}`;
-  // Filter column: first 6 rows ("Tất cả" + 5 categories), the rest
-  // behind "Xem thêm". A picked category in the hidden part opens it.
-  const SIDE_SHOWN = 6;
-  const moreN = catItems.length - SIDE_SHOWN;
-  sideCats.innerHTML = html`${catItems.map((c, i) => html`<button type="button" class="side-cat"${i >= SIDE_SHOWN && html` data-more`} data-cat="${c.id}">${c.label}</button>`)}
-    ${moreN > 0 && html`<button type="button" class="side-cats__more" id="side-cats-more" aria-expanded="false" aria-controls="side-cats"></button>`}`;
-  const setSideOpen = (open) => {
-    if (moreN <= 0) return;
-    sideCats.classList.toggle('is-open', open);
-    $('#side-cats-more').setAttribute('aria-expanded', String(open));
-    $('#side-cats-more').textContent = open ? 'Thu gọn' : `Xem thêm ${moreN} danh mục`;
-  };
-  setSideOpen(catItems.findIndex((c) => c.id === state.cat) >= SIDE_SHOWN);
-  sideCats.addEventListener('click', (e) => { if (e.target.closest('#side-cats-more')) setSideOpen(!sideCats.classList.contains('is-open')); });
-  const catButtons = () => $$('[data-cat]', catBox).concat($$('[data-cat]', sideCats));
-  const visibleCat = (id) => catButtons().find((b) => b.dataset.cat === id && b.offsetParent);
+  catBox.innerHTML = html`${catItems.map((c) => html`<button type="button" class="chip" data-cat="${c.id}">${c.label}</button>`)}`;
+  const fitCats = foldChips(catBox);
   // Phones (one swipe row): scroll the picked category into view
-  if (state.cat) catBox.scrollLeft = Math.max(0, $(`[data-cat="${state.cat}"]`, catBox).offsetLeft - 16);
+  if (state.cat) $('.lbar__row--quick').scrollLeft = Math.max(0, $(`[data-cat="${state.cat}"]`, catBox).offsetLeft - 16);
   const onCatClick = (e) => {
     const b = e.target.closest('[data-cat]');
     if (!b) return;
@@ -196,15 +174,13 @@ if ($('#shop-list')) {
     paint();
   };
   catBox.addEventListener('click', onCatClick);
-  sideCats.addEventListener('click', onCatClick);
-  // "Bỏ chọn danh mục" (when the picked category is empty): clear it and focus the cleared item
+  // "Bỏ chọn danh mục" (when the picked category is empty): clear it and focus "Tất cả" (the cleared chip may fold away)
   $('#list-grid').addEventListener('click', (e) => {
     if (!e.target.closest('#cat-clear')) return;
-    const prev = state.cat;
     state.cat = '';
     state.page = 1;
     paint();
-    visibleCat(prev)?.focus();
+    $('[data-cat=""]', catBox).focus();
   });
 
   // Page title and breadcrumb by species / category: "Mua sắm cho chó", "Thức ăn hạt cho chó"
@@ -216,7 +192,8 @@ if ($('#shop-list')) {
     $('#list-crumb').innerHTML = cat
       ? html`<a href="petshop-list.html?species=${pet.id}">${pet.label}</a> › <span aria-current="page">${cat.label}</span>`
       : html`<span aria-current="page">${pet.label}</span>`;
-    catButtons().forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    $$('[data-cat]', catBox).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === state.cat)));
+    fitCats();
     // Write species and category to the URL so reload and shared links keep them
     const p = new URLSearchParams({ species: pet.id });
     if (state.cat) p.set('category', state.cat);
@@ -224,14 +201,10 @@ if ($('#shop-list')) {
     try { history.replaceState(null, '', `?${p}`); } catch (err) { /* some browsers block it on file:// */ }
   }
 
-  // Filter groups start collapsed (<details>); the picked filters show as chips above the products
   $('#filter-groups').innerHTML = html`${LIST_FILTERS.filter((g) => !g.pets || g.pets.includes(pet.id)).map((g) => html`
-    <details class="fgroup">
-      <summary>${g.title}</summary>
-      <div class="fgroup__items">
-        ${g.items.map((it) => html`<label class="check check--sm"><input type="checkbox" data-key="${g.key}" value="${it}">${it}</label>`)}
-      </div>
-    </details>`)}`;
+    <fieldset class="lf-group"><legend>${g.title}</legend>
+        ${g.items.map((it) => html`<label class="check"><input type="checkbox" data-key="${g.key}" value="${it}">${it}</label>`)}
+    </fieldset>`)}`;
 
   function matches(p) {
     if (state.q && !productHit(p, state.q)) return false;
@@ -253,7 +226,7 @@ if ($('#shop-list')) {
     return true;
   }
 
-  // Active filters: one removable chip each above the products, and the count on "Bộ lọc"
+  // Filters set in the dialog; dropChip() undoes one in the state and in its control
   function filterChips() {
     const chips = [];
     if (state.fitOnly) chips.push({ label: fitLabel, kind: 'fit' });
@@ -261,7 +234,6 @@ if ($('#shop-list')) {
     if (state.min !== null || state.max !== null) chips.push({ label: `Giá ${state.min !== null ? money(state.min) : '0đ'} – ${state.max !== null ? money(state.max) : 'trở lên'}`, kind: 'price' });
     return chips;
   }
-  // Undo one chip in the state and in the matching control (the controls may sit in the filter sheet)
   function dropChip(c) {
     if (c.kind === 'fit') { state.fitOnly = false; $('#fit-only').checked = false; }
     if (c.kind === 'check') {
@@ -274,8 +246,9 @@ if ($('#shop-list')) {
   }
   function clearFilters() {
     state.fitOnly = false; state.checked = {}; state.min = null; state.max = null; state.page = 1;
-    $$('#filter-body input[type="checkbox"]').forEach((i) => { i.checked = false; });
-    $$('#filter-body input[inputmode="numeric"]').forEach((i) => { i.value = ''; });
+    $$('#lf-dialog input[type="checkbox"]').forEach((i) => { i.checked = false; });
+    $$('#lf-dialog input[inputmode="numeric"]').forEach((i) => { i.value = ''; });
+    $('#price-err').textContent = '';
   }
   const chipCount = () => filterChips().length;
 
@@ -310,56 +283,14 @@ if ($('#shop-list')) {
       $('#list-grid').innerHTML = html`<div class="empty-state"><strong>Chưa có sản phẩm phù hợp</strong><p class="muted">Thử bỏ bớt bộ lọc.</p></div>`;
     }
 
-    const chips = filterChips();
-    // Every chip is a button that removes its filter. The keyword chip clears the search box and does
-    // not count toward the "Bộ lọc" number. "Xóa tất cả" shows from 2 filter chips.
-    const qChip = state.q && html`<button type="button" class="fchip fchip--x" data-action="clear-q" aria-label="Xóa từ khóa ${state.q}">Từ khóa: “${state.q}” <span aria-hidden="true">×</span></button>`;
-    $('#active-filters').innerHTML = chips.length || qChip
-      ? html`<span class="muted">Đang lọc:</span>${qChip}${chips.map((c, i) => html`<button type="button" class="fchip fchip--x" data-chip="${i}" aria-label="Bỏ lọc ${c.label}">${c.label} <span aria-hidden="true">×</span></button>`)}${chips.length > 1 && html`<button type="button" class="text-btn" data-action="clear-filters">Xóa tất cả</button>`}`
-      : '';
-    $('#filter-count').hidden = !chips.length;   // active filter count, shown on the "Bộ lọc" button
-    $('#filter-count').textContent = chips.length;
-    $('#filter-done').textContent = `Xem ${list.length} sản phẩm`;
+    const items = [
+      ...(state.q ? [{ label: `Từ khóa: “${state.q}”`, keyword: true, drop: clearQ }] : []),
+      ...filterChips().map((c) => ({ label: c.label, drop() { dropChip(c); paint(); } }))
+    ];
+    paintFilter({ items, done: `Xem ${list.length} sản phẩm`, canClear: items.length > 0 || state.cat !== '' });
   }
-  // Chip click: drop that filter, then focus the chip now in its place (or the "Bộ lọc" button when none is left)
-  $('#active-filters').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-chip], [data-action="clear-filters"]');
-    if (!b) return;
-    const i = b.dataset.chip === undefined ? -1 : Number(b.dataset.chip);
-    if (i < 0) clearFilters(); else dropChip(filterChips()[i]);
-    paint();
-    const left = $$('#active-filters [data-chip]');
-    (left[Math.min(Math.max(i, 0), left.length - 1)] || $('#filter-toggle')).focus();
-  });
-
-  // Phones (≤760): the filter column becomes a "Bộ lọc" button that opens a bottom sheet (<dialog>, so
-  // focus stays inside and Esc closes it). The filter body moves into the sheet and back, so every
-  // control keeps its listeners. Filters apply at once; "Xem N sản phẩm" closes the sheet.
-  // Wide screens keep the column and the button does nothing.
-  const narrowList = matchMedia('(max-width: 760px)');
-  const sheet = $('#filter-sheet');
-  const placeFilters = () => {
-    if (!narrowList.matches && sheet.open) sheet.close();
-    (narrowList.matches ? $('#filter-sheet-slot') : $('#shop-filter')).append($('#filter-body'));
-    $('#filter-toggle').setAttribute('aria-haspopup', narrowList.matches ? 'dialog' : 'false');
-    $('#filter-toggle').setAttribute('aria-expanded', String(!narrowList.matches || sheet.open));
-  };
-  placeFilters();
-  narrowList.addEventListener('change', placeFilters);
-  $('#filter-toggle').addEventListener('click', () => {
-    if (!narrowList.matches) return;
-    sheet.showModal();
-    $('#filter-toggle').setAttribute('aria-expanded', 'true');
-  });
-  sheet.addEventListener('close', () => {
-    $('#filter-toggle').setAttribute('aria-expanded', String(!narrowList.matches));
-    if (narrowList.matches) $('#filter-toggle').focus();
-  });
-  sheet.addEventListener('click', (e) => {
-    if (e.target === sheet || e.target.closest('[data-close]')) sheet.close();
-  });
-  $('#filter-done').addEventListener('click', () => sheet.close());
-  $('#filter-sheet-clear').addEventListener('click', () => { clearFilters(); paint(); });
+  // "Xóa bộ lọc" clears everything set in the bar: filters, category and keyword
+  const paintFilter = listFilter({ onClear: () => { clearFilters(); state.cat = ''; state.q = ''; $('#shop-q').value = ''; paint(); } });
 
   // "Hợp với Milo" box hides when Milo is deleted
   if (FIT_PET) $('#fit-only + span strong').textContent = fitLabel;
@@ -372,7 +303,6 @@ if ($('#shop-list')) {
     state.page = 1;
     paint();
   });
-  $('#filter-clear').addEventListener('click', () => { clearFilters(); paint(); });
 
   // Price range accepts "100000", "100.000", "100k"; empty = no limit.
   // BACKEND: filter prices in the API once there are many products
@@ -385,8 +315,11 @@ if ($('#shop-list')) {
   $('#price-apply').addEventListener('click', () => {
     const min = priceOf($('#price-min').value);
     const max = priceOf($('#price-max').value);
-    if (Number.isNaN(min) || Number.isNaN(max)) { showToast('Giá chỉ gồm chữ số, VD 100.000 hoặc 100k.'); return; }
-    if (min !== null && max !== null && min > max) { showToast('Giá "Từ" cần nhỏ hơn hoặc bằng giá "Đến".'); return; }
+    // Shown in the dialog: a toast would sit behind it
+    const err = Number.isNaN(min) || Number.isNaN(max) ? 'Giá chỉ gồm chữ số, VD 100.000 hoặc 100k.'
+      : min !== null && max !== null && min > max ? 'Giá "Từ" cần nhỏ hơn hoặc bằng giá "Đến".' : '';
+    $('#price-err').textContent = err;
+    if (err) return;
     state.min = min; state.max = max; state.page = 1;
     paint();
   });
@@ -403,34 +336,27 @@ if ($('#shop-list')) {
     qInput.addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(() => setQ(qInput.value), 250); });
     $('#shop-search').addEventListener('submit', (e) => { e.preventDefault(); clearTimeout(typing); setQ(qInput.value); });
   }
-  $('#shop-list').addEventListener('click', (e) => {
-    if (!e.target.closest('[data-action="clear-q"]')) return;
+  function clearQ() {
     clearTimeout(typing);
     qInput.value = '';
     setQ('');
+  }
+  $('#shop-list').addEventListener('click', (e) => {
+    if (!e.target.closest('[data-action="clear-q"]')) return;
+    clearQ();
     qInput.focus();
   });
 
   // Sort and paging. BACKEND: docs/api.md#shop-orders-and-payments
-  const setSort = (key) => {
-    $$('#sort-bar .seg__btn').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.sort === key)));
-    $('#sort-select').value = key;
-    state.sort = key; state.page = 1;
-    paint();
-  };
-  $('#sort-bar').addEventListener('click', (e) => {
-    const b = e.target.closest('.seg__btn[data-sort]');
-    if (b) setSort(b.dataset.sort);
-  });
-  $('#sort-select').addEventListener('change', (e) => setSort(e.target.value));
+  $('#sort-select').addEventListener('change', (e) => { state.sort = e.target.value; state.page = 1; paint(); });
   $('#pager').addEventListener('click', (e) => {
     const b = e.target.closest('button[data-page]');
     if (!b) return;
     state.page = Number(b.dataset.page);
     paint();
-    // New page: scroll to the sort bar just above the products (not
+    // New page: scroll to the filter bar just above the products (not
     // the page top); CSS scroll-margin leaves room for the header
-    $('#sort-wrap').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
+    $('#list-bar').scrollIntoView({ block: 'start', behavior: UIPrefs.scroll() });
   });
   paint();
 }

@@ -60,7 +60,7 @@ assets/
     style.css       shared: color variables, buttons, header, footer, dark mode
     <area>.css      one per area (profile, lost, adopt, vets, petshop, ...)
   js/
-    core/           util.js, prefs.js, layout.js, clinic.js
+    core/           util.js, prefs.js, layout.js, clinic.js, list-filter.js, shop-bar.js
     data/           fake data + mock API adapters
     pages/          one script per area; the pet pages share pet-common.js and each has its own script;
                     pet-profile/ has one file per tab or dialog of the pet profile
@@ -84,6 +84,8 @@ util.js has the plain helpers every page can use, auth pages included: `foldText
 Two data attributes also do work for you: `data-shortcut="search"` / `"new"` binds the `/` and `N` keys, and `data-proxy="<selector>"` makes a button click another button on the page.
 
 The header search box opens a suggestion panel: your pets, matching clinics, the service tiles from the app, and the last 5 searches (`mypet_search_recent`). A pasted PetID or 15-digit chip number goes to the lookup page. A page can handle Enter itself by setting `SiteSearch.onSearch`, like vets.js does to filter its list. The shop pages do not: they have their own product search box, and the header search stays site-wide there.
+
+The five list pages (vets, adopt, lost, knowledge-list, petshop-list) share one filter bar. Copy the `.lbar` and `#lf-dialog` markup from one of them; `listFilter()` in core/list-filter.js runs the dialog, the removable chips and the count, and the page script keeps the state and does the filtering.
 
 At 900px and below the header has four rows, so layout.js hides the menu row and the two pills while you scroll down and brings them back when you scroll up. The header keeps its height in the page (the lower part just goes transparent), so content doesn't jump and `--header-h` stays the same. It stays open while a menu, dropdown or the search panel is open.
 
