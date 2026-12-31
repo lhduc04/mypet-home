@@ -2,7 +2,7 @@
    1 Shared · 2 Hub · 3 List · 4 Article */
 import { html, money } from '../core/util.js';
 import { ACCOUNT_PETS } from '../data/data.js';
-import { orTodo, $, circleRail, Account, icon, layoutToggle, $$ } from '../core/layout.js';
+import { orTodo, $, circleRail, Account, icon, layoutToggle, petPic, $$ } from '../core/layout.js';
 import { listFilter, foldChips } from '../core/list-filter.js';
 import { PRODUCTS, shopImg } from '../data/shop-data.js';
 import {
@@ -55,7 +55,7 @@ if ($('[data-kt="hub"]')) {
   const forPet = $('#kt-forpet');
   const KT_MY_PETS = ACCOUNT_PETS.map((p) => ({
     id: p.id, name: p.name, bg: p.bg, species: p.species,
-    info: [p.speciesLabel, p.breed, p.age].filter(Boolean).join(' · '),
+    info: [p.speciesLabel, p.age].filter(Boolean).join(', ').toLowerCase(),   // what the suggestions are based on
     ...(p.species === 'other' && KT_ANIMAL_GROUP[p.animal] ? { group: KT_ANIMAL_GROUP[p.animal] } : {}),
     age: ktAgeOf(p.ageMonths)
   }));
@@ -72,9 +72,9 @@ if ($('[data-kt="hub"]')) {
     const moreHref = `knowledge-list.html?species=${pet.species}${pet.group ? `&group=${pet.group}` : ''}`;
     forPet.innerHTML = html`
       <div class="chips" role="group" aria-label="Chọn bé">
-        ${KT_MY_PETS.map((p) => html`<button type="button" class="chip" data-pet="${p.id}" aria-pressed="${String(p.id === petId)}"><span class="kt-pet-dot" style="background:${p.bg}"></span>${p.name}<span class="kt-forpet__info">· ${p.info}</span></button>`)}
+        ${KT_MY_PETS.map((p) => html`<button type="button" class="chip kt-pet" data-pet="${p.id}" aria-pressed="${String(p.id === petId)}">${petPic(p, 'kt-pet__img')}<span class="kt-pet__name">${p.name}</span></button>`)}
       </div>
-      <p class="muted">Gợi ý theo loài và độ tuổi trong hồ sơ của ${pet.name}.</p>
+      <p class="muted">Gợi ý theo loài và độ tuổi của ${pet.name}: ${pet.info}.</p>
       <div class="card-grid">
         ${list.length ? list.map((a) => ktCard(a)) : html`<div class="empty-state"><strong>Chưa có bài viết cho ${pet.name}</strong><a class="link-strong" href="knowledge-list.html">Xem tất cả bài viết →</a></div>`}
       </div>
