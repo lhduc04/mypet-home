@@ -56,6 +56,10 @@ if ($('[data-vets="list"]')) {
   let result = [];
   let selectedId = null;   // clinic selected on the map
   let located = false;
+  // How many cards show. Kept in history.state so coming back from a clinic page shows the same list; a new filter starts over.
+  const PAGE_SIZE = 15;
+  let shown = Math.max(PAGE_SIZE, Number(history.state?.shown) || 0);
+  let shownFor = null;   // the filters `shown` belongs to
 
   /* 2a. Filter */
   const labelsOf = (list, ids) => ids.map((id) => optionLabel(list, id));
@@ -103,7 +107,7 @@ if ($('[data-vets="list"]')) {
     FLAGS.forEach((k) => { if (state[k]) p.set(k, '1'); });
     if (state.view === 'map') p.set('view', 'map');
     const qs = p.toString();
-    try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
+    try { history.replaceState({ shown }, '', qs ? `?${qs}` : location.pathname); } catch (e) { /* some browsers block it on file:// */ }
   }
 
   /* 2b. Render results */
@@ -152,6 +156,9 @@ if ($('[data-vets="list"]')) {
   }
 
   function render() {
+    const filters = JSON.stringify({ ...state, view: '' });
+    if (shownFor !== null && shownFor !== filters) shown = PAGE_SIZE;
+    shownFor = filters;
     result = sortClinics(clinics.filter(matches), 'near');   // real location: nearest first
     const title = pageTitle();
     $('#page-title').textContent = title;
@@ -171,10 +178,19 @@ if ($('[data-vets="list"]')) {
 
     grid.hidden = state.view !== 'list';
     $('#vmapview').hidden = state.view !== 'map';
-    if (state.view === 'list') grid.innerHTML = result.length ? html`${result.map((c) => clinicCard(c))}` : EMPTY_HTML;
+    if (state.view === 'list') grid.innerHTML = result.length ? html`${result.slice(0, shown).map((c) => clinicCard(c))}` : EMPTY_HTML;
     else renderMap();
+    const left = result.length - shown;
+    $('#vmore').hidden = state.view !== 'list' || left <= 0;
+    $('#vmore-btn').textContent = `Xem thêm ${Math.min(PAGE_SIZE, left)} cơ sở (còn ${left})`;
     saveToUrl();
   }
+  $('#vmore-btn').addEventListener('click', () => {
+    const from = shown;
+    shown += PAGE_SIZE;
+    render();
+    $$('.card__title a', grid)[from]?.focus();   // keyboard: go on from the first new clinic
+  });
 
   /* 2c. Filters */
   const form = $('#vf-form');
@@ -314,6 +330,7 @@ if ($('[data-vets="list"]')) {
     $('#vres-count').textContent = 'Đang tải danh sách cơ sở…';
     grid.hidden = false;
     $('#vmapview').hidden = true;
+    $('#vmore').hidden = true;
     grid.innerHTML = SKELETON_HTML;
     loadClinics()
       .then((data) => { clinics = data; loaded = true; render(); })

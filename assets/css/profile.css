@@ -573,14 +573,22 @@ html[data-theme="dark"] {
 .pet-gate h1 { font-size: calc(var(--fs-h1) * var(--fs)); }
 #pet-form .choice:has(input:checked), #tr-form .choice:has(input:checked) { border-color: var(--green-dark); background: var(--mint); box-shadow: inset 0 0 0 1px var(--green-dark); }
 .choice-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sp-grid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 in a row; 5 + 4 smaller cards at 760px and below */
-.sp-card { position: relative; min-height: 88px; padding: 8px 2px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--navy); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: calc(13px * var(--fs)); font-weight: 700; cursor: pointer; text-align: center; }
-.sp-card input { position: absolute; opacity: 0; }
-.sp-card:has(input:checked) { border-color: var(--green-dark); background: var(--mint); }
-.sp-card:has(input:focus-visible) { outline: 3px solid var(--navy); outline-offset: 2px; }
-.sp-card__dot { width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: calc(10px * var(--fs)); font-weight: 800; line-height: 1; color: var(--text-2); }
+.sp-label { font-size: calc(var(--fs-h3) * var(--fs)); font-weight: 700; color: var(--navy); }
+.sp-grid { --sp: 60px; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }   /* 9 in a row; 5 + 4 at 760px and below */
+.sp-card { position: relative; padding: 6px 0; border-radius: 14px; color: var(--text-2); display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: calc(14px * var(--fs)); font-weight: 600; cursor: pointer; text-align: center; }
+.sp-card input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sp-card__pic { position: relative; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: box-shadow .15s; }
+.sp-card__dot { width: var(--sp); height: var(--sp); border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: calc(10px * var(--fs)); font-weight: 800; line-height: 1; color: #4B5563; }   /* fixed colour: the background is light in both themes */
 .sp-card__dot img { width: 100%; height: 100%; object-fit: cover; }
-.sp-card:has(input:checked) .sp-card__dot { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--green-dark); }
+.sp-card__dot .icon { width: 28px; height: 28px; }
+.sp-card__tick { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--surface); background: var(--btn); color: #fff; display: none; place-items: center; }
+.sp-card__tick::after { content: ''; width: 5px; height: 9px; margin-top: -2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.sp-card:hover { color: var(--navy); }
+.sp-card:hover .sp-card__pic { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--line-2); }
+.sp-card:has(input:checked) { color: var(--green-dark); font-weight: 700; }
+.sp-card:has(input:checked) .sp-card__pic { box-shadow: 0 0 0 2px var(--surface), 0 0 0 5px var(--green-dark); }
+.sp-card:has(input:checked) .sp-card__tick { display: grid; }
+.sp-card:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 #pet-form { gap: 18px; }
 #pet-form .rstep { gap: 14px; }
 #pet-form .rstep legend { margin-bottom: 4px; }
@@ -631,9 +639,8 @@ html[data-theme="dark"] {
 }
 @media (max-width: 760px) {
   .choice-grid--2 { grid-template-columns: 1fr; }
-  .sp-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
-  .sp-card { min-height: 66px; padding: 6px 2px; border-radius: 12px; font-size: calc(12px * var(--fs)); }
-  .sp-card__dot { width: 34px; height: 34px; }
+  .sp-grid { --sp: min(50px, 13vw); grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 4px; }
+  .sp-card { font-size: calc(13px * var(--fs)); }
   .pet-head { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .avatar-up--sm { width: 80px; height: 80px; margin-top: 0; justify-self: center; }
   .pet-head__fields { grid-template-columns: minmax(0, 1fr); }

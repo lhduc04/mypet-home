@@ -17,7 +17,7 @@
 <!-- Shared header and footer, filled in by assets/js/core/layout.js -->
 <div id="site-header"></div>
 
-<main id="main" class="container page-main" data-profile="add">
+<main id="main" class="container container--narrow page-main" data-profile="add">
   <nav class="breadcrumb" aria-label="Đường dẫn"><a href="index.html">Trang chủ</a> › <a href="pet-profile.html">Hồ sơ thú cưng</a> › <span aria-current="page">Thêm thú cưng</span></nav>
 
   <!-- The profile and its PetID belong to an account, so logged-out users are sent to log in first -->
@@ -40,7 +40,7 @@
       <!-- Step 1. Optional fields sit in "Thêm thông tin"; add-pet.js opens it when one of them is invalid. -->
       <fieldset class="rstep">
         <legend class="visually-hidden">Thông tin bé</legend>
-        <span class="visually-hidden" id="sp-label">Loài</span>
+        <span class="sp-label" id="sp-label">Bé là loài nào?</span>
         <div class="sp-grid" id="sp-grid" role="radiogroup" aria-labelledby="sp-label" aria-required="true"></div>
         <div class="stack" id="wild-box" hidden>
           <label class="field">Tên loài (tên thường gọi hoặc tên khoa học)<input name="wildName" placeholder="VD: rùa tai đỏ, trăn, sóc bay…"></label>

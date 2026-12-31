@@ -41,7 +41,8 @@
 .choice--sm .choice__img { width: 36px; height: 36px; font-size: calc(14px * var(--fs)); }
 .claim-proofs { display: flex; flex-direction: column; gap: 6px; font-weight: 400; }
 .upload--sm { padding: 14px; font-size: calc(13.5px * var(--fs)); }
-.claim-when { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.claim-when { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 10px; }
+.claim-when input { padding-inline: 10px; }   /* room for "09:00 AM" in the narrow column */
 @media (max-width: 1024px) { .claim-when { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 3. My posts (lost.html tab and account.html) */

@@ -64,6 +64,7 @@
 }
 
 /* 2e. FAQ */
+.kt-art__main p { max-width: 760px; }   /* readable lines; the photo and boxes fill the column */
 .kt-faq { max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
 .kt-faq__item { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
 .kt-faq__item summary, .kt-toc summary {
@@ -97,7 +98,7 @@
 
 /* 4. Article (article.html) */
 .kt-art { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: start; }
-.kt-art__main { max-width: 760px; display: flex; flex-direction: column; gap: 24px; }
+.kt-art__main { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
 .kt-art__head { display: flex; flex-direction: column; gap: 12px; }
 .kt-art__title { font-size: calc(38px * var(--fs)); line-height: 1.15; letter-spacing: -.02em; }
 .kt-art__lead { font-size: calc(18px * var(--fs)); color: var(--text-2); }
@@ -141,7 +142,7 @@
   .kt-latest { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kt-card--big { grid-column: 1 / -1; grid-row: auto; }
   .kt-art { grid-template-columns: 1fr; }
-  .kt-art__main { max-width: none; }
+  .kt-art__main p { max-width: none; }
   .kt-art__side { position: static; max-height: none; overflow: visible; }
   .kt-toc--side { display: none; }
   .kt-toc--inline { display: block; }

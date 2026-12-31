@@ -75,8 +75,10 @@
   --shadow: 0 16px 40px rgba(14, 46, 92, .10);
   --shadow-lg: 0 24px 48px rgba(14, 46, 92, .14);
 
-  --container: none;         /* set to 1280px to cap the width */
   --gutter: 24px;
+  /* Page widths, on <main>. Lists, shop, calendar and home use the whole screen (.container). Pages with less to show are
+     capped: .container--mid (1600px) for one item and the account, .container--narrow (1320px) for forms and reading. */
+  --container: none;
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 @media (max-width: 760px) { :root { --fs-h1: 24px; --fs-h2: 18px; } }   /* type scale on phones; --fs-h3 stays */
@@ -235,6 +237,8 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
 
 .container { max-width: var(--container); margin: 0 auto; padding: 0 var(--gutter); }
+.container--mid { --container: calc(1600px + 2 * var(--gutter)); }
+.container--narrow { --container: calc(1320px + 2 * var(--gutter)); }
 .section { padding-top: 56px; padding-bottom: 8px; }
 .section--tight { padding-top: 48px; padding-bottom: 64px; }
 .section-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
@@ -735,6 +739,9 @@ legend.filter-group__title { margin-bottom: 8px; }
 .post-desc { font-size: calc(14px * var(--fs)); color: var(--muted); flex: 1; }
 
 /* 7. Footer */
+/* Short pages: body fills the screen and the footer sticks to its bottom edge. Long pages are not affected. */
+body { min-height: 100vh; }
+.site-footer { position: sticky; top: 100vh; }
 .site-footer { background: var(--footer-bg); color: #D6E2F0; padding: 36px 0 20px; }
 .site-footer a { color: #D6E2F0; }
 .footer-grid { display: flex; flex-wrap: wrap; gap: 24px 40px; }
@@ -805,7 +812,7 @@ legend.filter-group__title { margin-bottom: 8px; }
 }
 /* Very narrow: logo icon only. Sooner on pages that show the cart. */
 @media (max-width: 400px) { .header-top:has(#cart-link:not([hidden])) .logo__text { display: none; } }
-@media (max-width: 359px) { .logo__text { display: none; } }
+@media (max-width: 359px) { .logo__text, .main-nav__quick .icon { display: none; } }
 @media (max-width: 600px) {
   :root { --gutter: 16px; }
   .logo__tagline { display: none; }

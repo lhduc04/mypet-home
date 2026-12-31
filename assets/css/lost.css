@@ -90,6 +90,7 @@
 .rstep { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .rstep legend { font-size: calc(19px * var(--fs)); font-weight: 800; color: var(--navy); margin-bottom: 16px; padding: 0; }
 .choice-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 761px) { .container--narrow .choice-grid:has(.choice__img) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* pet cards need room for the breed */
 .choice { position: relative; display: flex; gap: 12px; align-items: center; border: 1.5px solid var(--line-2); border-radius: 14px; padding: 12px; cursor: pointer; }
 .choice input { position: absolute; opacity: 0; }
 .choice:has(input:checked) { border-color: var(--orange); background: var(--orange-tint); box-shadow: inset 0 0 0 1px var(--orange); }
@@ -133,7 +134,7 @@
 
 .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 .detail-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.detail { padding: 24px; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 28px; }
+.detail { padding: 24px; display: grid; grid-template-columns: min(420px, 50% - 14px) minmax(0, 1fr); gap: 28px; }   /* photo: 420px, or half when narrow */
 .detail__img { aspect-ratio: 1; border-radius: 14px; }
 .pd__thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
 .thumb { aspect-ratio: 1; border-radius: 10px; border: 2px solid transparent; cursor: pointer; }
@@ -154,6 +155,7 @@
 .side-form h2 { font-size: calc(17px * var(--fs)); color: var(--navy); }
 .share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .share-grid .btn { justify-content: center; }
+.detail-main .share-grid { grid-template-columns: repeat(2, max-content); margin-top: 14px; }   /* wide column: buttons keep their own size */
 .owner { border-style: dashed; }
 
 @media print {

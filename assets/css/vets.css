@@ -39,6 +39,11 @@ body.no-scroll { overflow: hidden; }
 .vres-q .icon { width: 14px; height: 14px; }
 .vres-filter { display: none; }
 .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+/* Narrow cards: tighter buttons, and a second row rather than running out of the card (large font) */
+.vgrid:not(.is-rows) .card__actions { flex-wrap: wrap; }
+.vgrid:not(.is-rows) .card__actions .btn { padding-inline: 10px; }
+.vgrid:not(.is-rows) .card__actions .btn[target="_blank"] .icon:first-child { display: none; }   /* the ↗ stays */
+.vmore { display: flex; justify-content: center; }
 /* List view (layoutToggle() in layout.js) */
 .vgrid.is-rows { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .vgrid.is-rows .card { flex-direction: row; }
