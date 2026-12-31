@@ -87,7 +87,7 @@ The header search box opens a suggestion panel: your pets, matching clinics, the
 
 The five list pages (vets, adopt, lost, knowledge-list, petshop-list) share one filter bar. Copy the `.lbar` and `#lf-dialog` markup from one of them; `listFilter()` in core/list-filter.js runs the dialog, the removable chips and the count, and the page script keeps the state and does the filtering.
 
-At 900px and below the header has four rows, so layout.js hides the menu row and the two pills while you scroll down and brings them back when you scroll up. The header keeps its height in the page (the lower part just goes transparent), so content doesn't jump and `--header-h` stays the same. It stays open while a menu, dropdown or the search panel is open.
+At 900px and below the header has two rows: logo, Báo mất, bell and a menu button on top, search under it. The menu button opens `#menu-dialog`, which holds what the wide header shows in its menu row, plus account and help. It's built from the same `NAV_ITEMS` and `MEGA_MENUS` in data.js, so a new menu entry shows up in both places.
 
 ## Conventions
 
