@@ -19,7 +19,7 @@ export const NAV_ITEMS = [
   { id: 'community', label: 'Cộng đồng' }
 ];
 
-/* Mega menu content. 'cols' = link columns + one featured card; 'cards' = 4 service cards.
+/* Mega menu content. 'cols' = link columns + one featured card; 'cards' = 4 service cards. The phone menu (layout.js) reads cards only.
    Column links are { label, href }, or { label, soon: true } for pages that do not exist yet. */
 export const MEGA_MENUS = {
   petid: {

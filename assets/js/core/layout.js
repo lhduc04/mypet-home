@@ -263,6 +263,16 @@ export function paintAccountHeader() {
   $('#account-menu .account-who').innerHTML = accountWhoHTML(me);
 }
 
+// Used twice: the account dropdown and the phone menu
+const accountLinksHTML = () => html`
+          <a href="account.html">Hồ sơ của tôi</a>
+          <a href="account.html?section=pets">Thú cưng của tôi</a>
+          <a href="account.html?section=appointments">Lịch hẹn thú y</a>
+          <a href="account.html?section=orders">Đơn hàng Petshop</a>
+          <a href="account.html?section=settings">Cài đặt chung</a>
+          <hr>
+          <button type="button" class="dropdown__item" data-logout>Đăng xuất</button>`;
+
 function accountHeaderHTML() {
   if (!Account.loggedIn()) return html`
       <a class="header-link header-link--account" href="login.html" aria-label="Xin chào, đăng nhập">
@@ -275,7 +285,7 @@ function accountHeaderHTML() {
   const me = Account.get();
   const shortName = Account.firstName(me.ownerName);
   return html`
-      <div class="dropdown">
+      <div class="dropdown dropdown--account">
         <button type="button" class="header-link header-link--account" id="btn-account" aria-expanded="false" aria-controls="account-menu" aria-label="Xin chào ${shortName || 'Tài khoản'} – menu tài khoản">
           ${avatarHTML(me)}
           <span class="account-text">
@@ -286,14 +296,7 @@ function accountHeaderHTML() {
         </button>
         <div class="dropdown__menu" id="account-menu" hidden>
           <div class="account-who">${accountWhoHTML(me)}</div>
-          <hr>
-          <a href="account.html">Hồ sơ của tôi</a>
-          <a href="account.html?section=pets">Thú cưng của tôi</a>
-          <a href="account.html?section=appointments">Lịch hẹn thú y</a>
-          <a href="account.html?section=orders">Đơn hàng Petshop</a>
-          <a href="account.html?section=settings">Cài đặt chung</a>
-          <hr>
-          <button type="button" class="dropdown__item" data-logout>Đăng xuất</button>
+          <hr>${accountLinksHTML()}
         </div>
       </div>`;
 }
@@ -406,8 +409,44 @@ const SPRITE_HTML = html`
   <symbol id="i-shield-heart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/><path d="M12 15.5s-3-1.8-3-4a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8c0 2.2-3 4-3 4z"/></g></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.5 3.2-5.5 6-5.5s5.2 2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.5c2.3.2 3.9 1.9 4.5 4.5"/></g></symbol>
   <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
 </svg>
 `;
+
+// Used twice: the help dropdown and the phone menu
+const helpLinksHTML = () => html`
+          ${SITE_CONTACT.zalo && html`<a href="${SITE_CONTACT.zalo}" target="_blank" rel="noopener">Chat qua Zalo</a>`}
+          ${SITE_CONTACT.hotline && html`<a href="tel:${phoneDigits(SITE_CONTACT.hotline)}">Hotline: ${SITE_CONTACT.hotline}</a>`}
+          ${(SITE_CONTACT.zalo || SITE_CONTACT.hotline) && html`<hr>`}
+          <a href="help.html">Trung tâm trợ giúp</a>
+          <a href="account.html?section=appointments">Tra cứu lịch hẹn</a>
+          ${SITE_CONTACT.app && html`<a href="${SITE_CONTACT.app}" target="_blank" rel="noopener">Tải app MyPet</a>`}`;
+const PROFILE_HREF = Account.loggedIn() ? 'pet-profile.html' : loginUrl('pet-profile.html');
+
+// Menu for 900px and below, where the nav row, the PetID button, help and account leave the header.
+// Built from the same NAV_ITEMS / MEGA_MENUS; a group is a <details>.
+const menuGroup = (label, links, nav) => html`
+      <details class="menu-group"><summary class="menu-row" ${nav && html`data-nav="${nav}"`}>${label}${icon('i-chev', 'icon icon--sm')}</summary>
+        <div class="menu-group__links">${links}</div></details>`;
+const MENU_HTML = html`
+<dialog class="filter-sheet menu-sheet" id="menu-dialog" aria-labelledby="menu-title">
+  <div class="filter-sheet__head"><h2 id="menu-title">Menu</h2>
+    <button type="button" class="filter-sheet__close" id="menu-close" aria-label="Đóng menu">${icon('i-x')}</button></div>
+  <div class="filter-sheet__body">
+    <a class="btn btn--primary" href="add-pet.html">${icon('i-qr', 'icon icon--sm')} Đăng ký PetID</a>
+    <nav aria-label="Danh mục chính">
+      <a class="menu-row" href="${PROFILE_HREF}" data-nav="profile">Hồ sơ thú cưng</a>
+      ${NAV_ITEMS.map((item) => (item.href
+        ? html`<a class="menu-row" href="${item.href}" data-nav="${item.id}">${item.label}</a>`
+        : menuGroup(item.label, MEGA_MENUS[item.id].cards.map((c) => html`<a href="${c.href}">${c.title}</a>`), item.id)))}
+      <a class="menu-row" href="petshop.html" data-nav="petshop">Petshop</a>
+    </nav>
+    <div class="menu-sheet__more">
+      ${Account.loggedIn() ? menuGroup('Tài khoản', accountLinksHTML()) : html`<a class="menu-row" href="login.html">Đăng nhập</a>`}
+      ${menuGroup('Hỗ trợ 24/7', helpLinksHTML())}
+    </div>
+  </div>
+</dialog>`;
 
 const HEADER_HTML = html`
 <a class="skip-link" href="#main">Bỏ qua menu, đến nội dung chính</a>
@@ -442,34 +481,31 @@ const HEADER_HTML = html`
           <svg class="icon icon--xs" aria-hidden="true"><use href="#i-chev"/></svg>
         </button>
         <div class="dropdown__menu" id="help-menu" hidden>
-          <p class="dropdown__note">Đội ngũ MyPet hỗ trợ mọi lúc</p>
-          ${SITE_CONTACT.zalo && html`<a href="${SITE_CONTACT.zalo}" target="_blank" rel="noopener">Chat qua Zalo</a>`}
-          ${SITE_CONTACT.hotline && html`<a href="tel:${phoneDigits(SITE_CONTACT.hotline)}">Hotline: ${SITE_CONTACT.hotline}</a>`}
-          ${(SITE_CONTACT.zalo || SITE_CONTACT.hotline) && html`<hr>`}
-          <a href="help.html">Trung tâm trợ giúp</a>
-          <a href="account.html?section=appointments">Tra cứu lịch hẹn</a>
-          ${SITE_CONTACT.app && html`<a href="${SITE_CONTACT.app}" target="_blank" rel="noopener">Tải app MyPet</a>`}
+          <p class="dropdown__note">Đội ngũ MyPet hỗ trợ mọi lúc</p>${helpLinksHTML()}
         </div>
       </div>
       <a class="btn btn--primary btn--sm header-cta" href="add-pet.html">
         <svg class="icon icon--sm" aria-hidden="true"><use href="#i-qr"/></svg>
         Đăng ký PetID
       </a>
+      <a class="pill pill--orange header-lost" href="lost.html" data-nav="lost" aria-label="Báo mất thú cưng">${icon('i-alert', 'icon icon--sm')}Báo mất</a>
       ${notifHeaderHTML()}
       <!-- Cart: only on shop pages (body data-page="petshop"); icon with a corner count, styled like the bell -->
       <a class="header-link header-link--icon" href="cart.html" id="cart-link" title="Giỏ hàng" aria-label="Giỏ hàng" hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-cart"/></svg>
         <span class="notif-badge" id="cart-count" aria-hidden="true" hidden></span>
-      </a>      ${accountHeaderHTML()}
+      </a>
+      ${accountHeaderHTML()}
+      <button type="button" class="header-link header-link--icon" id="btn-menu" aria-haspopup="dialog" aria-label="Menu">${icon('i-menu', 'icon icon--lg')}</button>
     </div>
   </div>
 
-  <!-- Row 2: main menu (JS builds the buttons from NAV_ITEMS in data.js) -->
+  <!-- Row 2, wider than 900px: main menu (JS builds the buttons from NAV_ITEMS in data.js) -->
   <nav class="main-nav" aria-label="Danh mục chính">
     <div class="container main-nav__inner">
       <div class="main-nav__list" id="nav-list"></div>
       <div class="main-nav__quick">
-        <a class="pill pill--green" href="${Account.loggedIn() ? 'pet-profile.html' : loginUrl('pet-profile.html')}" data-nav="profile">
+        <a class="pill pill--green" href="${PROFILE_HREF}" data-nav="profile">
           <svg class="icon icon--sm" aria-hidden="true"><use href="#i-paw"/></svg>
           Hồ sơ thú cưng
         </a>
@@ -484,7 +520,7 @@ const HEADER_HTML = html`
   <!-- Mega menu (JS fills it for the open item) -->
   <div class="mega" id="mega" hidden></div>
 </header>
-<div class="backdrop" id="backdrop" hidden></div>`;
+<div class="backdrop" id="backdrop" hidden></div>${MENU_HTML}`;
 
 // Only contact rows that have a value in SITE_CONTACT
 function footerContactHTML() {
@@ -554,23 +590,6 @@ function updateHeaderHeight() {
 // The observer also reports once on start, before the first paint; measuring here as well would force an extra layout
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
 
-// ≤900px: scrolling down hides the nav row and quick buttons; scrolling up shows
-// them. The header keeps its height (.is-compact in style.css) so content and
-// --header-h do not change. Never while something is open (aria-expanded="true").
-const compactMq = matchMedia('(max-width: 900px)');
-let lastY = 0, compactTick = false;   // the start position is read in the nav observer below, once the layout is done
-function updateCompact() {
-  compactTick = false;
-  const y = scrollY, dy = y - lastY;
-  const busy = !!siteHeader.querySelector('[aria-expanded="true"]');
-  if (!compactMq.matches || busy || y < siteHeader.offsetHeight) siteHeader.classList.remove('is-compact');
-  else if (dy > 4) siteHeader.classList.add('is-compact');
-  else if (dy < -8) siteHeader.classList.remove('is-compact');
-  if (Math.abs(dy) > 4) lastY = y;
-}
-addEventListener('scroll', () => { if (!compactTick) { compactTick = true; requestAnimationFrame(updateCompact); } }, { passive: true });
-compactMq.addEventListener('change', updateCompact);
-siteHeader.addEventListener('focusin', (e) => { if (e.target.closest('.main-nav')) siteHeader.classList.remove('is-compact'); });
 /* 3. Nav + mega menu */
 const navList = $('#nav-list');
 const mega = $('#mega');
@@ -589,9 +608,12 @@ navList.innerHTML = html`${NAV_ITEMS.map((item) => html`
 
 // Marks the current section from the page's data-page. Links get aria-current="page", menu buttons "true".
 $$('[data-nav]').forEach((el) => {
-  if (el.dataset.nav === PAGE) { el.classList.add('is-active'); el.setAttribute('aria-current', el.tagName === 'A' ? 'page' : 'true'); }
+  if (el.dataset.nav !== PAGE) return;
+  el.classList.add('is-active');
+  el.setAttribute('aria-current', el.tagName === 'A' ? 'page' : 'true');
+  if (el.tagName === 'SUMMARY') el.parentElement.open = true;   // phone menu: the current section starts open
 });
-// Narrow screens: the nav scrolls sideways, fades on the right
+// Large text can make the nav wider than its row: it scrolls sideways, fades on the right
 // until the end, and scrolls the current item into view on load
 const navFade = () => navList.classList.toggle('is-end', navList.scrollLeft + navList.clientWidth >= navList.scrollWidth - 2);
 const navActive = $('.nav-btn.is-active', navList);
@@ -603,7 +625,6 @@ new ResizeObserver(() => {
     const r = navActive.getBoundingClientRect(), box = navList.getBoundingClientRect();
     if (r.right > box.right) navList.scrollLeft += r.right - box.right + 24;
   }
-  if (!navPlaced) lastY = scrollY;
   navPlaced = true;
   navFade();
 }).observe(navList);
@@ -667,6 +688,15 @@ navList.addEventListener('click', (e) => {
   openMenuId === id ? closeMenu() : openMenu(id);
 });
 backdrop.addEventListener('click', closeMenu);
+
+// Phone menu. Following a link closes it too, so it is not still open after the browser's Back.
+const menuDlg = $('#menu-dialog');
+$('#btn-menu').addEventListener('click', () => { closeDropdowns(); closeSearch(); menuDlg.showModal(); });
+menuDlg.addEventListener('click', (e) => {
+  if (e.target === menuDlg || e.target.closest('a, #menu-close')) menuDlg.close();
+});
+// Crossing the breakpoint hides whichever menu is open, so close both
+matchMedia('(max-width: 900px)').addEventListener('change', () => { closeMenu(); closeDropdowns(); menuDlg.close(); });
 
 /* 4. Dropdowns, Esc */
 // Only one open at a time; opening one closes the others and the mega menu
