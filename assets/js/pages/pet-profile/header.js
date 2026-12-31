@@ -1,7 +1,8 @@
 /* Pet profile header: photo, name, species · breed · age, PetID, the pending transfer bar, the strip with the most
    urgent task, the "⋯" menu and the box for sharing the profile with a vet. */
 import { html, isoDay, shortPetId } from '../../core/util.js';
-import { $, petPic, icon, showToast } from '../../core/layout.js';
+import { $, petPic, icon, showToast, Account } from '../../core/layout.js';
+import { PetRules } from '../../data/data.js';
 import { HEALTH_TYPES } from '../../data/pet-care-data.js';
 import { nextCare, SHOT_TYPES, ddmm } from '../../data/pet-tasks-data.js';
 import { Transfers, cancelTransfer } from '../pet-common.js';
@@ -25,10 +26,19 @@ function paintTransferBar() {
       <button type="button" class="btn-link" data-tr-cancel>Hủy yêu cầu</button>` : '';
   }, () => { if (p === pet) { shownTransfer = null; $('#pp-transfer-bar').hidden = true; } });
 }
+// Header background to show: an ambassador one only while the owner is an ambassador, else the default
+export const shownCover = () => (Object.hasOwn(PetRules.COVER_AMB, pet.cover || '') && !Account.isAmbassador() ? '' : pet.cover || '');
+function paintCover() {
+  const head = $('.pp-head');
+  const cover = shownCover();
+  if (cover) head.dataset.cover = cover; else delete head.dataset.cover;
+  head.classList.toggle('cover-dark', PetRules.coverDark(cover));
+}
 export function paintHead() {
   const photo = $('#pp-photo');
   photo.innerHTML = html`${petPic(pet, 'pp-head__pic')}<span class="pp-head__cam" aria-hidden="true">${PIC_CAM}</span>`;
   photo.setAttribute('aria-label', `Đổi ảnh của ${pet.name}`);
+  paintCover();
   $('#pp-name').textContent = pet.name;
   $('#pp-kind').innerHTML = html.join([pet.speciesLabel, pet.breed, html`<span>${pet.age}</span>`], ' · ');   // the age span never breaks mid-phrase
   // Last update: the newest own change, else the newest sample history entry

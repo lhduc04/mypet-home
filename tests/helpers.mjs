@@ -49,6 +49,12 @@ export async function axe(page) {
   return violations.map((v) => `${v.id} (${v.nodes.length}): ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 }
 
+// The drawing of a QR that holds `text` (its svg path), to check what a QR on the page holds
+export const qrPath = (page, text) => page.evaluate(async (t) => {
+  const { makeQr, qrSvg } = await import('/assets/js/core/util.js');
+  return String(qrSvg(makeQr(t), '')).match(/ d="([^"]+)"/)[1];
+}, text);
+
 // yyyy-mm-dd, n days from today (local time, the way the date inputs read it)
 export function isoIn(n) {
   const d = new Date();

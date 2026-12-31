@@ -524,10 +524,10 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .field { display: flex; flex-direction: column; gap: 6px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .field input, .field select, .field textarea { height: 46px; border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 0 14px; font: inherit; font-size: calc(16px * var(--fs)); font-weight: 400; color: var(--text); background: var(--surface); }   /* 16px or more stops iOS from zooming in */
 .field textarea { height: auto; padding: 12px 14px; resize: vertical; }
-/* Multi-step forms (.report) and the ambassador form: 40px fields, tighter label gap. */
-:is(.report, .amb-form) .field { gap: 4px; }
-:is(.report, .amb-form) .field :is(input, select) { height: 40px; }
-:is(.report, .amb-form) .field textarea { padding: 9px 14px; }
+/* Multi-step forms (.report), the ambassador form and Sửa hồ sơ (#pp-edit): 40px fields, tighter label gap. */
+:is(.report, .amb-form, #pp-edit) .field { gap: 4px; }
+:is(.report, .amb-form, #pp-edit) .field :is(input, select) { height: 40px; }
+:is(.report, .amb-form, #pp-edit) .field textarea { padding: 9px 14px; }
 .ph { display: grid; place-items: center; color: var(--text-2); font-size: calc(13px * var(--fs)); }   /* --muted fell under 4.5:1 on the tinted placeholders */
 /* Real photo inside a placeholder (shopImg() in shop-data.js).
    Badges come after the image so they sit on top. */

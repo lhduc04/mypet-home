@@ -463,7 +463,7 @@ export const accountPet = (id) => ACCOUNT_PETS.find((p) => p.id === id);
 /* Sample pet of the guest home page (index.html, home-landing.js). Never one of the account's pets: it is
    not in ACCOUNT_PETS, so it shows in no picker, list or count. The PetID lookup knows it (petid-lookup.js),
    so scanning the sample card's QR opens its public page. publicOwner = what that page shows about the owner
-   (a made-up sample person; no phone, so the finder gets "Báo cho chủ nuôi"). book = the landing's record
+   (a made-up sample person; no phone, so the finder gets "Notify owner"). book = the landing's record
    book, dates counted from today so "còn N ngày" stays right; weights = the last 6 months, one a month. */
 export const LANDING_PET = {
   id: 'landing-cat', name: 'Tequila Sunset', photo: 'assets/images/pets/cat-orange.jpg', animal: 'cat', species: 'cat',
@@ -514,6 +514,20 @@ export const PetRules = {
   SEX: ['Đực', 'Cái', 'Chưa rõ'],
   // Neutered status, owner-declared; '' = Chưa rõ (also every pet created before the field existed)
   NEUTERED: { yes: 'Đã triệt sản', no: 'Chưa triệt sản' },
+  // Background of the profile header, the owner's pick; '' = the default dots. Drawn by [data-cover] in profile.css
+  COVER: { circles: 'Circles', paws: 'Paws', contour: 'Contour', scales: 'Scales', bubbles: 'Bubbles', treats: 'Treats', stars: 'Starry Night',
+    'moon-crescent': 'Crescent', 'moon-half': 'Half Moon', 'moon-full': 'Full Moon', 'moon-waning': 'Waning Moon' },
+  // The 12 constellations, for every owner; one colour per element (fire, earth, air, water)
+  COVER_ZODIAC: { 'zodiac-aries': 'Aries', 'zodiac-taurus': 'Taurus', 'zodiac-gemini': 'Gemini', 'zodiac-cancer': 'Cancer',
+    'zodiac-leo': 'Leo', 'zodiac-virgo': 'Virgo', 'zodiac-libra': 'Libra', 'zodiac-scorpio': 'Scorpio',
+    'zodiac-sagittarius': 'Sagittarius', 'zodiac-capricorn': 'Capricorn', 'zodiac-aquarius': 'Aquarius', 'zodiac-pisces': 'Pisces' },
+  // Stained glass, drawn for MyPet: webp pictures instead of a mask (profile.css "Stained glass")
+  COVER_GLASS: { 'glass-wisteria': 'Wisteria', 'glass-rose': 'Rose Window', 'glass-birch': 'Birch Grove' },
+  // Only for owners who are MyPet ambassadors (Account.isAmbassador): deep colour, pale line pattern
+  COVER_AMB: { rosette: 'Emerald', sunburst: 'Midnight', waves: 'Ocean', damask: 'Velvet',
+    silk: 'Silk', deco: 'Deco', argyle: 'Argyle', orbit: 'Orbit',
+    drum: 'Bronze Drum', lotus: 'Lotus', tile: 'Cement Tile', cloud: 'Cloud Scroll', ripple: 'Ripples' },
+  coverDark: (v) => /^(stars$|moon-|zodiac-|glass-)/.test(v) || Object.hasOwn(PetRules.COVER_AMB, v),   // white text on these
   // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],
@@ -544,6 +558,7 @@ export const PetRules = {
       case 'color': case 'marks': case 'health': return typeof v === 'string' && v.length <= M[k];
       case 'sex': return PetRules.SEX.includes(v);
       case 'neutered': return v === '' || (typeof v === 'string' && Object.hasOwn(PetRules.NEUTERED, v));
+      case 'cover': return v === '' || (typeof v === 'string' && [PetRules.COVER, PetRules.COVER_ZODIAC, PetRules.COVER_GLASS, PetRules.COVER_AMB].some((c) => Object.hasOwn(c, v)));
       case 'birth': return v === '' || (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v));
       case 'weightKg': return v === null || PetRules.kgOk(v);   // null = no weight yet
       case 'microchip': return typeof v === 'string' && /^(\d{15})?$/.test(v);
@@ -564,7 +579,7 @@ export const PetRules = {
 // Profile edits stored in the browser: mypet_pet_edits = { milo: { name, breed, …, photo } } (photo ''
 // = removed). Merged into ACCOUNT_PETS on load so every page sees them. BACKEND: docs/api.md#pets
 export const PET_EDITS_KEY = 'mypet_pet_edits';
-export const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', ...PetRules.PLACE];
+export const PET_EDIT_FIELDS = ['name', 'breed', 'sex', 'neutered', 'birth', 'weightKg', 'color', 'marks', 'microchip', 'health', 'cover', ...PetRules.PLACE];
 export function applyPetEdit(p, ed) {
   PET_EDIT_FIELDS.forEach((k) => {
     const v = ed[k];

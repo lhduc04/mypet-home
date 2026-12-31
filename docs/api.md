@@ -51,6 +51,7 @@ A Google sign-in whose email matches an existing account is merged into it. A Go
 | emergencyName, emergencyPhone, emergencyRelation | |
 | qrShowPhone, qrShowArea, qrShowFullName | what a PetID scan may show. Defaults: off, on, off |
 | remindSms, remindEmail, remindApp | how care reminders are sent, one setting for every pet. Defaults: on, off, on |
+| ambassador | `community` · `expert` · `travel` · `creator` · `''`. Set by MyPet when an ambassador application is approved; ignored in `PATCH /me` |
 | ownerGoogle | lowercased email of the linked Google account |
 
 **Preferences**
@@ -101,6 +102,7 @@ Pages: `pet-profile.html`, `add-pet.html`, `index.html` and `account.html?sectio
 | microchip, health | owner only, never in a lookup |
 | neutered | `yes` · `no` · `''` (unknown, also pets saved before the field). Owner-declared, owner only, never in a lookup |
 | placeProvince, placeWard, placeAddress, placeKind | where the pet lives, all optional, owner only |
+| cover | background of the profile header: `circles` · `paws` · `contour` · `scales` · `bubbles` · `treats` · `stars` · `moon-crescent` · `moon-half` · `moon-full` · `moon-waning` · `zodiac-<sign>` (`aries`, `taurus`, `gemini`, `cancer`, `leo`, `virgo`, `libra`, `scorpio`, `sagittarius`, `capricorn`, `aquarius`, `pisces`) · `glass-wisteria` · `glass-rose` · `glass-birch` · `''` (default dots). Owner's pick, never in a lookup. Ambassadors also have `rosette` · `sunburst` · `waves` · `damask` · `silk` · `deco` · `argyle` · `orbit` · `drum` · `lotus` · `tile` · `cloud` · `ripple`; refuse these from anyone else. The page shows the default when the owner is no longer an ambassador |
 | photo | URL, or absent |
 | nextTask | `{ title, date: 'yyyy-mm-dd', kind }` or `null`: the most pressing open care task (overdue first, then the nearest date), from the same tasks, reminders and shots as the care calendar. In list responses only. The page words the due text and urgency from `date`. `kind` = the care event code (vaccine, deworm, flea, visit, remind, …); the home card picks its action from it |
 
@@ -185,6 +187,20 @@ Adapter: `lookupPetId(code)` in `data/petid-lookup.js`. Page: `petid-lookup.html
 ```
 
 Owner fields follow the owner's QR settings; an empty field means the owner hid it. Never send the chip number, street address, email or health records. Area is ward and province at most. `chip-elsewhere` has no owner info, and registry URLs are https.
+
+### PetID QR
+
+A pet's QR holds its PetID and nothing else:
+
+```
+MP-3C7A91E05B4D2F86A1C0E9B7D4F25A63
+```
+
+- Text: `MP-` + 32 hex digits, upper case. No URL, spaces, name, phone or other data.
+- Error correction M or higher, 4 empty modules on each side, dark modules on white.
+- The code never changes with the owner's details; what a scan shows comes from `GET /petid/{code}`.
+- A phone's own camera shows only the code text. Scanning works in `petid-lookup.html` (camera or photo), so a printed tag should also say where to look the code up.
+- `petid-lookup.html` still reads older QRs that hold a link with `?code=MP-…`. New QRs must not use that form.
 
 ## Vets and Appointments
 

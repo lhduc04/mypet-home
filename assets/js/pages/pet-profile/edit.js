@@ -1,11 +1,12 @@
 /* "Sửa hồ sơ" dialog, and the "+ Thêm" button that opens it from an empty fact. */
 import { html } from '../../core/util.js';
 import { PetRules, VN_PROVINCES, PET_EDIT_FIELDS, applyPetEdit } from '../../data/data.js';
-import { $, showToast } from '../../core/layout.js';
+import { $, $$, showToast, Account } from '../../core/layout.js';
 import { BREEDS } from '../../data/breed-data.js';
 import { neuteredOptions, breedPicker, savePetEdit } from '../pet-common.js';
 import { pet, today, vnNum, parseKg, addLog, rec, saveRec } from './current-pet.js';
 import { dialogForm } from './dialogs.js';
+import { shownCover } from './header.js';
 import { paintRail, paintPet } from './switcher.js';
 import { allWeights } from './weight.js';
 
@@ -29,6 +30,24 @@ PetRules.limit({ name: EF.name, breed: EF.breed, color: EF.color, microchip: EF.
 EF.placeProvince.insertAdjacentHTML('beforeend', html`${VN_PROVINCES.map((v) => html`<option>${v}</option>`)}`);
 EF.placeKind.insertAdjacentHTML('beforeend', html`${PetRules.PLACE_KINDS.map((v) => html`<option>${v}</option>`)}`);
 EF.neutered.insertAdjacentHTML('beforeend', neuteredOptions());
+const COVER_SETS = [['Basic', { '': 'Default', ...PetRules.COVER }], ['Stained Glass', PetRules.COVER_GLASS], ['Zodiac', PetRules.COVER_ZODIAC],
+  ...(Account.isAmbassador() ? [['Ambassador', PetRules.COVER_AMB]] : [])];
+const coverPic = (v) => html`<span class="pp-cover__pic ${PetRules.coverDark(v) && 'cover-dark'}" data-cover="${v}" aria-hidden="true"></span>`;
+$('#pe-cover').innerHTML = html`<div class="seg pp-covers__sets" role="group" aria-label="Nhóm nền">${COVER_SETS.map(([t], i) => html`<button type="button" class="seg__btn" lang="en" data-cover-set="${i}">${t}</button>`)}</div>
+  ${COVER_SETS.map(([, list], i) => html`<div class="pp-covers__grid" data-cover-list="${i}">${Object.entries(list).map(([v, t]) => html`
+  <label class="pp-cover"><input type="radio" class="visually-hidden" name="cover" value="${v}">${coverPic(v)}<span lang="en">${t}</span></label>`)}</div>`)}`;
+// One set at a time; the dialog opens on the set of the current background
+function showCoverSet(i) {
+  $$('[data-cover-set]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.coverSet === i)));
+  $$('[data-cover-list]').forEach((l) => { l.hidden = +l.dataset.coverList !== i; });
+}
+$('.pp-covers__sets').addEventListener('click', (ev) => { const b = ev.target.closest('[data-cover-set]'); if (b) showCoverSet(+b.dataset.coverSet); });
+// The list stays folded; its summary shows the background picked right now
+const coverBox = $('#pe-cover-box');
+const coverSetOf = (v) => COVER_SETS.findIndex(([, list]) => Object.hasOwn(list, v));
+const paintCoverNow = () => { const v = EF.cover.value; $('#pe-cover-now').innerHTML = html`${coverPic(v)}<span lang="en">${COVER_SETS[coverSetOf(v)][1][v]}</span>`; };
+$('#pe-cover').addEventListener('change', paintCoverNow);
+coverBox.addEventListener('toggle', () => { if (coverBox.open) coverBox.scrollIntoView({ block: 'start' }); });   // it opens below the fold
 // Breed field: list by the pet's fine species code (pet.animal, same
 // keys as BREEDS). Species without a list (reptiles…) get a plain input.
 breedPicker($('#pe-breed'), () => (BREEDS[pet.animal] ? pet.animal : ''));
@@ -51,6 +70,10 @@ function openEdit(focus = 'name') {
   EF.marks.value = pet.marks || '';
   EF.health.value = pet.health || '';
   EF.neutered.value = pet.neutered || '';
+  EF.cover.forEach((r) => { r.checked = r.value === shownCover(); });   // .value = '' would check none
+  coverBox.open = false;
+  showCoverSet(coverSetOf(EF.cover.value));
+  paintCoverNow();
   PetRules.PLACE.forEach((k) => { EF[k].value = pet[k] || ''; });   // sample pets have none: empty
   EDIT.clear();
   editDlg.showModal();
@@ -68,7 +91,7 @@ $('#pp-edit-form').addEventListener('submit', (e) => {
     name: EF.name.value.trim(), breed: EF.breed.value.trim(), sex: EF.sex.value, birth: EF.birth.value,
     weightKg: parseKg(EF.weightKg.value) || null,   // null = still no weight (only when the pet had none)
     color: EF.color.value.trim(), microchip: PetRules.chip(EF.microchip.value),
-    marks: EF.marks.value.trim(), health: EF.health.value.trim(), neutered: EF.neutered.value,
+    marks: EF.marks.value.trim(), health: EF.health.value.trim(), neutered: EF.neutered.value, cover: EF.cover.value,
     placeProvince: EF.placeProvince.value, placeWard: EF.placeWard.value.trim(),
     placeAddress: EF.placeAddress.value.trim(), placeKind: EF.placeKind.value
   };
@@ -82,7 +105,7 @@ $('#pp-edit-form').addEventListener('submit', (e) => {
   if (changed.includes('name')) parts.push(`Đổi tên: ${pet.name} → ${next.name}`);
   if (changed.includes('weightKg')) parts.push(`Cân nặng: ${pet.weight} → ${vnNum(next.weightKg)} kg`);
   if (words.length) parts.push(`Sửa ${words.join(', ')}`);
-  addLog(parts.join(' · '));
+  if (parts.length) addLog(parts.join(' · '));   // a new background alone is not pet history
   if (changed.includes('weightKg')) {
     // A weight edited here is also today's weighing in the health
     // book (replaces one on the same day, sample ones too)
