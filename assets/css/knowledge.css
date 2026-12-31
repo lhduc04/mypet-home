@@ -34,9 +34,9 @@
   .kt-latest { grid-template-rows: repeat(2, 1fr); }
 }
 
-/* Species rail reuses .circles (style.css) and circleRail() (layout.js); circles are 135px here */
+/* Species rail reuses .circles (style.css) and circleRail() (layout.js); circles are 96px here */
 .kt-pets .section-title { margin-bottom: 12px; }
-@media (min-width: 761px) { .kt-pets .circles { --circle: 135px; } }
+@media (min-width: 761px) { .kt-pets .circles { --circle: 96px; } }
 
 /* 2c. For your pet (logged in only) */
 .kt-forpet { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
