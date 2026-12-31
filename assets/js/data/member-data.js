@@ -15,7 +15,7 @@ import { ACCOUNT_PETS } from './data.js';
 
 const MEMBERS_KEY = 'mypet_members';
 const MEMBERS_SEED = [{
-  id: 'm-mau', name: 'Người cùng chăm (mẫu)', email: 'nguoi.cung.cham@example.com', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
+  id: 'm-mau', name: 'Nguyễn Thu Hà', email: 'thuha@example.com', status: 'accepted', sample: true, invitedAt: '2026-12-01T09:00:00.000Z',
   perms: { milo: { view: true, add: true }, mochi: { view: true } }
 }];
 function readMembers() {
