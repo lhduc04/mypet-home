@@ -34,17 +34,18 @@
   .kt-latest { grid-template-rows: repeat(2, 1fr); }
 }
 
-/* Species rail reuses .circles (style.css) and circleRail() (layout.js); circles are 135px here */
+/* Species rail reuses .circles (style.css) and circleRail() (layout.js); circles are 96px here */
 .kt-pets .section-title { margin-bottom: 12px; }
-@media (min-width: 761px) { .kt-pets .circles { --circle: 135px; } }
+@media (min-width: 761px) { .kt-pets .circles { --circle: 96px; } }
 
 /* 2c. For your pet (logged in only) */
 .kt-forpet { padding: 28px; display: flex; flex-direction: column; gap: 18px; }
 .kt-forpet__content { display: flex; flex-direction: column; gap: 18px; }
 .kt-forpet__content .chips { margin-bottom: 0; }
 .kt-forpet__content > .link-strong { align-self: flex-start; }
-.kt-pet-dot { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(14, 46, 92, .15); }
-.kt-forpet__info { font-weight: 400; }
+.kt-pet { padding-left: 6px; }
+.kt-pet__img { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: #6B5A2E; font-size: calc(12px * var(--fs)); font-weight: 800; }   /* like .pp-rail__img */
+.kt-pet__name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 2d. Latest posts: one big card spanning 2 rows + 4 small cards in 2 × 2 */
 .kt-latest { display: grid; grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -149,5 +150,4 @@
   .kt-latest { grid-template-columns: 1fr; }
   .kt-card--big { flex-direction: column; }
   .kt-card--big .card__img { flex: none; height: 180px; min-height: 0; }
-  .kt-forpet__info { display: none; }
 }

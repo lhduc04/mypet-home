@@ -46,7 +46,7 @@ export const ADOPT_POSTERS = {
 export const ADOPT_PETS = [
   {
     id: 'muop', name: 'Mướp', species: 'cat', kind: 'Mèo ta', sex: 'Cái', age: '6 tháng', ageMonths: 6, weight: '2,8 kg',
-    status: 'ready', province: 'Hà Nội', ward: 'Phường Cầu Giấy', bg: '#F4E3C8', poster: 'shelterA', applicants: 4,
+    status: 'ready', province: 'Hà Nội', ward: 'Phường Cầu Giấy', bg: '#F4E3C8', img: 'assets/images/posts/kitten-tabby.jpg', poster: 'shelterA', applicants: 4,
     vaccinated: true, neutered: true, petid: true,
     medical: ['Tiêm đủ 2 mũi', 'Đã triệt sản', 'Đã tẩy giun', 'Test FIV/FeLV âm tính'],
     monthly: [['Thức ăn hạt / pate', '200–250k'], ['Cát vệ sinh', '80–100k'], ['Tẩy giun, nhỏ gáy', '~30k']], monthlyTotal: '310–380k',
@@ -58,7 +58,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'vang', name: 'Vàng', species: 'dog', kind: 'Chó ta', sex: 'Đực', age: '2 tuổi', ageMonths: 24, weight: '14 kg',
-    status: 'ready', province: 'Hà Nội', ward: 'Phường Hà Đông', bg: '#F6E7C1', poster: 'person1', applicants: 2,
+    status: 'ready', province: 'Hà Nội', ward: 'Phường Hà Đông', bg: '#F6E7C1', img: 'assets/images/posts/dog-yellow.jpg', poster: 'person1', applicants: 2,
     vaccinated: true, neutered: false, petid: true,
     medical: ['Tiêm dại + 7 bệnh', 'Đã tẩy giun', 'Chưa triệt sản'],
     monthly: [['Thức ăn hạt', '400–500k'], ['Tẩy giun, phòng ve', '~60k'], ['Tắm, vệ sinh', '~50k']], monthlyTotal: '510–610k',
@@ -70,7 +70,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'bong-hcm', name: 'Bông', species: 'cat', kind: 'Mèo Anh lông ngắn lai', sex: 'Cái', age: '3 tuổi', ageMonths: 36, weight: '4 kg',
-    status: 'ready', province: 'TP. Hồ Chí Minh', ward: 'Phường Sài Gòn', bg: '#E6EEF8', poster: 'shelterB', applicants: 6,
+    status: 'ready', province: 'TP. Hồ Chí Minh', ward: 'Phường Sài Gòn', bg: '#E6EEF8', img: 'assets/images/posts/cat-golden.jpg', poster: 'shelterB', applicants: 6,
     vaccinated: true, neutered: true, petid: true,
     medical: ['Tiêm đủ 3 mũi', 'Đã triệt sản', 'Đã tẩy giun'],
     monthly: [['Thức ăn hạt / pate', '250–350k'], ['Cát vệ sinh', '100–120k'], ['Tẩy giun, nhỏ gáy', '~30k']], monthlyTotal: '380–500k',
@@ -82,7 +82,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'mit', name: 'Mít', species: 'dog', kind: 'Poodle lai', sex: 'Đực', age: '5 tuổi', ageMonths: 60, weight: '6 kg',
-    status: 'ready', province: 'TP. Hồ Chí Minh', ward: 'Phường Bến Thành', bg: '#EFE3D3', poster: 'person2', applicants: 1,
+    status: 'ready', province: 'TP. Hồ Chí Minh', ward: 'Phường Bến Thành', bg: '#EFE3D3', img: 'assets/images/posts/dog-maltipoo.jpg', poster: 'person2', applicants: 1,
     vaccinated: true, neutered: true, petid: false,
     medical: ['Tiêm dại + 7 bệnh', 'Đã triệt sản', 'Lấy cao răng 2026'],
     monthly: [['Thức ăn hạt', '250–300k'], ['Cắt tỉa lông', '~150k'], ['Tẩy giun, phòng ve', '~50k']], monthlyTotal: '450–500k',
@@ -94,7 +94,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'tun', name: 'Tũn', species: 'cat', kind: 'Mèo mướp', sex: 'Đực', age: '2 tháng', ageMonths: 2, weight: '0,8 kg',
-    status: 'in-treatment', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', bg: '#F1E6DA', poster: 'shelterA', applicants: 0,
+    status: 'in-treatment', province: 'Hà Nội', ward: 'Phường Hoàn Kiếm', bg: '#F1E6DA', img: 'assets/images/posts/kitten-small.jpg', poster: 'shelterA', applicants: 0,
     vaccinated: false, neutered: false, petid: false,
     medical: ['Đang điều trị nấm da (còn khoảng 2 tuần)', 'Chưa tiêm phòng'],
     monthly: [['Pate / sữa cho mèo con', '200–300k'], ['Cát vệ sinh', '80–100k']], monthlyTotal: '280–400k',
@@ -106,7 +106,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'kem', name: 'Kem', species: 'other', kind: 'Thỏ Hà Lan', sex: 'Cái', age: '1 tuổi', ageMonths: 12, weight: '1,6 kg',
-    status: 'ready', province: 'Đà Nẵng', ward: 'Phường Hải Châu', bg: '#FBE7E1', poster: 'person1', applicants: 0,
+    status: 'ready', province: 'Đà Nẵng', ward: 'Phường Hải Châu', bg: '#FBE7E1', img: 'assets/images/posts/rabbit-brown-white.jpg', poster: 'person1', applicants: 0,
     vaccinated: false, neutered: false, petid: false,
     medical: ['Khám tổng quát 11/2026: khỏe', 'Thỏ không cần tiêm như chó mèo'],
     monthly: [['Cỏ khô, rau, cám', '150–200k'], ['Lót chuồng', '~50k']], monthlyTotal: '200–250k',
@@ -118,7 +118,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'muc', name: 'Mực', species: 'dog', kind: 'Chó ta', sex: 'Cái', age: '8 tuổi', ageMonths: 96, weight: '12 kg',
-    status: 'ready', province: 'Hà Nội', ward: 'Phường Long Biên', bg: '#E3E1DD', poster: 'shelterB', applicants: 0,
+    status: 'ready', province: 'Hà Nội', ward: 'Phường Long Biên', bg: '#E3E1DD', img: 'assets/images/posts/dog-black-senior.jpg', poster: 'shelterB', applicants: 0,
     vaccinated: true, neutered: true, petid: true,
     medical: ['Tiêm dại + 7 bệnh', 'Đã triệt sản', 'Xét nghiệm máu: chức năng thận hơi yếu'],
     monthly: [['Thức ăn hạt cho chó lớn tuổi', '400–500k'], ['Tái khám định kỳ', '~100k']], monthlyTotal: '500–600k',
@@ -130,7 +130,7 @@ export const ADOPT_PETS = [
   },
   {
     id: 'sua', name: 'Sữa', species: 'cat', kind: 'Mèo ta lông trắng', sex: 'Cái', age: '1 tuổi', ageMonths: 12, weight: '3,2 kg',
-    status: 'adopted', province: 'Hà Nội', ward: 'Phường Tây Hồ', bg: '#F2F6F9', poster: 'shelterA', applicants: 5,
+    status: 'adopted', province: 'Hà Nội', ward: 'Phường Tây Hồ', bg: '#F2F6F9', img: 'assets/images/posts/cat-white.jpg', poster: 'shelterA', applicants: 5,
     vaccinated: true, neutered: true, petid: true,
     medical: ['Tiêm đủ 2 mũi', 'Đã triệt sản'],
     monthly: [['Thức ăn hạt / pate', '200–250k'], ['Cát vệ sinh', '80–100k']], monthlyTotal: '280–350k',

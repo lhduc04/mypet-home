@@ -3,19 +3,19 @@
 import { POSTS } from './data.js';
 
 // Species chips (?species=dog). The hub rail is dog, cat and the 4 KT_GROUPS. img null
-// shows bg + "Ảnh …"; add square images of 320px or more under assets/images/knowledge/.
+// shows bg + "Ảnh …". Article covers (img) are 960px wide, 3:2.
 export const KT_SPECIES = [
-  { id: 'dog', label: 'Chó', bg: '#F4E3C8', img: null },
-  { id: 'cat', label: 'Mèo', bg: '#E6EEF8', img: null },
-  { id: 'other', label: 'Vật nuôi khác', bg: '#EAF5E4', img: null }
+  { id: 'dog', label: 'Chó', bg: '#F4E3C8', img: 'assets/images/pets/dog-corgi.jpg' },
+  { id: 'cat', label: 'Mèo', bg: '#E6EEF8', img: 'assets/images/pets/cat-orange.jpg' },
+  { id: 'other', label: 'Vật nuôi khác', bg: '#EAF5E4', img: 'assets/images/pets/rabbit-lop.jpg' }
 ];
 
 // Groups under "other" → ?species=other&group=bird
 export const KT_GROUPS = [
-  { id: 'bird', label: 'Chim', bg: '#FFF3D6', img: null },
-  { id: 'reptile', label: 'Bò sát', bg: '#EAF5E4', img: null },
-  { id: 'small-pet', label: 'Thú nhỏ', bg: '#FBE7E1', img: null },
-  { id: 'fish', label: 'Cá cảnh', bg: '#E3F0F1', img: null }
+  { id: 'bird', label: 'Chim', bg: '#FFF3D6', img: 'assets/images/pets/parrot.jpg' },
+  { id: 'reptile', label: 'Bò sát', bg: '#EAF5E4', img: 'assets/images/knowledge/bearded-dragon.jpg' },
+  { id: 'small-pet', label: 'Thú nhỏ', bg: '#FBE7E1', img: 'assets/images/pets/hamster.jpg' },
+  { id: 'fish', label: 'Cá cảnh', bg: '#E3F0F1', img: 'assets/images/knowledge/aquarium.jpg' }
 ];
 
 // Topics (?topic=nutrition)
@@ -40,21 +40,21 @@ const KT_AGES = [
 // The 4 real POSTS first, then samples (sample: true) to exercise
 // the filters; delete them once real articles exist. Newest first.
 export const ARTICLES = POSTS.concat([
-  { id: 5, sample: true, title: 'Dinh dưỡng cho chó trưởng thành', species: ['dog'], topic: 'nutrition', ages: ['adult'], products: [1] },
-  { id: 6, sample: true, title: 'Dạy chó con đi vệ sinh đúng chỗ', species: ['dog'], topic: 'behavior', ages: ['young'] },
-  { id: 7, sample: true, title: 'Các giống chó phổ biến ở Việt Nam', species: ['dog'], topic: 'breeds', ages: [] },
-  { id: 8, sample: true, title: 'Dinh dưỡng cho mèo theo từng độ tuổi', species: ['cat'], topic: 'nutrition', ages: [], products: [2] },
-  { id: 9, sample: true, title: 'Hiểu ngôn ngữ cơ thể của mèo', species: ['cat'], topic: 'behavior', ages: [], products: [10] },
-  { id: 10, sample: true, title: 'Các giống mèo phổ biến', species: ['cat'], topic: 'breeds', ages: [] },
-  { id: 11, sample: true, title: 'Lịch tiêm phòng cho chó mèo theo tuổi', species: ['dog', 'cat'], topic: 'health', ages: ['young'] },
-  { id: 12, sample: true, title: 'Chăm sóc chó mèo lớn tuổi', species: ['dog', 'cat'], topic: 'health', ages: ['senior'] },
-  { id: 13, sample: true, title: 'Sơ cứu khi thú cưng bị hóc dị vật', species: ['dog', 'cat'], topic: 'first-aid', ages: [] },
-  { id: 14, sample: true, title: 'Nghĩa vụ của chủ nuôi chó mèo theo quy định', species: ['dog', 'cat'], topic: 'owner-duties', ages: [] },
-  { id: 15, sample: true, title: 'Đưa thú cưng đi du lịch: chuẩn bị gì?', species: ['dog', 'cat'], topic: 'travel', ages: [], products: [9] },
-  { id: 16, sample: true, title: 'Nuôi chim cảnh cho người mới', species: ['other'], group: 'bird', topic: 'new-pet', ages: [] },
-  { id: 17, sample: true, title: 'Chăm sóc thỏ và các thú nhỏ', species: ['other'], group: 'small-pet', topic: 'new-pet', ages: [] },
-  { id: 18, sample: true, title: 'Bể cá cảnh đầu tiên', species: ['other'], group: 'fish', topic: 'new-pet', ages: [] },
-  { id: 19, sample: true, title: 'Nuôi bò sát: những điều cần biết trước', species: ['other'], group: 'reptile', topic: 'new-pet', ages: [] }
+  { id: 5, sample: true, img: 'assets/images/knowledge/dog-food.webp', title: 'Dinh dưỡng cho chó trưởng thành', species: ['dog'], topic: 'nutrition', ages: ['adult'], products: [1] },
+  { id: 6, sample: true, img: 'assets/images/knowledge/puppy-training.jpg', title: 'Dạy chó con đi vệ sinh đúng chỗ', species: ['dog'], topic: 'behavior', ages: ['young'] },
+  { id: 7, sample: true, img: 'assets/images/knowledge/dog-breeds.jpg', title: 'Các giống chó phổ biến ở Việt Nam', species: ['dog'], topic: 'breeds', ages: [] },
+  { id: 8, sample: true, img: 'assets/images/knowledge/food-label.webp', title: 'Dinh dưỡng cho mèo theo từng độ tuổi', species: ['cat'], topic: 'nutrition', ages: [], products: [2] },
+  { id: 9, sample: true, img: 'assets/images/knowledge/cat-play.webp', title: 'Hiểu ngôn ngữ cơ thể của mèo', species: ['cat'], topic: 'behavior', ages: [], products: [10] },
+  { id: 10, sample: true, img: 'assets/images/knowledge/cat-breeds.jpg', title: 'Các giống mèo phổ biến', species: ['cat'], topic: 'breeds', ages: [] },
+  { id: 11, sample: true, img: 'assets/images/knowledge/vet-visit.webp', title: 'Lịch tiêm phòng cho chó mèo theo tuổi', species: ['dog', 'cat'], topic: 'health', ages: ['young'] },
+  { id: 12, sample: true, img: 'assets/images/knowledge/water-bowl.webp', title: 'Chăm sóc chó mèo lớn tuổi', species: ['dog', 'cat'], topic: 'health', ages: ['senior'] },
+  { id: 13, sample: true, img: 'assets/images/knowledge/care-notes.webp', title: 'Sơ cứu khi thú cưng bị hóc dị vật', species: ['dog', 'cat'], topic: 'first-aid', ages: [] },
+  { id: 14, sample: true, img: 'assets/images/knowledge/declaration.webp', title: 'Nghĩa vụ của chủ nuôi chó mèo theo quy định', species: ['dog', 'cat'], topic: 'owner-duties', ages: [] },
+  { id: 15, sample: true, img: 'assets/images/knowledge/walk.webp', title: 'Đưa thú cưng đi du lịch: chuẩn bị gì?', species: ['dog', 'cat'], topic: 'travel', ages: [], products: [9] },
+  { id: 16, sample: true, img: 'assets/images/knowledge/budgie.jpg', title: 'Nuôi chim cảnh cho người mới', species: ['other'], group: 'bird', topic: 'new-pet', ages: [] },
+  { id: 17, sample: true, img: 'assets/images/knowledge/rabbit-garden.jpg', title: 'Chăm sóc thỏ và các thú nhỏ', species: ['other'], group: 'small-pet', topic: 'new-pet', ages: [] },
+  { id: 18, sample: true, img: 'assets/images/knowledge/aquarium.jpg', title: 'Bể cá cảnh đầu tiên', species: ['other'], group: 'fish', topic: 'new-pet', ages: [] },
+  { id: 19, sample: true, img: 'assets/images/knowledge/bearded-dragon.jpg', title: 'Nuôi bò sát: những điều cần biết trước', species: ['other'], group: 'reptile', topic: 'new-pet', ages: [] }
 ]);
 
 // Pet species id → KT_GROUPS id. 'other' belongs to no group.
