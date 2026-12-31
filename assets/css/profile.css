@@ -149,16 +149,21 @@ html[data-theme="dark"] [data-cover="treats"] { --cover-bg: #2B2515; --cover-ink
 .pp-head[data-cover="circles"]::before, .pp-cover__pic[data-cover="circles"]::before { mask: none;
   background: radial-gradient(circle at 100% 0, var(--cover-ink) 0 calc(120px * var(--k, 1)), transparent calc(120px * var(--k, 1) + 1px) calc(170px * var(--k, 1)), var(--cover-ink) calc(170px * var(--k, 1) + 1px) calc(170px * var(--k, 1) + 3px), transparent calc(170px * var(--k, 1) + 4px)); }
 @media (max-width: 600px) { .pp-head[data-cover] { --k: .7; --cover-fade: linear-gradient(90deg, transparent 45%, #000); } }
-/* Ambassador backgrounds (PetRules.COVER_AMB): deep colour with a pale line pattern in the same family, the same in light and dark mode */
-.cover-amb[data-cover="rosette"] { --cover-ink: #BFE8D2; --cover-bg: radial-gradient(circle at 82% 40%, #117049, transparent 55%), linear-gradient(115deg, #063D28, #0F6B47 60%, #07472F); --cover-tile: url("../images/covers/rosette.svg") calc(100% + 70px * var(--k, 1)) 45% / auto 210% no-repeat; }
-.cover-amb[data-cover="sunburst"] { --cover-ink: #EBD9A6; --cover-bg: radial-gradient(circle at 100% 100%, #3A5796, transparent 60%), linear-gradient(115deg, #0D162B, #1B2A4A 55%, #22386B); --cover-tile: url("../images/covers/sunburst.svg") right bottom / auto 118% no-repeat; }
-.cover-amb[data-cover="waves"] { --cover-ink: #BFE3F5; --cover-bg: linear-gradient(115deg, #07304C, #0E4B74 55%, #0E4B74); --cover-tile: url("../images/covers/waves.svg") 0 0 / calc(88px * var(--k, 1)) auto luminance; }   /* black discs hide the rings behind them */
-.cover-amb[data-cover="damask"] { --cover-ink: #F5C6D3; --cover-bg: radial-gradient(circle at 75% 30%, #96294D, transparent 60%), linear-gradient(115deg, #47101F, #7A1F3D 60%, #571429); --cover-tile: url("../images/covers/damask.svg") 0 0 / calc(120px * var(--k, 1)) auto; }
-.pp-head.cover-amb::before, .pp-cover__pic.cover-amb::before { background: var(--cover-ink); opacity: .5; mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
-.pp-head.cover-amb :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
-.pp-head.cover-amb .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-.pp-head.cover-amb #pp-edit-open { background: #fff; color: #12305C; }
-.pp-head.cover-amb #pp-edit-open:hover { background: #E8EEF6; }
+/* Starry Night and the ambassador backgrounds (PetRules.coverDark): deep colour with a pale line pattern in the same family, the same in light and dark mode */
+.cover-dark[data-cover="rosette"] { --cover-ink: #BFE8D2; --cover-bg: radial-gradient(circle at 82% 40%, #117049, transparent 55%), linear-gradient(115deg, #063D28, #0F6B47 60%, #07472F); --cover-tile: url("../images/covers/rosette.svg") calc(100% + 70px * var(--k, 1)) 45% / auto 210% no-repeat; }
+.cover-dark[data-cover="sunburst"] { --cover-ink: #EBD9A6; --cover-bg: radial-gradient(circle at 100% 100%, #3A5796, transparent 60%), linear-gradient(115deg, #0D162B, #1B2A4A 55%, #22386B); --cover-tile: url("../images/covers/sunburst.svg") right bottom / auto 118% no-repeat; }
+.cover-dark[data-cover="waves"] { --cover-ink: #BFE3F5; --cover-bg: linear-gradient(115deg, #07304C, #0E4B74 55%, #0E4B74); --cover-tile: url("../images/covers/waves.svg") 0 0 / calc(88px * var(--k, 1)) auto luminance; }   /* black discs hide the rings behind them */
+.cover-dark[data-cover="damask"] { --cover-ink: #F5C6D3; --cover-bg: radial-gradient(circle at 75% 30%, #96294D, transparent 60%), linear-gradient(115deg, #47101F, #7A1F3D 60%, #571429); --cover-tile: url("../images/covers/damask.svg") 0 0 / calc(120px * var(--k, 1)) auto; }
+.cover-dark[data-cover="silk"] { --cover-ink: #E6D3F2; --cover-bg: radial-gradient(circle at 80% 30%, #5A3270, transparent 60%), linear-gradient(115deg, #24122F, #43235A); --cover-tile: url("../images/covers/silk.svg") right center / auto 100% no-repeat; }
+.cover-dark[data-cover="deco"] { --cover-ink: #EAD9B9; --cover-bg: linear-gradient(115deg, #17161A, #2C2930 60%, #3A353D); --cover-tile: url("../images/covers/deco.svg") 0 0 / calc(80px * var(--k, 1)) auto luminance; }
+.cover-dark[data-cover="argyle"] { --cover-ink: #F3DFCB; --cover-bg: linear-gradient(115deg, #33211A, #5B3D2F 60%, #6B4A3A); --cover-tile: url("../images/covers/argyle.svg") 0 0 / calc(72px * var(--k, 1)) auto; --cover-o: .36; }
+.cover-dark[data-cover="orbit"] { --cover-ink: #BFEAE6; --cover-bg: radial-gradient(circle at 95% 90%, #1B6E70, transparent 60%), linear-gradient(115deg, #05262A, #0B474B); --cover-tile: url("../images/covers/orbit.svg") right bottom / auto 125% no-repeat; }
+.cover-dark[data-cover="stars"] { --cover-ink: #fff; --cover-bg: linear-gradient(120deg, #0E2E5C, #1B4A7E); --cover-tile: url("../images/covers/stars.svg") 0 0 / calc(180px * var(--k, 1)) auto; --cover-o: 1; }
+.pp-head.cover-dark::before, .pp-cover__pic.cover-dark::before { background: var(--cover-ink); opacity: var(--cover-o, .5); mask: var(--cover-tile), var(--cover-fade); mask-composite: intersect; }
+.pp-head.cover-dark :is(h1, .pp-head__kind, .pp-head__id, .pp-code) { color: #fff; }
+.pp-head.cover-dark .pp-head__id .btn-link { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.pp-head.cover-dark #pp-edit-open { background: #fff; color: #12305C; }
+.pp-head.cover-dark #pp-edit-open:hover { background: #E8EEF6; }
 .pp-covers__amb { margin: 16px 0 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }
 .pp-covers { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pp-covers legend { padding: 0; margin-bottom: 8px; font-size: calc(14px * var(--fs)); font-weight: 700; color: var(--text); }

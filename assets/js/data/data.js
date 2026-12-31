@@ -515,9 +515,11 @@ export const PetRules = {
   // Neutered status, owner-declared; '' = Chưa rõ (also every pet created before the field existed)
   NEUTERED: { yes: 'Đã triệt sản', no: 'Chưa triệt sản' },
   // Background of the profile header, the owner's pick; '' = the default dots. Drawn by [data-cover] in profile.css
-  COVER: { circles: 'Circles', paws: 'Paws', contour: 'Contour', scales: 'Scales', bubbles: 'Bubbles', treats: 'Treats' },
+  COVER: { circles: 'Circles', paws: 'Paws', contour: 'Contour', scales: 'Scales', bubbles: 'Bubbles', treats: 'Treats', stars: 'Starry Night' },
   // Only for owners who are MyPet ambassadors (Account.isAmbassador): deep colour, pale line pattern
-  COVER_AMB: { rosette: 'Emerald', sunburst: 'Midnight', waves: 'Ocean', damask: 'Velvet' },
+  COVER_AMB: { rosette: 'Emerald', sunburst: 'Midnight', waves: 'Ocean', damask: 'Velvet',
+    silk: 'Silk', deco: 'Deco', argyle: 'Argyle', orbit: 'Orbit' },
+  coverDark: (v) => v === 'stars' || Object.hasOwn(PetRules.COVER_AMB, v),   // white text on these
   // All four optional; province from VN_PROVINCES, ward typed by hand
   PLACE: ['placeProvince', 'placeWard', 'placeAddress', 'placeKind'],
   PLACE_KINDS: ['Nuôi tại nhà', 'Trang trại', 'Cơ sở lưu trú', 'Khác'],

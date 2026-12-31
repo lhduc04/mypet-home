@@ -32,7 +32,7 @@ function paintCover() {
   const head = $('.pp-head');
   const cover = shownCover();
   if (cover) head.dataset.cover = cover; else delete head.dataset.cover;
-  head.classList.toggle('cover-amb', Object.hasOwn(PetRules.COVER_AMB, cover));
+  head.classList.toggle('cover-dark', PetRules.coverDark(cover));
 }
 export function paintHead() {
   const photo = $('#pp-photo');
