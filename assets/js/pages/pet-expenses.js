@@ -2,7 +2,7 @@
    Expenses.list() is a Promise: the page paints once it resolves, filters repaint from the loaded data, and a save reloads.
    1 State and URL · 2 Month bar, pet filter · 3 Render · 4 Add / edit dialog */
 import { isoDay, html, money } from '../core/util.js';
-import { accountPet, ACCOUNT_PETS } from '../data/data.js';
+import { accountPet, ACCOUNT_PETS } from '../data/account-pets.js';
 import { $, petPic, showToast } from '../core/layout.js';
 import {
   monthKey, shiftMonth, monthLabel, sumOf, sumByCat, catSlot, expenseCat, careDate, Expenses, EXPENSE_CATS, careId

@@ -1,7 +1,7 @@
 /* Knowledge pages: knowledge.html (hub), knowledge-list.html (list and filters), article.html (one article). Each part runs only for its <main data-kt="...">.
    1 Shared · 2 Hub · 3 List · 4 Article */
 import { html, money } from '../core/util.js';
-import { ACCOUNT_PETS } from '../data/data.js';
+import { ACCOUNT_PETS } from '../data/account-pets.js';
 import { $, circleRail, Account, icon, layoutToggle, petPic, $$ } from '../core/layout.js';
 import { listFilter, foldChips } from '../core/list-filter.js';
 import { PRODUCTS, shopImg } from '../data/shop-data.js';

@@ -1,6 +1,8 @@
 /* "Sửa hồ sơ" dialog, and the "+ Thêm" button that opens it from an empty fact. */
 import { html } from '../../core/util.js';
-import { PetRules, VN_PROVINCES, PET_EDIT_FIELDS, applyPetEdit } from '../../data/data.js';
+import { VN_PROVINCES } from '../../data/provinces.js';
+import { PetRules } from '../../data/pet-rules.js';
+import { PET_EDIT_FIELDS, applyPetEdit } from '../../data/account-pets.js';
 import { $, $$, showToast, Account } from '../../core/layout.js';
 import { BREEDS } from '../../data/breed-data.js';
 import { neuteredOptions, breedPicker, savePetEdit } from '../pet-common.js';
@@ -15,7 +17,7 @@ export const addFact = (field, what) => html`<button type="button" class="btn-li
 
 const editDlg = $('#pp-edit');
 const EF = $('#pp-edit-form').elements;
-// Rules and messages: PetRules in data.js (shared with the add-pet form)
+// Rules and messages: PetRules in pet-rules.js (shared with the add-pet form)
 const EDIT = dialogForm($('#pp-edit-form'), 'pe', {
   name: () => PetRules.msg.name(EF.name.value),
   breed: () => PetRules.msg.breed(EF.breed.value),

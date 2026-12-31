@@ -2,7 +2,7 @@
    urgent task, the "⋯" menu and the box for sharing the profile with a vet. */
 import { html, isoDay, shortPetId } from '../../core/util.js';
 import { $, petPic, icon, showToast, Account } from '../../core/layout.js';
-import { PetRules } from '../../data/data.js';
+import { PetRules } from '../../data/pet-rules.js';
 import { HEALTH_TYPES } from '../../data/pet-care-data.js';
 import { nextCare, SHOT_TYPES, ddmm } from '../../data/pet-tasks-data.js';
 import { Transfers, cancelTransfer } from '../pet-common.js';

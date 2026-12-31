@@ -1,7 +1,7 @@
 /* Shared clinic helpers for the home page and the 3 vet pages.
    1 Lookup · 2 Opening hours · 3 Booking channel · 4 Clinic card · 5 Sort and search */
 import { html } from './util.js';
-import { CLINICS, FILTER_OPTIONS } from '../data/data.js';
+import { CLINICS, FILTER_OPTIONS } from '../data/clinic-data.js';
 import { icon } from './layout.js';
 
 /* 1. Lookup */

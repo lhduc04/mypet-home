@@ -1,7 +1,7 @@
 /* Deleting a pet, from the "⋯" menu. Loaded on the first click (pet-profile.js): the checks need the adoption, lost,
    appointment and member data, which nothing else on the page uses. */
 import { readObj, writeJSON, readList } from '../../core/util.js';
-import { PET_EDITS_KEY, PET_ORDER_KEY, ACCOUNT_PETS, PetsDeleted } from '../../data/data.js';
+import { PET_EDITS_KEY, PET_ORDER_KEY, ACCOUNT_PETS, PetsDeleted } from '../../data/account-pets.js';
 import { $, askConfirm, showToast } from '../../core/layout.js';
 import { AdoptPosts } from '../../data/adopt-data.js';
 import { LostMine } from '../../data/lost-data.js';
@@ -18,7 +18,7 @@ import { selectPet } from './switcher.js';
 // Wipes the pet's own data and cannot be undone, so
 // askConfirm first. Blocked while the pet has open work involving other people (the
 // message says what to finish first), or when it is the only pet (calendar, expenses,
-// booking… need at least one). Sample pets are only hidden (PetsDeleted in data.js).
+// booking… need at least one). Sample pets are only hidden (PetsDeleted in account-pets.js).
 // Resolves to the list of messages ([] = nothing blocks).
 const petBlockers = (p) => Promise.all([Transfers.list(), Appointments.list(), AdoptPosts.list(), LostMine.list()]).then(([transfers, appts, posts, mine]) => {
   const out = [];

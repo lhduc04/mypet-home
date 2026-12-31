@@ -11,7 +11,7 @@
      Members.dropPet(petId)         → bool   a deleted pet's permissions (the server does this itself)
    BACKEND: docs/api.md#members */
 import { readJSON, writeJSON } from '../core/util.js';
-import { ACCOUNT_PETS } from './data.js';
+import { ACCOUNT_PETS } from './account-pets.js';
 
 const MEMBERS_KEY = 'mypet_members';
 const MEMBERS_SEED = [{

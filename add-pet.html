@@ -76,7 +76,7 @@
           <label class="field">Đặc điểm nhận dạng<textarea name="marks" rows="2" placeholder="VD: tai trái cụp, đuôi ngắn, sợ tiếng xe máy"></textarea></label>
         </details>
         <!-- Optional, partial input is fine (PetRules.PLACE in
-             data.js). Owner-only: never shown in PetID lookup. -->
+             pet-rules.js). Owner-only: never shown in PetID lookup. -->
         <details class="more-fields" id="place-fields">
           <summary><strong>Nơi đang nuôi</strong> <span class="muted">(không bắt buộc) · địa điểm thực tế đang chăm sóc bé</span></summary>
           <p class="place-copy" id="place-copy-row" hidden><button type="button" class="btn-link" id="place-copy">Dùng địa chỉ chủ nuôi</button></p>
@@ -93,7 +93,7 @@
       <!-- Step 2: optional health info, PetID (always issued) and confirmation -->
       <fieldset class="rstep" hidden>
         <legend class="visually-hidden">Sức khỏe và PetID</legend>
-        <!-- Owner-declared health info. Neutered options come from PetRules.NEUTERED (data.js);
+        <!-- Owner-declared health info. Neutered options come from PetRules.NEUTERED (pet-rules.js);
              the vaccination date becomes one vaccine record on create (add-pet.js). -->
         <details class="hcard" id="health-card" open>
           <summary>
@@ -158,7 +158,10 @@
 
 <link rel="modulepreload" href="assets/js/core/util.js">
 <link rel="modulepreload" href="assets/js/data/provinces.js">
-<link rel="modulepreload" href="assets/js/data/data.js">
+<link rel="modulepreload" href="assets/js/data/pet-rules.js">
+<link rel="modulepreload" href="assets/js/data/account-pets.js">
+<link rel="modulepreload" href="assets/js/data/site-data.js">
+<link rel="modulepreload" href="assets/js/data/clinic-data.js">
 <link rel="modulepreload" href="assets/js/core/layout.js">
 <link rel="modulepreload" href="assets/js/data/shop-data.js">
 <link rel="modulepreload" href="assets/js/data/pet-care-data.js">

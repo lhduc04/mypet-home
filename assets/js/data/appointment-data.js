@@ -47,7 +47,7 @@ export const apptBadge = (status) => {
      Appointments.cancel(id)      → bool
      Appointments.unshare(id)     → bool   share [] + shareRevokedAt
      Appointments.confirmDemo(id) → bool   demo only: plays the clinic confirming at the start of the asked part
-   demo-account.js (auth pages, no data.js) writes literal records that must pass ok(). */
+   demo-account.js (auth pages, no clinic or shop data) writes literal records that must pass ok(). */
 export const Appointments = {
   KEY: 'mypet_appointments',
   // id, clinicId, date, slot and status go into attributes and links, so check their shape on read.

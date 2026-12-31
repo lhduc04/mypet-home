@@ -1,7 +1,7 @@
 /* PetID / microchip lookup, faked for the demo (petid-lookup.html). Finding where a chip is registered is backend work; this only covers every UI case and keeps the result shape the backend must return.
    Owner details follow the account's QR settings (qrShowPhone off, qrShowArea on, qrShowFullName off by default, as in account.js section 6). NEVER return the chip number, street address or email; a chip registered elsewhere returns nothing about the owner.
    BACKEND: docs/api.md#petid-lookup (result shapes). */
-import { ACCOUNT_PETS, LANDING_PET } from './data.js';
+import { ACCOUNT_PETS, LANDING_PET } from './account-pets.js';
 import { Account } from '../core/layout.js';
 
 // Official, checked websites only; no phone numbers or emails
@@ -45,7 +45,7 @@ function publicPet(p) {
     color: p.color, marks: p.marks, petId: p.petId || '',
     photo: p.photo || '', bg: p.bg,   // the photo is public, as on the PetID card
     verified: true, lost: false,
-    // The home page's sample pet (LANDING_PET, data.js) has its own sample owner; account pets follow the QR settings
+    // The home page's sample pet (LANDING_PET, account-pets.js) has its own sample owner; account pets follow the QR settings
     owner: p.publicOwner ? Object.assign({}, p.publicOwner) : {
       name: showFullName ? fullName : fullName.split(/\s+/).pop() || '',
       phone: showPhone ? (me.ownerPhone || '') : '',

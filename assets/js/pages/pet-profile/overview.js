@@ -1,6 +1,6 @@
 /* Overview tab: pet facts, weight card, upcoming tasks. */
 import { isoDay, html, byIso } from '../../core/util.js';
-import { PetRules } from '../../data/data.js';
+import { PetRules } from '../../data/pet-rules.js';
 import { $ } from '../../core/layout.js';
 import { careStamp } from '../../data/pet-care-data.js';
 import { TODOS, shotType } from '../../data/pet-tasks-data.js';

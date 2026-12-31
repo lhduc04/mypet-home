@@ -59,7 +59,8 @@ The pet profile, lost reports, adoption applications, adoption posts and transfe
 assets/
   css/
     style.css       shared: color variables, buttons, header, footer, dark mode
-    <area>.css      one per area (profile, lost, adopt, vets, petshop, ...)
+    <area>.css      one per area (lost, adopt, vets, petshop, ...); the pet pages share pet-common.css and each
+                    loads its own file after it
   js/
     core/           util.js, prefs.js, layout.js, clinic.js, list-filter.js, shop-bar.js
     data/           fake data + mock API adapters
@@ -88,7 +89,7 @@ The header search box opens a suggestion panel: your pets, matching clinics, the
 
 The five list pages (vets, adopt, lost, knowledge-list, petshop-list) share one filter bar. Copy the `.lbar` and `#lf-dialog` markup from one of them; `listFilter()` in core/list-filter.js runs the dialog, the removable chips and the count, and the page script keeps the state and does the filtering.
 
-At 900px and below the header has two rows: logo, Báo mất, bell and a menu button on top, search under it. The menu button opens `#menu-dialog`, which holds what the wide header shows in its menu row, plus account and help. It's built from the same `NAV_ITEMS` and `MEGA_MENUS` in data.js, so a new menu entry shows up in both places.
+At 900px and below the header has two rows: logo, Báo mất, bell and a menu button on top, search under it. The menu button opens `#menu-dialog`, which holds what the wide header shows in its menu row, plus account and help. It's built from the same `NAV_ITEMS` and `MEGA_MENUS` in site-data.js, so a new menu entry shows up in both places.
 
 ## Conventions
 
@@ -97,7 +98,7 @@ At 900px and below the header has two rows: logo, Báo mất, bell and a menu bu
 - Deleting your own stuff (an expense, a diary entry, a vaccine) happens instantly with an Undo toast. Anything that affects another person, like withdrawing an application or removing a member, asks first with `askConfirm`.
 - Every pet on an account has a PetID, created together with the profile.
 - In sample data, government offices are labelled "(đơn vị mẫu)" and fines are never stated as fact. Medical text stays `[placeholder]` until a vet has checked it.
-- Company contact and legal lines (name, address, hotline, email, Zalo, socials, Bộ Công Thương notice) live in `SITE_CONTACT` in `data.js`. A line only shows once its value is set. Don't put sample values there, it's a real company.
+- Company contact and legal lines (name, address, hotline, email, Zalo, socials, Bộ Công Thương notice) live in `SITE_CONTACT` in `site-data.js`. A line only shows once its value is set. Don't put sample values there, it's a real company.
 - Clinics are real businesses, so a field we don't have (hours, distance, doctors, website…) is hidden, never filled in. `bookingUrl` is set only for clinics whose own booking page we opened and checked by hand (2VET, BV Thú y Mỹ Đình, Pet5H Cầu Giấy, Vetcenter). When the source gives hours without naming the days, they go in `hoursText` as written, and the page doesn't say whether the clinic is open now. Shop ratings and sold counts are sample numbers, like the "Giá mẫu" prices.
 - Other business info we don't have yet is still written as `[ … ]` on the secondary pages (policies, ambassadors).
 

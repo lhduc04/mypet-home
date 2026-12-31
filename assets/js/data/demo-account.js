@@ -34,7 +34,7 @@ export const DemoAccount = (() => {
         ...(cancelled !== undefined ? { cancelledAt: dayFrom(cancelled).toISOString() } : {})
       };
     };
-    // Snapshots of the two MyPet partner clinics (CLINICS 130, 131 in data.js)
+    // Snapshots of the two MyPet partner clinics (CLINICS 130, 131 in clinic-data.js)
     const C1 = { clinicId: 130, clinicName: 'MyPet Cơ sở 1', clinicAddress: '126 Phố Bạch Mai, Phường Bạch Mai, Thành phố Hà Nội' };
     const C2 = { clinicId: 131, clinicName: 'MyPet Hà Đông', clinicAddress: '132 Phùng Hưng, Phường Hà Đông, Thành phố Hà Nội' };
     return [

@@ -5,7 +5,7 @@
    mypet_pet_records = { milo: { vaccines: [own shots], weights: [{ id, date: 'yyyy-mm-dd', kg }], weightHidden: [ids of edited / deleted sample weights], log: [{ at, text }], done: { taskId: true|false } } } (old weights ['21/12', 28.2] are converted on read)
    BACKEND: docs/api.md#pet-care */
 import { isoDayIn, isoDay, byIso, readObj, writeJSON } from '../core/util.js';
-import { PetRules } from './data.js';
+import { PetRules } from './pet-rules.js';
 import { petCare, careNow, HEALTH_TYPES, careSample } from './pet-care-data.js';
 
 // Sample dates count from today (device time) so "còn N ngày" and "quá hạn" always

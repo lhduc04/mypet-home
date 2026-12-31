@@ -16,7 +16,7 @@
    to store (still synchronous in the demo; a server version returns a Promise). PetData.forget(petId) drops
    everything cached for a deleted pet. Due wording and colours ("Còn 6 ngày", urgent…) are worked out on the
    page from the date (dueText), so the server sends dates only. */
-import { ACCOUNT_PETS } from './data.js';
+import { ACCOUNT_PETS } from './account-pets.js';
 import { petCare, Expenses, costMonth, savePetCare } from './pet-care-data.js';
 import { petRecord, savePetRecord, nextCare, dueText, daysFromToday } from './pet-tasks-data.js';
 

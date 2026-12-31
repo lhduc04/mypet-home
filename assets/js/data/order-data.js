@@ -33,7 +33,7 @@ export const PAY_STATUS = {
      Orders.cancel(id)      → order | null       pending only; payStatus from PayMock.afterCancel
      Orders.payDemo(id)     → order | null       demo only: plays the gateway webhook (awaiting-payment → paid)
      Orders.advanceDemo(id) → order | null       demo only: plays the shop moving the order one step on ORDER_FLOW
-   demo-account.js (auth pages, no data.js) writes literal records that must pass ok(). */
+   demo-account.js (auth pages, no clinic or shop data) writes literal records that must pass ok(). */
 export const Orders = {
   KEY: 'mypet_orders',
   // id, status and pay go into attributes and classes, so check their shape on read
