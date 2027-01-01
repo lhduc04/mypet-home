@@ -9,10 +9,10 @@ export const PET_SPECIES = [
   { id: 'cat', group: 'cat', label: 'Mèo', img: 'assets/images/pets/cat-orange.jpg', zoom: [0, 12, 1.9], dot: 'MÈO', bg: '#E6EEF8', hint: 'VD: Anh lông ngắn, mèo ta…' },
   { id: 'bird', group: 'other', label: 'Chim', img: 'assets/images/pets/parrot.jpg', dot: 'CHIM', bg: '#FFF3D6', hint: 'VD: Vẹt, chào mào…' },
   { id: 'rabbit', group: 'other', label: 'Thỏ', img: 'assets/images/pets/rabbit-lop.jpg', dot: 'THỎ', bg: '#FBE7E1', hint: 'VD: Thỏ Hà Lan…' },
-  { id: 'fish', group: 'other', label: 'Cá cảnh', img: 'assets/images/shop/fish.jpg', zoom: [33, 53, 3.4], dot: 'CÁ', bg: '#E3F0F1', hint: 'VD: Cá vàng, cá betta…' },
+  { id: 'fish', group: 'other', label: 'Cá cảnh', img: 'assets/images/shop/fish.webp', zoom: [33, 53, 3.4], dot: 'CÁ', bg: '#E3F0F1', hint: 'VD: Cá vàng, cá betta…' },
   { id: 'hamster', group: 'other', label: 'Hamster', img: 'assets/images/pets/hamster.jpg', dot: 'HAM', bg: '#F6EBD9', hint: 'VD: Hamster Bear, Winter White…' },
   { id: 'guinea-pig', group: 'other', label: 'Bọ ú', img: 'assets/images/pets/guinea-pig.jpg', dot: 'BỌ Ú', bg: '#F3E3D3', hint: 'VD: American, Abyssinian…' },
-  { id: 'reptile', group: 'other', label: 'Bò sát', img: 'assets/images/shop/reptile.jpg', zoom: [50, 0, 1.5], dot: 'BÒ SÁT', bg: '#EAF5E4', hint: '', wild: true },
+  { id: 'reptile', group: 'other', label: 'Bò sát', img: 'assets/images/shop/reptile.webp', zoom: [50, 0, 1.5], dot: 'BÒ SÁT', bg: '#EAF5E4', hint: '', wild: true },
   { id: 'other', group: 'other', label: 'Khác', dot: '?', bg: '#EDE6F5', hint: '', wild: true }
 ];
 export const petSpecies = (id) => PET_SPECIES.find((s) => s.id === id);

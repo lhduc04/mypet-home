@@ -14,7 +14,7 @@ python -m http.server 8000
 
 Then open http://localhost:8000. The camera scanner on the PetID page also needs https or localhost.
 
-html5-qrcode and qrcode-generator load from a CDN. If one fails, the page still works without that feature.
+html5-qrcode and qrcode-generator sit in `assets/vendor/` and load async. If one fails, the page still works without that feature.
 
 ## Demo shortcuts
 
@@ -66,12 +66,14 @@ assets/
     data/           fake data + mock API adapters
     pages/          one script per area; the pet pages share pet-common.js and each has its own script;
                     pet-profile/ has one file per tab or dialog of the pet profile
-  images/           ambassadors/, banners/, campaigns/, pets/, shop/, vets/
+  images/           ambassadors/, banners/, campaigns/, pets/, posts/, shop/, vets/
+  fonts/            Inter (every page) and Playfair Display (ambassador certificate), woff2
+  vendor/           the two QR libraries, copied unchanged from npm
 ```
 
 Each page has one `<script type="module">` at the bottom, its script from `pages/`, and that file imports the rest. A page with no script of its own (about.html) loads `layout.js` directly. Every page except the auth ones has to reach `layout.js` through its imports, because that's what draws the header and footer. The login, register, forgot-password and partner pages use `auth.js`, which doesn't import it.
 
-`prefs.js` is the one plain script. It sits in `<head>` before the CSS so dark mode doesn't flash white on load, and a module would run too late for that. `UIPrefs` and `DemoMode` from it are globals. So are the CDN libraries (`qrcode`, `Html5Qrcode`).
+`prefs.js` is the one plain script. It sits in `<head>` before the CSS so dark mode doesn't flash white on load, and a module would run too late for that. `UIPrefs` and `DemoMode` from it are globals. So are the QR libraries (`qrcode`, `Html5Qrcode`).
 
 The `modulepreload` links above the script tag let the browser fetch all the files at once. Run `npm run preload` after you add or remove an import; `npm run lint` fails when they are out of date.
 
@@ -146,4 +148,6 @@ ESLint reports a name you forgot to import as `no-undef`. It doesn't check that 
 
 ## Photo credits
 
-Pet and shop photos in `assets/images/pets/` and `assets/images/shop/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license), which allows free commercial use without attribution. They're cropped to 320×320 (pets) or 480×480 (shop). The adoption and lost posts use `assets/images/posts/` (800×600, Unsplash too). In `assets/images/knowledge/` the `.webp` covers are MyPet's own illustrations from mypet.com.vn/blog and the `.jpg` ones are Unsplash. Those sample shop photos show the kind of product, never a real brand. The `pb-*.webp` files are the exception: they are the real PetBite product photos from mypet.com.vn/petshop, used with the real names, prices and descriptions in `CAT_SHOP` (shop-data.js). The PetID tag image is drawn from our own QR card, not a stock photo. The per-file list of photographers and links was dropped from this README; it is in git history (commit 340f65d). When you add a photo, put its Unsplash link in the commit message. The zodiac backgrounds (`assets/images/covers/zodiac-*.svg`) are drawn from the star positions in [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, Copyright (c) 2015 Olaf Frohn). The lines between the stars are our own and follow the common star-chart figures. The stained glass and nostalgic backgrounds (`glass-*.webp`, `nostalgic-*.webp`) are our own drawings; each has a wide picture, a phone one (`-sm`) and a sample for the picker (`-thumb`).
+Pet and shop photos in `assets/images/pets/` and `assets/images/shop/` come from [Unsplash](https://unsplash.com) under the [Unsplash License](https://unsplash.com/license), which allows free commercial use without attribution. They're cropped to 320×320 (pets) or 480×480 (shop). The adoption and lost posts use `assets/images/posts/` (800×600, Unsplash too). Shop and post photos are WebP; pet photos stay JPEG because saved pet records point at those file names. In `assets/images/knowledge/` the `.webp` covers are MyPet's own illustrations from mypet.com.vn/blog and the `.jpg` ones are Unsplash. Those sample shop photos show the kind of product, never a real brand. The `pb-*.webp` files are the exception: they are the real PetBite product photos from mypet.com.vn/petshop, used with the real names, prices and descriptions in `CAT_SHOP` (shop-data.js). The PetID tag image is drawn from our own QR card, not a stock photo. The per-file list of photographers and links was dropped from this README; it is in git history (commit 340f65d). When you add a photo, put its Unsplash link in the commit message. The zodiac backgrounds (`assets/images/covers/zodiac-*.svg`) are drawn from the star positions in [d3-celestial](https://github.com/ofrohn/d3-celestial) (BSD 3-Clause, Copyright (c) 2015 Olaf Frohn). The lines between the stars are our own and follow the common star-chart figures. The stained glass and nostalgic backgrounds (`glass-*.webp`, `nostalgic-*.webp`) are our own drawings; each has a wide picture, a phone one (`-sm`) and a sample for the picker (`-thumb`).
+
+The fonts are served from `assets/fonts/`: Inter (Copyright 2016 The Inter Project Authors) and Playfair Display (Copyright 2017 The Playfair Display Project Authors), both under the SIL Open Font License 1.1, with the licence files beside them. Each font is split by script (Latin, Latin Extended, Vietnamese), so the browser downloads only the parts a page uses. `assets/vendor/` holds qrcode-generator 1.4.4 (MIT, Copyright (c) 2009 Kazuhiko Arase; the licence is in the file header) and html5-qrcode 2.3.8 (Apache License 2.0, `LICENSE-html5-qrcode.txt`). Keep these files byte for byte: the HTML checks them with an integrity hash, and `.gitattributes` stops git from changing their line endings.

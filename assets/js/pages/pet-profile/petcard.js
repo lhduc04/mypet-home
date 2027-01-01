@@ -4,7 +4,7 @@ import { $, showToast, petPic } from '../../core/layout.js';
 import { pet, vnDate, copyText } from './current-pet.js';
 
 // Front = public info, back = QR holding the bare PetID (docs/api.md "PetID QR"). The QR
-// is drawn in the browser with qrcode-generator (CDN); if the library fails, the back shows
+// is drawn in the browser with qrcode-generator (assets/vendor); if the library fails, the back shows
 // only the code text. The QR is always dark on white (dark mode too) so scanners read it.
 const cardDlg = $('#pp-petcard');
 const lookupUrl = () => new URL(`petid-lookup.html?code=${encodeURIComponent(pet.petId)}`, location.href).href;

@@ -10,13 +10,13 @@ const store = (page, items) => page.addInitScript((kv) => {
   for (const [k, v] of Object.entries(kv)) localStorage.setItem(k, JSON.stringify(v));
 }, items);
 
-// The whole home page uses the site font: no font of its own, no second Google Fonts stylesheet
+// The whole home page uses the site font: no font of its own, no outside font stylesheet
 async function sameFont(page, sels) {
   const font = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).fontFamily);
   const header = await font('#site-header');
   expect(header).toContain('Inter');
   for (const sel of sels) expect(await font(sel), sel).toBe(header);
-  await expect(page.locator('link[href*="fonts.googleapis.com/css2"]')).toHaveCount(1);
+  await expect(page.locator('link[href*="fonts.googleapis.com"]')).toHaveCount(0);
 }
 
 test.describe('home, guest', () => {
@@ -103,7 +103,7 @@ test.describe('home, guest', () => {
   });
 
   test('QR library blocked: no QR, the rest still works', async ({ page }) => {
-    await page.route('**/qrcode-generator@*/**', (r) => r.abort());
+    await page.route('**/assets/vendor/qrcode.js', (r) => r.abort());
     await page.goto('index.html');
     await expect(page.locator('#landing-qr')).toBeHidden();
     await expect(page.locator('#landing-card')).toBeVisible();
@@ -113,7 +113,7 @@ test.describe('home, guest', () => {
   test('slow QR library: the page splits at once, the QR comes when the library does', async ({ page }) => {
     let release;
     const held = new Promise((r) => { release = r; });
-    await page.route('**/qrcode-generator@*/**', async (r) => { await held; await r.continue(); });
+    await page.route('**/assets/vendor/qrcode.js', async (r) => { await held; await r.continue(); });
     await page.goto('index.html', { waitUntil: 'commit' });
     await expect(page.locator('#home-owner')).toBeHidden({ timeout: 3000 });
     await expect(page.locator('#landing-book h2')).toHaveText(`Sổ của ${CAT}`, { timeout: 3000 });

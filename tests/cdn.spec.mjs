@@ -1,17 +1,15 @@
-// The QR libraries come from a CDN. A slow or blocked CDN must not hold up the page around them.
+// The QR libraries (assets/vendor) load async. A slow or failed load must not hold up the page around them.
 import { test, expect } from './helpers.mjs';
 
-// Keeps every CDN request waiting until release() lets them through (or fails them)
+// Keeps every QR library request waiting until release() lets them through (or fails them)
 async function holdCdn(page) {
   const held = [];
-  await page.route(/unpkg\.com/, (route) => { held.push(route); });
-  // The Google Fonts stylesheet blocks scripts too; answer it here so only the QR libraries are measured
-  await page.route(/fonts\.googleapis\.com/, (route) => route.fulfill({ contentType: 'text/css', body: '' }));
+  await page.route(/\/assets\/vendor\/.+\.js/, (route) => { held.push(route); });
   return { held, release: (how) => Promise.all(held.splice(0).map(how)) };
 }
 
 // Stand-in for the library, so the test needs no network; integrity would refuse it, so the tag loses that attribute
-const stub = (js) => (route) => route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: js });
+const stub = (js) => (route) => route.fulfill({ contentType: 'text/javascript', body: js });
 async function dropIntegrity(page, file) {
   await page.route(`**/${file}*`, async (route) => {
     const res = await route.fetch();
