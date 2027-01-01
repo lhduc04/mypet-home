@@ -42,10 +42,9 @@ for (const [name, width, height] of [['pet-calendar.html', 1280, 800], ['pet-dec
   });
 }
 
-test('the ambassadors banner grows with wider text spacing', async ({ page }) => {
+test('the ambassadors hero grows with wider text spacing', async ({ page }) => {
   await page.goto('ambassadors.html');
-  const frame = page.locator('.hero__frame');
-  expect((await frame.boundingBox()).height).toBe(380);
+  const frame = page.locator('.amb-hero');
   await page.addStyleTag({ content: '* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important; }' });
   const [box, title, last] = [await frame.boundingBox(), await page.locator('#amb-title').boundingBox(), await frame.locator('.btn').last().boundingBox()];
   expect(title.y).toBeGreaterThanOrEqual(box.y);

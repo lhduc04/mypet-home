@@ -17,65 +17,79 @@
 
 <main id="main" class="amb-page">
 
-  <!-- 1. Banner (reuses .hero from style.css, lower than the home banner). The two counts come from
-       AMBASSADORS (ambassador.js); a third count is added once MyPet has a real number. -->
-  <section class="hero hero--compact" aria-labelledby="amb-title">
-    <div class="container">
-      <div class="hero__frame">
-        <div class="hero__slide is-active">
-          <img src="assets/images/banners/banner-chiendich.jpg" alt="Hai người mặc áo đồng phục MyPet cầm bảng Nói không với buôn bán, tiêu thụ thịt chó mèo" style="--pos: right 30%">
-          <div class="hero__content">
-            <span class="eyebrow eyebrow--light">CỘNG ĐỒNG · ĐẠI SỨ MYPET</span>
-            <h1 id="amb-title">Lan tỏa yêu thương cùng Đại sứ MyPet</h1>
-            <p>Những người bạn lan tỏa việc nuôi thú cưng có trách nhiệm và đồng hành cùng cộng đồng MyPet.</p>
-            <p class="hero__facts"><strong id="amb-n"></strong> đại sứ · <strong id="amb-prov"></strong> tỉnh / thành phố</p>
-            <div class="btn-row">
-              <a class="btn btn--primary" href="ambassador-register.html">Đăng ký làm đại sứ</a>
-              <a class="btn btn--ghost-light" href="#ambassadors">Gặp các đại sứ</a>
-            </div>
-          </div>
+  <!-- 1. Hero: the people first. Three real ambassadors, staggered, each photo whole. -->
+  <section class="amb-hero" aria-labelledby="amb-title">
+    <div class="container amb-hero__in">
+      <div class="amb-hero__text">
+        <span class="eyebrow">CỘNG ĐỒNG · ĐẠI SỨ MYPET</span>
+        <h1 id="amb-title">Lan tỏa yêu thương cùng Đại sứ MyPet</h1>
+        <p>Những người bạn lan tỏa việc nuôi thú cưng có trách nhiệm và đồng hành cùng cộng đồng MyPet.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="ambassador-register.html">Đăng ký làm đại sứ</a>
+          <a class="btn btn--outline" href="#ambassadors">Gặp các đại sứ</a>
         </div>
+      </div>
+      <div class="amb-hero__art">
+        <img src="assets/images/ambassadors/10.jpg" alt="Ảnh chân dung Đinh Mạnh Đức" width="360" height="480">
+        <img src="assets/images/ambassadors/06.jpg" alt="Ảnh chân dung Lê Khánh An" width="263" height="351">
+        <img src="assets/images/ambassadors/05.jpg" alt="Ảnh chân dung Trung Đinh" width="360" height="480">
       </div>
     </div>
   </section>
-  <!-- 2. Role and perks side by side: what an ambassador does, what they get -->
-  <div class="container section amb-about">
-    <section class="amb-about__col" aria-labelledby="h-role">
-      <span class="eyebrow">VAI TRÒ</span>
-      <h2 class="section-title" id="h-role">Đại sứ MyPet làm gì?</h2>
-      <ul class="amb-points">
-        <li><span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><span><strong>Lan tỏa kiến thức</strong>Chia sẻ cách nuôi, tiêm phòng và chăm sóc thú cưng đúng cách tới cộng đồng.</span></li>
-        <li><span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><span><strong>Tìm bé thất lạc</strong>Chia sẻ tin báo mất trong khu vực, giúp người nhặt được bé liên hệ với chủ nuôi.</span></li>
-        <li><span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span><strong>Đồng hành chiến dịch</strong>Tham gia và kêu gọi mọi người ủng hộ các chiến dịch vì quyền lợi động vật.</span></li>
-        <li><span class="amb-icon"><svg class="icon" aria-hidden="true"><use href="#i-paw"/></svg></span><span><strong>Kết nối nhận nuôi</strong>Giúp các bé đang cần chủ mới tìm được một gia đình yêu thương.</span></li>
-      </ul>
-    </section>
-    <section class="amb-about__col amb-about__col--dark" aria-labelledby="h-perks">
-      <span class="eyebrow eyebrow--light">QUYỀN LỢI</span>
-      <h2 class="section-title" id="h-perks">Đại sứ nhận được gì?</h2>
-      <ul class="amb-points">
-        <li><span class="amb-icon amb-icon--dark"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span><strong>Huy hiệu &amp; giấy chứng nhận</strong>Huy hiệu hiện trên hồ sơ MyPet để mọi người nhận ra bạn, kèm giấy chứng nhận Đại sứ.<button type="button" class="amb-cert-open" data-cert-open>Xem mẫu giấy chứng nhận →</button></span></li>
-        <li><span class="amb-icon amb-icon--dark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><span><strong>Tập huấn</strong>Kiến thức chăm sóc và sơ cứu thú cưng cơ bản trước khi bắt đầu.</span></li>
-        <li><span class="amb-icon amb-icon--dark"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span><span><strong>Ưu đãi Petshop</strong>Ưu đãi khi mua sắm tại MyPet Petshop.</span></li>
-        <li><span class="amb-icon amb-icon--dark"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span><strong>Sự kiện &amp; gặp gỡ</strong>Được mời tham gia các sự kiện của cộng đồng MyPet.</span></li>
-      </ul>
-    </section>
-  </div>
+  <!-- 2. The four groups: what each kind of ambassador does. A card filters the list below. -->
+  <section class="container section" aria-labelledby="h-groups">
+    <span class="eyebrow">BỐN NHÓM ĐẠI SỨ</span>
+    <h2 class="section-title" id="h-groups">Mỗi đại sứ lan tỏa theo cách của mình</h2>
+    <div class="amb-roles" id="amb-roles" role="group" aria-label="Lọc đại sứ theo nhóm"></div>
+  </section>
 
-  <!-- 3. Meet the ambassadors (built by ambassador.js from ambassador-data.js) -->
+  <!-- 3. Meet the ambassadors: one row that scrolls sideways (built by ambassador.js from ambassador-data.js) -->
   <section class="container section" id="ambassadors" aria-labelledby="h-amb">
     <div class="section-head">
       <div>
         <span class="eyebrow">GẶP GỠ</span>
         <h2 class="section-title" id="h-amb">Các Đại sứ MyPet</h2>
       </div>
-      <a class="link-strong" href="ambassador-register.html">Bạn cũng muốn làm đại sứ? →</a>
+      <button type="button" class="amb-clear" id="amb-clear" hidden></button>
     </div>
-    <div class="chips" id="amb-chips" role="group" aria-label="Lọc theo nhóm đại sứ"></div>
-    <div class="card-grid amb-grid" id="amb-list"></div>
-    <div class="amb-more"><button type="button" class="btn btn--outline" id="amb-more">Xem thêm đại sứ</button></div>
+    <p class="visually-hidden" id="amb-status" aria-live="polite"></p>
+    <div class="amb-row" id="amb-list"></div>
   </section>
-</main>
+
+  <!-- 4. Perks, with the sample certificate on show (a WebP of the real one; it opens the dialog) -->
+  <section class="amb-perks" aria-labelledby="h-perks">
+    <div class="container amb-perks__in">
+      <div>
+        <span class="eyebrow eyebrow--light">QUYỀN LỢI</span>
+        <h2 class="section-title" id="h-perks">Đại sứ nhận được gì?</h2>
+        <ul class="amb-perks__list">
+          <li><span class="amb-perk__icon"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></span><span><strong>Huy hiệu &amp; giấy chứng nhận</strong>Huy hiệu hiện trên hồ sơ MyPet để mọi người nhận ra bạn, kèm giấy chứng nhận Đại sứ.</span></li>
+          <li><span class="amb-perk__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><span><strong>Tập huấn</strong>Kiến thức chăm sóc và sơ cứu thú cưng cơ bản trước khi bắt đầu.</span></li>
+          <li><span class="amb-perk__icon"><svg class="icon" aria-hidden="true"><use href="#i-bag"/></svg></span><span><strong>Ưu đãi Petshop</strong>Ưu đãi khi mua sắm tại MyPet Petshop.</span></li>
+          <li><span class="amb-perk__icon"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg></span><span><strong>Sự kiện &amp; gặp gỡ</strong>Được mời tham gia các sự kiện của cộng đồng MyPet.</span></li>
+        </ul>
+      </div>
+      <button type="button" class="amb-perks__cert" data-cert-open>
+        <img src="assets/images/ambassadors/certificate-sample.webp" alt="" width="960" height="680" loading="lazy">
+        <span class="amb-perks__cta">Xem mẫu theo từng nhóm</span>
+      </button>
+    </div>
+  </section>
+  <!-- 5. How to join: the same four steps as ambassador-register.html -->
+  <section class="container section" aria-labelledby="h-join">
+    <div class="amb-join">
+      <div class="amb-join__head">
+        <h2 class="section-title" id="h-join">Trở thành Đại sứ MyPet</h2>
+        <a class="btn btn--primary btn--sm" href="ambassador-register.html">Đăng ký làm đại sứ</a>
+      </div>
+      <ol class="amb-join__steps">
+        <li><span class="amb-steps__num">1</span><strong>Gửi đăng ký</strong>Điền và gửi form đăng ký.</li>
+        <li><span class="amb-steps__num">2</span><strong>MyPet liên hệ</strong>Đội ngũ MyPet gọi điện trao đổi với bạn.</li>
+        <li><span class="amb-steps__num">3</span><strong>Tập huấn</strong>Tham gia buổi tập huấn kiến thức cơ bản.</li>
+        <li><span class="amb-steps__num">4</span><strong>Nhận huy hiệu &amp; giấy chứng nhận</strong>Huy hiệu hiện trên hồ sơ MyPet của bạn, kèm giấy chứng nhận.</li>
+      </ol>
+    </div>
+  </section></main>
 
 <!-- Sample certificate, opened from "Xem mẫu giấy chứng nhận" (and ambassadors.html#certificate).
      Built in HTML/CSS so real names and dates can be filled in and printed later; sizes are in em off

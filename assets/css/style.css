@@ -285,8 +285,6 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .btn--danger:hover { background: #A3360A; }
 .btn--white { background: var(--surface); color: var(--green-darker); }
 .btn--outline { background: var(--surface); color: var(--text); border: 1px solid var(--line-2); }
-.btn--ghost-light { background: transparent; color: var(--white); border: 1.5px solid var(--white); }
-.btn--ghost-light:hover { background: rgba(255, 255, 255, .12); }
 .btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
@@ -548,29 +546,6 @@ html:not([data-demo]) :is(.demo-only, .app-demo, .mlc__link--demo) { display: no
 .avatar-up.has-img span { display: none; }
 
 
-/* 5. Banner */
-.hero { padding-top: 24px; }
-.hero__frame { position: relative; display: grid; min-height: 440px; border-radius: var(--radius-lg); overflow: hidden; background: #0E3A3F; }
-.hero__slide { position: relative; display: grid; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
-.hero__slide.is-active { opacity: 1; visibility: visible; }
-.hero__slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, right center); }
-.hero__slide::after {
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(4, 36, 40, .86) 0%, rgba(4, 36, 40, .62) 38%, rgba(4, 36, 40, 0) 64%);
-}
-.hero__content {
-  position: relative; z-index: 1; max-width: 620px;
-  padding: 56px 56px 72px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 16px;
-  color: var(--white);
-}
-.hero__content h1, .hero__title { color: var(--white); font-size: calc(48px * var(--fs)); line-height: 1.1; letter-spacing: -.03em; }
-.hero__title--long { font-size: calc(42px * var(--fs)); }
-.hero__content p { font-size: calc(17px * var(--fs)); color: #E3F2EE; max-width: 480px; }
-
-/* Sub pages: a lower banner (ambassadors) */
-@media (min-width: 901px) { .hero--compact .hero__frame { min-height: 380px; } .hero--compact .hero__content { padding-block: 22px 38px; } }
-.hero__facts { font-size: calc(14px * var(--fs)); color: #E3F2EE; }
-.hero__facts strong { color: var(--white); font-size: calc(16px * var(--fs)); }
 /* 6. Sections */
 /* Due text of a pet's next care task (account.html?section=pets) */
 .pet-tile__due { font-size: calc(13px * var(--fs)); }
@@ -819,13 +794,6 @@ body { min-height: 100vh; }
   .logo__tagline, .main-nav, .header-cta, .dropdown--help, .dropdown--account, .header-link--account { display: none; }
   #btn-menu { display: flex; }
   .header-lost { display: inline-flex; text-decoration: none !important; }
-  /* Narrow screens only show about a quarter of the banner, so
-     crop towards the subject. Each slide can set --pos-m inline. */
-  .hero__slide img { object-position: var(--pos-m, 66% center); }
-  .hero__slide::after { background: linear-gradient(0deg, rgba(4, 36, 40, .9) 0%, rgba(4, 36, 40, .55) 60%, rgba(4, 36, 40, .25) 100%); }
-  .hero__content { justify-content: flex-end; padding: 12px 24px 56px; }
-  .hero__content h1, .hero__title { font-size: calc(32px * var(--fs)); }
-  .hero__title--long { font-size: calc(28px * var(--fs)); }
 }
 @media (max-width: 440px) {
   .header-top { column-gap: 8px; }
